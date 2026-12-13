@@ -17,12 +17,6 @@ export function setupPaths({catalog,words,lessons,state,render}) {
   }
   const button=(url,text,kind='btn')=>`<a href="#${url}" class="${kind}">${esc(text)}</a>`;
   const pathLink=(p)=>'plan/'+p.stage.id;
-  function levelChoices() {
-    return `<div class="path-choices">${Object.entries(paths).map(([key,p],i)=>`<button type="button" data-path="${key}" aria-pressed="${profile().path===key}">
-      <span class="row-between">${sprite(['cards','listening','reading'][i],42)}<strong>${p.range}</strong></span>
-      <b>${p.title}</b><span>${p.desc}</span><small>${p.end-p.start} chặng · ${(p.end-p.start)*50} từ · ${(p.end-p.start)*4} bài kỹ năng</small>
-      </button>`).join('')}</div>`;
-  }
   function summary() {
     const all=current(),active=all.find(p=>p.done<55);
     const minutes=profile().minutes;
@@ -65,9 +59,9 @@ export function setupPaths({catalog,words,lessons,state,render}) {
     const stage=stages.find(s=>s.id===id);
     if(stage)return stageDetail(progress(stage));
     const placement=history().find(e=>e.mode==='placement');
-    return `<div class="page-head"><div><h1>Lộ trình của bạn</h1><p>Mục tiêu điểm dành cho Nghe và Đọc. Luyện Nói và Viết song song trong từng chặng.</p></div>
+    return `<div class="page-head"><div><h1>TOEIC · ${paths[profile().path].range}</h1><p>Mục tiêu điểm dành cho Nghe và Đọc. Luyện Nói và Viết song song trong từng chặng.</p></div>
     ${button(placement?'exams/result/'+encodeURIComponent(placement.id):'exams/set/placement',placement?'Xem kết quả đầu vào':'Kiểm tra đầu vào')}</div>
-    ${levelChoices()}
+
     <div class="pace"><strong>Thời gian mỗi ngày</strong><div>${[15,30,45].map(n=>`<button class="tab ${n===profile().minutes?'chosen':''}" data-pace="${n}" aria-pressed="${n===profile().minutes}">${n} phút</button>`).join('')}</div></div>
     ${summary()}
     <section class="section"><div class="section-head"><h2>Các chặng học</h2>${button('exams','Tất cả đề','subtle-link')}</div>
@@ -89,9 +83,13 @@ export function setupPaths({catalog,words,lessons,state,render}) {
     const button=e.target.closest('[data-path],[data-pace]');
     if(!button)return;
     const {path,pace}=button.dataset;
-    saveDoc('plan',{...profile(),...(path?{path}:{minutes:Number(pace)})});
+    saveDoc('plan',{...profile(),...(path?{path,track:'toeic'}:{minutes:Number(pace)})});
     if(location.hash!=='#plan')location.hash='plan';
     else render();
   });
-  return {plan,summary,nextInPath};
+  function resume(){
+    const list=current(),active=list.find(p=>p.done<55);
+    return {title:active?.stage.title||'Đã xong các chặng',url:active?next(active)[0]:'plan',done:list.reduce((n,p)=>n+p.done,0),total:list.length*55};
+  }
+  return {plan,summary,nextInPath,resume};
 }

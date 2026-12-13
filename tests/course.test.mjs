@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {course,practiceBank,progressFor,recommendation,quota} from '../dist/client/course.mjs';
+import {paths,course,practiceBank,progressFor,recommendation,quota} from '../dist/client/course.mjs';
 import {indexBank} from '../dist/client/exam-engine.mjs';
 
 const read=name=>JSON.parse(readFileSync(new URL('../dist/client/data/'+name+'.json',import.meta.url)));
@@ -9,11 +9,10 @@ const catalog=read('pathways'),{stages}=catalog;
 const words=['work','commerce','life'].flatMap(read);
 const collection=practiceBank(catalog,words,read('audio'));
 const bank=indexBank(collection.groups);
-test('three tracks cover all topics exactly once and reuse achievements',()=>{
-  const early=course(stages,'foundation'),late=course(stages,'target');
-  assert.equal(early.length,4);
-  assert.equal(late.length,8);
-  assert.deepEqual([...early,...late],course(stages,'complete'));
+test('five tracks cover all topics exactly once and reuse achievements',()=>{
+  const ranges=Object.keys(paths).map(k=>course(stages,k)),early=ranges[0];
+  assert.deepEqual(ranges.map(a=>a.length),[2,2,3,3,2]);
+  assert.deepEqual(ranges.flat(),stages);
   assert.deepEqual(stages.flatMap(s=>s.topics).sort((a,b)=>a-b),Array.from({length:24},(_,i)=>i));
   for(const stage of stages){
     for(const t of stage.topics)assert.equal(new Set(words.slice(t*25,t*25+25).map(w=>w.topic)).size,1);
@@ -29,9 +28,10 @@ test('three tracks cover all topics exactly once and reuse achievements',()=>{
   assert.equal(progressFor(stages[0],0,words,state,attempts).done,55);
 });
 test('placement checks both components and pace changes daily targets',()=>{
-  assert.equal(recommendation(3,4),'target');
-  assert.equal(recommendation(2,6),'foundation');
-  assert.equal(recommendation(4,3),'foundation');
+  assert.equal(recommendation(3,4),'t400');
+  assert.equal(recommendation(2,6),'t400');
+  assert.equal(recommendation(4,3),'t400');
+  assert.deepEqual([[0,1],[1,3],[2,5],[3,5],[4,6]].map(pair=>recommendation(...pair)),Object.keys(paths));
   assert.deepEqual([15,30,45].map(quota),[3,5,8]);
 });
 test('12 independent 12-question sets, 10 placement items and 200 original items',()=>{

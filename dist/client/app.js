@@ -1,9 +1,11 @@
-import {mewCourse,settingsPage,bindMew,courseHub} from './mew.js';
+import {shell,dashboard} from './shell.js';
+import {syncTrack,languages,setupLanguages} from './languages.js';
+import {mewCourse,settingsPage,bindMew} from './mew.js';
 import {gradeBox,gradeSubmission,feedbackHistory} from './feedback.js';
 import {setupPaths} from './pathways.js';
-import {loadAccount,accountPage,authPage,authLabel,readDoc,saveDoc,profile,signedIn} from './account.js';
+import {loadAccount,accountPage,authPage,readDoc,saveDoc,profile,signedIn} from './account.js';
 import {setupDictation,dictationPage,dictationPromo,mountDictation,leaveDictation} from './dictation.js';
-import {setupExams,examPage,examPromo} from './exams.js';
+import {setupExams,examPage} from './exams.js';
 import {icon,esc,sprite,dayKey,fold,toast,skills} from './ui.js';
 import {setAudioIndex,speak,leaveMedia,toggleRecord,recordBlock,mountRecorder,hasClip} from './media.js';
 const $=s=>document.querySelector(s),main=$('#main');
@@ -23,33 +25,17 @@ const stats=(k)=>lessons[k].filter((_,i)=>state.lessons[k+'-'+i]).length;
 const percent=(a,b)=>Math.round(100*a/(b||1));
 const bar=(a,b)=>`<div class="bar" aria-hidden="true"><i style="width:${percent(a,b)}%"></i></div>`;
 function countStreak(){let n=0,offset=state.days[dayKey()]?0:-1;while(state.days[dayKey(offset)]){n++;offset--;}return n;}
-function header(){
- const area=({word:'vocab',review:'vocab',lesson:'skills',skill:'skills',account:'account',dictation:'skills'})[activeRoute[0]]||activeRoute[0]||'home';
- const account=$('#account');
- account.textContent=authLabel();
- account.href=authLabel()==='Đăng nhập'?'#login':'#account';
- account.setAttribute('aria-label',signedIn()?'Hồ sơ học tập':authLabel());
- account.className=signedIn()?'profile-button':'login-button';
- $('#nav').innerHTML=[['home','grid','Tổng quan'],['courses','route','Khóa học'],['plan','route','Lộ trình TOEIC'],['vocab','cards','Từ vựng'],['skills','book','Luyện tập'],['exams','flag','Luyện đề'],['progress','chart','Tiến độ'],['settings','sliders','Cài đặt']].map(([key,g,title])=>`<a href="#${key}" class="${area===key?'on':''}" ${area===key?'aria-current="page"':''}>${g?icon(g):''}<span>${title}</span></a>`).join('');$('#streak span').textContent=countStreak()+' ngày';
-}
+function header(){shell(activeRoute,countStreak());}
 const link=(route,text,g='',kind='btn')=>`<a class="${kind}" href="#${route}">${g?icon(g):''}${esc(text)}</a>`;
 const btn=(action,text,g='',cls='btn',extra='')=>`<button type="button" class="${cls}" data-do="${action}" ${extra}>${g?icon(g):''}${esc(text)}</button>`;
 const sound=(text,label='Nghe phát âm',round=false)=>`<button class="${round?'round':'btn'}" data-say="${esc(text)}" aria-label="${esc(label)}" title="${esc(label)}" aria-pressed="false">${icon('volume')}${round?'':esc(label)}</button>`;
 function nextWord(){const due=words.findIndex(isDue),fresh=words.findIndex(w=>!isLearned(w));return due>=0?'review/'+due:'word/'+Math.max(0,fresh);}
-function dailyWord(){const elapsed=Math.round((Date.parse(dayKey())-Date.parse(state.first||dayKey()))/86400000);return Math.max(0,elapsed)%words.length;}
 function skillCards(){return `<div class="skill-grid">${Object.entries(skills).map(([k,v])=>`<a class="skill-card ${k}" href="#skill/${k}"><div class="sprite-row">${sprite(k,56)}<span class="tag">${v.vi}</span></div><h3 lang="en">${v.en}</h3><p>${v.desc}</p>${bar(stats(k),lessons[k].length)}<small>${stats(k)}/${lessons[k].length} bài hoàn thành</small></a>`).join('')}</div>`;}
 function week(){
  const now=new Date(),weekday=(now.getDay()+6)%7;
  return `<div class="days">${['T2','T3','T4','T5','T6','T7','CN'].map((name,i)=>{const date=dayKey(i-weekday),done=!!state.days[date];return `<div class="day ${i===weekday?'today':''} ${done?'done':''}" title="${date} · ${done?'Đã học':'Chưa học'}"><span>${name}</span><i>${done?icon('check'):Number(date.slice(-2))}</i></div>`;}).join('')}</div>`;}
 function weeklyCard(){const d=new Date();const monday=(d.getDay()+6)%7;const weekCount=Array.from({length:7},(_,i)=>!!state.days[dayKey(i-monday)]).filter(Boolean).length;return `<section class="panel"><div class="widget-head"><h2>${icon('calendar')}Tuần học của bạn</h2><span class="date">Tháng ${d.getMonth()+1}</span></div>${week()}<p class="week-note">Đã học <b>${weekCount}/7 ngày</b> trong tuần này.</p></section>`;}
-function home(){
- const i=dailyWord(),w=words[i];
- return `<section class="hero"><img src="/assets/study-room.webp" alt="Mèo Mochi học bên cửa sổ đầy nắng" class="hero-art" fetchpriority="high"><i class="deco star1"></i><i class="deco star2"></i><i class="deco star3"></i><div class="hero-copy"><span class="eyebrow">${icon('flag')} ${profile().name?'CHÀO '+esc(profile().name.toUpperCase()):'GÓC HỌC CỦA BẠN'}</span><h1>Chinh phục <br>TOEIC <span>${profile().path==='foundation'?300:650}</span></h1><p>Học từ vựng qua ngữ cảnh, luyện trọn 4 kỹ năng mỗi ngày với Mew Languages.</p><div class="hero-actions">${link('plan',readDoc('plan')?'Tiếp tục lộ trình':'Chọn lộ trình','route','btn primary')}${link('exams/set/placement','Kiểm tra đầu vào','target','btn ghost')}</div></div></section>
- <section class="section">${courseHub(true)}</section>
- ${readDoc('plan')?pathway.summary():''}
- <section class="section"><div class="section-head"><h2>Luyện tập 4 kỹ năng</h2>${link('skills','Tất cả bài luyện','grid','subtle-link')}</div>${skillCards()}</section>
- ${examPromo()}<div class="dashboard-bottom"><section class="panel"><div class="widget-head"><h2>${icon('cards')}Từ vựng hôm nay</h2>${link('word/'+i,'Học từ này','','subtle-link')}</div><div class="word-feature"><h3 lang="en">${esc(w.word)}</h3>${sound(w.word,'Nghe phát âm',true)}<span class="word-type">${esc(w.pos)}</span></div><p class="meaning">${esc(w.vi)}</p><p class="quote-small" lang="en">${esc(w.example)}</p><div class="dc-daily-link">${link('dictation/vocab/'+i,'Luyện nghe câu hôm nay','volume','subtle-link')}</div></section>${weeklyCard()}</div>`;
-}
+function home(){return dashboard(pathway,weeklyCard);}
 const pageHead=(title,desc,art='')=>`<div class="page-head">${art?sprite(art,58):''}<div><h1>${esc(title)}</h1><p>${esc(desc)}</p></div></div>`;
 function vocab(){
  return pageHead('Sổ từ vựng',`${words.length} từ và cụm từ · ${topicNames.length} chủ đề TOEIC`,'cards')+`<section class="panel vocab-panel"><div class="controls"><label class="search">${icon('search')}<input id="search" type="search" aria-label="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt" placeholder="Tìm từ hoặc nghĩa tiếng Việt…" value="${esc(filter.text)}"></label><select id="topics" aria-label="Lọc chủ đề"><option value="">Tất cả chủ đề</option>${topicNames.map(t=>`<option ${filter.topic===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div><div id="word-tabs"></div><div id="word-list"></div></section>`;
@@ -87,20 +73,22 @@ function lessonPage(k,i){
 function nextLessonLink(k,i){return i+1<lessons[k].length?link('lesson/'+k+'/'+(i+1),'Bài tiếp theo','book','btn primary'):link('skill/'+k,'Về danh sách bài','list','btn primary');}
 function progress(){
  const n=words.filter(isLearned).length,done=Object.keys(skills).reduce((v,k)=>v+stats(k),0),total=Object.values(lessons).reduce((v,l)=>v+l.length,0),due=words.filter(isDue).length;
- return pageHead('Tiến độ học tập','Theo dõi những từ đã học, bài đã hoàn thành và lịch ôn của bạn.','mochi')+`<div class="metrics">${[[n+'/'+words.length,'Từ đã học','cards'],[done+'/'+total,'Bài hoàn thành','book'],[due,'Từ đến lịch ôn','repeat'],[countStreak(),'Ngày học liên tiếp','calendar']].map(([v,l,g])=>`<div class="panel metric">${icon(g)}<b>${v}</b><span>${l}</span></div>`).join('')}</div><div class="dashboard-bottom">${weeklyCard()}<section class="panel"><h2 class="small-title">${icon('route')} Buổi học tiếp theo</h2><p class="helper">${due?'Cậu có '+due+' từ đến lịch ôn.':'Tiếp tục với một từ mới rồi chọn một bài luyện.'}</p><div class="actions">${link(nextWord(),due?'Bắt đầu ôn':'Học từ tiếp theo','play','btn primary')}${link('plan','Xem lộ trình','route','subtle-link')}</div></section></div><section class="section"><div class="section-head"><h2>Tiến độ từng kỹ năng</h2></div>${skillCards()}</section>`;
+ return pageHead('Tiến độ học tập','Theo dõi những từ đã học, bài đã hoàn thành và lịch ôn của bạn.')+`<div class="metrics">${[[n+'/'+words.length,'Từ đã học','cards'],[done+'/'+total,'Bài hoàn thành','book'],[due,'Từ đến lịch ôn','repeat'],[countStreak(),'Ngày học liên tiếp','calendar']].map(([v,l,g])=>`<div class="panel metric">${icon(g)}<b>${v}</b><span>${l}</span></div>`).join('')}</div><div class="dashboard-bottom">${weeklyCard()}<section class="panel"><h2 class="small-title">${icon('route')} Buổi học tiếp theo</h2><p class="helper">${due?'Cậu có '+due+' từ đến lịch ôn.':'Tiếp tục với một từ mới rồi chọn một bài luyện.'}</p><div class="actions">${link(nextWord(),due?'Bắt đầu ôn':'Học từ tiếp theo','play','btn primary')}${link('plan','Xem lộ trình','route','subtle-link')}</div></section></div><section class="section"><div class="section-head"><h2>Tiến độ từng kỹ năng</h2></div>${skillCards()}</section>`;
 }
 function render(){
- header();const [page,k,num]=activeRoute;let html;
- if(page==='courses')html=mewCourse(k,num);else if(page==='settings')html=settingsPage();else if(page==='dictation')html=dictationPage(activeRoute);else if(page==='exams')html=examPage(activeRoute);else if(page==='vocab')html=vocab();else if(page==='skills')html=skillHub();else if(page==='plan')html=pathway.plan(k);else if(page==='account')html=accountPage();else if(page==='login')html=authPage();else if(page==='progress')html=progress()+feedbackHistory(words,lessons);
+ header();const [page,k,num]=activeRoute;let html=languages(activeRoute,pathway);if(html===null){
+ if(page==='courses')html=mewCourse(k,num);else if(page==='settings')html=settingsPage();else if(page==='dictation')html=dictationPage(activeRoute);else if(page==='exams')html=examPage(activeRoute);else if(page==='vocab')html=vocab();else if(page==='skills')html=skillHub();else if(page==='plan')html=pathway.plan(k);else if(page==='account')html=accountPage();else if(page==='login')html=signedIn()?accountPage():authPage();else if(page==='progress')html=progress()+feedbackHistory(words,lessons);
  else if(['word','review'].includes(page)&&words[Number(k)]&&/^\d+$/.test(k))html=wordPage(Number(k),page==='review');
  else if(page==='skill'&&Object.hasOwn(skills,k))html=skillPage(k);
  else if(page==='lesson'&&Object.hasOwn(skills,k)&&/^\d+$/.test(num)&&lessons[k][Number(num)])html=lessonPage(k,Number(num));
  else html=home();
- main.innerHTML='<div class="view">'+html+'</div>';if(page==='vocab')wordList();if(page==='dictation')mountDictation();mountRecorder();
+ }
+ main.innerHTML='<div class="view">'+html+'</div>';if(page==='vocab'&&profile().track==='toeic')wordList();if(page==='dictation')mountDictation();mountRecorder();
 }
 function route(){
  leaveDictation();leaveMedia();selected=null;checked=false;shownModel=false;reviewShown=false;
- activeRoute=(location.hash.slice(1)||'home').split('/');if(activeRoute[0]==='vocab-due'){filter={text:'',topic:'',tab:'due',page:1};location.replace('#vocab');return;}
+ activeRoute=(location.hash.slice(1)||'home').split('/');if(location.search.includes('auth=error')&&activeRoute[0]==='account'&&!signedIn())activeRoute=['login'];if(activeRoute[0]==='vocab-due'){filter={text:'',topic:'',tab:'due',page:1};location.replace('#vocab');return;}
+ syncTrack(activeRoute);
  const [page,k,n]=activeRoute;staging=page==='lesson'?{...(state.lessons[k+'-'+n]?.criteria||{})}:{};
  render();window.scrollTo({top:0,behavior:'instant'});
 }
@@ -162,6 +150,7 @@ async function init(){
  words=[...work,...commerce,...life];lessons=exercises;topicNames=[...new Set(words.map(w=>w.topic))];
  const clips=await load('audio');setAudioIndex(clips);
  setupDictation({words,listening:lessons.listening,audio:clips,log});
+ setupLanguages({log,route});
  pathway=setupPaths({catalog,words,lessons,state,render});
  setupExams({render,log,vocabulary:words,catalog,clips});
  window.addEventListener('hashchange',route);window.addEventListener('pagehide',leaveMedia);window.addEventListener('pagehide',leaveDictation);route();

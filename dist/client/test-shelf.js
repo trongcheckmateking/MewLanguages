@@ -4,11 +4,11 @@ import {paths,recommendation} from './course.mjs';
 
 const link=(href,label,cls='btn')=>`<a href="#${href}" class="${cls}">${esc(label)}</a>`;
 export function setGrid(stages,data) {
-  const order=profile().path==='target'?[4,8,0]:[0,4,8];
+  const order=[profile().path,...Object.keys(paths).filter(k=>k!==profile().path)];
   return `<section class="section practice-shelf"><div class="section-head"><h2>Đề theo trình độ</h2>${link('exams/set/placement','Kiểm tra đầu vào','subtle-link')}</div>
   <p class="helper">Mỗi đề gồm 4 câu nghe ngắn, 3 câu ngữ pháp, 2 câu điền vào văn bản và 3 câu đọc hiểu.</p>
-  ${order.map(i=>`<h3>${['Xây nền · 0 – 300','Củng cố · 300 – 500','Tăng tốc · 500 – 650'][i/4]}</h3>
-  <div class="test-shelf">${stages.slice(i,i+4).map(s=>{
+  ${order.map(k=>`<h3>${paths[k].title} · ${paths[k].range}</h3>
+  <div class="test-shelf">${stages.slice(paths[k].start,paths[k].end).map(s=>{
     const recent=data.history.find(x=>x.mode===s.id);
     return `<a class="panel test-item" href="#exams/set/${s.id}"><span>${icon('clock')} 15 phút · 12 câu</span><b>${esc(s.title)}</b><small>${recent?'Gần nhất · '+Number(recent.score)+'/12':esc(s.focus)}</small></a>`;
   }).join('')}</div>`).join('')}</section>`;
@@ -31,7 +31,7 @@ export function nextStep(attempt,summary) {
   const placement=attempt.mode==='placement';
   const key=recommendation(listening,reading);
   const note=placement
-    ? 'Gợi ý '+paths[key].range+'. Mốc chọn 300 – 650 là ít nhất 3/4 câu nghe và 4/6 câu đọc. Đây là bài chọn lộ trình, không quy đổi điểm thi.'
+    ? 'Gợi ý '+paths[key].range+'. Gợi ý dựa vào tỷ lệ đúng thấp hơn giữa hai kỹ năng, với các ngưỡng 25%, 50%, 75% và 100%. Đây là bài chọn lộ trình, không quy đổi điểm thi.'
     : summary.correct>=8?'Bạn đã đạt mốc kiểm tra của chặng.':'Ôn lại các câu sai và thử lại để đạt 8/12 câu.';
   return `<section class="panel section"><h2 class="small-title">Nghe ${listening}/4 · Đọc ${reading}/${placement?6:8}</h2>
     <p class="helper">${esc(note)}</p><div class="actions">${placement?`<button class="btn primary" data-path="${key}">Chọn lộ trình ${paths[key].range}</button>`:link('plan/'+attempt.mode,'Về chặng học','btn primary')}

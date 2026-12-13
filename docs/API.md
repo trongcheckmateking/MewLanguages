@@ -1,4 +1,4 @@
-# API của Mochi TOEIC
+# API của Mew Languages
 
 Mọi đường dẫn đều tương đối với tên miền đang chạy. API yêu cầu JSON với `Content-Type: application/json` và `Origin` cùng nguồn khi ghi. Phản hồi riêng tư dùng `Cache-Control: private, no-store`. Trình duyệt nhận cookie từ máy chủ xác thực. Các endpoint không nhận ID người học để chọn chủ dữ liệu.
 
@@ -16,7 +16,7 @@ Ví dụ lần đầu lưu lộ trình qua `PUT /api/progress/plan`.
 ```json
 {
   "revision": 0,
-  "data": {"name":"An","path":"foundation","minutes":30}
+  "data": {"name":"An","track":"hsk","path":"t600","levels":{"aptis":"b2","hsk":"1","jlpt":"n4"},"minutes":30}
 }
 ```
 
@@ -24,11 +24,15 @@ Lần lưu tiếp theo sử dụng `revision` nhận được từ lần trướ
 
 | kind | Giới hạn nội dung UTF-8 | Điều kiện |
 | --- | ---: | --- |
-| plan | 12.000 byte | Tên tối đa 40 ký tự, path thuộc foundation, target, complete. Thời lượng 15, 30 hoặc 45 phút |
+| plan | 12.000 byte | Tên tối đa 40 ký tự. `track` thuộc toeic, aptis, hsk, jlpt. `path` thuộc t0, t200, t400, t600, t800. Thời lượng 15, 30 hoặc 45 phút |
 | study | 500.000 byte | Ngày bắt đầu, nhật ký, từ, bài kỹ năng, bản nháp, lịch ôn |
 | exams | 1.200.000 byte | Bài hiện tại, danh sách lịch sử, sổ sai và ghi chú |
 | dictation | 1.200.000 byte | Tối đa 620 mục gồm bài nghe và tùy chỉnh |
 | feedback | 1.400.000 byte | Tối đa 650 mục, thang điểm luyện tập từ 0 đến 100 |
+| languages | 460.000 byte | Mã bài có trong danh mục. Mỗi bài có thể có `draft` tối đa 3.000 ký tự, `sentences` cho 5 từ, mỗi câu tối đa 350 ký tự, `done` kiểu boolean, `best` từ 0 tới 7, `last` gồm 7 lựa chọn từ 0 tới 2 |
+| aptis | 460.000 byte | Cờ ôn như `short-0` kiểu boolean. Bài viết từ `club-0` tới `club-39` tối đa 2.500 ký tự mỗi bài |
+
+`levels` lưu từng cấp riêng. Aptis dùng `a1`, `a2`, `b1`, `b2`, HSK dùng chuỗi `1` đến `6` và `7-9`, JLPT dùng `n5` đến `n1`. API vẫn nhận các khóa lộ trình cũ và giữ tên header `X-Mochi-Learner` để tương thích với phiên bản trước.
 
 ## Chấm bài theo đáp án và tiêu chí
 
@@ -36,12 +40,21 @@ Gửi một trong các cấu trúc sau đến `POST /api/grade`. Vị trí bài 
 
 | kind | Trường bắt buộc | Cách tính |
 | --- | --- | --- |
+| `unit` | `id`, `answers` | Bảy lựa chọn từ 0 tới 2 theo thứ tự, trả `correct`, phần trăm `score` và `checks` chứa đáp án và giải thích từng câu |
 | `listening`, `reading` | `index`, `choice` | Trả `answer`, `explanation`, `score` bằng 0 hoặc 100 |
 | `exam` | `ids`, `answers` | Tối đa 200 ID duy nhất, trả `correct`, `wrong`, `blank`, `byPart` và % đúng |
 | `dictation` | `index`, `source` bằng vocab hoặc listening, `text` | Đối chiếu chuỗi từ, trả số lỗi, danh sách từ thiếu, thừa hoặc thay thế. Giao diện chép chính tả chạy cùng thuật toán tại máy |
 | `vocab` | `index`, `text` | Từ đích, số từ, chữ hoa và dấu câu |
 | `writing` | `index`, `text` | Độ dài, nhóm từ khóa, độ đa dạng từ, dấu câu và xuống đoạn theo bài |
 | `speaking` | `index`, `text` | Dùng lời người học nhập lại. Hai bài đọc to đối chiếu lời mẫu, bài khác kiểm tra dấu hiệu nội dung |
+
+Ví dụ chấm bài HSK 1 bằng `POST /api/grade`.
+
+```json
+{"kind":"unit","id":"h1","answers":[0,2,0,1,1,2,1]}
+```
+
+Điểm trắc nghiệm do máy chủ tính lại từ đáp án của bài. Khi không kết nối được, trình duyệt có thể chấm cùng bộ câu hỏi ngoại tuyến sau khi tải trang. Phần nói và viết trong bài theo cấp và chủ đề câu lạc bộ dùng tự đối chiếu. API AI của bản tự triển khai phục vụ các bài Nói và Viết TOEIC.
 
 Ví dụ thực hiện trong một ứng dụng web cùng nguồn bằng JavaScript.
 

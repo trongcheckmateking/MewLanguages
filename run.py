@@ -1,4 +1,4 @@
-"""Serve Mochi TOEIC locally using the Python standard library."""
+"""Serve Mew Languages locally using the Python standard library."""
 import argparse
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer

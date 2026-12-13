@@ -1,7 +1,7 @@
 import {gradeSubmission} from './feedback.js';
 import {esc,icon,sprite,toast} from './ui.js';
 import {parts,minute,indexBank,newAttempt,sectionIds,moveToReading,advanceClock,outcome,summarize,miniIds} from './exam-engine.mjs';
-import {readDoc,saveDoc} from './account.js';
+import {readDoc,saveDoc,profile} from './account.js';
 import {practiceBank} from './course.mjs';
 import {setGrid,setPage,nextStep} from './test-shelf.js';
 let collection,baseBank,stages;
@@ -14,7 +14,7 @@ const glyph=n=>icon(n);
 const a=(href,title,cls='btn',g='')=>`<a class="${cls}" href="#${href}">${g?glyph(g):''}${esc(title)}</a>`;
 const b=(cmd,title,cls='btn',value='',g='',tail='')=>`<button type="button" class="${cls}" data-ex="${cmd}" data-val="${esc(value)}" ${tail}>${g?glyph(g):''}${esc(title)}</button>`;
 const strip=()=>location.hash.slice(1).split('/');
-const isExam=()=>strip()[0]==='exams';
+const isExam=()=>profile().track==='toeic'&&strip()[0]==='exams';
 function write(){saveDoc('exams',data);}
 const clock=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].slice(s>=3600?0:1).map(n=>String(n).padStart(2,'0')).join(':');};
 const date=t=>new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(t);

@@ -7,6 +7,7 @@ export const toeicBands=[
 ];
 export const tracks={
  aptis:{title:'Aptis ESOL General',language:'Tiếng Anh',color:'mint',intro:'Luyện hướng tới B1–B2 qua Nghe, Đọc, Nói, Viết và Ngữ pháp – Từ vựng.',source:'https://www.britishcouncil.org/exam/english/aptis/prepare-general',levels:[
+  {id:'a1',name:'A1',goal:'Giới thiệu bản thân.'},{id:'a2',name:'A2',goal:'Hẹn gặp và trao đổi thông tin.'},
   {id:'b1',name:'B1',goal:'Trình bày hoạt động quen thuộc và giải thích lý do đơn giản.'},
   {id:'b2',name:'B2',goal:'So sánh lựa chọn, nêu điều kiện và điều chỉnh cách viết theo người đọc.'}
  ]},

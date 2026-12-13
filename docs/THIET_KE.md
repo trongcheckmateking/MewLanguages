@@ -1,10 +1,10 @@
-# Thiết kế web app Mochi TOEIC
+# Thiết kế web app Mew Languages
 
 ## Hành trình của học viên
 
 ```mermaid
 flowchart TD
-  A[Trang chủ] --> B[Kiểm tra đầu vào]
+  A[Trang chủ] --> B[Kiểm tra đầu vào TOEIC]
   A --> C[Chọn lộ trình và thời lượng]
   B --> C
   C --> D[Chặng học hiện tại]
@@ -16,12 +16,17 @@ flowchart TD
   G --> I[Chữa bài và sổ câu sai]
   I --> H
   H --> D
-  H --> J[Đề tổng hợp 200 câu]
+  H --> J[Đề TOEIC 200 câu]
 ```
 
 | Màn hình | Đường dẫn | Tác vụ chính |
 | --- | --- | --- |
-| Tổng quan | `/#home` | Chọn mục tiêu, xem tuần học, học tiếp và mở từ trong ngày |
+| Tổng quan | `/#home` | Chọn mục tiêu, xem tuần học, học tiếp và chuyển ngôn ngữ |
+| Cài đặt | `/#settings` | Chọn sáng, tối hoặc theo thiết bị và sáu màu nhấn |
+| Đăng nhập | `/#login` | Dùng phương thức đăng nhập của bản triển khai |
+| Môn học | `/#plan/aptis`, `/#plan/hsk`, `/#plan/jlpt`, `/#plan/toeic` | Chuyển môn và chọn cấp độ riêng |
+| Bài theo cấp | `/#unit/h1`, `/#quiz/h1` | Học năm từ theo đoạn văn, luyện phát âm và kiểm tra bảy câu |
+| Aptis | `/#keys`, `/#studio` | Tra cứu, đối chiếu, đánh dấu và luyện nói, viết theo chủ đề |
 | Hồ sơ | `/#account` | Đăng nhập, nhập phần học thử vào mục trống, tải dữ liệu JSON, đổi tên, mục tiêu và nhịp học |
 | Lộ trình | `/#plan`, `/#plan/s01` | Xem chặng, ôn ngữ pháp, mở đúng chủ đề, học bốn kỹ năng và thi |
 | Sổ từ | `/#vocab`, `/#word/0` | Lọc, nghe câu, đặt câu, thu âm, kiểm tra, đặt lịch ôn |
@@ -31,7 +36,9 @@ flowchart TD
 | Chữa bài | `/#exams/history`, `/#exams/mistakes` | Chi tiết từng Part, ghi chú, làm lại câu sai |
 | Tiến độ | `/#progress` | Từ đã học, lịch ôn, chuỗi ngày, kỹ năng và nhận xét gần đây |
 
-Học viên có thể bắt đầu ở bất kỳ chặng nào. Lộ trình 0–300 lấy chặng 1–4, 300–650 lấy chặng 5–12, 0–650 lấy cả 12 chặng. Chuyển lộ trình chỉ đổi phạm vi hiển thị. Mỗi chặng có 2 chủ đề, mỗi chủ đề có 25 từ. Mỗi kỹ năng có 1 bài ở mỗi chặng. Tỷ lệ hoàn thành là số từ đã học cộng số bài kỹ năng đã làm cộng 1 nếu từng đạt 8/12 câu, chia 55. Bài đầu vào dùng ngưỡng 3/4 câu nghe và 4/6 câu đọc để gợi ý 300–650. Các ngưỡng này phục vụ tự học.
+TOEIC chia thành năm khoảng 0–200, 200–400, 400–600, 600–800 và 800–990, lần lượt gồm các chặng 1–2, 3–4, 5–7, 8–10 và 11–12. Bài đầu vào lấy tỷ lệ đúng thấp hơn của Nghe và Đọc, sau đó chọn khoảng theo các ngưỡng 25%, 50%, 75% và 100%. Đây là gợi ý chọn bài học. Người học có thể đổi bất cứ lúc nào. Mỗi chặng có 50 từ thuộc hai chủ đề, bốn bài kỹ năng và một đề ngắn. Tiến độ tính trên 55 mục, trong đó đề ngắn được tính khi đạt ít nhất 8/12. Ba bài nâng cao là phần mở rộng tự chọn.
+
+Ở Aptis, HSK và JLPT, một bài được tính hoàn thành khi người học lưu phần thực hành và từng đạt 5/7 câu trắc nghiệm. Chỉnh bài viết mở lại phần thực hành, giữ nguyên điểm cao nhất. Khi chuyển giữa các môn, hồ sơ khôi phục cấp độ đã chọn. Hồ sơ cũ được ánh xạ theo chặng đã học hoặc đã thi, mặc định về chặng đầu tiên, riêng `target` bắt đầu sớm nhất ở chặng 5.
 
 ## Kiến trúc triển khai
 
@@ -76,7 +83,9 @@ Hai bảng trên dùng chung cho D1 và SQLite. `learner_id` là SHA-256 của �
 
 | Loại | Trường trong JSON | Nguồn cập nhật |
 | --- | --- | --- |
-| `plan` | `name, path, minutes` | Hồ sơ hoặc lộ trình |
+| `plan` | `name, path, track, levels, minutes` | Hồ sơ và cấp độ theo từng môn |
+| `languages` | `draft, done, best, last, sentences` theo mã bài | Bài theo cấp độ và kiểm tra |
+| `aptis` | Dấu ôn tập theo mã tham chiếu và bài viết theo mã câu lạc bộ | Tra cứu và luyện nói, viết |
 | `study` | `words, saved, reviews, drafts, lessons, days, first` | Sổ từ, 4 kỹ năng, nhật ký |
 | `dictation` | `settings` cùng từng bản nháp, số lượt và lần đối chiếu gần nhất | Phòng nghe chép |
 | `exams` | `active, history, mistakes, notes, mini` | Làm đề, nộp đề, sửa câu sai |
@@ -117,7 +126,7 @@ erDiagram
 
 ```mermaid
 erDiagram
-  PATH }o--o{ STAGE : includes
+  PATH ||--|{ STAGE : includes
   STAGE ||--|{ TOPIC : groups
   TOPIC ||--|{ WORD : contains
   STAGE ||--|{ LESSON : trains
@@ -132,6 +141,23 @@ erDiagram
 ```
 
 Đây là mô hình logic. Danh mục từ, bài, câu hỏi và đề là JSON có phiên bản trong Git. Mỗi lần nộp lưu danh sách ID, đáp án và thời gian để đối chiếu. Giữ ổn định ID câu hỏi, thứ tự bài kỹ năng, vị trí chủ đề và tên từ khi cập nhật học liệu. Nếu cần đổi khóa, chuyển dữ liệu cũ trước khi sử dụng khóa mới.
+
+### Dữ liệu các môn và kho Aptis
+
+```mermaid
+erDiagram
+  COURSE ||--|{ LEVEL : includes
+  LEVEL ||--o{ UNIT : groups
+  UNIT ||--|{ ITEM : asks
+  UNIT ||--o{ UNIT_PROGRESS : tracks
+  LEARNER ||--o{ UNIT_PROGRESS : owns
+  LEARNER ||--o{ BOOKMARK : saves
+  REFERENCE ||--o{ BOOKMARK : identifies
+  LEARNER ||--o{ CLUB_DRAFT : writes
+  CLUB ||--o{ CLUB_DRAFT : prompts
+```
+
+`modules.mjs` chứa bài và câu hỏi. `key-data.mjs` chứa mã đối chiếu và gợi ý. Số thứ tự trên màn hình bắt đầu từ 1, còn mã đánh dấu và chủ đề trong dữ liệu bắt đầu từ 0. Không đổi thứ tự các mục cũ khi bổ sung dữ liệu. Bài kiểm tra gửi bảy lựa chọn đến API. Ô đối chiếu Aptis kiểm tra mã ngay trên thiết bị, chỉ đồng bộ dấu ôn và bản nháp. Mở bài ở nguồn bằng liên kết riêng, Mew không thu thập thông tin đăng nhập của trang nguồn.
 
 ## Luồng khôi phục mật khẩu của bản tự triển khai
 
@@ -149,7 +175,7 @@ sequenceDiagram
   N->>S: verifyOtp với loại recovery
   alt Mã hợp lệ
     N->>S: updateUser
-    N->>N: Hủy các phiên Mochi cũ
+    N->>N: Hủy các phiên ứng dụng cũ
     N->>S: Thu hồi phiên Supabase
     N-->>U: Yêu cầu đăng nhập lại
   else Mã sai hoặc hết hạn
@@ -187,7 +213,8 @@ sequenceDiagram
 ## Ranh giới dữ liệu
 
 - Khách trên web công khai lưu bài trong tab. Người đã đăng nhập được hỏi trước khi nhập các mục trống từ buổi học thử hoặc từ bản cá nhân trước đây.
-- Browser lưu bản thu trong IndexedDB theo namespace. Khi chọn chấm Nói bằng AI, trình duyệt chuyển bản thu sang PCM 16 kHz, một kênh rồi gửi WAV cho máy chủ. API chấm không ghi bản WAV vào SQLite.
+- Giao diện sáng tối, màu nhấn, bốn bài bổ sung cũ và bản thu gắn với tên miền. Đổi địa chỉ không tự chuyển các nội dung cục bộ này.
+- Trình duyệt lưu bản thu trong IndexedDB theo namespace. Khi chọn chấm Nói bằng AI, trình duyệt chuyển bản thu sang PCM 16 kHz, một kênh rồi gửi WAV cho máy chủ. API chấm không ghi bản WAV vào SQLite.
 - Chỉ cổng Sites cấp danh tính cho Worker. Khi tự triển khai, adapter Node bỏ qua danh tính do trình duyệt khai báo và tra phiên theo cookie HttpOnly. Chỉ chạy Worker sau cổng Sites.
 - Mỗi lần lưu kiểm tra người dùng, nguồn yêu cầu, namespace và phiên bản. Nếu có xung đột, xuất bản sao ở Hồ sơ trước khi tải lại bản mới. Dữ liệu được chia theo loại, hai thiết bị sửa cùng một loại có thể phải xử lý xung đột.
 - Đáp án phục vụ tự học có trong tài nguyên phía trình duyệt. Kết quả là số đo luyện tập do học viên quản lý. Thi có giám sát cần hệ thống phân phối đề, kiểm soát thời gian và lưu điểm độc lập.

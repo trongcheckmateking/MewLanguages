@@ -10,21 +10,22 @@ export function stopVoice(){
  if(activeButton){activeButton.classList.remove('playing');activeButton.setAttribute('aria-pressed','false');}
  activeButton=null;
 }
-export function speak(text,button,slow=false){
+export function speak(text,button,slow=false,locale='en-US'){
  const same=button===activeButton;
  stopVoice(); if(same)return;
- if(!text.trim()){toast('Viết một câu tiếng Anh trước khi nghe lại.');return;}
+ if(!text.trim()){toast('Viết một câu trước khi nghe lại.');return;}
  const current=sequence;activeButton=button;button.classList.add('playing');button.setAttribute('aria-pressed','true');
  const end=()=>{if(sequence===current)stopVoice();};
  const native=()=>{
   if(sequence!==current)return;
   if(!window.speechSynthesis){end();toast('Thiết bị chưa hỗ trợ đọc câu tự viết.');return;}
-  utterance=new SpeechSynthesisUtterance(text);utterance.lang='en-US';utterance.rate=slow?.74:.93;
-  const voices=speechSynthesis.getVoices();utterance.voice=voices.find(v=>v.lang==='en-US')||voices.find(v=>v.lang.startsWith('en'))||null;
-  utterance.onend=end;utterance.onerror=()=>{if(sequence===current){end();toast('Chưa phát được giọng đọc. Kiểm tra giọng tiếng Anh của thiết bị.');}};
+  utterance=new SpeechSynthesisUtterance(text);utterance.lang=locale;utterance.rate=slow?.74:.93;
+  const voices=speechSynthesis.getVoices();utterance.voice=voices.find(v=>v.lang===locale)||voices.find(v=>v.lang.startsWith(locale.slice(0,2))&&!/HK|yue/i.test(v.lang))||null;
+  if(voices.length&&!utterance.voice){end();toast('Cần cài thêm giọng đọc '+locale+' trên thiết bị.');return;}
+  utterance.onend=end;utterance.onerror=()=>{if(sequence===current){end();toast('Chưa phát được giọng đọc. Kiểm tra giọng '+locale+' của thiết bị.');}};
   speechSynthesis.speak(utterance);
  };
- if(urls[text]){
+ if(locale==='en-US'&&Object.hasOwn(urls,text)){
   player=new Audio(urls[text]);player.playbackRate=slow?.78:1;player.onended=end;
   let retried=false;const fallback=()=>{if(!retried&&sequence===current){retried=true;native();}};
   player.onerror=fallback;player.play().catch(fallback);

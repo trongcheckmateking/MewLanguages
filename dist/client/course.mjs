@@ -1,16 +1,37 @@
 import {skills} from './ui.js';
+import {tracks} from './mew-content.mjs';
 export const paths = {
-  foundation:{range:'0 – 300',start:0,end:4,title:'Xây nền tảng',desc:'Bắt đầu với câu đơn, từ quen thuộc và các đoạn nghe ngắn.'},
-  target:{range:'300 – 650',start:4,end:12,title:'Tăng tốc',desc:'Luyện ngữ pháp, nghe suy luận và đọc nhiều văn bản.'},
-  complete:{range:'0 – 650',start:0,end:12,title:'Hành trình trọn vẹn',desc:'Đi từ những câu đầu tiên đến một đề thi đủ thời gian.'}
+ t0:{range:'0 – 200',start:0,end:2,title:'Làm quen'},
+ t200:{range:'200 – 400',start:2,end:4,title:'Xây nền'},
+ t400:{range:'400 – 600',start:4,end:7,title:'Củng cố'},
+ t600:{range:'600 – 800',start:7,end:10,title:'Tăng tốc'},
+ t800:{range:'800 – 990',start:10,end:12,title:'Nâng cao'}
 };
+export const courses={toeic:{title:'TOEIC',language:'Tiếng Anh',levels:Object.entries(paths).map(([id,p])=>({id,name:p.range,goal:p.title}))},...tracks};
+export const levelOf=(p,t=p.track)=>t==='toeic'?p.path:p.levels[t];
+export const canChoose=(t,id)=>Object.hasOwn(courses,t)&&courses[t].levels.some(x=>x.id===id);
+export function choose(p,t,id=levelOf(p,t)){
+ if(!canChoose(t,id))return p;
+ return t==='toeic'?{...p,track:t,path:id}:{...p,track:t,levels:{...p.levels,[t]:id}};
+}
+export function planFor(raw={},study={},history=[]){
+ const track=Object.hasOwn(courses,raw.track)?raw.track:'toeic',levels={};
+ for(const t of Object.keys(tracks))levels[t]=canChoose(t,raw.levels?.[t])?raw.levels[t]:tracks[t].levels[0].id;
+ let path=raw.path;
+ if(!Object.hasOwn(paths,path)){
+   let index=path==='target'?4:0;
+   for(let i=0;i<12;i++)if(Object.keys(skills).some(k=>study.lessons?.[k+'-'+i])||history.some(a=>a.mode==='s'+String(i+1).padStart(2,'0')))index=Math.max(index,i);
+   path=Object.keys(paths).find(k=>paths[k].end>index);
+ }
+ return {track,path,levels,name:typeof raw.name==='string'?raw.name:'',minutes:[15,30,45].includes(raw.minutes)?raw.minutes:30};
+}
 export const quota = minutes => ({15:3,30:5,45:8})[minutes] || 5;
 export function course(stages,key) {
   const {start,end}=paths[key];
   return stages.slice(start,end);
 }
 export function recommendation(listening,reading) {
-  return listening>=3 && reading>=4 ? 'target':'foundation';
+  return Object.keys(paths)[Math.floor(4*Math.min(listening/4,reading/6))];
 }
 export function practiceBank(catalog,words,clips) {
   const exams=new Map(),groups=[];

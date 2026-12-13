@@ -67,3 +67,21 @@ test('drafts, reviews, dictation and exam answers survive a separate request',as
     assert.deepEqual((await account('A')).docs[kind].data,value);
   }
 });
+test('language drafts, key flags and plans remain private and bounded',async t=>{
+ const {account,put}=setup(t);
+ const a=await account('A'),b=await account('B');
+ const data={h1:{draft:'我在学校学习。',sentences:{0:'你好！'},done:true,last:[1,2,0,2,2,0,2],best:5}};
+ const profile={...plan,track:'hsk',path:'t800',levels:{hsk:'1',jlpt:'n5',aptis:'b1'}};
+ assert.equal((await put('A',a.namespace,profile)).status,200);
+ assert.equal((await put('A',a.namespace,{...profile,levels:{hsk:'b2'}},1)).status,400);
+ assert.equal((await put('A',a.namespace,data,0,'languages')).status,200);
+ assert.equal((await put('A',a.namespace,{h1:{best:8}},1,'languages')).status,400);
+ assert.equal((await put('A',a.namespace,{h1:{draft:'a'.repeat(3001)}},1,'languages')).status,400);
+ assert.equal((await put('B',a.namespace,data,0,'languages')).status,403);
+ assert.equal((await put('A',a.namespace,{'club-0':'Hello','short-30':true},0,'aptis')).status,200);
+ assert.equal((await put('A',a.namespace,{'club-40':'invalid'},1,'aptis')).status,400);
+ assert.deepEqual((await account('B')).docs,{});
+ assert.deepEqual((await account('A')).docs.languages.data,data);
+ assert.equal((await account('A')).docs.aptis.data['club-0'],'Hello');
+ assert.equal(b.signedIn,true);
+});

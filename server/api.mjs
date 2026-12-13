@@ -1,7 +1,9 @@
+import {byId} from '../dist/client/modules.mjs';
+import {paths,courses,canChoose} from '../dist/client/course.mjs';
 import {grade} from './grading.mjs';
 // Only the Sites gateway may provide identity. Local adapters call handleApi
 // with their own authenticated principal and ignore all visitor ID headers.
-const limits = { study: 500000, exams: 1200000, plan: 12000, dictation: 1200000, feedback: 1400000 };
+const limits = { languages:460000, aptis:460000, study: 500000, exams: 1200000, plan: 12000, dictation: 1200000, feedback: 1400000 };
 const apiHeaders = {
   'cache-control': 'private, no-store',
   'content-type': 'application/json; charset=utf-8',
@@ -36,8 +38,20 @@ async function parseBody(request, limit) {
 
 function valid(kind, data) {
   if (!record(data)) return false;
-  if (kind === 'plan') return ['foundation','target','complete'].includes(data.path)
+  if (kind === 'plan') return (Object.hasOwn(paths,data.path)||['foundation','target','complete'].includes(data.path))
+    && (data.track===undefined||Object.hasOwn(courses,data.track))
+    && (data.levels===undefined||record(data.levels)&&Object.entries(data.levels).every(([k,v])=>k!=='toeic'&&canChoose(k,v)))
     && [15,30,45].includes(data.minutes) && typeof data.name === 'string' && data.name.length <= 40;
+  if(kind==='aptis')return Object.entries(data).every(([k,v])=>
+    /^club-(?:[0-9]|[1-3][0-9])$/.test(k) ? typeof v==='string'&&v.length<=2500 :
+    typeof v==='boolean'&&/^(?:short|pairs|long|speakers|gaps|order|people|headings)-[0-9]{1,3}$/.test(k));
+  if(kind==='languages')return Object.entries(data).every(([id,r])=>byId.has(id)&&record(r)
+    && Object.keys(r).every(k=>['draft','done','best','last','sentences'].includes(k))
+    && (r.draft===undefined||typeof r.draft==='string'&&r.draft.length<=3000)
+    && (r.done===undefined||typeof r.done==='boolean')
+    && (r.best===undefined||Number.isInteger(r.best)&&r.best>=0&&r.best<=7)
+    && (r.last===undefined||Array.isArray(r.last)&&r.last.length===7&&r.last.every(n=>Number.isInteger(n)&&n>=0&&n<3))
+    && (r.sentences===undefined||record(r.sentences)&&Object.entries(r.sentences).every(([k,v])=>/^[0-4]$/.test(k)&&typeof v==='string'&&v.length<=350)));
   if (kind === 'study') return ['saved','words','reviews','lessons','drafts','days'].every(k=>record(data[k]))
     && typeof data.first === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.first);
   if (kind === 'feedback') return Object.keys(data).length<=650 && Object.values(data).every(row=>

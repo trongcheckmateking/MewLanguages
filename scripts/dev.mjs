@@ -15,7 +15,7 @@ const root = fileURLToPath(new URL('../dist/client', import.meta.url));
 const publicOrigin = process.env.PUBLIC_ORIGIN;
 const origin = new URL(publicOrigin || 'http://localhost:' + port).origin;
 const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript',
-  '.mjs':'text/javascript','.json':'application/json','.mp3':'audio/mpeg','.png':'image/png',
+  '.svg':'image/svg+xml','.mjs':'text/javascript','.json':'application/json','.mp3':'audio/mpeg','.png':'image/png',
   '.webp':'image/webp','.woff':'font/woff','.txt':'text/plain'};
 mkdirSync('.local', {recursive:true, mode:0o700});
 const {binding,db} = openDatabase('.local/study.sqlite');
@@ -79,4 +79,4 @@ createServer(async (req,res)=>{
     if (!res.headersSent) res.writeHead(500,{'cache-control':'no-store'});
     res.end('Request failed');
   }
-}).listen(port,host,()=>console.log(`Mochi TOEIC · http://${host}:${port}/`));
+}).listen(port,host,()=>console.log(`Mew Languages · http://${host}:${port}/`));

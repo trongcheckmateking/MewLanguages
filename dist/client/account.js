@@ -1,10 +1,11 @@
+import {planFor,courses} from './course.mjs';
 import {esc,icon,toast} from './ui.js';
 
 let session = {signedIn:false};
 const docs = new Map();
 const dirty = new Set();
 const revisions = new Map();
-const kinds = ['study','plan','exams','dictation','feedback'];
+const kinds = ['study','plan','exams','dictation','feedback','languages','aptis'];
 let timer, saving, issue = '', conflict = false;
 const guestKey = kind => 'mochi-guest-4:'+kind;
 const legacyKeys = {study:'mochi-toeic-study-v1', exams:'mochi-toeic-exams-v1'};
@@ -16,7 +17,7 @@ export const aiEnabled=()=>Boolean(session.ai && session.signedIn);
 export const learnerHeader=()=>session.signedIn ? {'X-Mochi-Learner':session.namespace} : {};
 export const signedIn = () => session.signedIn;
 export const readDoc = kind => docs.get(kind);
-export const profile = () => readDoc('plan') || {path:'complete',minutes:30,name:''};
+export const profile = () => planFor(readDoc('plan'),readDoc('study'),readDoc('exams')?.history);
 export const voiceDB = () => 'mochi-voice-'+session.namespace;
 const isLocal = () => session.provider==='local';
 const isSupabase = () => session.provider==='supabase';
@@ -133,7 +134,7 @@ function transferable() {
   const guest=Object.fromEntries(kinds.map(k=>[k,read(sessionStorage,guestKey(k))]).filter(([,v])=>v));
   return {legacy:oldDocs(),guest};
 }
-const labels={study:'Bài học và sổ từ',plan:'Lộ trình',dictation:'Chép chính tả',exams:'Bài thi',feedback:'Nhận xét'};
+const labels={study:'Bài học và sổ từ',plan:'Lộ trình',dictation:'Chép chính tả',exams:'Bài thi',feedback:'Nhận xét',languages:'Bài ngoại ngữ',aptis:'Key và bài viết Aptis'};
 function importArea() {
   return Object.entries(transferable()).map(([source,items])=>{
     const empty=kinds.filter(k=>items[k]&&!readDoc(k));
@@ -164,7 +165,7 @@ function loginBox() {
 }
 
 export function authPage() {
-  return `<section class="mew-signin"><img class="pixel" src="/assets/mochi.png" width="44" height="44" alt="">
+  return `<section class="mew-signin"><img src="/assets/mew.svg" width="44" height="44" alt="">
     <h1>${signedIn()?'Tài khoản của bạn':'Đăng nhập vào Mew Languages'}</h1>
     ${loginBox()}
     <a class="btn" href="#home">Về trang học</a></section>`;
@@ -175,10 +176,10 @@ export function accountPage() {
   return `<div class="page-head"><div><h1>Hồ sơ học tập</h1><p data-sync-status>${esc(status())}</p></div></div>
   <div class="learn-layout"><div class="stack"><section class="panel"><h2 class="small-title">${icon('target')} Mục tiêu cá nhân</h2>
     <form id="profile-form" class="account-form"><label>Tên hiển thị<input name="name" value="${esc(p.name)}" maxlength="40" placeholder="Tên bạn muốn dùng"></label>
-    <label>Lộ trình<select name="path">${[['foundation','0 – 300'],['target','300 – 650'],['complete','0 – 650']].map(([key,text])=>`<option value="${key}" ${p.path===key?'selected':''}>${text}</option>`).join('')}</select></label>
+    <a href="#plan" class="subtle-link">${courses[p.track].title} · Đổi lộ trình</a>
     <label>Thời gian mỗi ngày<select name="minutes">${[15,30,45].map(m=>`<option value="${m}" ${m===p.minutes?'selected':''}>${m} phút</option>`).join('')}</select></label>
     <button class="btn primary">Lưu và xem lộ trình</button></form></section>${importArea()}</div>
-    <aside class="stack"><section class="panel account-box"><h2 class="small-title">Tài khoản</h2>${loginBox()}</section>
+    <aside class="stack"><section class="panel account-box"><h2 class="small-title">Tài khoản</h2>${signedIn()?loginBox():'<a class="btn primary" href="#login">Đăng nhập</a>'}</section>
     <section class="panel account-box"><h2 class="small-title">Dữ liệu học tập</h2>
     <p class="helper">Tải tệp JSON gồm kết quả, lộ trình và nội dung đã nhập. Hãy giữ tệp ở nơi riêng tư.</p>
     <button class="btn" data-account="export">Tải bản sao</button></section></aside></div>`;
@@ -197,7 +198,7 @@ document.addEventListener('submit',async e=>{
   e.preventDefault();
   const fields=Object.fromEntries(new FormData(form));
   if(form.id==='profile-form'){
-    saveDoc('plan',{...profile(),path:fields.path,name:fields.name.trim(),minutes:Number(fields.minutes)});
+    saveDoc('plan',{...profile(),name:fields.name.trim(),minutes:Number(fields.minutes)});
     location.hash='plan';return;
   }
   const button=form.querySelector('button'), msg=document.querySelector('#login-message');
@@ -268,7 +269,7 @@ document.addEventListener('click',async e=>{
       else window.top.location.href='/signout-with-chatgpt?return_to=%2F';
     } else if(action==='export'){
       const a=document.createElement('a');
-      a.download='mochi-toeic.json';
+      a.download='mew-languages.json';
       a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.fromEntries(docs),null,2)],{type:'application/json'}));
       a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
     }

@@ -1,16 +1,37 @@
-# Mochi_English_Toeic
+# Mew Languages
 
-Mochi TOEIC là web app tiếng Việt cho người tự học bốn kỹ năng. Mốc 300 và 650 áp dụng cho tổng Listening và Reading. Người học luyện Nói và Viết theo bộ tiêu chí riêng.
+Ứng dụng học tiếng Anh, Trung và Nhật cho người Việt. Học thử ngay, đăng nhập để lưu tiến độ theo tài khoản. Mỗi môn nhớ cấp độ đã chọn. Mở [Cài đặt](https://mew-languages.im-trong-0113.chatgpt.site/#settings) để chọn giao diện sáng, tối hoặc theo thiết bị và sáu màu nhấn. Thanh bên thu gọn được trên máy tính và mở từ nút menu trên điện thoại.
 
-[Mở web](https://mochi-toeic-trong.im-trong-0113.chatgpt.site) · [Kiểm tra đầu vào](https://mochi-toeic-trong.im-trong-0113.chatgpt.site/#exams/set/placement) · [Thiết kế, ERD và luồng xử lý](docs/THIET_KE.md) · [Tài liệu API](docs/API.md)
+[Mở Mew Languages](https://mew-languages.im-trong-0113.chatgpt.site) · [Kiểm tra đầu vào TOEIC](https://mew-languages.im-trong-0113.chatgpt.site/#exams/set/placement) · [Thiết kế và ERD](docs/THIET_KE.md) · [API và xác thực](docs/API.md)
 
-## Lộ trình
+## Chương trình học
 
-| Lựa chọn | Chặng | Từ vựng | Bài bốn kỹ năng | Đề ngắn |
+| Môn | Lộ trình | Học liệu |
+| --- | --- | --- |
+| [TOEIC](https://mew-languages.im-trong-0113.chatgpt.site/#plan/toeic) | 0 đến 990 | 600 từ, 48 bài bốn kỹ năng, 12 đề ngắn, một đề 200 câu, ba bài mở rộng |
+| [Aptis ESOL General](https://mew-languages.im-trong-0113.chatgpt.site/#plan/aptis) | A1, A2, B1, B2 | Tám bài, gồm sáu bài B1/B2, hai bài bổ sung và 40 tình huống nói và viết |
+| [HSK](https://mew-languages.im-trong-0113.chatgpt.site/#plan/hsk) | 1 đến 6 và nhóm 7–9 | Bảy bài khởi đầu có pinyin và một bài bổ sung HSK 1 |
+| [JLPT](https://mew-languages.im-trong-0113.chatgpt.site/#plan/jlpt) | N5, N4, N3, N2, N1 | Năm bài khởi đầu có cách đọc và một bài bổ sung N5 |
+
+Trong 23 bài theo cấp độ, người học nghe đoạn mẫu, học năm từ, đặt câu, nghe lại câu của mình, ghi âm và viết câu trả lời. Mỗi bài có bảy câu trắc nghiệm kèm giải thích. Hoàn thành phần thực hành và đạt ít nhất 5/7 để đánh dấu hoàn tất. Các bài mới dùng giọng đọc có trên thiết bị. Nói và viết của những bài này được tự đối chiếu. Đây là học liệu khởi đầu, đặc biệt ở cấp cao, chưa phải giáo trình đầy đủ cho từng kỳ thi.
+
+### Ôn Aptis
+
+- [Key Aptis](https://mew-languages.im-trong-0113.chatgpt.site/#keys) có 299 mục nghe và 109 mục đọc, chia thành tám nhóm. Chọn nhóm, mở bài tại [Aptis Free](https://aptis.aixstores.com/home.html), nhập số mục và mã trả lời, rồi nhấn **Đối chiếu**. Dạng hội thoại cho phép đổi người mở đầu. Có thể tìm kiếm và đánh dấu để ôn sau.
+- Kho này tập hợp mã ngắn và gợi ý tiếng Việt để tự kiểm tra. Đề, âm thanh và các bài tương tác gốc nằm ở trang nguồn, có thể cần đăng nhập. Đối chiếu theo đúng phiên bản và thứ tự lựa chọn. Các mã này không phải đáp án thi chính thức.
+- [Luyện nói và viết](https://mew-languages.im-trong-0113.chatgpt.site/#studio) có 40 chủ đề do Mew biên soạn, kèm giọng đọc, ghi âm, đếm từ và lưu nháp.
+
+### Lộ trình TOEIC
+
+Mốc điểm áp dụng cho tổng Nghe và Đọc. Nói và Viết có tiêu chí riêng. Các chặng là gợi ý học tập, không bảo đảm điểm thi.
+
+| Mục tiêu | Chặng | Từ vựng | Bài bốn kỹ năng | Đề ngắn |
 | --- | --- | ---: | ---: | ---: |
-| 0–300 | 1–4 | 200 | 16 | 4 |
-| 300–650 | 5–12 | 400 | 32 | 8 |
-| 0–650 | 1–12 | 600 | 48 | 12 |
+| 0–200 | 1–2 | 100 | 8 | 2 |
+| 200–400 | 3–4 | 100 | 8 | 2 |
+| 400–600 | 5–7 | 150 | 12 | 3 |
+| 600–800 | 8–10 | 150 | 12 | 3 |
+| 800–990 | 11–12 | 100 | 8 | 2 |
 
 - Kiểm tra đầu vào 10 câu trong 12 phút, tự chọn lộ trình và nhịp 15, 30 hoặc 45 phút/ngày. Đổi lộ trình vẫn giữ kết quả từng bài.
 - 24 chủ đề từ vựng có câu ví dụ, bản dịch, nghe từ và câu, đặt câu, đánh dấu, thu âm và ôn cách quãng sau 1, 3, 7, 14 và 30 ngày.
@@ -21,7 +42,7 @@ Mochi TOEIC là web app tiếng Việt cho người tự học bốn kỹ năng.
 
 ## Các cách chạy
 
-Bản công khai trên ChatGPT Sites dùng tài khoản ChatGPT, Cloudflare Worker và D1. Học thử trong tab với tư cách khách. Đăng nhập để đồng bộ dữ liệu. Bản thu nằm trong IndexedDB trên thiết bị. Các bài trắc nghiệm dùng đáp án, bài mở có kiểm tra hình thức và lời chép. Bản Node tự triển khai có thêm Google, email OTP, mật khẩu và chấm AI tùy cấu hình.
+Bản công khai trên ChatGPT Sites dùng tài khoản ChatGPT, Cloudflare Worker và D1. Học thử trong tab với tư cách khách. Đăng nhập để đồng bộ dữ liệu. Bản thu nằm trong IndexedDB trên thiết bị. Bản thu, tùy chọn giao diện và nháp trong bốn bài bổ sung cũ gắn với tên miền. Đổi tên miền không tự chuyển các mục này. Các bài trắc nghiệm dùng đáp án. Bài mở TOEIC có kiểm tra hình thức và lời chép. Bản Node tự triển khai có thêm Google, email OTP, mật khẩu và chấm AI tùy cấu hình.
 
 ### Chạy đầy đủ mã nguồn
 
@@ -61,7 +82,7 @@ MOCHI_AI_TOTAL_PER_DAY=100
 2. Đặt Site URL bằng `PUBLIC_ORIGIN`. Thêm `https://hoc.example.org/auth/callback` vào danh sách chuyển hướng. Khi thử trên máy, thêm `http://localhost:8000/auth/callback`.
 3. Trong Google Cloud tạo OAuth client loại Web. Dùng địa chỉ callback do Supabase hiển thị, thường là `https://PROJECT.supabase.co/auth/v1/callback`. Điền Client ID và Client Secret tại mục Google của Supabase. Hai URL callback ở bước 2 và 3 có vai trò khác nhau.
 4. Cấu hình SMTP trong Supabase với email gửi đã xác minh, tên người gửi, máy chủ, cổng TLS và thông tin xác thực của nhà cung cấp. Thiết lập SPF, DKIM theo hướng dẫn của nhà cung cấp thư. Mật khẩu SMTP chỉ đặt trong Supabase.
-5. Đổi mẫu **Confirm signup** và **Magic Link** để chứa mã, chẳng hạn `<p>Mã đăng nhập Mochi TOEIC của bạn là <strong>{{ .Token }}</strong>.</p>`. Với **Reset Password**, dùng `<p>Mã đặt lại mật khẩu Mochi TOEIC của bạn là <strong>{{ .Token }}</strong>.</p>`. Cấu hình độ dài mã từ 6 đến 10 chữ số, thời hạn và hạn mức gửi trong dự án.
+5. Đổi mẫu **Confirm signup** và **Magic Link** để chứa mã, chẳng hạn `<p>Mã đăng nhập Mew Languages của bạn là <strong>{{ .Token }}</strong>.</p>`. Với **Reset Password**, dùng `<p>Mã đặt lại mật khẩu Mew Languages của bạn là <strong>{{ .Token }}</strong>.</p>`. Cấu hình độ dài mã từ 6 đến 10 chữ số, thời hạn và hạn mức gửi trong dự án.
 6. Khởi động lại Node. Dùng **Hồ sơ → Mã email** để đăng ký lần đầu. **Quên mật khẩu?** cho phép tạo hoặc đổi mật khẩu bằng mã khôi phục. Sau khi đổi, các phiên cũ bị thu hồi. Đăng nhập lại bằng mật khẩu mới.
 7. Kiểm tra Google, nhận thư thực tế, mã hết hạn và đổi mật khẩu với tài khoản kiểm thử của dự án trước khi mời người học.
 
@@ -90,8 +111,3 @@ MOCHI_AI_TOTAL_PER_DAY=100
 | `docs/` | Kiến trúc, ERD, luồng, cấu hình và API |
 
 `npm test` kiểm tra phân tách tài khoản, ghi đồng thời, OTP, PKCE, khôi phục mật khẩu, hạn mức AI, đồng hồ, phân nhóm và học liệu. Các kiểm thử dịch vụ ngoài dùng phản hồi mô phỏng và không gửi thư hay phát sinh phí. Để triển khai Worker từ mã Git, chuẩn bị học liệu, chạy build, đóng gói `dist` và áp dụng các migration theo thứ tự. Chỉ dùng Worker phía sau cổng danh tính Sites. Dùng `npm start` khi tự vận hành trên máy chủ riêng.
-
-
-## Mew Languages
-
-Giao diện Mew Languages dùng cùng địa chỉ và cùng dữ liệu TOEIC hiện có. Mục **Khóa học** bổ sung lộ trình TOEIC 0–990 (các mốc cao là định hướng), bài mẫu Aptis ESOL General B1/B2, HSK 1 và JLPT N5. Các cấp còn lại có mục tiêu học nhưng chưa có bộ bài. Đây là bài gốc để luyện, không phải đề hoặc đáp án thi. Phần nghe của bài mới dùng giọng đọc của trình duyệt; bản nháp và bản thu bài mẫu lưu trên trình duyệt, không đồng bộ giữa các thiết bị. Tùy chọn màu và chế độ sáng/tối nằm trong **Cài đặt**.
