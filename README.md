@@ -90,3 +90,8 @@ MOCHI_AI_TOTAL_PER_DAY=100
 | `docs/` | Kiến trúc, ERD, luồng, cấu hình và API |
 
 `npm test` kiểm tra phân tách tài khoản, ghi đồng thời, OTP, PKCE, khôi phục mật khẩu, hạn mức AI, đồng hồ, phân nhóm và học liệu. Các kiểm thử dịch vụ ngoài dùng phản hồi mô phỏng và không gửi thư hay phát sinh phí. Để triển khai Worker từ mã Git, chuẩn bị học liệu, chạy build, đóng gói `dist` và áp dụng các migration theo thứ tự. Chỉ dùng Worker phía sau cổng danh tính Sites. Dùng `npm start` khi tự vận hành trên máy chủ riêng.
+
+
+## Mew Languages
+
+Giao diện Mew Languages dùng cùng địa chỉ và cùng dữ liệu TOEIC hiện có. Mục **Khóa học** bổ sung lộ trình TOEIC 0–990 (các mốc cao là định hướng), bài mẫu Aptis ESOL General B1/B2, HSK 1 và JLPT N5. Các cấp còn lại có mục tiêu học nhưng chưa có bộ bài. Đây là bài gốc để luyện, không phải đề hoặc đáp án thi. Phần nghe của bài mới dùng giọng đọc của trình duyệt; bản nháp và bản thu bài mẫu lưu trên trình duyệt, không đồng bộ giữa các thiết bị. Tùy chọn màu và chế độ sáng/tối nằm trong **Cài đặt**.

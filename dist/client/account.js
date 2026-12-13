@@ -163,6 +163,13 @@ function loginBox() {
     <p id="login-message" role="status">${location.search.includes('auth=error')?'Phiên đăng nhập đã hết hạn. Vui lòng thử lại.':''}</p>`;
 }
 
+export function authPage() {
+  return `<section class="mew-signin"><img class="pixel" src="/assets/mochi.png" width="44" height="44" alt="">
+    <h1>${signedIn()?'Tài khoản của bạn':'Đăng nhập vào Mew Languages'}</h1>
+    ${loginBox()}
+    <a class="btn" href="#home">Về trang học</a></section>`;
+}
+
 export function accountPage() {
   const p=profile();
   return `<div class="page-head"><div><h1>Hồ sơ học tập</h1><p data-sync-status>${esc(status())}</p></div></div>

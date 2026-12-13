@@ -1,4 +1,5 @@
 const glyphs = {
+ sliders:'<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--mew-side)"/><circle cx="15" cy="17" r="2" fill="var(--mew-side)"/>',
  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
  cards:'<path d="m6 6 1-3 13 3 1 13-3 1"/><rect x="3" y="7" width="13" height="14" rx="2"/><path d="M6.5 12h6m-6 4h4"/>',
  book:'<path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v13"/>',

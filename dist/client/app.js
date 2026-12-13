@@ -1,12 +1,14 @@
+import {mewCourse,settingsPage,bindMew,courseHub} from './mew.js';
 import {gradeBox,gradeSubmission,feedbackHistory} from './feedback.js';
 import {setupPaths} from './pathways.js';
-import {loadAccount,accountPage,authLabel,readDoc,saveDoc,profile,signedIn} from './account.js';
+import {loadAccount,accountPage,authPage,authLabel,readDoc,saveDoc,profile,signedIn} from './account.js';
 import {setupDictation,dictationPage,dictationPromo,mountDictation,leaveDictation} from './dictation.js';
 import {setupExams,examPage,examPromo} from './exams.js';
 import {icon,esc,sprite,dayKey,fold,toast,skills} from './ui.js';
 import {setAudioIndex,speak,leaveMedia,toggleRecord,recordBlock,mountRecorder,hasClip} from './media.js';
 const $=s=>document.querySelector(s),main=$('#main');
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();main.focus();});
+bindMew();
 let pathway;
 let words=[], lessons={}, topicNames=[],activeRoute=[],selected=null,checked=false,shownModel=false,reviewShown=false;
 let filter={text:'',topic:'',tab:'all',page:1},staging={};
@@ -25,9 +27,10 @@ function header(){
  const area=({word:'vocab',review:'vocab',lesson:'skills',skill:'skills',account:'account',dictation:'skills'})[activeRoute[0]]||activeRoute[0]||'home';
  const account=$('#account');
  account.textContent=authLabel();
+ account.href=authLabel()==='Đăng nhập'?'#login':'#account';
  account.setAttribute('aria-label',signedIn()?'Hồ sơ học tập':authLabel());
  account.className=signedIn()?'profile-button':'login-button';
- $('#nav').innerHTML=[['home','grid','Tổng quan'],['plan','route','Lộ trình'],['vocab','cards','Từ vựng'],['skills','book','Luyện tập'],['exams','flag','Luyện đề'],['progress','chart','Tiến độ']].map(([key,g,title])=>`<a href="#${key}" class="${area===key?'on':''}" ${area===key?'aria-current="page"':''}>${icon(g)}<span>${title}</span></a>`).join('');$('#streak span').textContent=countStreak()+' ngày';
+ $('#nav').innerHTML=[['home','grid','Tổng quan'],['courses','route','Khóa học'],['plan','route','Lộ trình TOEIC'],['vocab','cards','Từ vựng'],['skills','book','Luyện tập'],['exams','flag','Luyện đề'],['progress','chart','Tiến độ'],['settings','sliders','Cài đặt']].map(([key,g,title])=>`<a href="#${key}" class="${area===key?'on':''}" ${area===key?'aria-current="page"':''}>${g?icon(g):''}<span>${title}</span></a>`).join('');$('#streak span').textContent=countStreak()+' ngày';
 }
 const link=(route,text,g='',kind='btn')=>`<a class="${kind}" href="#${route}">${g?icon(g):''}${esc(text)}</a>`;
 const btn=(action,text,g='',cls='btn',extra='')=>`<button type="button" class="${cls}" data-do="${action}" ${extra}>${g?icon(g):''}${esc(text)}</button>`;
@@ -41,7 +44,8 @@ function week(){
 function weeklyCard(){const d=new Date();const monday=(d.getDay()+6)%7;const weekCount=Array.from({length:7},(_,i)=>!!state.days[dayKey(i-monday)]).filter(Boolean).length;return `<section class="panel"><div class="widget-head"><h2>${icon('calendar')}Tuần học của bạn</h2><span class="date">Tháng ${d.getMonth()+1}</span></div>${week()}<p class="week-note">Đã học <b>${weekCount}/7 ngày</b> trong tuần này.</p></section>`;}
 function home(){
  const i=dailyWord(),w=words[i];
- return `<section class="hero"><img src="/assets/study-room.webp" alt="Mèo Mochi học bên cửa sổ đầy nắng" class="hero-art" fetchpriority="high"><i class="deco star1"></i><i class="deco star2"></i><i class="deco star3"></i><div class="hero-copy"><span class="eyebrow">${icon('flag')} ${profile().name?'CHÀO '+esc(profile().name.toUpperCase()):'GÓC HỌC CỦA BẠN'}</span><h1>Chinh phục <br>TOEIC <span>${profile().path==='foundation'?300:650}</span></h1><p>Học từ vựng qua ngữ cảnh, luyện trọn 4 kỹ năng cùng Mochi mỗi ngày.</p><div class="hero-actions">${link('plan',readDoc('plan')?'Tiếp tục lộ trình':'Chọn lộ trình','route','btn primary')}${link('exams/set/placement','Kiểm tra đầu vào','target','btn ghost')}</div></div></section>
+ return `<section class="hero"><img src="/assets/study-room.webp" alt="Mèo Mochi học bên cửa sổ đầy nắng" class="hero-art" fetchpriority="high"><i class="deco star1"></i><i class="deco star2"></i><i class="deco star3"></i><div class="hero-copy"><span class="eyebrow">${icon('flag')} ${profile().name?'CHÀO '+esc(profile().name.toUpperCase()):'GÓC HỌC CỦA BẠN'}</span><h1>Chinh phục <br>TOEIC <span>${profile().path==='foundation'?300:650}</span></h1><p>Học từ vựng qua ngữ cảnh, luyện trọn 4 kỹ năng mỗi ngày với Mew Languages.</p><div class="hero-actions">${link('plan',readDoc('plan')?'Tiếp tục lộ trình':'Chọn lộ trình','route','btn primary')}${link('exams/set/placement','Kiểm tra đầu vào','target','btn ghost')}</div></div></section>
+ <section class="section">${courseHub(true)}</section>
  ${readDoc('plan')?pathway.summary():''}
  <section class="section"><div class="section-head"><h2>Luyện tập 4 kỹ năng</h2>${link('skills','Tất cả bài luyện','grid','subtle-link')}</div>${skillCards()}</section>
  ${examPromo()}<div class="dashboard-bottom"><section class="panel"><div class="widget-head"><h2>${icon('cards')}Từ vựng hôm nay</h2>${link('word/'+i,'Học từ này','','subtle-link')}</div><div class="word-feature"><h3 lang="en">${esc(w.word)}</h3>${sound(w.word,'Nghe phát âm',true)}<span class="word-type">${esc(w.pos)}</span></div><p class="meaning">${esc(w.vi)}</p><p class="quote-small" lang="en">${esc(w.example)}</p><div class="dc-daily-link">${link('dictation/vocab/'+i,'Luyện nghe câu hôm nay','volume','subtle-link')}</div></section>${weeklyCard()}</div>`;
@@ -87,7 +91,7 @@ function progress(){
 }
 function render(){
  header();const [page,k,num]=activeRoute;let html;
- if(page==='dictation')html=dictationPage(activeRoute);else if(page==='exams')html=examPage(activeRoute);else if(page==='vocab')html=vocab();else if(page==='skills')html=skillHub();else if(page==='plan')html=pathway.plan(k);else if(page==='account')html=accountPage();else if(page==='progress')html=progress()+feedbackHistory(words,lessons);
+ if(page==='courses')html=mewCourse(k,num);else if(page==='settings')html=settingsPage();else if(page==='dictation')html=dictationPage(activeRoute);else if(page==='exams')html=examPage(activeRoute);else if(page==='vocab')html=vocab();else if(page==='skills')html=skillHub();else if(page==='plan')html=pathway.plan(k);else if(page==='account')html=accountPage();else if(page==='login')html=authPage();else if(page==='progress')html=progress()+feedbackHistory(words,lessons);
  else if(['word','review'].includes(page)&&words[Number(k)]&&/^\d+$/.test(k))html=wordPage(Number(k),page==='review');
  else if(page==='skill'&&Object.hasOwn(skills,k))html=skillPage(k);
  else if(page==='lesson'&&Object.hasOwn(skills,k)&&/^\d+$/.test(num)&&lessons[k][Number(num)])html=lessonPage(k,Number(num));
