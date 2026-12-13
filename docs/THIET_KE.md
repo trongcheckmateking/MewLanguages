@@ -1,0 +1,194 @@
+# Thiết kế web app Mochi TOEIC
+
+## Hành trình của học viên
+
+```mermaid
+flowchart TD
+  A[Trang chủ] --> B[Kiểm tra đầu vào]
+  A --> C[Chọn lộ trình và thời lượng]
+  B --> C
+  C --> D[Chặng học hiện tại]
+  D --> E[Học từ và đặt câu]
+  D --> F[Luyện nghe, đọc, nói, viết]
+  D --> G[Kiểm tra cuối chặng]
+  E --> H[Tiến độ và nhận xét]
+  F --> H
+  G --> I[Chữa bài và sổ câu sai]
+  I --> H
+  H --> D
+  H --> J[Đề tổng hợp 200 câu]
+```
+
+| Màn hình | Đường dẫn | Tác vụ chính |
+| --- | --- | --- |
+| Tổng quan | `/#home` | Chọn mục tiêu, xem tuần học, học tiếp và mở từ trong ngày |
+| Hồ sơ | `/#account` | Đăng nhập, nhập phần học thử vào mục trống, tải dữ liệu JSON, đổi tên, mục tiêu và nhịp học |
+| Lộ trình | `/#plan`, `/#plan/s01` | Xem chặng, ôn ngữ pháp, mở đúng chủ đề, học bốn kỹ năng và thi |
+| Sổ từ | `/#vocab`, `/#word/0` | Lọc, nghe câu, đặt câu, thu âm, kiểm tra, đặt lịch ôn |
+| Luyện tập | `/#skills`, `/#lesson/writing/0` | Trắc nghiệm, nhập bài viết, thu âm, tự đối chiếu hoặc nhận nhận xét |
+| Chép chính tả | `/#dictation` | Chọn tốc độ, nghe, đối chiếu lời chép, thu âm nhắc lại |
+| Phòng đề | `/#exams`, `/#exams/run` | Bài đầu vào, đề ngắn, đề đủ, đồng hồ, đánh dấu và tiếp tục |
+| Chữa bài | `/#exams/history`, `/#exams/mistakes` | Chi tiết từng Part, ghi chú, làm lại câu sai |
+| Tiến độ | `/#progress` | Từ đã học, lịch ôn, chuỗi ngày, kỹ năng và nhận xét gần đây |
+
+Học viên có thể bắt đầu ở bất kỳ chặng nào. Lộ trình 0–300 lấy chặng 1–4, 300–650 lấy chặng 5–12, 0–650 lấy cả 12 chặng. Chuyển lộ trình chỉ đổi phạm vi hiển thị. Mỗi chặng có 2 chủ đề, mỗi chủ đề có 25 từ. Mỗi kỹ năng có 1 bài ở mỗi chặng. Tỷ lệ hoàn thành là số từ đã học cộng số bài kỹ năng đã làm cộng 1 nếu từng đạt 8/12 câu, chia 55. Bài đầu vào dùng ngưỡng 3/4 câu nghe và 4/6 câu đọc để gợi ý 300–650. Các ngưỡng này phục vụ tự học.
+
+## Kiến trúc triển khai
+
+```mermaid
+flowchart TB
+  UI[Trình duyệt · dist/client] -->|HTTPS cùng nguồn| A{Môi trường}
+  UI --> L[sessionStorage cho khách, IndexedDB cho giọng nói]
+  A --> S[ChatGPT Sites · Worker]
+  A --> N[Máy chủ Node.js]
+  S --> ID[Định danh từ cổng Sites]
+  N --> SA[Supabase Auth]
+  SA --> G[Google OAuth]
+  SA --> M[SMTP gửi OTP]
+  S --> API[API tiến độ và chấm theo đáp án]
+  N --> API
+  API --> DB[(D1 trên Sites hoặc SQLite khi tự triển khai)]
+  N -->|Chủ động yêu cầu chấm AI| O[OpenAI]
+```
+
+Mã xử lý API dùng chung nằm trong `server/api.mjs`. Lệnh build đóng gói học liệu và mã chấm vào `dist/server/index.js`. Node chỉ phục vụ tệp công khai từ `dist/client`. Dữ liệu học viên của hai môi trường tách biệt. Khi tự triển khai, Supabase quản lý xác thực và email, máy chủ Node quản lý phiên ứng dụng và dữ liệu học tập.
+
+## ERD vật lý
+
+```mermaid
+erDiagram
+  LEARNERS ||--o{ PROGRESS : owns
+  LEARNERS {
+    TEXT learner_id PK
+    TEXT namespace UK
+    INTEGER created_at
+  }
+  PROGRESS {
+    TEXT learner_id PK,FK
+    TEXT kind PK
+    INTEGER revision
+    TEXT content
+    INTEGER updated_at
+  }
+```
+
+Hai bảng trên dùng chung cho D1 và SQLite. `learner_id` là SHA-256 của định danh từ nhà cung cấp. `namespace` là UUID riêng cho từng tài khoản để phát hiện tab cũ khi đổi tài khoản và tách vùng bản thu. Khóa chính ghép giới hạn một bản hiện tại cho mỗi loại dữ liệu của mỗi học viên. `revision` tăng khi lưu. `updated_at` và `created_at` là Unix time theo giây.
+
+| Loại | Trường trong JSON | Nguồn cập nhật |
+| --- | --- | --- |
+| `plan` | `name, path, minutes` | Hồ sơ hoặc lộ trình |
+| `study` | `words, saved, reviews, drafts, lessons, days, first` | Sổ từ, 4 kỹ năng, nhật ký |
+| `dictation` | `settings` cùng từng bản nháp, số lượt và lần đối chiếu gần nhất | Phòng nghe chép |
+| `exams` | `active, history, mistakes, notes, mini` | Làm đề, nộp đề, sửa câu sai |
+| `feedback` | Từng khóa bài gắn với phương pháp, điểm, nhận xét gần nhất và thời gian | Chấm nhanh hoặc chấm AI |
+
+### Các bảng bổ sung khi tự triển khai
+
+```mermaid
+erDiagram
+  AUTH_SESSIONS {
+    TEXT hash PK
+    TEXT principal
+    INTEGER expires
+  }
+  OAUTH_REQUESTS {
+    TEXT hash PK
+    TEXT verifier
+    INTEGER expires
+  }
+  AUTH_LIMITS {
+    TEXT hash PK
+    INTEGER n
+    INTEGER expires
+  }
+  AI_USAGE {
+    TEXT day PK
+    TEXT owner PK
+    INTEGER calls
+  }
+  MIGRATIONS {
+    TEXT name PK
+  }
+```
+
+`auth_sessions.principal` gồm nhà cung cấp, địa chỉ dự án Supabase và ID người dùng. Máy chủ băm principal để tìm `learners.learner_id` và `ai_usage.owner`. Đây là quan hệ do ứng dụng thực hiện. Phiên tồn tại tối đa 12 giờ. `oauth_requests` giữ thông tin PKCE tối đa 10 phút để đổi mã Google một lần. `auth_limits` giới hạn số yêu cầu theo địa chỉ kết nối và email đã băm. `ai_usage` đếm lượt gửi theo ngày UTC. `migrations` ghi nhận SQL đã chạy.
+
+### Mô hình học liệu và dữ liệu trong JSON
+
+```mermaid
+erDiagram
+  PATH }o--o{ STAGE : includes
+  STAGE ||--|{ TOPIC : groups
+  TOPIC ||--|{ WORD : contains
+  STAGE ||--|{ LESSON : trains
+  STAGE ||--|| SHORT_TEST : checks
+  SHORT_TEST ||--|{ QUESTION : asks
+  LEARNER ||--o{ ATTEMPT : submits
+  ATTEMPT ||--|{ RESPONSE : records
+  QUESTION ||--o{ RESPONSE : receives
+  LEARNER ||--o{ REVIEW : schedules
+  WORD ||--o{ REVIEW : practices
+  LEARNER ||--o{ FEEDBACK : receives
+```
+
+Đây là mô hình logic. Danh mục từ, bài, câu hỏi và đề là JSON có phiên bản trong Git. Mỗi lần nộp lưu danh sách ID, đáp án và thời gian để đối chiếu. Giữ ổn định ID câu hỏi, thứ tự bài kỹ năng, vị trí chủ đề và tên từ khi cập nhật học liệu. Nếu cần đổi khóa, chuyển dữ liệu cũ trước khi sử dụng khóa mới.
+
+## Luồng khôi phục mật khẩu của bản tự triển khai
+
+```mermaid
+sequenceDiagram
+  participant U as Học viên
+  participant N as Node
+  participant S as Supabase Auth
+  participant M as Email
+  U->>N: Gửi yêu cầu khôi phục
+  N->>S: resetPasswordForEmail
+  N-->>U: Thông báo trung lập
+  S->>M: Gửi mã qua SMTP
+  U->>N: Email, mã và mật khẩu mới
+  N->>S: verifyOtp với loại recovery
+  alt Mã hợp lệ
+    N->>S: updateUser
+    N->>N: Hủy các phiên Mochi cũ
+    N->>S: Thu hồi phiên Supabase
+    N-->>U: Yêu cầu đăng nhập lại
+  else Mã sai hoặc hết hạn
+    N-->>U: Từ chối thay đổi
+  end
+```
+
+## Luồng chấm bài
+
+```mermaid
+sequenceDiagram
+  participant U as Trình duyệt
+  participant N as API
+  participant D as Cơ sở dữ liệu
+  participant A as OpenAI
+  alt Đáp án và đối chiếu nhanh
+    U->>N: POST /api/grade
+    N->>N: Tra học liệu theo ID, kiểm tra câu trả lời
+  else Chấm AI khi tự triển khai
+    U->>N: POST /api/grade/ai, bài làm và đồng ý
+    N->>D: Xác minh phiên, chủ tài khoản và hạn mức
+    N->>A: Đề cùng văn bản hoặc WAV
+    A-->>N: Nhận xét 4 tiêu chí
+    N->>N: Kiểm tra cấu trúc, tính tổng
+  end
+  N-->>U: Điểm và phản hồi
+  opt Đã đăng nhập
+    U->>N: PUT tiến độ kèm revision
+    N->>D: Ghi có điều kiện theo chủ sở hữu
+    D-->>N: Phiên bản mới hoặc xung đột
+    N-->>U: Trạng thái đồng bộ
+  end
+```
+
+## Ranh giới dữ liệu
+
+- Khách trên web công khai lưu bài trong tab. Người đã đăng nhập được hỏi trước khi nhập các mục trống từ buổi học thử hoặc từ bản cá nhân trước đây.
+- Browser lưu bản thu trong IndexedDB theo namespace. Khi chọn chấm Nói bằng AI, trình duyệt chuyển bản thu sang PCM 16 kHz, một kênh rồi gửi WAV cho máy chủ. API chấm không ghi bản WAV vào SQLite.
+- Chỉ cổng Sites cấp danh tính cho Worker. Khi tự triển khai, adapter Node bỏ qua danh tính do trình duyệt khai báo và tra phiên theo cookie HttpOnly. Chỉ chạy Worker sau cổng Sites.
+- Mỗi lần lưu kiểm tra người dùng, nguồn yêu cầu, namespace và phiên bản. Nếu có xung đột, xuất bản sao ở Hồ sơ trước khi tải lại bản mới. Dữ liệu được chia theo loại, hai thiết bị sửa cùng một loại có thể phải xử lý xung đột.
+- Đáp án phục vụ tự học có trong tài nguyên phía trình duyệt. Kết quả là số đo luyện tập do học viên quản lý. Thi có giám sát cần hệ thống phân phối đề, kiểm soát thời gian và lưu điểm độc lập.
+- SQLite cần ổ đĩa bền vững và một tiến trình Node khi chạy cấu hình này. Sao lưu cả tệp SQLite bằng cơ chế backup nhất quán và giữ bản sao ngoài thư mục công khai. Người quản trị cần bảo vệ bản sao như dữ liệu tài khoản.

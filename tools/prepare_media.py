@@ -1,10 +1,10 @@
-"""Restore the learning MP3s from the versioned media archives into dist/."""
+"""Restore the learning MP3s from the versioned media archives into dist/client/."""
 from pathlib import Path
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 def prepare():
-    output = ROOT / "dist"
+    output = ROOT / "dist" / "client"
     count = 0
     for archive in sorted((ROOT / "media").glob("*.zip")):
         with ZipFile(archive) as bundle:

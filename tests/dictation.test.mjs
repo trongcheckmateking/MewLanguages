@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
-import {compareTranscript, transcriptTokens} from '../dist/dictation-score.mjs';
+import {compareTranscript, transcriptTokens} from '../dist/client/dictation-score.mjs';
 
 test('accepts case, punctuation, curly apostrophes, accent marks and hyphen variants', () => {
   const text = "We’ll meet at the café in twenty-five minutes.";
@@ -30,15 +30,15 @@ test('handles repeated words, an empty answer, and extra words without negative 
   assert.deepEqual(transcriptTokens('...'),[]);
 });
 test('covers every indexed sentence and listening passage with its original playable clip', () => {
-  const data = name => JSON.parse(readFileSync(new URL('../dist/data/'+name+'.json',import.meta.url)));
+  const data = name => JSON.parse(readFileSync(new URL('../dist/client/data/'+name+'.json',import.meta.url)));
   const refs = [...['work','commerce','life'].flatMap(n=>data(n).map(w=>w.example)), ...data('lessons').listening.map(l=>l.stimulus)];
   const index = data('audio');
   assert.equal(refs.length,612);
   for(const text of refs){
     assert.ok(index[text],text);
     // The GitHub checkout restores its MP3 archives with tools/prepare_media.py.
-    if (existsSync(new URL('../dist/audio/',import.meta.url))) {
-      assert.ok(existsSync(new URL('../dist'+index[text],import.meta.url)),text);
+    if (existsSync(new URL('../dist/client/audio/',import.meta.url))) {
+      assert.ok(existsSync(new URL('../dist/client'+index[text],import.meta.url)),text);
     }
     assert.equal(compareTranscript(text,text).score,100,text);
   }

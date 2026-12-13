@@ -1,45 +1,92 @@
 # Mochi_English_Toeic
 
-**Mochi TOEIC** là góc học cá nhân bằng tiếng Việt, kết hợp nghe, đọc, nói và viết với mục tiêu 650 cho Listening & Reading. Website dùng HTML, CSS và JavaScript thuần. Từ điển, ảnh, font chữ và bản đọc có sẵn trong dự án.
+Mochi TOEIC là web app tiếng Việt cho người tự học bốn kỹ năng. Mốc 300 và 650 áp dụng cho tổng Listening và Reading. Người học luyện Nói và Viết theo bộ tiêu chí riêng.
 
-## Chạy trên máy
+[Mở web](https://mochi-toeic-trong.im-trong-0113.chatgpt.site) · [Kiểm tra đầu vào](https://mochi-toeic-trong.im-trong-0113.chatgpt.site/#exams/set/placement) · [Thiết kế, ERD và luồng xử lý](docs/THIET_KE.md) · [Tài liệu API](docs/API.md)
 
-Cần Python 3.8 trở lên. Từ thư mục gốc, chạy:
+## Lộ trình
+
+| Lựa chọn | Chặng | Từ vựng | Bài bốn kỹ năng | Đề ngắn |
+| --- | --- | ---: | ---: | ---: |
+| 0–300 | 1–4 | 200 | 16 | 4 |
+| 300–650 | 5–12 | 400 | 32 | 8 |
+| 0–650 | 1–12 | 600 | 48 | 12 |
+
+- Kiểm tra đầu vào 10 câu trong 12 phút, tự chọn lộ trình và nhịp 15, 30 hoặc 45 phút/ngày. Đổi lộ trình vẫn giữ kết quả từng bài.
+- 24 chủ đề từ vựng có câu ví dụ, bản dịch, nghe từ và câu, đặt câu, đánh dấu, thu âm và ôn cách quãng sau 1, 3, 7, 14 và 30 ngày.
+- Phòng chép chính tả gồm 600 câu và 12 bài nghe, bốn tốc độ, phát lặp, lùi ba giây, gợi ý và đối chiếu từ nhầm, thiếu hoặc thừa.
+- 12 đề độc lập, mỗi đề 12 câu trong 15 phút. Các câu hỏi mới dùng một số bản đọc từ sổ từ. Đề tổng hợp 200 câu gồm 7 Part, 100 câu nghe trong 45 phút và 100 câu đọc trong 75 phút. Học viên chủ động phát âm thanh. Chế độ rút gọn và tự chọn Part lấy câu từ đề tổng hợp.
+- Tự lưu đáp án, đánh dấu, ghi chú, lịch sử, kết quả từng phần và sổ câu sai. Đồng hồ tiếp tục chạy khi đóng tab. Bài luyện tự biên soạn và điểm phản hồi chỉ dùng để học.
+- Mở **Hồ sơ** để nhập mục trống từ dữ liệu cũ trên cùng trình duyệt hoặc từ buổi học thử. Mở **Tiến độ** để xem các nhận xét gần nhất.
+
+## Các cách chạy
+
+Bản công khai trên ChatGPT Sites dùng tài khoản ChatGPT, Cloudflare Worker và D1. Học thử trong tab với tư cách khách. Đăng nhập để đồng bộ dữ liệu. Bản thu nằm trong IndexedDB trên thiết bị. Các bài trắc nghiệm dùng đáp án, bài mở có kiểm tra hình thức và lời chép. Bản Node tự triển khai có thêm Google, email OTP, mật khẩu và chấm AI tùy cấu hình.
+
+### Chạy đầy đủ mã nguồn
+
+Cài Node.js 22.13 trở lên (khuyến nghị Node 24), npm và Python 3.8 trở lên. Từ thư mục gốc, chạy các lệnh sau.
 
 ```bash
-python3 run.py
+npm ci
+python3 tools/prepare_media.py
+npm test
+npm start
 ```
 
-Trên Windows có thể chạy `py run.py`. Mở [localhost:8000](http://localhost:8000). Dùng `python3 run.py --port 8080` để chọn cổng khác. Lần khởi động đầu tự giải nén các MP3. Cho phép trình duyệt dùng micro khi luyện nói.
+Mở [localhost:8000](http://localhost:8000). Trên Windows có thể dùng `py` thay `python3`. Lệnh chuẩn bị học liệu khôi phục 1.288 MP3 từ các gói ZIP của repo. `npm start` dựng Worker rồi chạy máy chủ Node. Khi chưa cấu hình đăng nhập, chế độ cục bộ lưu tiến độ trên trình duyệt.
 
-## Học và luyện thi
+Có thể chạy bản tĩnh cá nhân bằng `python3 run.py` hoặc `py run.py --port 8080`. Chế độ này dùng tài nguyên phía trình duyệt và thiếu các API phía máy chủ. Dùng Node để chạy đăng nhập và chấm bài trực tuyến.
 
-- Sổ từ gồm 600 từ và cụm từ trong 24 chủ đề, có ví dụ, dịch nghĩa, phát âm, đặt câu, thu âm, đánh dấu và ôn cách quãng.
-- Phòng luyện tập có 12 bài cho mỗi kỹ năng. Bài nghe và đọc có lời giải. Bài nói và viết có câu trả lời mẫu và tiêu chí tự đánh giá.
-- Từ **Luyện tập → Vào luyện nghe**, chọn một trong 600 câu ví dụ hoặc 12 bài nghe tình huống. Có thể nghe ở bốn tốc độ từ 0.7× đến 1.15×, lặp bản mẫu, lùi 3 giây và mở gợi ý từng từ.
-- Sau khi chép, bấm **Đối chiếu** để xem từ thiếu, thừa hoặc nhầm. Mục **Cần nghe lại** tập hợp các bài còn lỗi. Có thể thu giọng, nghe lại, rồi mở thẻ từ để đặt câu của riêng mình.
-- Phòng luyện đề có một ngân hàng tự biên soạn gồm 200 câu. Đề tổng hợp dùng đủ 7 Part, gồm 100 câu nghe trong 45 phút và 100 câu đọc trong 75 phút. Audio do người học bấm phát. Đề rút gọn và chế độ chọn Part dùng cùng ngân hàng.
-- Bài đang làm tự lưu sau khi chọn đáp án hoặc đánh dấu. Đồng hồ tiếp tục chạy khi đóng tab. Kết quả hiển thị số câu đúng, sai, bỏ trống và thống kê từng Part.
-- Sổ câu sai hỗ trợ làm lại, xem lời giải, tra các từ có trong sổ từ và ghi chú. Câu làm đúng lại được bỏ khỏi sổ. Lịch sử vẫn giữ kết quả từng lần đã nộp.
+## Tự triển khai Google, email và AI
 
-Các bài luyện tự biên soạn dùng để học, kết quả báo theo số câu đúng. Trang lưu tiến độ và bản nháp trong localStorage, bản thu trong IndexedDB của trình duyệt. Lần đầu cần cho phép micro. Tính năng đọc câu tự đặt dùng giọng tiếng Anh trên thiết bị.
+Tạo một tệp `.env` riêng trên máy chủ theo mẫu dưới đây. Khởi chạy ứng dụng từ thư mục gốc. Để thử tại máy, dùng `PUBLIC_ORIGIN=http://localhost:8000`. Khi công khai, đặt HTTPS ở reverse proxy và chuyển tiếp đến cổng Node. Dùng đúng nguồn bên ngoài gồm giao thức, tên miền và cổng nếu có. Giữ cơ sở dữ liệu `.local/study.sqlite` trên ổ lưu trữ bền vững.
 
-## Cấu trúc
+```dotenv
+PUBLIC_ORIGIN=https://hoc.example.org
+SUPABASE_URL=https://PROJECT.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_REPLACE_ME
+PORT=8000
+HOST_BIND=127.0.0.1
+OPENAI_API_KEY=
+MOCHI_TEXT_MODEL=gpt-4.1-mini
+MOCHI_AUDIO_MODEL=gpt-audio-mini
+MOCHI_AI_PER_DAY=10
+MOCHI_AI_TOTAL_PER_DAY=100
+```
 
-| Đường dẫn | Nội dung |
+### Supabase Auth và SMTP
+
+1. Tạo dự án Supabase. Điền URL và **publishable key**. Trong Authentication, bật Email, xác nhận email và cho phép tạo tài khoản nếu muốn nhận người học mới.
+2. Đặt Site URL bằng `PUBLIC_ORIGIN`. Thêm `https://hoc.example.org/auth/callback` vào danh sách chuyển hướng. Khi thử trên máy, thêm `http://localhost:8000/auth/callback`.
+3. Trong Google Cloud tạo OAuth client loại Web. Dùng địa chỉ callback do Supabase hiển thị, thường là `https://PROJECT.supabase.co/auth/v1/callback`. Điền Client ID và Client Secret tại mục Google của Supabase. Hai URL callback ở bước 2 và 3 có vai trò khác nhau.
+4. Cấu hình SMTP trong Supabase với email gửi đã xác minh, tên người gửi, máy chủ, cổng TLS và thông tin xác thực của nhà cung cấp. Thiết lập SPF, DKIM theo hướng dẫn của nhà cung cấp thư. Mật khẩu SMTP chỉ đặt trong Supabase.
+5. Đổi mẫu **Confirm signup** và **Magic Link** để chứa mã, chẳng hạn `<p>Mã đăng nhập Mochi TOEIC của bạn là <strong>{{ .Token }}</strong>.</p>`. Với **Reset Password**, dùng `<p>Mã đặt lại mật khẩu Mochi TOEIC của bạn là <strong>{{ .Token }}</strong>.</p>`. Cấu hình độ dài mã từ 6 đến 10 chữ số, thời hạn và hạn mức gửi trong dự án.
+6. Khởi động lại Node. Dùng **Hồ sơ → Mã email** để đăng ký lần đầu. **Quên mật khẩu?** cho phép tạo hoặc đổi mật khẩu bằng mã khôi phục. Sau khi đổi, các phiên cũ bị thu hồi. Đăng nhập lại bằng mật khẩu mới.
+7. Kiểm tra Google, nhận thư thực tế, mã hết hạn và đổi mật khẩu với tài khoản kiểm thử của dự án trước khi mời người học.
+
+[Tài liệu Google của Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) · [Mẫu email](https://supabase.com/docs/guides/auth/auth-email-templates) · [SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
+
+### Chấm bằng AI
+
+Đặt `OPENAI_API_KEY` trong môi trường máy chủ Node và chọn mô hình mà dự án có quyền sử dụng. Để trống để tắt AI. Tài khoản đã đăng nhập mới thấy nút **Chấm bằng AI** ở thẻ từ, bài Viết và bài Nói. Đặt giới hạn chi phí với nhà cung cấp. Hạn mức ứng dụng đếm số lần gọi theo ngày UTC.
+
+- Bài viết và câu tự đặt gửi văn bản kèm đề. Bài nói gửi âm thanh thật sau khi học viên chủ động chọn chấm. Cần HTTPS hoặc localhost để thu âm.
+- Máy chủ yêu cầu nhận xét bằng tiếng Việt, minh chứng, cách sửa, câu mẫu tiếng Anh và bài tập tiếp theo. Điểm chấm bằng AI dựa trên bốn tiêu chí, mỗi tiêu chí từ 0 đến 5. Trình duyệt lưu nhận xét gần nhất của bài.
+- Mỗi bản triển khai có cấu hình, tài khoản và dữ liệu riêng. Tránh đưa khóa API, cookie, dữ liệu SQLite hoặc tệp môi trường lên Git.
+
+## Cấu trúc và kiểm tra
+
+| Thư mục | Nội dung |
 | --- | --- |
-| `dist/index.html`, `dist/style.css` | Giao diện và bố cục đáp ứng |
-| `dist/app.js`, `dist/ui.js`, `dist/media.js` | Điều hướng, sổ từ, bốn kỹ năng, âm thanh và thu âm |
-| `dist/dictation.js`, `dist/dictation-score.mjs`, `dist/dictation.css` | Luyện nghe chép, đối chiếu từng từ và nhắc lại |
-| `dist/exams.js`, `dist/exam-engine.mjs`, `dist/exam.css` | Phòng đề, thời gian thi, chữa bài và lịch sử |
-| `dist/data/` | Toàn bộ học liệu và chỉ mục audio |
-| `dist/assets/` | Minh họa, ảnh Part 1, font chữ và thông tin giấy phép font |
-| `media/` | Các gói ZIP chứa đầy đủ MP3 của sổ từ, bài luyện và đề thi |
-| `tools/prepare_media.py`, `run.py` | Khôi phục audio và chạy máy chủ cục bộ |
-| `tests/` | Kiểm tra logic đồng hồ, chọn nhóm câu, chấm bài, so lời chép và đối chiếu học liệu với audio |
+| `dist/client/` | Giao diện, âm thanh, sổ từ, bài tập, lộ trình và phòng đề |
+| `dist/client/data/` | Học liệu JSON có phiên bản |
+| `server/` | API dùng chung, kiểm tra dữ liệu và chấm bài |
+| `dist/server/` | Worker sinh bởi `npm run build` |
+| `drizzle/` | Lịch sử schema D1 và SQLite |
+| `scripts/` | Máy chủ Node, SQLite, Supabase Auth, tích hợp AI |
+| `media/`, `tools/` | Gói MP3 và mã khôi phục học liệu |
+| `tests/` | Kiểm thử tài khoản, chấm điểm, đề, lộ trình, âm thanh |
+| `docs/` | Kiến trúc, ERD, luồng, cấu hình và API |
 
-## Kiểm tra và triển khai
-
-Từ thư mục gốc, chạy `python3 tools/prepare_media.py` để khôi phục audio, sau đó dùng Node.js 20 trở lên để chạy `node --test tests/exam-engine.test.mjs tests/dictation.test.mjs`. Trên Windows có thể dùng `py` thay cho `python3`.
-
-Để tự host, chạy `python3 tools/prepare_media.py` rồi đưa **toàn bộ nội dung thư mục dist** lên một static host ở gốc tên miền. Ứng dụng điều hướng bằng hash và sử dụng đường dẫn tài nguyên tính từ gốc. Bật HTTPS để trình duyệt cho phép dùng micro. Phạm vi người được xem phụ thuộc vào cấu hình của nơi lưu trữ.
+`npm test` kiểm tra phân tách tài khoản, ghi đồng thời, OTP, PKCE, khôi phục mật khẩu, hạn mức AI, đồng hồ, phân nhóm và học liệu. Các kiểm thử dịch vụ ngoài dùng phản hồi mô phỏng và không gửi thư hay phát sinh phí. Để triển khai Worker từ mã Git, chuẩn bị học liệu, chạy build, đóng gói `dist` và áp dụng các migration theo thứ tự. Chỉ dùng Worker phía sau cổng danh tính Sites. Dùng `npm start` khi tự vận hành trên máy chủ riêng.

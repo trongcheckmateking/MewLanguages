@@ -1,18 +1,17 @@
-import {icon, sprite, esc, toast} from './ui.js';
+import {readDoc,saveDoc} from './account.js';
+import {icon, sprite, esc} from './ui.js';
 import {recordBlock} from './media.js';
 import {compareTranscript, transcriptTokens} from './dictation-score.mjs';
 
-const PREFIX = 'mochi-dictation-v1:';
 const SPEEDS = [0.7, 0.85, 1, 1.15];
 const PAGE_SIZE = 12;
 let catalog = [], topics = [], index = new Map(), byRoute = new Map(), records = new Map();
 let logStudy = () => {}, current = null, page = 0, mode = 'vocab', topic = '';
-const read = key => { try { return JSON.parse(localStorage.getItem(PREFIX + key) || 'null'); } catch { return null; } };
+const read = key => readDoc('dictation')?.[key];
 function store(key, value) {
-  try { localStorage.setItem(PREFIX + key, JSON.stringify(value)); }
-  catch { toast('Chưa lưu được trên thiết bị. Cậu vẫn có thể luyện trong phiên này.'); }
+  saveDoc('dictation',{...readDoc('dictation'),[key]:value});
 }
-let prefs = read('settings') || {};
+let prefs={};
 const routeOf = item => '#dictation/' + item.route;
 const rec = item => records.get(item.id) || {};
 const finished = item => rec(item).last?.exact === true;
@@ -29,6 +28,7 @@ function settings(patch) {
 }
 export function setupDictation({words, listening, audio, log}) {
   logStudy = log;
+  prefs=read('settings')||{};
   catalog = [
     ...words.map((w, i) => ({
       id:'v:' + w.word, route:'vocab/' + i, kind:'vocab', topic:w.topic, title:w.word,
@@ -123,13 +123,13 @@ function studio(item) {
     <div class="dc-controls"><label>Tốc độ <select id="dc-speed">${SPEEDS.map(s=>`<option value="${s}" ${s===speed?'selected':''}>${s}×</option>`).join('')}</select></label><button class="btn" data-dc="rewind">${icon('repeat')}Lùi 3 giây</button><label><input id="dc-loop" type="checkbox" ${prefs.loop?'checked':''}>Lặp lại</label></div></div>
     <label for="dc-answer" class="field-name">Lời cậu nghe được</label><textarea id="dc-answer" rows="4" lang="en" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="3000" placeholder="Gõ lại bằng tiếng Anh…">${esc(r.draft||'')}</textarea>
     <div class="actions"><button class="btn primary" data-dc="check">${icon('check')}Đối chiếu</button><button class="btn" data-dc="hint" ${(r.hints||0)>=item.text.trim().split(/\s+/).length?'disabled':''}>Gợi ý thêm một từ</button></div>
-    <small class="dc-instruction">Có thể bỏ qua chữ hoa và dấu câu. Bản nháp tự lưu trên trình duyệt này.</small><div id="dc-hint" aria-live="polite">${hintText(item,r.hints||0)}</div><p class="field-message" role="status" id="dc-message"></p><div id="dc-feedback" aria-live="polite">${feedback(item)}</div></section>
+    <small class="dc-instruction">Có thể bỏ qua chữ hoa và dấu câu. Bản nháp được lưu tự động.</small><div id="dc-hint" aria-live="polite">${hintText(item,r.hints||0)}</div><p class="field-message" role="status" id="dc-message"></p><div id="dc-feedback" aria-live="polite">${feedback(item)}</div></section>
     <aside class="stack"><section class="panel"><h2 class="small-title">${icon('mic')} Nhắc lại và thu âm</h2><p class="helper">Nghe nhịp ngắt của câu, dừng mẫu rồi đọc theo. Nghe bản thu và bản mẫu lần lượt để tự so sánh.</p>${recordBlock('dictation:'+item.id)}</section>
     <section class="panel peach"><h2 class="small-title">Lần luyện gần nhất</h2><div id="dc-history">${history(item)}</div><a class="subtle-link" href="${item.source}">${item.kind==='vocab'?'Mở thẻ từ và đặt câu':'Mở bài nghe hiểu'}</a></section></aside></div></div>`;
 }
 function history(item){
   const r=rec(item);
-  return `<p class="helper">${r.last?`${r.last.score}% khớp · ${shortDate(r.last.at)}<br>Đã đối chiếu ${r.tries} lượt.`:'Cậu chưa đối chiếu bài này.'}</p>`;
+  return `<p class="helper">${r.last?`${Number(r.last.score)}% khớp · ${shortDate(r.last.at)}<br>Đã đối chiếu ${Number(r.tries)} lượt.`:'Cậu chưa đối chiếu bài này.'}</p>`;
 }
 export function dictationPage(route) {
   const item=byRoute.get(route.slice(1).join('/'));

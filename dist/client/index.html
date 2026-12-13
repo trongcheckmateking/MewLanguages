@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'">
+<meta name="referrer" content="same-origin">
+<meta name="theme-color" content="#faf8f4">
+<meta name="description" content="Lộ trình TOEIC từ nền tảng đến 650. Học từ trong ngữ cảnh và luyện nghe, nói, đọc, viết cùng Mochi.">
+<title>Mochi TOEIC · Luyện thi 4 kỹ năng</title>
+<link rel="icon" href="/assets/mochi.png" type="image/png">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/exam.css">
+<link rel="stylesheet" href="/dictation.css">
+<link rel="stylesheet" href="/pathways.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Đến nội dung</a>
+<header class="top"><div class="nav-wrap">
+<a class="brand" href="#home" aria-label="Mochi TOEIC – Tổng quan"><img src="/assets/mochi.png" class="pixel" width="43" height="43" alt=""><span>Mochi <b>TOEIC</b></span></a>
+<nav id="nav" aria-label="Điều hướng chính"></nav>
+<div class="user-status"><a href="#progress" class="streak" id="streak" title="Chuỗi ngày học"><img src="/assets/fire.png" class="pixel" alt=""> <span>0 ngày</span></a><a id="account" href="#account" aria-label="Hồ sơ học tập"></a></div>
+</div></header>
+<div id="sync-error" role="alert" hidden><span></span> <button class="btn" data-account="retry">Thử lại</button> <a href="#account">Hồ sơ</a></div>
+<main id="main" tabindex="-1"><div class="loading">Đang mở góc học…</div></main>
+<footer><span><img src="/assets/mochi.png" alt="" class="pixel"> Mochi TOEIC</span><a data-sync-status href="#account">Hồ sơ</a></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+</body></html>

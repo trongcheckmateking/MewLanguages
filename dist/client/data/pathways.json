@@ -1,0 +1,2684 @@
+{
+  "placement": [
+    {
+      "part": 4,
+      "questions": [
+        {
+          "prompt": "When does the team archive last year’s files?",
+          "choices": [
+            "In January",
+            "Every Friday",
+            "In December",
+            "Each quarter"
+          ],
+          "answer": 0,
+          "explanation": "Every January nghĩa là vào tháng Một hằng năm.",
+          "tag": "Nghe chi tiết",
+          "clip": 11
+        }
+      ]
+    },
+    {
+      "part": 4,
+      "questions": [
+        {
+          "prompt": "When does the speaker intend to take time off?",
+          "choices": [
+            "Late June",
+            "Mid-July",
+            "Early August",
+            "Early July"
+          ],
+          "answer": 3,
+          "explanation": "The first week of July là tuần đầu tháng Bảy.",
+          "tag": "Nghe chi tiết",
+          "clip": 55
+        }
+      ]
+    },
+    {
+      "part": 4,
+      "questions": [
+        {
+          "prompt": "What will become available before training starts?",
+          "choices": [
+            "An account",
+            "A meeting room",
+            "A laptop",
+            "A manual"
+          ],
+          "answer": 0,
+          "explanation": "Will be ready nói về tài khoản sẵn sàng sử dụng.",
+          "tag": "Nghe chi tiết",
+          "clip": 180
+        }
+      ]
+    },
+    {
+      "part": 4,
+      "questions": [
+        {
+          "prompt": "If the store closes at six, when will the garage close?",
+          "choices": [
+            "At six",
+            "At seven",
+            "At five",
+            "At eight"
+          ],
+          "answer": 1,
+          "explanation": "One hour after nghĩa là một giờ sau khi cửa hàng đóng cửa.",
+          "tag": "Nghe chi tiết",
+          "clip": 513
+        }
+      ]
+    },
+    {
+      "part": 5,
+      "questions": [
+        {
+          "prompt": "The reception desk ___ at 8 a.m. daily.",
+          "choices": [
+            "opens",
+            "open",
+            "opening",
+            "to open"
+          ],
+          "answer": 0,
+          "explanation": "Chủ ngữ số ít và daily chỉ thói quen nên dùng opens.",
+          "tag": "Ngữ pháp"
+        }
+      ]
+    },
+    {
+      "part": 5,
+      "questions": [
+        {
+          "prompt": "Please send the report ___ noon at the latest.",
+          "choices": [
+            "by",
+            "between",
+            "for",
+            "during"
+          ],
+          "answer": 0,
+          "explanation": "By noon là chậm nhất vào buổi trưa.",
+          "tag": "Ngữ pháp"
+        }
+      ]
+    },
+    {
+      "part": 5,
+      "questions": [
+        {
+          "prompt": "All invoices must ___ before payment.",
+          "choices": [
+            "checking",
+            "checked",
+            "be checked",
+            "be checking"
+          ],
+          "answer": 2,
+          "explanation": "Invoices nhận hành động nên dùng must be checked.",
+          "tag": "Ngữ pháp"
+        }
+      ]
+    },
+    {
+      "part": 5,
+      "questions": [
+        {
+          "prompt": "The new device works more ___ than our old one.",
+          "choices": [
+            "efficient",
+            "efficiency",
+            "efficiencies",
+            "efficiently"
+          ],
+          "answer": 3,
+          "explanation": "Trạng từ efficiently bổ nghĩa cho works trong so sánh hơn.",
+          "tag": "Ngữ pháp"
+        }
+      ]
+    },
+    {
+      "part": 7,
+      "stimulus": "NOTICE · Room 5 will be painted on Tuesday. All appointments originally scheduled there have been moved to Room 7. Times remain unchanged. Contact Hoa by Monday if you need to reschedule.",
+      "questions": [
+        {
+          "prompt": "What has changed?",
+          "choices": [
+            "The contact person",
+            "The appointment times",
+            "The price of a service",
+            "The meeting location"
+          ],
+          "answer": 3,
+          "explanation": "Các cuộc hẹn chuyển từ phòng 5 sang 7, thời gian giữ nguyên.",
+          "tag": "Đọc hiểu"
+        },
+        {
+          "prompt": "Who needs to contact Hoa?",
+          "choices": [
+            "Anyone seeking a different time",
+            "Everyone visiting Room 7",
+            "The painting crew",
+            "Only new employees"
+          ],
+          "answer": 0,
+          "explanation": "If you need to reschedule là điều kiện cần liên hệ Hoa.",
+          "tag": "Đọc hiểu"
+        }
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "s01",
+      "title": "Bắt đầu một ngày làm việc",
+      "topics": [
+        0,
+        18
+      ],
+      "focus": "Chủ ngữ và động từ",
+      "tip": "Tìm người hoặc vật thực hiện hành động. Ở hiện tại đơn, chủ ngữ số ít như the chef đi với serves, còn they đi với serve.",
+      "sample": "The chef serves lunch at noon.",
+      "meaning": "Đầu bếp phục vụ bữa trưa vào buổi trưa.",
+      "groups": [
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "When is the report due?",
+              "choices": [
+                "At noon on Friday",
+                "On Monday morning",
+                "At four on Friday",
+                "On Thursday evening"
+              ],
+              "answer": 0,
+              "explanation": "Friday at noon là trưa thứ Sáu, hạn nộp báo cáo.",
+              "tag": "Nghe chi tiết",
+              "clip": 0
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "Where are the spare keys?",
+              "choices": [
+                "Under a folder",
+                "In the top drawer",
+                "In a bag",
+                "On the counter"
+              ],
+              "answer": 1,
+              "explanation": "Top drawer là ngăn kéo trên cùng.",
+              "tag": "Nghe chi tiết",
+              "clip": 3
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "How often does the lunch menu change?",
+              "choices": [
+                "Twice a month",
+                "Once a week",
+                "Every day",
+                "Every season"
+              ],
+              "answer": 1,
+              "explanation": "Every Monday nghĩa là mỗi thứ Hai, tức mỗi tuần một lần.",
+              "tag": "Nghe chi tiết",
+              "clip": 451
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What is being served as the main course?",
+              "choices": [
+                "Salad",
+                "Chicken",
+                "Fish",
+                "Rice"
+              ],
+              "answer": 2,
+              "explanation": "Grilled fish là cá nướng, món chính trong bữa tối.",
+              "tag": "Nghe chi tiết",
+              "clip": 453
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "The chef ___ lunch at eleven every day.",
+              "choices": [
+                "serves",
+                "serve",
+                "serving",
+                "to serve"
+              ],
+              "answer": 0,
+              "explanation": "The chef là số ít. Every day chỉ thói quen nên dùng serves.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "We ___ two meeting rooms on this floor.",
+              "choices": [
+                "to have",
+                "has",
+                "have",
+                "having"
+              ],
+              "answer": 2,
+              "explanation": "We đi với động từ nguyên mẫu ở hiện tại đơn.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "Please put the cups ___ the table.",
+              "choices": [
+                "to",
+                "during",
+                "between",
+                "on"
+              ],
+              "answer": 3,
+              "explanation": "On the table diễn tả vị trí trên mặt bàn.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 6,
+          "stimulus": "Welcome to Pine Café. We (1) ___ at 7 a.m. Breakfast is available (2) ___ 10 a.m. Then we serve lunch.",
+          "questions": [
+            {
+              "prompt": "Choose the best answer for blank (1).",
+              "choices": [
+                "to open",
+                "opening",
+                "open",
+                "opens"
+              ],
+              "answer": 2,
+              "explanation": "We là chủ ngữ số nhiều. Động từ chính là open.",
+              "tag": "Hoàn thành văn bản"
+            },
+            {
+              "prompt": "Choose the best answer for blank (2).",
+              "choices": [
+                "until",
+                "since",
+                "throughout",
+                "among"
+              ],
+              "answer": 0,
+              "explanation": "Until đặt mốc kết thúc phục vụ bữa sáng.",
+              "tag": "Hoàn thành văn bản"
+            }
+          ]
+        },
+        {
+          "part": 7,
+          "stimulus": "STAFF NOTE · Tuesday\nThe kitchen on floor two is closed today. Please eat in Room 6 on floor three. Cold drinks are free. Bring your own lunch. The kitchen will open again tomorrow.",
+          "questions": [
+            {
+              "prompt": "Who is the note for?",
+              "choices": [
+                "Hotel guests",
+                "Employees",
+                "Suppliers",
+                "Tourists"
+              ],
+              "answer": 1,
+              "explanation": "Staff note là thông báo cho nhân viên.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "Where should people eat today?",
+              "choices": [
+                "In the kitchen",
+                "In the garden",
+                "In Room 6",
+                "On floor two"
+              ],
+              "answer": 2,
+              "explanation": "Please eat in Room 6 chỉ rõ địa điểm thay thế.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "What can people get at no cost?",
+              "choices": [
+                "A hot lunch",
+                "Cold drinks",
+                "A sandwich",
+                "A new cup"
+              ],
+              "answer": 1,
+              "explanation": "Free đồng nghĩa với at no cost. Nhân viên tự mang đồ ăn.",
+              "tag": "Đọc hiểu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s02",
+      "title": "Đi lại và nhận phòng",
+      "topics": [
+        20,
+        17
+      ],
+      "focus": "Giờ, ngày và địa điểm",
+      "tip": "Dùng at trước giờ, on trước ngày và in trước tháng. Khi nghe, ghi riêng thời gian và địa điểm để tránh ghép nhầm hai con số.",
+      "sample": "The bus arrives at six on Monday.",
+      "meaning": "Xe buýt đến lúc sáu giờ thứ Hai.",
+      "groups": [
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "Which forms of transport does the pass cover?",
+              "choices": [
+                "Taxis and trains",
+                "Ferries only",
+                "Trains and buses",
+                "Buses only"
+              ],
+              "answer": 2,
+              "explanation": "Both buses and trains bao gồm cả hai phương tiện.",
+              "tag": "Nghe chi tiết",
+              "clip": 502
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "Which platform should a northbound passenger use?",
+              "choices": [
+                "Platform 2",
+                "Platform 6",
+                "Platform 3",
+                "Platform 9"
+              ],
+              "answer": 2,
+              "explanation": "Northbound là đi về phía bắc. Người nói nêu platform three.",
+              "tag": "Nghe chi tiết",
+              "clip": 503
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "Where should a guest leave the key?",
+              "choices": [
+                "At a restaurant",
+                "At reception",
+                "In a taxi",
+                "By the lift"
+              ],
+              "answer": 1,
+              "explanation": "Front desk và reception cùng chỉ quầy lễ tân.",
+              "tag": "Nghe chi tiết",
+              "clip": 425
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "How long does the consultant want to stay?",
+              "choices": [
+                "Three weeks",
+                "One night",
+                "Two nights",
+                "Four days"
+              ],
+              "answer": 2,
+              "explanation": "Single mô tả loại phòng. Two nights mới là thời gian ở.",
+              "tag": "Nghe chi tiết",
+              "clip": 428
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "The shuttle leaves ___ 8:15.",
+              "choices": [
+                "under",
+                "in",
+                "on",
+                "at"
+              ],
+              "answer": 3,
+              "explanation": "At đi với một thời điểm cụ thể.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "Our flight arrives ___ Sunday.",
+              "choices": [
+                "in",
+                "from",
+                "at",
+                "on"
+              ],
+              "answer": 3,
+              "explanation": "Dùng on trước tên ngày.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "Those buses ___ new.",
+              "choices": [
+                "is",
+                "being",
+                "be",
+                "are"
+              ],
+              "answer": 3,
+              "explanation": "Those buses là số nhiều nên dùng are.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 6,
+          "stimulus": "Thank you for choosing our hotel. Your room is (1) ___ the fourth floor. We can (2) ___ your luggage before check-in.",
+          "questions": [
+            {
+              "prompt": "Choose the best answer for blank (1).",
+              "choices": [
+                "until",
+                "between",
+                "from",
+                "on"
+              ],
+              "answer": 3,
+              "explanation": "Vị trí trên một tầng dùng on the fourth floor.",
+              "tag": "Hoàn thành văn bản"
+            },
+            {
+              "prompt": "Choose the best answer for blank (2).",
+              "choices": [
+                "stores",
+                "store",
+                "storing",
+                "stored"
+              ],
+              "answer": 1,
+              "explanation": "Sau can dùng động từ nguyên mẫu.",
+              "tag": "Hoàn thành văn bản"
+            }
+          ]
+        },
+        {
+          "part": 7,
+          "stimulus": "AIRPORT SHUTTLE\nHotel departures at 6:00, 7:30 and 9:00 each morning. Allow 30 minutes for the trip. Pick up your free ticket at reception the evening before. Large bags must go under the bus.",
+          "questions": [
+            {
+              "prompt": "Where does the shuttle start its trip?",
+              "choices": [
+                "At a ticket office downtown",
+                "At the airport",
+                "At a train station",
+                "At the hotel"
+              ],
+              "answer": 3,
+              "explanation": "Hotel departures cho biết điểm xuất phát.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "When will the 7:30 bus normally arrive?",
+              "choices": [
+                "9:00",
+                "7:45",
+                "8:00",
+                "8:30"
+              ],
+              "answer": 2,
+              "explanation": "Cộng 30 phút di chuyển vào giờ xuất phát 7:30.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "When should a guest collect a ticket?",
+              "choices": [
+                "At the airport",
+                "The previous evening",
+                "After boarding",
+                "During breakfast that day"
+              ],
+              "answer": 1,
+              "explanation": "The evening before là tối hôm trước.",
+              "tag": "Đọc hiểu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s03",
+      "title": "Mua hàng và họp nhóm",
+      "topics": [
+        10,
+        1
+      ],
+      "focus": "Danh từ đếm được",
+      "tip": "Dùng many với danh từ số nhiều, much với danh từ không đếm được. Mạo từ a hoặc an đi trước danh từ đếm được số ít.",
+      "sample": "How many chairs do we need?",
+      "meaning": "Chúng ta cần bao nhiêu ghế?",
+      "groups": [
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What can be found near the checkout?",
+              "choices": [
+                "Cleaning supplies",
+                "Office chairs",
+                "Shoes",
+                "Fruit"
+              ],
+              "answer": 0,
+              "explanation": "Cleaning products đồng nghĩa với cleaning supplies.",
+              "tag": "Nghe chi tiết",
+              "clip": 251
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "When can members get a discount?",
+              "choices": [
+                "At midnight",
+                "Only at weekends",
+                "On Sundays only",
+                "On weekdays"
+              ],
+              "answer": 3,
+              "explanation": "Weekday purchases là mua hàng vào ngày trong tuần từ thứ Hai đến thứ Sáu.",
+              "tag": "Nghe chi tiết",
+              "clip": 254
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What will the group discuss first?",
+              "choices": [
+                "Travel expenses",
+                "A new shop",
+                "A contract",
+                "The summer schedule"
+              ],
+              "answer": 3,
+              "explanation": "First item là vấn đề được bàn trước tiên.",
+              "tag": "Nghe chi tiết",
+              "clip": 25
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "Who will receive the minutes?",
+              "choices": [
+                "Customers",
+                "Those who attended",
+                "New applicants",
+                "Only the director"
+              ],
+              "answer": 1,
+              "explanation": "Minutes ở đây là biên bản họp gửi cho người tham dự.",
+              "tag": "Nghe chi tiết",
+              "clip": 26
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "How ___ chairs should we order?",
+              "choices": [
+                "much",
+                "often",
+                "long",
+                "many"
+              ],
+              "answer": 3,
+              "explanation": "Chairs là danh từ đếm được số nhiều nên chọn many.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "We need ___ information about delivery costs.",
+              "choices": [
+                "some",
+                "an",
+                "many",
+                "a few"
+              ],
+              "answer": 0,
+              "explanation": "Information không đếm được. Some đi được với danh từ này.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "Each shopper gets ___ umbrella with a purchase.",
+              "choices": [
+                "many",
+                "these",
+                "a",
+                "an"
+              ],
+              "answer": 3,
+              "explanation": "Umbrella bắt đầu bằng nguyên âm và ở dạng số ít.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 6,
+          "stimulus": "Our staff meeting is tomorrow. Please bring two (1) ___ of the price list. The manager wants to discuss (2) ___ new offer.",
+          "questions": [
+            {
+              "prompt": "Choose the best answer for blank (1).",
+              "choices": [
+                "copies",
+                "copy",
+                "copying",
+                "copied"
+              ],
+              "answer": 0,
+              "explanation": "Two cần danh từ số nhiều. Copy đổi y thành ies.",
+              "tag": "Hoàn thành văn bản"
+            },
+            {
+              "prompt": "Choose the best answer for blank (2).",
+              "choices": [
+                "these",
+                "a",
+                "many",
+                "an"
+              ],
+              "answer": 1,
+              "explanation": "Offer là số ít và new bắt đầu bằng phụ âm.",
+              "tag": "Hoàn thành văn bản"
+            }
+          ]
+        },
+        {
+          "part": 7,
+          "stimulus": "RIVER STORE · Member event\nFriday, 5 to 7 p.m. Show a membership card to receive 15% off all shoes. Socks are sold at their regular price. A sales assistant will help you find your size near the entrance.",
+          "questions": [
+            {
+              "prompt": "What is being advertised?",
+              "choices": [
+                "A new store location",
+                "A job opening",
+                "A sale for members",
+                "A staff meeting"
+              ],
+              "answer": 2,
+              "explanation": "Member event và 15% off cho biết chương trình giảm giá cho hội viên.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "Which item is excluded from the discount?",
+              "choices": [
+                "Socks",
+                "Children’s shoes",
+                "Running shoes",
+                "Boots"
+              ],
+              "answer": 0,
+              "explanation": "Regular price nghĩa là giá gốc, áp dụng với tất.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "How can a shopper obtain the offer?",
+              "choices": [
+                "Present a card",
+                "Buy two pairs",
+                "Sign up online",
+                "Arrive before noon"
+              ],
+              "answer": 0,
+              "explanation": "Show a membership card là điều kiện hưởng ưu đãi.",
+              "tag": "Đọc hiểu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s04",
+      "title": "Sân bay và công nghệ",
+      "topics": [
+        16,
+        7
+      ],
+      "focus": "Quá khứ đơn và từ hỏi",
+      "tip": "Yesterday, last week và ago thường đi với quá khứ đơn. Với câu hỏi có did, động từ chính trở về dạng nguyên mẫu.",
+      "sample": "Did you update the file yesterday?",
+      "meaning": "Hôm qua bạn đã cập nhật tệp chưa?",
+      "groups": [
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "Which gate should passengers go to now?",
+              "choices": [
+                "B20",
+                "D12",
+                "B2",
+                "B12"
+              ],
+              "answer": 3,
+              "explanation": "Has changed to giới thiệu cổng mới là B12.",
+              "tag": "Nghe chi tiết",
+              "clip": 401
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "Who will be waiting for the visitors?",
+              "choices": [
+                "A pilot",
+                "An engineer",
+                "A baggage handler",
+                "A driver"
+              ],
+              "answer": 3,
+              "explanation": "A driver chỉ tài xế. Baggage claim là nơi đón.",
+              "tag": "Nghe chi tiết",
+              "clip": 404
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What can customers check on their phones?",
+              "choices": [
+                "The status of orders",
+                "The weather",
+                "Ticket prices",
+                "Staff schedules"
+              ],
+              "answer": 0,
+              "explanation": "Track orders là theo dõi tình trạng đơn hàng.",
+              "tag": "Nghe chi tiết",
+              "clip": 175
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What is compared in the spreadsheet?",
+              "choices": [
+                "Computer prices",
+                "Employee ages",
+                "Flight times",
+                "Monthly sales"
+              ],
+              "answer": 3,
+              "explanation": "Monthly sales là doanh số theo tháng của ba chi nhánh.",
+              "tag": "Nghe chi tiết",
+              "clip": 178
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "Our plane ___ late last night.",
+              "choices": [
+                "arriving",
+                "arrived",
+                "to arrive",
+                "arrives"
+              ],
+              "answer": 1,
+              "explanation": "Last night xác định sự việc đã qua nên dùng arrived.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "When did the technician ___ the laptop?",
+              "choices": [
+                "repairing",
+                "repaired",
+                "repairs",
+                "repair"
+              ],
+              "answer": 3,
+              "explanation": "Did đã chia quá khứ. Sau nó dùng repair.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "Lina ___ her ticket online two days ago.",
+              "choices": [
+                "buying",
+                "bought",
+                "buy",
+                "buys"
+              ],
+              "answer": 1,
+              "explanation": "Two days ago cần quá khứ đơn của buy là bought.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 6,
+          "stimulus": "Yesterday we (1) ___ a new check-in app. To use it, (2) ___ your flight number and last name.",
+          "questions": [
+            {
+              "prompt": "Choose the best answer for blank (1).",
+              "choices": [
+                "releases",
+                "releasing",
+                "released",
+                "release"
+              ],
+              "answer": 2,
+              "explanation": "Yesterday cho biết ứng dụng đã ra mắt.",
+              "tag": "Hoàn thành văn bản"
+            },
+            {
+              "prompt": "Choose the best answer for blank (2).",
+              "choices": [
+                "enters",
+                "entering",
+                "entered",
+                "enter"
+              ],
+              "answer": 3,
+              "explanation": "Hướng dẫn trực tiếp dùng câu mệnh lệnh bắt đầu bằng động từ nguyên mẫu.",
+              "tag": "Hoàn thành văn bản"
+            }
+          ]
+        },
+        {
+          "part": 7,
+          "stimulus": "TECH SUPPORT · 14 May\nOur mobile boarding pass service stopped working at 6:00 this morning. The team restored it at 8:30. Passengers who still cannot open a pass should bring their passport to counter 9. Printed passes cost nothing today.",
+          "questions": [
+            {
+              "prompt": "Why was the notice issued?",
+              "choices": [
+                "To ask for job applications",
+                "To move a departure gate",
+                "To announce a fare increase",
+                "To report a service interruption"
+              ],
+              "answer": 3,
+              "explanation": "Stopped working và restored mô tả dịch vụ gặp sự cố rồi hoạt động lại.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "How long was the service down?",
+              "choices": [
+                "Thirty minutes",
+                "One hour",
+                "Three and a half hours",
+                "Two and a half hours"
+              ],
+              "answer": 3,
+              "explanation": "Từ 6:00 đến 8:30 là hai giờ rưỡi.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "What should someone with a remaining problem do?",
+              "choices": [
+                "Call a travel agent",
+                "Take a passport to counter 9",
+                "Pay a printing fee",
+                "Change flights"
+              ],
+              "answer": 1,
+              "explanation": "Câu thứ ba yêu cầu hành khách còn lỗi đến quầy 9 với hộ chiếu.",
+              "tag": "Đọc hiểu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s05",
+      "title": "Tuyển dụng và đào tạo",
+      "topics": [
+        3,
+        6
+      ],
+      "focus": "Nhận diện từ loại",
+      "tip": "Xác định vị trí chỗ trống. Sau tính từ thường là danh từ, trước danh từ thường là tính từ, còn trạng từ có thể bổ nghĩa cho động từ.",
+      "sample": "The trainer explained the process clearly.",
+      "meaning": "Giảng viên giải thích quy trình một cách rõ ràng.",
+      "groups": [
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What do all applicants need to provide?",
+              "choices": [
+                "An example of their writing",
+                "A signed contract",
+                "An ID photo",
+                "A customer list"
+              ],
+              "answer": 0,
+              "explanation": "A writing sample là bài viết mẫu.",
+              "tag": "Nghe chi tiết",
+              "clip": 75
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What should the letter explain?",
+              "choices": [
+                "The writer’s interest in the job",
+                "A previous complaint",
+                "Salary deductions",
+                "An upcoming workshop"
+              ],
+              "answer": 0,
+              "explanation": "Why this position interests you hỏi động lực ứng tuyển.",
+              "tag": "Nghe chi tiết",
+              "clip": 78
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What skill will supervisors practice?",
+              "choices": [
+                "Responding to complaints",
+                "Operating equipment",
+                "Preparing invoices",
+                "Hiring staff"
+              ],
+              "answer": 0,
+              "explanation": "Handling complaints là xử lý khiếu nại.",
+              "tag": "Nghe chi tiết",
+              "clip": 151
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "Which task was performed by phone?",
+              "choices": [
+                "Reporting a fault",
+                "Reserving a room",
+                "Taking an order",
+                "Interviewing a candidate"
+              ],
+              "answer": 2,
+              "explanation": "Taking an order là tiếp nhận đơn hàng.",
+              "tag": "Nghe chi tiết",
+              "clip": 154
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "The committee reviewed each application ___.",
+              "choices": [
+                "careful",
+                "carefulness",
+                "carefully",
+                "care"
+              ],
+              "answer": 2,
+              "explanation": "Trạng từ carefully bổ nghĩa cho reviewed.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "Previous sales experience is a major ___.",
+              "choices": [
+                "advantageous",
+                "advantage",
+                "advantages",
+                "advantageously"
+              ],
+              "answer": 1,
+              "explanation": "Sau a major cần một danh từ đếm được số ít.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "The company is seeking a highly ___ assistant.",
+              "choices": [
+                "reliable",
+                "reliability",
+                "reliably",
+                "rely"
+              ],
+              "answer": 0,
+              "explanation": "Sau highly và trước assistant là tính từ reliable.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 6,
+          "stimulus": "Thank you for your (1) ___ in our internship. Please reply by Thursday so that we can (2) ___ your interview time.",
+          "questions": [
+            {
+              "prompt": "Choose the best answer for blank (1).",
+              "choices": [
+                "interestingly",
+                "interested",
+                "interest",
+                "interesting"
+              ],
+              "answer": 2,
+              "explanation": "Cụm danh từ your interest in diễn tả sự quan tâm.",
+              "tag": "Hoàn thành văn bản"
+            },
+            {
+              "prompt": "Choose the best answer for blank (2).",
+              "choices": [
+                "confirmed",
+                "confirmation",
+                "confirming",
+                "confirm"
+              ],
+              "answer": 3,
+              "explanation": "Can đi với động từ nguyên mẫu confirm.",
+              "tag": "Hoàn thành văn bản"
+            }
+          ]
+        },
+        {
+          "part": 7,
+          "stimulus": "From: HR · Subject: Workshop places\nMonday’s workshop on writing job advertisements is full. We have added a second session on Thursday at 2 p.m. Staff on the waiting list have first priority until Tuesday noon. After that time anyone in the recruitment team may register. Both sessions use the same materials.",
+          "questions": [
+            {
+              "prompt": "Why has a second session been scheduled?",
+              "choices": [
+                "The materials were revised",
+                "All places on Monday were taken",
+                "The trainer is unavailable",
+                "The original date was a holiday"
+              ],
+              "answer": 1,
+              "explanation": "Full xác nhận buổi thứ Hai đã hết chỗ.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "Who can register first for Thursday?",
+              "choices": [
+                "Staff already on the waiting list",
+                "All interns",
+                "Any department head",
+                "Outside applicants"
+              ],
+              "answer": 0,
+              "explanation": "First priority dành cho nhân viên trong danh sách chờ.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "What is indicated about the workshops?",
+              "choices": [
+                "Both start at noon",
+                "They are open to customers",
+                "They cover the same materials",
+                "Attendance is compulsory"
+              ],
+              "answer": 2,
+              "explanation": "Câu cuối xác nhận hai buổi dùng chung tài liệu.",
+              "tag": "Đọc hiểu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s06",
+      "title": "Nhân sự và chăm sóc khách hàng",
+      "topics": [
+        2,
+        11
+      ],
+      "focus": "Thể bị động",
+      "tip": "Khi chủ ngữ nhận hành động, tìm cấu trúc be + quá khứ phân từ. Kiểm tra thì và số của chủ ngữ trước khi chọn dạng be.",
+      "sample": "The refund was issued yesterday.",
+      "meaning": "Khoản hoàn tiền đã được xử lý hôm qua.",
+      "groups": [
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "Who is eligible for help with meals?",
+              "choices": [
+                "Part-time students",
+                "New customers",
+                "Employees who travel often",
+                "All managers"
+              ],
+              "answer": 2,
+              "explanation": "Travel frequently là đi công tác thường xuyên, điều kiện nhận trợ cấp ăn.",
+              "tag": "Nghe chi tiết",
+              "clip": 53
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What must be obtained before working extra hours?",
+              "choices": [
+                "A supervisor’s permission",
+                "A train pass",
+                "A payroll statement",
+                "A new badge"
+              ],
+              "answer": 0,
+              "explanation": "Approval và permission đều chỉ sự đồng ý.",
+              "tag": "Nghe chi tiết",
+              "clip": 54
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "Where will the customer see the refund?",
+              "choices": [
+                "In a paper check",
+                "In a store account",
+                "On a card statement",
+                "On a receipt issued today"
+              ],
+              "answer": 2,
+              "explanation": "Card statement là sao kê thẻ. Năm ngày là thời gian dự kiến.",
+              "tag": "Nghe chi tiết",
+              "clip": 277
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What is covered during the first two years?",
+              "choices": [
+                "Accidental loss",
+                "Repairs",
+                "Shipping charges",
+                "Replacement accessories"
+              ],
+              "answer": 1,
+              "explanation": "The warranty covers repairs là bảo hành chi phí sửa chữa.",
+              "tag": "Nghe chi tiết",
+              "clip": 279
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "All requests must ___ by a supervisor.",
+              "choices": [
+                "have approving",
+                "be approved",
+                "approving",
+                "approve"
+              ],
+              "answer": 1,
+              "explanation": "Requests nhận hành động nên dùng must be approved.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "The revised schedule ___ to everyone yesterday.",
+              "choices": [
+                "is sending",
+                "was sent",
+                "sends",
+                "has sending"
+              ],
+              "answer": 1,
+              "explanation": "Yesterday và chủ ngữ schedule yêu cầu bị động quá khứ số ít.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "Several damaged lamps ___ during last week’s inspection.",
+              "choices": [
+                "are finding",
+                "was found",
+                "were found",
+                "found"
+              ],
+              "answer": 2,
+              "explanation": "Lamps là số nhiều và được phát hiện trong quá khứ.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 6,
+          "stimulus": "Your message has been (1) ___ to our service team. A replacement will be (2) ___ within two business days.",
+          "questions": [
+            {
+              "prompt": "Choose the best answer for blank (1).",
+              "choices": [
+                "forward",
+                "forwards",
+                "forwarding",
+                "forwarded"
+              ],
+              "answer": 3,
+              "explanation": "Has been + quá khứ phân từ diễn tả thư đã được chuyển.",
+              "tag": "Hoàn thành văn bản"
+            },
+            {
+              "prompt": "Choose the best answer for blank (2).",
+              "choices": [
+                "delivered",
+                "deliver",
+                "delivery",
+                "delivers"
+              ],
+              "answer": 0,
+              "explanation": "Will be delivered là bị động tương lai của deliver.",
+              "tag": "Hoàn thành văn bản"
+            }
+          ]
+        },
+        {
+          "part": 7,
+          "stimulus": "RETURNS POLICY\nUnused items may be returned within 30 days for a refund with a receipt. Without a receipt, customers receive store credit only. Custom-made items are excluded unless faulty. Online orders must be returned by post using the prepaid label included in the box.",
+          "questions": [
+            {
+              "prompt": "What can a customer get without a receipt?",
+              "choices": [
+                "Free alterations",
+                "Store credit",
+                "A cash refund",
+                "A new receipt"
+              ],
+              "answer": 1,
+              "explanation": "Without a receipt đi kèm store credit only.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "When can a custom-made item be returned?",
+              "choices": [
+                "Only after 30 days",
+                "When a larger size is available",
+                "Whenever its color is disliked",
+                "When it has a defect"
+              ],
+              "answer": 3,
+              "explanation": "Unless faulty nghĩa là ngoại lệ khi hàng bị lỗi.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "What should an online shopper use?",
+              "choices": [
+                "A gift certificate",
+                "A prepaid mailing label",
+                "A shop counter",
+                "A courier paid in cash"
+              ],
+              "answer": 1,
+              "explanation": "Nhãn gửi trả đã được trả phí và nằm trong hộp.",
+              "tag": "Đọc hiểu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s07",
+      "title": "Giao nhận và sự kiện",
+      "topics": [
+        13,
+        19
+      ],
+      "focus": "Liên từ và giới từ",
+      "tip": "Sau because và although là mệnh đề có chủ ngữ và động từ. Sau because of và despite là danh từ hoặc cụm danh từ.",
+      "sample": "Despite the delay, the hall was ready on time.",
+      "meaning": "Dù có chậm trễ, hội trường vẫn sẵn sàng đúng giờ.",
+      "groups": [
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "How is most cargo sent north?",
+              "choices": [
+                "By truck",
+                "By air",
+                "By train",
+                "By sea"
+              ],
+              "answer": 2,
+              "explanation": "By rail diễn tả vận tải đường sắt.",
+              "tag": "Nghe chi tiết",
+              "clip": 326
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "Which orders qualify for same-day dispatch?",
+              "choices": [
+                "Orders from another country",
+                "Orders received before noon",
+                "All weekend orders",
+                "Orders placed after six"
+              ],
+              "answer": 1,
+              "explanation": "Dispatch là gửi hàng. Điều kiện là đơn được đặt trước trưa.",
+              "tag": "Nghe chi tiết",
+              "clip": 329
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "How could a visitor conveniently reach the venue from the station?",
+              "choices": [
+                "By ferry",
+                "By subway only",
+                "On foot",
+                "By shuttle flight"
+              ],
+              "answer": 2,
+              "explanation": "A short walk cho thấy có thể đi bộ.",
+              "tag": "Nghe chi tiết",
+              "clip": 475
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What comes immediately before the panel discussion?",
+              "choices": [
+                "An opening address",
+                "A lunch break",
+                "A guided tour",
+                "A photography lesson"
+              ],
+              "answer": 0,
+              "explanation": "Follows the opening speech nghĩa là diễn ra sau phần phát biểu khai mạc.",
+              "tag": "Nghe chi tiết",
+              "clip": 478
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "___ the heavy rain, all trucks arrived on schedule.",
+              "choices": [
+                "Unless",
+                "Despite",
+                "Because",
+                "Although"
+              ],
+              "answer": 1,
+              "explanation": "The heavy rain là cụm danh từ và hai vế tương phản.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "The goods were delayed ___ a road was closed.",
+              "choices": [
+                "because",
+                "despite",
+                "during",
+                "because of"
+              ],
+              "answer": 0,
+              "explanation": "A road was closed có đủ chủ ngữ và động từ. Because chỉ nguyên nhân.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "Keep the badge on ___ you are inside the exhibition hall.",
+              "choices": [
+                "because of",
+                "during",
+                "while",
+                "until after"
+              ],
+              "answer": 2,
+              "explanation": "While nối với mệnh đề diễn tả khoảng thời gian ở hội trường.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 6,
+          "stimulus": "(1) ___ our main entrance is under repair, please use the side gate. Deliveries will continue (2) ___ the renovation.",
+          "questions": [
+            {
+              "prompt": "Choose the best answer for blank (1).",
+              "choices": [
+                "Due to",
+                "Despite",
+                "During",
+                "Since"
+              ],
+              "answer": 3,
+              "explanation": "Since giới thiệu mệnh đề nguyên nhân có động từ is.",
+              "tag": "Hoàn thành văn bản"
+            },
+            {
+              "prompt": "Choose the best answer for blank (2).",
+              "choices": [
+                "while",
+                "although",
+                "because",
+                "during"
+              ],
+              "answer": 3,
+              "explanation": "The renovation là cụm danh từ chỉ giai đoạn.",
+              "tag": "Hoàn thành văn bản"
+            }
+          ]
+        },
+        {
+          "part": 7,
+          "stimulus": "DELIVERY INSTRUCTIONS · Harbor Expo\nBooth equipment may be unloaded from 6 to 9 a.m. on Friday. Vehicles over three meters tall must use Dock C. Drivers need a printed permit.\n\nMessage from Jo, 5:45 a.m. Friday\nOur van is 3.2 meters high. I have the permit on my phone. I am at the copy shop and will reach the venue by 7.",
+          "questions": [
+            {
+              "prompt": "Which entrance is appropriate for Jo’s van?",
+              "choices": [
+                "The main lobby",
+                "Dock C",
+                "Any loading dock",
+                "The visitor entrance"
+              ],
+              "answer": 1,
+              "explanation": "Chiều cao 3,2 m vượt giới hạn 3 m nên phải dùng Dock C.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "Why is Jo most likely at the copy shop?",
+              "choices": [
+                "To buy a phone",
+                "To rent a van",
+                "To repair a sign",
+                "To print the permit"
+              ],
+              "answer": 3,
+              "explanation": "Đối chiếu yêu cầu printed permit với bản điện tử trên điện thoại.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "What is true about the expected arrival?",
+              "choices": [
+                "It is an hour after closing",
+                "It requires a weekend permit",
+                "It falls within the unloading window",
+                "It is too early to unload"
+              ],
+              "answer": 2,
+              "explanation": "7 giờ nằm trong khung 6 đến 9 giờ sáng thứ Sáu.",
+              "tag": "Đọc hiểu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s08",
+      "title": "Bảo trì và phòng khám",
+      "topics": [
+        21,
+        23
+      ],
+      "focus": "Mệnh đề quan hệ",
+      "tip": "Who thay cho người làm chủ ngữ, which thay cho vật, whose thể hiện sở hữu. Xác định danh từ đứng trước và thành phần còn thiếu ở vế sau.",
+      "sample": "The technician who called will arrive at two.",
+      "meaning": "Kỹ thuật viên đã gọi sẽ đến lúc hai giờ.",
+      "groups": [
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "How often are the elevators serviced?",
+              "choices": [
+                "Every six months",
+                "Every morning",
+                "Monthly",
+                "Once a year"
+              ],
+              "answer": 2,
+              "explanation": "Every month tương đương monthly.",
+              "tag": "Nghe chi tiết",
+              "clip": 525
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What happened before the air conditioner was tested?",
+              "choices": [
+                "An invoice was sent",
+                "A door was fixed",
+                "A filter was changed",
+                "An inspection was canceled"
+              ],
+              "answer": 2,
+              "explanation": "After replacing the filter đặt việc thay bộ lọc trước lúc thử máy.",
+              "tag": "Nghe chi tiết",
+              "clip": 527
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "How does Monday differ from the usual schedule?",
+              "choices": [
+                "There is no receptionist",
+                "Appointments last longer",
+                "The clinic opens earlier",
+                "The clinic closes at noon"
+              ],
+              "answer": 2,
+              "explanation": "Opens an hour earlier là mở cửa sớm hơn một giờ.",
+              "tag": "Nghe chi tiết",
+              "clip": 576
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "Which business remains open until ten?",
+              "choices": [
+                "A clinic",
+                "A pharmacy",
+                "A repair shop",
+                "An office supply store"
+              ],
+              "answer": 1,
+              "explanation": "Pharmacy là chủ ngữ, còn next to the clinic chỉ vị trí.",
+              "tag": "Nghe chi tiết",
+              "clip": 579
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "The engineer ___ inspected the lift will return today.",
+              "choices": [
+                "where",
+                "what",
+                "whose",
+                "who"
+              ],
+              "answer": 3,
+              "explanation": "Engineer chỉ người. Chỗ trống làm chủ ngữ của inspected.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "The clinic, ___ opened last year, employs six nurses.",
+              "choices": [
+                "who",
+                "that",
+                "which",
+                "whose"
+              ],
+              "answer": 2,
+              "explanation": "Mệnh đề bổ sung sau dấu phẩy dùng which cho vật hoặc cơ sở.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "Patients ___ appointments were changed received a message.",
+              "choices": [
+                "whose",
+                "whom",
+                "who",
+                "which"
+              ],
+              "answer": 0,
+              "explanation": "Appointments thuộc về patients nên dùng đại từ sở hữu whose.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 6,
+          "stimulus": "The room (1) ___ we normally hold consultations is being painted. The nurse (2) ___ greets you will show you to a temporary office.",
+          "questions": [
+            {
+              "prompt": "Choose the best answer for blank (1).",
+              "choices": [
+                "what",
+                "where",
+                "whose",
+                "who"
+              ],
+              "answer": 1,
+              "explanation": "Mệnh đề đã có we hold consultations và cần trạng từ chỉ địa điểm.",
+              "tag": "Hoàn thành văn bản"
+            },
+            {
+              "prompt": "Choose the best answer for blank (2).",
+              "choices": [
+                "where",
+                "whom",
+                "whose",
+                "who"
+              ],
+              "answer": 3,
+              "explanation": "Who là chủ ngữ của greets, thay cho nurse.",
+              "tag": "Hoàn thành văn bản"
+            }
+          ]
+        },
+        {
+          "part": 7,
+          "stimulus": "NOTICE · Elm Clinic\nFrom August 4 through August 8, the lift to the second floor will be out of service. Patients unable to use stairs may request a ground-floor consultation at least one day in advance.\n\nTo reception · August 5\nMy appointment is tomorrow at 3 p.m. I currently use a wheelchair. Could you arrange a different room for me? — Kim",
+          "questions": [
+            {
+              "prompt": "Why is Kim writing?",
+              "choices": [
+                "To request an accessible room",
+                "To complain about a fee",
+                "To change doctors",
+                "To cancel a repair"
+              ],
+              "answer": 0,
+              "explanation": "Kim dùng xe lăn và đề nghị đổi phòng.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "What is the date of the appointment?",
+              "choices": [
+                "August 8",
+                "August 5",
+                "August 6",
+                "August 4"
+              ],
+              "answer": 2,
+              "explanation": "Tin nhắn đề ngày 5 và nói tomorrow nên cuộc hẹn vào ngày 6.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "What does the notice suggest about Kim’s request?",
+              "choices": [
+                "It meets the advance notice requirement",
+                "It needs a new appointment time",
+                "It must be made in person",
+                "It is too late to process"
+              ],
+              "answer": 0,
+              "explanation": "Yêu cầu trước một ngày phù hợp với at least one day in advance.",
+              "tag": "Đọc hiểu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s09",
+      "title": "Thuê nhà và giao dịch",
+      "topics": [
+        22,
+        8
+      ],
+      "focus": "Điều kiện và thời hạn",
+      "tip": "Trong điều kiện có thể xảy ra, dùng hiện tại đơn sau if và will ở vế kết quả. By đặt hạn cuối, còn until chỉ hành động kéo dài.",
+      "sample": "If you pay by Friday, we will hold the room.",
+      "meaning": "Nếu bạn thanh toán chậm nhất vào thứ Sáu, chúng tôi sẽ giữ phòng.",
+      "groups": [
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What did the landlord promise to do before the move?",
+              "choices": [
+                "Clean the carpet",
+                "Replace a lock",
+                "Paint the walls",
+                "Lower the deposit"
+              ],
+              "answer": 2,
+              "explanation": "Agreed to paint the walls là đồng ý sơn tường trước khi người thuê chuyển vào.",
+              "tag": "Nghe chi tiết",
+              "clip": 551
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What preceded the return of the deposit?",
+              "choices": [
+                "A final inspection",
+                "A bank transfer limit change",
+                "An increase in rent",
+                "A lease renewal"
+              ],
+              "answer": 0,
+              "explanation": "After the final inspection cho biết kiểm tra trước, hoàn cọc sau.",
+              "tag": "Nghe chi tiết",
+              "clip": 553
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What is required for a large cash withdrawal?",
+              "choices": [
+                "Two kinds of identification",
+                "An appointment at noon",
+                "Two account holders",
+                "A copy of a lease"
+              ],
+              "answer": 0,
+              "explanation": "Two forms of identification là hai loại giấy tờ xác minh danh tính.",
+              "tag": "Nghe chi tiết",
+              "clip": 201
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "Who may request a higher daily limit?",
+              "choices": [
+                "The account holder",
+                "A landlord",
+                "Any relative",
+                "A cashier"
+              ],
+              "answer": 0,
+              "explanation": "Only giới hạn quyền này cho chủ tài khoản.",
+              "tag": "Nghe chi tiết",
+              "clip": 202
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "If the tenant ___ today, we will reserve the apartment.",
+              "choices": [
+                "signing",
+                "would sign",
+                "signs",
+                "will sign"
+              ],
+              "answer": 2,
+              "explanation": "Mệnh đề if dùng hiện tại đơn với chủ ngữ số ít.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "Please submit the application ___ Friday at the latest.",
+              "choices": [
+                "during",
+                "while",
+                "until",
+                "by"
+              ],
+              "answer": 3,
+              "explanation": "At the latest nhấn mạnh hạn cuối của hành động nộp.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "You cannot enter the vault ___ you have authorization.",
+              "choices": [
+                "unless",
+                "during",
+                "because of",
+                "despite"
+              ],
+              "answer": 0,
+              "explanation": "Unless diễn tả nếu không có sự cho phép thì không được vào.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 6,
+          "stimulus": "Your current lease remains valid (1) ___ June 30. If you (2) ___ to extend it, contact us this week.",
+          "questions": [
+            {
+              "prompt": "Choose the best answer for blank (1).",
+              "choices": [
+                "for",
+                "until",
+                "while",
+                "by"
+              ],
+              "answer": 1,
+              "explanation": "Remains valid là trạng thái kéo dài đến một mốc.",
+              "tag": "Hoàn thành văn bản"
+            },
+            {
+              "prompt": "Choose the best answer for blank (2).",
+              "choices": [
+                "wishes",
+                "will wishing",
+                "wished",
+                "wish"
+              ],
+              "answer": 3,
+              "explanation": "Trong điều kiện hiện tại với you, dùng wish.",
+              "tag": "Hoàn thành văn bản"
+            }
+          ]
+        },
+        {
+          "part": 7,
+          "stimulus": "LAKE APARTMENTS\nMonthly rent is $800. A refundable deposit equal to half a month’s rent is due when the agreement is signed. The first month’s rent must reach us before keys are collected.\n\nPayment record · Tenant Lee\nJune 1 — Deposit received. June 3 — Rent transfer pending. Planned key pickup: June 4.",
+          "questions": [
+            {
+              "prompt": "How much was the payment on June 1?",
+              "choices": [
+                "$400",
+                "$200",
+                "$800",
+                "$1,200"
+              ],
+              "answer": 0,
+              "explanation": "Tiền cọc bằng nửa tháng tiền thuê, tức 800 chia hai.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "What does pending mean in the record?",
+              "choices": [
+                "Returned in full",
+                "Not yet completed",
+                "Paid twice",
+                "Canceled by Lee"
+              ],
+              "answer": 1,
+              "explanation": "Pending mô tả giao dịch đang chờ xử lý.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "What must happen before Lee can collect the keys?",
+              "choices": [
+                "The deposit must be refunded",
+                "A second agreement must be signed",
+                "Lee must pay for a second month",
+                "The rent payment must arrive"
+              ],
+              "answer": 3,
+              "explanation": "Thông báo yêu cầu bên cho thuê nhận đủ tiền thuê tháng đầu trước khi giao chìa khóa.",
+              "tag": "Đọc hiểu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s10",
+      "title": "Hóa đơn và hợp đồng",
+      "topics": [
+        9,
+        5
+      ],
+      "focus": "Động từ nguyên mẫu và danh động từ",
+      "tip": "Agree, plan và hope thường đi với to + động từ. Sau giới từ hoặc các động từ như consider và avoid, dùng dạng V-ing.",
+      "sample": "We agreed to review the invoice before paying.",
+      "meaning": "Chúng tôi đồng ý rà soát hóa đơn trước khi thanh toán.",
+      "groups": [
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What prompted the designer to send a bill?",
+              "choices": [
+                "An advertising request",
+                "A damaged package",
+                "Approval of the artwork",
+                "A delayed payment"
+              ],
+              "answer": 2,
+              "explanation": "After the client approved cho biết khách duyệt thiết kế trước khi hóa đơn được gửi.",
+              "tag": "Nghe chi tiết",
+              "clip": 225
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What should be kept to recover a travel expense?",
+              "choices": [
+                "A hotel key",
+                "A taxi receipt",
+                "A boarding pass",
+                "A passport"
+              ],
+              "answer": 1,
+              "explanation": "Claim the taxi fare là đề nghị hoàn tiền taxi, cần giữ biên lai.",
+              "tag": "Nghe chi tiết",
+              "clip": 226
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What does the last clause address?",
+              "choices": [
+                "Hiring procedures",
+                "Shipping costs",
+                "Insurance premiums",
+                "Ending the agreement"
+              ],
+              "answer": 3,
+              "explanation": "End the agreement đồng nghĩa với chấm dứt hợp đồng.",
+              "tag": "Nghe chi tiết",
+              "clip": 126
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What is the speaker hoping to achieve?",
+              "choices": [
+                "A discount on large orders",
+                "An extension of the lease",
+                "A smaller warehouse",
+                "A faster inspection"
+              ],
+              "answer": 0,
+              "explanation": "A lower price for bulk orders là giảm giá cho đơn mua số lượng lớn.",
+              "tag": "Nghe chi tiết",
+              "clip": 128
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "Both parties agreed ___ the contract for a year.",
+              "choices": [
+                "extension",
+                "extending",
+                "extended",
+                "to extend"
+              ],
+              "answer": 3,
+              "explanation": "Agree to do something là đồng ý làm việc gì.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "Please avoid ___ personal expenses on this form.",
+              "choices": [
+                "list",
+                "listing",
+                "listed",
+                "to list"
+              ],
+              "answer": 1,
+              "explanation": "Avoid đi với danh động từ listing.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "We look forward to ___ your revised quotation.",
+              "choices": [
+                "received",
+                "be received",
+                "receive",
+                "receiving"
+              ],
+              "answer": 3,
+              "explanation": "To trong look forward to là giới từ nên theo sau là V-ing.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 6,
+          "stimulus": "Before (1) ___ a claim, attach all receipts. Our team aims (2) ___ valid claims within five days.",
+          "questions": [
+            {
+              "prompt": "Choose the best answer for blank (1).",
+              "choices": [
+                "to submitting",
+                "submitting",
+                "submit",
+                "submitted"
+              ],
+              "answer": 1,
+              "explanation": "Sau giới từ before dùng danh động từ.",
+              "tag": "Hoàn thành văn bản"
+            },
+            {
+              "prompt": "Choose the best answer for blank (2).",
+              "choices": [
+                "processing",
+                "process",
+                "to process",
+                "processed"
+              ],
+              "answer": 2,
+              "explanation": "Aim to do something diễn tả mục tiêu.",
+              "tag": "Hoàn thành văn bản"
+            }
+          ]
+        },
+        {
+          "part": 7,
+          "stimulus": "CATERING AGREEMENT\nMeals: $18 per guest. Service: a flat $60 per event. The final guest count may be changed up to 48 hours before the event. Later reductions do not change the bill.\n\nEmail · Wednesday, 9 a.m.\nWe booked for 20 guests for Thursday at noon. Two guests just canceled. Can the invoice be reduced?",
+          "questions": [
+            {
+              "prompt": "How much was the original total?",
+              "choices": [
+                "$420",
+                "$360",
+                "$480",
+                "$384"
+              ],
+              "answer": 0,
+              "explanation": "20 suất nhân 18 đô, cộng phí cố định 60 đô.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "How far ahead of the event was the email sent?",
+              "choices": [
+                "27 hours",
+                "24 hours",
+                "48 hours",
+                "51 hours"
+              ],
+              "answer": 0,
+              "explanation": "Từ 9 giờ sáng thứ Tư tới 12 giờ trưa thứ Năm là 27 giờ.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "What response is consistent with the agreement?",
+              "choices": [
+                "The service fee will be waived",
+                "The original bill will stand",
+                "A new guest count is compulsory",
+                "Two meals will be refunded"
+              ],
+              "answer": 1,
+              "explanation": "Đề nghị giảm số khách đến muộn hơn hạn 48 giờ nên hóa đơn giữ nguyên.",
+              "tag": "Đọc hiểu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s11",
+      "title": "Quản lý dự án và tiếp thị",
+      "topics": [
+        4,
+        12
+      ],
+      "focus": "So sánh và đối chiếu",
+      "tip": "Than thường báo hiệu so sánh hơn. Khi đối chiếu phương án, kiểm tra đồng thời giá, thời hạn và điều kiện áp dụng.",
+      "sample": "This campaign is less expensive than the last one.",
+      "meaning": "Chiến dịch này ít tốn kém hơn chiến dịch trước.",
+      "groups": [
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What is excluded from the project?",
+              "choices": [
+                "Painting a hall",
+                "Putting in new lights",
+                "Ordering office chairs",
+                "Testing software"
+              ],
+              "answer": 1,
+              "explanation": "Outside the scope là ngoài phạm vi dự án.",
+              "tag": "Nghe chi tiết",
+              "clip": 101
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "How much time is set aside for testing?",
+              "choices": [
+                "Two months",
+                "A fortnight",
+                "Ten weeks",
+                "A quarter"
+              ],
+              "answer": 1,
+              "explanation": "Two weeks bằng a fortnight, tức hai tuần.",
+              "tag": "Nghe chi tiết",
+              "clip": 102
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "Which people are among the intended customers?",
+              "choices": [
+                "Visitors at an exhibition",
+                "Hotel receptionists",
+                "Commuters who purchase coffee",
+                "Home appliance technicians"
+              ],
+              "answer": 2,
+              "explanation": "Target audience gồm người mua cà phê trên đường đi làm.",
+              "tag": "Nghe chi tiết",
+              "clip": 301
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What does the brochure let readers do?",
+              "choices": [
+                "Renew a parking permit",
+                "Register for a class",
+                "Locate a restaurant",
+                "Compare membership options"
+              ],
+              "answer": 3,
+              "explanation": "Side by side nghĩa là đặt cạnh nhau để dễ đối chiếu.",
+              "tag": "Nghe chi tiết",
+              "clip": 304
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "The digital campaign reached ___ people than the print campaign.",
+              "choices": [
+                "most",
+                "much",
+                "more",
+                "many"
+              ],
+              "answer": 2,
+              "explanation": "Than yêu cầu so sánh hơn. More đi với people.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "Of the three proposals, this one is the ___ practical.",
+              "choices": [
+                "more",
+                "much",
+                "very",
+                "most"
+              ],
+              "answer": 3,
+              "explanation": "So trong nhóm ba phương án với the cần so sánh nhất.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "The trial was not as costly ___ we had expected.",
+              "choices": [
+                "to",
+                "as",
+                "from",
+                "than"
+              ],
+              "answer": 1,
+              "explanation": "Cấu trúc not as + tính từ + as.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 6,
+          "stimulus": "Our online survey attracted (1) ___ responses than last year’s. It was also the (2) ___ survey we have ever conducted.",
+          "questions": [
+            {
+              "prompt": "Choose the best answer for blank (1).",
+              "choices": [
+                "less",
+                "little",
+                "fewer",
+                "fewest"
+              ],
+              "answer": 2,
+              "explanation": "Responses đếm được số nhiều, so sánh hơn dùng fewer.",
+              "tag": "Hoàn thành văn bản"
+            },
+            {
+              "prompt": "Choose the best answer for blank (2).",
+              "choices": [
+                "shortly",
+                "short",
+                "shorter",
+                "shortest"
+              ],
+              "answer": 3,
+              "explanation": "The cùng với ever nhấn mạnh mức ngắn nhất.",
+              "tag": "Hoàn thành văn bản"
+            }
+          ]
+        },
+        {
+          "part": 7,
+          "stimulus": "AD RATES · Cost per week\nNewsletter — $120, 1,800 readers, artwork due Monday.\nWebsite — $180, 3,000 readers, artwork due Wednesday.\nLobby screen — $95, 600 viewers, artwork due Friday.\n\nProject note · We have $200 for a single placement. The artwork will be ready on Tuesday morning. Choose the largest audience available this week.",
+          "questions": [
+            {
+              "prompt": "Why is the newsletter unsuitable?",
+              "choices": [
+                "Its deadline is too early",
+                "It requires a video",
+                "It has no readers",
+                "Its cost exceeds the budget"
+              ],
+              "answer": 0,
+              "explanation": "Hạn thứ Hai đến trước lúc có thiết kế vào sáng thứ Ba.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "Which placement meets the project goal best?",
+              "choices": [
+                "A combination of two ads",
+                "The lobby screen",
+                "The website",
+                "The newsletter"
+              ],
+              "answer": 2,
+              "explanation": "Website có hạn thứ Tư, giá trong ngân sách và tiếp cận nhiều người nhất.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "How much of the budget will remain after buying the best option?",
+              "choices": [
+                "$105",
+                "$20",
+                "$80",
+                "$180"
+              ],
+              "answer": 1,
+              "explanation": "Ngân sách 200 đô trừ giá website 180 đô còn 20 đô.",
+              "tag": "Đọc hiểu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s12",
+      "title": "Sản xuất và kết quả kinh doanh",
+      "topics": [
+        14,
+        15
+      ],
+      "focus": "Suy luận từ nhiều nguồn",
+      "tip": "Đọc yêu cầu trước, đánh dấu đơn vị, thời gian và ngoại lệ. Ghép dữ kiện ở hai văn bản rồi kiểm tra kết luận với từng điều kiện.",
+      "sample": "Higher costs reduced our margin even though sales increased.",
+      "meaning": "Chi phí tăng làm giảm biên lợi nhuận dù doanh số tăng.",
+      "groups": [
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "Under what condition does production stop automatically?",
+              "choices": [
+                "The warehouse is full",
+                "A part is absent",
+                "Demand rises",
+                "The night shift begins"
+              ],
+              "answer": 1,
+              "explanation": "If a part is missing là khi thiếu linh kiện.",
+              "tag": "Nghe chi tiết",
+              "clip": 350
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "Why did the engineers make a prototype?",
+              "choices": [
+                "To train sales staff",
+                "To ship a completed order",
+                "To test a new handle",
+                "To change suppliers"
+              ],
+              "answer": 2,
+              "explanation": "To test the new handle design chỉ mục đích tạo nguyên mẫu.",
+              "tag": "Nghe chi tiết",
+              "clip": 353
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What cut the margin on smaller orders?",
+              "choices": [
+                "An increase in delivery costs",
+                "A decline in raw material prices",
+                "A canceled exhibition",
+                "A shortage of staff"
+              ],
+              "answer": 0,
+              "explanation": "Higher delivery costs trực tiếp làm giảm biên lợi nhuận.",
+              "tag": "Nghe chi tiết",
+              "clip": 378
+            }
+          ]
+        },
+        {
+          "part": 4,
+          "questions": [
+            {
+              "prompt": "What assumption underlies the forecast?",
+              "choices": [
+                "Orders will double by May",
+                "Demand will remain stable through June",
+                "Two branches will close",
+                "Prices will fall in July"
+              ],
+              "answer": 1,
+              "explanation": "Steady demand đồng nghĩa nhu cầu ổn định.",
+              "tag": "Nghe chi tiết",
+              "clip": 379
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "By the time the inspector arrived, the line ___ already stopped.",
+              "choices": [
+                "had",
+                "has",
+                "is",
+                "will"
+              ],
+              "answer": 0,
+              "explanation": "Hành động dừng xảy ra trước một mốc quá khứ khác nên dùng had stopped.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "Demand remained stable, ___ production costs rose sharply.",
+              "choices": [
+                "in spite of",
+                "despite",
+                "whereas",
+                "due to"
+              ],
+              "answer": 2,
+              "explanation": "Whereas nối hai mệnh đề tương phản về nhu cầu và chi phí.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 5,
+          "questions": [
+            {
+              "prompt": "Only after the final inspection ___ the team approve the shipment.",
+              "choices": [
+                "was",
+                "did",
+                "had",
+                "has"
+              ],
+              "answer": 1,
+              "explanation": "Only after đứng đầu dẫn đến đảo ngữ với did và approve nguyên mẫu.",
+              "tag": "Ngữ pháp"
+            }
+          ]
+        },
+        {
+          "part": 6,
+          "stimulus": "Sales rose by 8 percent last quarter. (1) ___, net profit fell because freight charges doubled. Management is now considering (2) ___ a regional warehouse.",
+          "questions": [
+            {
+              "prompt": "Choose the best answer for blank (1).",
+              "choices": [
+                "Similarly",
+                "For instance",
+                "However",
+                "Therefore"
+              ],
+              "answer": 2,
+              "explanation": "Doanh số tăng nhưng lợi nhuận giảm là hai xu hướng trái ngược.",
+              "tag": "Hoàn thành văn bản"
+            },
+            {
+              "prompt": "Choose the best answer for blank (2).",
+              "choices": [
+                "opening",
+                "opened",
+                "to open",
+                "open"
+              ],
+              "answer": 0,
+              "explanation": "Consider đi với V-ing nên dùng opening.",
+              "tag": "Hoàn thành văn bản"
+            }
+          ]
+        },
+        {
+          "part": 7,
+          "stimulus": "PRODUCTION LOG · Week 12\nPlant A: 500 units completed, 20 held for inspection. Plant B: 420 completed, none held. Only released stock can ship.\n\nOrder 728 · 950 units required Friday. Split shipments permitted at no additional charge.\n\nEmail from dispatch · We will send all released units on Friday. Next Monday’s batch can cover any shortfall. Please advise the buyer of both dates.",
+          "questions": [
+            {
+              "prompt": "How many units can be dispatched on Friday?",
+              "choices": [
+                "920",
+                "950",
+                "900",
+                "880"
+              ],
+              "answer": 2,
+              "explanation": "Nhà máy A có 480 sản phẩm được xuất, cộng 420 của B là 900.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "What does the shortfall refer to?",
+              "choices": [
+                "The 50 units still owed",
+                "A reduction in shipping fees",
+                "The 20 items held for inspection",
+                "An unpaid invoice"
+              ],
+              "answer": 0,
+              "explanation": "Nhu cầu 950 trừ số sẵn sàng 900 còn thiếu 50.",
+              "tag": "Đọc hiểu"
+            },
+            {
+              "prompt": "What should the buyer be told?",
+              "choices": [
+                "All units will arrive on Friday",
+                "Two shipments are planned at no extra charge",
+                "The order has been canceled",
+                "A fee is due on Friday"
+              ],
+              "answer": 1,
+              "explanation": "Điều khoản cho phép giao tách miễn phí và email nêu hai đợt gửi.",
+              "tag": "Đọc hiểu"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

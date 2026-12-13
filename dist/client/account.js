@@ -1,0 +1,269 @@
+import {esc,icon,toast} from './ui.js';
+
+let session = {signedIn:false};
+const docs = new Map();
+const dirty = new Set();
+const revisions = new Map();
+const kinds = ['study','plan','exams','dictation','feedback'];
+let timer, saving, issue = '', conflict = false;
+const guestKey = kind => 'mochi-guest-4:'+kind;
+const legacyKeys = {study:'mochi-toeic-study-v1', exams:'mochi-toeic-exams-v1'};
+const dictPrefix = 'mochi-dictation-v1:';
+const read = (storage,key) => {
+  try {return JSON.parse(storage.getItem(key));} catch {return null;}
+};
+export const aiEnabled=()=>Boolean(session.ai && session.signedIn);
+export const learnerHeader=()=>session.signedIn ? {'X-Mochi-Learner':session.namespace} : {};
+export const signedIn = () => session.signedIn;
+export const readDoc = kind => docs.get(kind);
+export const profile = () => readDoc('plan') || {path:'complete',minutes:30,name:''};
+export const voiceDB = () => 'mochi-voice-'+session.namespace;
+const isLocal = () => session.provider==='local';
+const isSupabase = () => session.provider==='supabase';
+const guestStorage = () => isLocal() ? localStorage : sessionStorage;
+export const authLabel = () => signedIn() ? (profile().name || 'Tài khoản') : isLocal() ? 'Hồ sơ' : 'Đăng nhập';
+const status = () => issue || (signedIn() ? dirty.size ? 'Đang lưu…' : 'Đã đồng bộ' :
+  isLocal() ? 'Lưu trên thiết bị' : 'Học thử · Lưu trong tab này');
+
+function showStatus() {
+  document.querySelectorAll('[data-sync-status]').forEach(label=>{label.textContent=status();});
+  const message = document.querySelector('#sync-error');
+  if (message) {
+    message.hidden=!issue;
+    message.querySelector('span').textContent=issue;
+    message.querySelector('button').hidden=conflict || !signedIn();
+  }
+}
+
+export async function loadAccount() {
+  const result=await fetch('/api/me',{cache:'no-store'});
+  if (result.status===404 && ['localhost','127.0.0.1'].includes(location.hostname)) {
+    session={signedIn:false,provider:'local'};
+  } else {
+    if(!result.ok) throw Error('session');
+    session=await result.json();
+  }
+  if (!signedIn()) {
+    const storage=guestStorage();
+    session.namespace=storage.getItem('mochi-guest-audio') || crypto.randomUUID();
+    storage.setItem('mochi-guest-audio',session.namespace);
+  }
+  for (const kind of kinds) {
+    const value=signedIn() ? session.docs[kind]?.data : read(guestStorage(),guestKey(kind));
+    if(value) docs.set(kind,value);
+    revisions.set(kind,session.docs?.[kind]?.revision || 0);
+  }
+  delete session.docs;
+  showStatus();
+}
+
+export function saveDoc(kind,value) {
+  docs.set(kind,value);
+  if (!signedIn()) {
+    try {guestStorage().setItem(guestKey(kind),JSON.stringify(value));}
+    catch {issue='Thiết bị đã đầy. Hãy tải bản sao trong Hồ sơ trước khi đóng tab.';}
+  } else {
+    dirty.add(kind);
+    clearTimeout(timer);
+    timer=setTimeout(flush,450);
+  }
+  showStatus();
+}
+
+async function savePending() {
+  while (dirty.size && !conflict) {
+    const kind=dirty.values().next().value;
+    const snapshot=JSON.stringify(readDoc(kind));
+    try {
+      const response=await fetch('/api/progress/'+kind,{
+        method:'PUT',headers:{'Content-Type':'application/json','X-Mochi-Learner':session.namespace},
+        body:'{"revision":'+revisions.get(kind)+',"data":'+snapshot+'}',
+        keepalive:new Blob([snapshot]).size<55000
+      });
+      if ([409,401,403].includes(response.status)) {
+        conflict=true;
+        issue=response.status===409
+          ? 'Có thay đổi từ tab hoặc thiết bị khác. Tải bản sao ở Hồ sơ rồi tải lại trang để nhận bản mới.'
+          : 'Phiên đăng nhập đã thay đổi. Tải bản sao ở Hồ sơ rồi đăng nhập lại.';
+        break;
+      }
+      if(!response.ok) throw Error('save');
+      const {revision}=await response.json();
+      revisions.set(kind,revision);
+      if(snapshot===JSON.stringify(readDoc(kind))) dirty.delete(kind);
+      issue='';
+    } catch {
+      issue='Chưa lưu được lên tài khoản. Giữ tab này mở và thử lại.';
+      break;
+    }
+  }
+}
+export async function flush() {
+  clearTimeout(timer);
+  if(!saving) saving=savePending().finally(()=>{saving=null;showStatus();});
+  await saving;
+  return !dirty.size;
+}
+
+window.addEventListener('online',flush);
+window.addEventListener('pagehide',flush);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+window.addEventListener('beforeunload',e=>{if(dirty.size){e.preventDefault();e.returnValue=true;}});
+
+function oldDocs() {
+  const result={};
+  for (const [kind,key] of Object.entries(legacyKeys)) {
+    const data=read(localStorage,key);
+    if (data) result[kind]=data;
+  }
+  const notes={};
+  for(let i=0;i<localStorage.length;i++) {
+    const key=localStorage.key(i);
+    if(key.startsWith(dictPrefix)) {
+      const item=read(localStorage,key);
+      if(item) notes[key.slice(dictPrefix.length)]=item;
+    }
+  }
+  if(Object.keys(notes).length) result.dictation=notes;
+  return result;
+}
+function transferable() {
+  if(!signedIn())return {};
+  const guest=Object.fromEntries(kinds.map(k=>[k,read(sessionStorage,guestKey(k))]).filter(([,v])=>v));
+  return {legacy:oldDocs(),guest};
+}
+const labels={study:'Bài học và sổ từ',plan:'Lộ trình',dictation:'Chép chính tả',exams:'Bài thi',feedback:'Nhận xét'};
+function importArea() {
+  return Object.entries(transferable()).map(([source,items])=>{
+    const empty=kinds.filter(k=>items[k]&&!readDoc(k));
+    if (!empty.length) return '';
+    return `<section class="panel"><h2 class="small-title">${source==='legacy'?'Dữ liệu bản cũ trên máy':'Buổi học thử trong tab'}</h2>
+      <p class="helper">Chỉ nhập dữ liệu của chính bạn vào các mục đang trống. Bản thu vẫn ở trên thiết bị.</p>
+      <p>${empty.map(key=>labels[key]).join(' · ')}</p>
+      <button class="btn" data-import="${source}">Nhập vào tài khoản</button></section>`;
+  }).join('');
+}
+
+function loginBox() {
+  if (signedIn()) return `<p class="helper">Đã đăng nhập bằng ${isSupabase()?'Google hoặc email':'ChatGPT'}. Lộ trình, bài làm, ghi chú và bản nháp được lưu theo tài khoản. Bản thu được lưu trên thiết bị. Chỉ gửi bản thu khi bạn chủ động chọn chấm bằng AI.</p>
+    <button class="btn" data-account="logout">Đăng xuất</button>`;
+  if(isLocal()) return '<p class="helper">Chế độ trên máy lưu bài trong trình duyệt này. Cấu hình đăng nhập để dùng nhiều tài khoản.</p>';
+  if(!isSupabase())return `<p class="helper">Đăng nhập để lưu bài, đồng bộ lộ trình và học tiếp trên thiết bị khác. Bạn có thể nhập buổi học thử sau khi đăng nhập.</p>
+    <a class="btn primary" target="_top" href="/signin-with-chatgpt?return_to=%2F%23account">Đăng nhập bằng ChatGPT</a>
+    <a class="subtle-link" target="_blank" rel="noopener" href="https://help.openai.com/en/articles/4936828-resetting-or-changing-your-chatgpt-password">Quên mật khẩu ChatGPT?</a>`;
+  return `<p class="helper">Đăng nhập để học tiếp trên các thiết bị của bạn.</p>
+    <button class="btn primary" data-account="google">Đăng nhập bằng Google</button>
+    <div class="login-modes"><button data-login="email">Mã email</button><button data-login="password">Mật khẩu</button><button data-login="recover">Quên mật khẩu?</button></div>
+    <form id="email-login" data-mode="email" class="account-form"><label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+    <label hidden id="code-label">Mã xác nhận<input name="token" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>
+    <label hidden id="password-label"><span>Mật khẩu</span><input name="password" type="password" minlength="12" maxlength="128" autocomplete="current-password" disabled></label>
+    <button class="btn">Nhận mã qua email</button></form>
+    <small>Người mới đăng nhập bằng mã email để tạo tài khoản. Dùng “Quên mật khẩu?” để đặt hoặc đổi mật khẩu qua email.</small>
+    <p id="login-message" role="status">${location.search.includes('auth=error')?'Phiên đăng nhập đã hết hạn. Vui lòng thử lại.':''}</p>`;
+}
+
+export function accountPage() {
+  const p=profile();
+  return `<div class="page-head"><div><h1>Hồ sơ học tập</h1><p data-sync-status>${esc(status())}</p></div></div>
+  <div class="learn-layout"><div class="stack"><section class="panel"><h2 class="small-title">${icon('target')} Mục tiêu cá nhân</h2>
+    <form id="profile-form" class="account-form"><label>Tên hiển thị<input name="name" value="${esc(p.name)}" maxlength="40" placeholder="Tên bạn muốn dùng"></label>
+    <label>Lộ trình<select name="path">${[['foundation','0 – 300'],['target','300 – 650'],['complete','0 – 650']].map(([key,text])=>`<option value="${key}" ${p.path===key?'selected':''}>${text}</option>`).join('')}</select></label>
+    <label>Thời gian mỗi ngày<select name="minutes">${[15,30,45].map(m=>`<option value="${m}" ${m===p.minutes?'selected':''}>${m} phút</option>`).join('')}</select></label>
+    <button class="btn primary">Lưu và xem lộ trình</button></form></section>${importArea()}</div>
+    <aside class="stack"><section class="panel account-box"><h2 class="small-title">Tài khoản</h2>${loginBox()}</section>
+    <section class="panel account-box"><h2 class="small-title">Dữ liệu học tập</h2>
+    <p class="helper">Tải tệp JSON gồm kết quả, lộ trình và nội dung đã nhập. Hãy giữ tệp ở nơi riêng tư.</p>
+    <button class="btn" data-account="export">Tải bản sao</button></section></aside></div>`;
+}
+
+async function authCall(action,body={}) {
+  const r=await fetch('/auth/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if (r.status===422) throw Error('Mật khẩu chưa được chấp nhận. Hãy lấy mã mới và chọn mật khẩu khác.');
+  if (!r.ok) throw Error(r.status===429?'Thao tác quá nhanh hoặc đã hết hạn mức gửi mã. Thử lại sau.':'Chưa thể đăng nhập. Kiểm tra lại thông tin hoặc yêu cầu mã mới.');
+  return r.json();
+}
+
+document.addEventListener('submit',async e=>{
+  const form=e.target;
+  if(!['email-login','profile-form'].includes(form.id))return;
+  e.preventDefault();
+  const fields=Object.fromEntries(new FormData(form));
+  if(form.id==='profile-form'){
+    saveDoc('plan',{...profile(),path:fields.path,name:fields.name.trim(),minutes:Number(fields.minutes)});
+    location.hash='plan';return;
+  }
+  const button=form.querySelector('button'), msg=document.querySelector('#login-message');
+  button.disabled=true;
+  try {
+    const mode=form.dataset.mode;
+    await authCall(mode,fields);
+    if (mode==='password'||mode==='verify') {
+      location.reload();
+    } else if (mode==='reset') {
+      setMode('password');
+      msg.textContent='Đã đổi mật khẩu. Hãy đăng nhập lại bằng mật khẩu mới.';
+    } else {
+      const recovering=mode==='recover';
+      form.dataset.mode=recovering?'reset':'verify';
+      form.querySelector('#code-label').hidden=false;
+      form.elements.token.required=true;
+      form.elements.email.readOnly=true;
+      if (recovering) {
+        form.querySelector('#password-label').hidden=false;
+        form.querySelector('#password-label span').textContent='Mật khẩu mới · ít nhất 12 ký tự';
+        form.elements.password.disabled=false;
+        form.elements.password.required=true;
+        form.elements.password.autocomplete='new-password';
+      }
+      form.elements.token.focus();
+      button.textContent=recovering?'Đặt lại mật khẩu':'Xác nhận mã';
+      msg.textContent=recovering?'Nếu tài khoản tồn tại, hãy kiểm tra mã khôi phục trong hộp thư.':'Kiểm tra hộp thư để lấy mã. Chọn lại Mã email để gửi mã mới.';
+    }
+  } catch(error){msg.textContent=error.message;}
+  finally{button.disabled=false;}
+});
+
+function setMode(mode) {
+  const form=document.querySelector('#email-login');
+  if(!form || !['password','email','recover'].includes(mode))return;
+  const password=mode==='password';
+  form.dataset.mode=mode;
+  form.elements.email.readOnly=false;
+  form.elements.token.required=false;
+  form.elements.token.value='';
+  form.elements.password.value='';
+  form.elements.password.required=password;
+  form.elements.password.disabled=!password;
+  form.elements.password.autocomplete='current-password';
+  form.querySelector('#password-label span').textContent='Mật khẩu';
+  form.querySelector('#password-label').hidden=!password;
+  form.querySelector('#code-label').hidden=true;
+  form.querySelector('button').textContent=({email:'Nhận mã qua email',password:'Đăng nhập',recover:'Gửi mã khôi phục'})[mode];
+  document.querySelector('#login-message').textContent='';
+}
+document.addEventListener('click',async e=>{
+  const mode=e.target.closest('[data-login]')?.dataset.login;
+  if(mode){setMode(mode);return;}
+  const button=e.target.closest('[data-account],[data-import]');
+  if(!button)return;
+  const action=button.dataset.account;
+  try {
+    if(button.dataset.import){
+      const source=transferable()[button.dataset.import];
+      for(const kind of kinds) if(source[kind]&&!readDoc(kind)) saveDoc(kind,source[kind]);
+      if(await flush()) location.reload();
+    } else if(action==='retry')await flush();
+    else if(action==='google')location.assign((await authCall('google')).url);
+    else if(action==='logout'){
+      if(!await flush())return;
+      if(isSupabase()){await authCall('logout');location.replace('/');}
+      else window.top.location.href='/signout-with-chatgpt?return_to=%2F';
+    } else if(action==='export'){
+      const a=document.createElement('a');
+      a.download='mochi-toeic.json';
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.fromEntries(docs),null,2)],{type:'application/json'}));
+      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    }
+  }catch(error){toast(error.message);}
+});

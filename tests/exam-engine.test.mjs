@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {advanceClock,indexBank,minute,miniIds,newAttempt,sectionIds,summarize} from '../dist/exam-engine.mjs';
-const groups=JSON.parse(readFileSync(new URL('../dist/data/exam.json',import.meta.url)));
+import {advanceClock,indexBank,minute,miniIds,newAttempt,sectionIds,summarize} from '../dist/client/exam-engine.mjs';
+const groups=JSON.parse(readFileSync(new URL('../dist/client/data/exam.json',import.meta.url)));
 const bank=indexBank(groups), ids=[...bank.keys()];
 test('full test keeps 100 questions per section and rolls forward after sleep',()=>{
  const t=newAttempt(ids,'Full','full',45,1000);

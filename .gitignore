@@ -1,3 +1,13 @@
 __pycache__/
+.local/
+.wrangler/
+.env
+.env.*
+node_modules/
+*.sqlite*
+*.db*
+dist/client/audio/
+dist/client/audio-exam/
+dist/server/
 dist/audio/
 dist/audio-exam/

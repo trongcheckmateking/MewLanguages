@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {handleApi} from '../dist/server/index.js';
+import {openDatabase} from '../scripts/sqlite.mjs';
+
+const origin='https://study.example';
+const plan={name:'An',path:'foundation',minutes:30};
+
+function setup(t) {
+  const {db,binding}=openDatabase();
+  t.after(()=>db.close());
+  const get=async id=>handleApi(new Request(origin+'/api/me'),binding,id);
+  const account=async id=>(await get(id)).json();
+  function put(id,namespace,data,revision=0,kind='plan',source=origin) {
+    const req=new Request(origin+'/api/progress/'+kind,{
+      method:'PUT',headers:{'content-type':'application/json',origin:source,'x-mochi-learner':namespace},
+      body:JSON.stringify({data,revision})
+    });
+    return handleApi(req,binding,id);
+  }
+  return {get,account,put};
+}
+test('each learner gets only their own records, including after returning',async t=>{
+  const {account,put,get}=setup(t);
+  const a=await account('A'),b=await account('B');
+  assert.notEqual(a.namespace,b.namespace);
+  assert.equal((await put('A',a.namespace,plan)).status,200);
+  assert.deepEqual((await account('B')).docs,{});
+  assert.equal((await put('B',a.namespace,plan)).status,403);
+  assert.equal((await put('B',b.namespace,{...plan,name:'B'})).status,200);
+  assert.deepEqual((await account('A')).docs.plan.data,plan);
+  assert.equal((await account('B')).docs.plan.data.name,'B');
+  assert.match((await get('A')).headers.get('cache-control'),/no-store/);
+});
+test('guest is read-only, missing profile and other origins rejected',async t=>{
+  const {account,put}=setup(t);
+  assert.deepEqual(await account(null),{signedIn:false});
+  const a=await account('A');
+  assert.equal((await put(null,a.namespace,plan)).status,401);
+  assert.equal((await put('Z',a.namespace,plan)).status,403);
+  assert.equal((await put('A',a.namespace,plan,0,'plan','https://other.example')).status,403);
+  assert.equal((await put('A',a.namespace,{...plan,path:'other'})).status,400);
+  assert.equal((await put('A',a.namespace,plan,0,'unknown')).status,404);
+  assert.deepEqual((await account('A')).docs,{});
+});
+test('retries are idempotent and stale tabs cannot overwrite work',async t=>{
+  const {account,put}=setup(t);
+  const a=await account('A');
+  const write=(value,revision)=>put('A',a.namespace,value,revision);
+  assert.deepEqual(await (await write(plan,0)).json(),{revision:1});
+  assert.deepEqual(await (await write(plan,0)).json(),{revision:1});
+  const updates=await Promise.all([write({...plan,minutes:15},1),write({...plan,minutes:45},1)]);
+  assert.deepEqual(updates.map(r=>r.status).sort(),[200,409]);
+  assert.equal((await account('A')).docs.plan.revision,2);
+  assert.equal((await write(plan,1)).status,409);
+});
+test('drafts, reviews, dictation and exam answers survive a separate request',async t=>{
+  const {account,put}=setup(t);
+  const a=await account('A');
+  const values={
+    study:{first:'2026-12-13',saved:{},lessons:{},words:{},days:{},reviews:{},drafts:{'word:deadline':'The deadline is today.'}},
+    dictation:{'v:deadline':{draft:'The deadline'}},
+    exams:{active:null,history:[],notes:{},mistakes:{}}
+  };
+  for(const [kind,value] of Object.entries(values)){
+    assert.equal((await put('A',a.namespace,value,0,kind)).status,200);
+    assert.deepEqual((await account('A')).docs[kind].data,value);
+  }
+});

@@ -10,7 +10,7 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     prepare()
-    directory = Path(__file__).resolve().parent / "dist"
+    directory = Path(__file__).resolve().parent / "dist" / "client"
     handler = partial(SimpleHTTPRequestHandler, directory=str(directory))
     with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
         print(f"Open http://localhost:{args.port} (Ctrl+C to stop)", flush=True)

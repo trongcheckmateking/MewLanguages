@@ -1,3 +1,4 @@
+import {voiceDB} from './account.js';
 import {icon,toast,esc} from './ui.js';
 let urls={}, player=null, utterance=null, activeButton=null, sequence=0;
 export function setAudioIndex(index){urls=index;}
@@ -32,12 +33,12 @@ export function speak(text,button,slow=false){
 let dbPromise=null, recording=null, sessionNumber=0, recordingUrl='',pending=false;
 const memory=new Map();
 function openDB(){if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
- const req=indexedDB.open('mochi-voice',1);req.onupgradeneeded=()=>req.result.createObjectStore('clips');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ const req=indexedDB.open(voiceDB(),1);req.onupgradeneeded=()=>req.result.createObjectStore('clips');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
  });return dbPromise;}
 async function dbRequest(mode,fn){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction('clips',mode);const req=fn(tx.objectStore('clips'));tx.oncomplete=()=>resolve(req.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}
-async function readClip(key){if(memory.has(key))return memory.get(key);try{return await dbRequest('readonly',s=>s.get(key));}catch{return null;}}
+export async function readClip(key){if(memory.has(key))return memory.get(key);try{return await dbRequest('readonly',s=>s.get(key));}catch{return null;}}
 export const hasClip=async key=>Boolean(await readClip(key));
-export function recordBlock(key){return `<div class="recorder" data-rec-key="${esc(key)}"><div class="rec-controls"><button class="btn" data-record>${icon('mic')}<span>Thu âm</span></button><small class="rec-message" role="status">Thu giọng của cậu rồi nghe lại.</small></div><audio controls preload="metadata" hidden aria-label="Bản thu của Trọng"></audio></div>`;}
+export function recordBlock(key){return `<div class="recorder" data-rec-key="${esc(key)}"><div class="rec-controls"><button class="btn" data-record>${icon('mic')}<span>Thu âm</span></button><small class="rec-message" role="status">Thu giọng của cậu rồi nghe lại.</small></div><audio controls preload="metadata" hidden aria-label="Bản thu của bạn"></audio></div>`;}
 function addClip(el,blob){if(recordingUrl)URL.revokeObjectURL(recordingUrl);recordingUrl=URL.createObjectURL(blob);const a=el.querySelector('audio');a.src=recordingUrl;a.hidden=false;el.querySelector('[data-record] span').textContent='Thu lại';}
 export async function mountRecorder(){const el=document.querySelector('[data-rec-key]');if(!el)return;const key=el.dataset.recKey;const b=await readClip(key);if(b&&el.isConnected)addClip(el,b);}
 export function leaveMedia(){
