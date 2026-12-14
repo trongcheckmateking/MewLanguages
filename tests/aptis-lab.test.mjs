@@ -75,3 +75,65 @@ test('All 39 Reading passages match the five original codes and always shuffle f
   assert.equal(solution.join(' '),key);
  }
 });
+test('All 408 retrieval cards have distinct alternatives, bilingual cues and a matching offline edition',async()=>{
+ const {cue,names,alternatives,studyText}=await import('../dist/client/aptis-cues.mjs');
+ assert.deepEqual(Object.keys(names),Object.keys(keyData));
+ const sizes={short:1,pairs:4,speakers:4,long:2,gaps:5,order:5,people:3,headings:7};
+ let total=0;
+ for(const g of Object.keys(names)){
+  for(const [i,row] of keyData[g].entries()){
+   total++;
+   for(const male of g==='speakers'?[true,false]:[false]){
+    const c=cue(g,i,male);
+    assert.equal(c.code,male?swapVoice(row[1]):row[1]);
+    assert.equal(c.terms.length,sizes[g]);
+    if(['short','pairs','speakers','long','headings'].includes(g))assert.equal(c.translations.length,sizes[g]);
+    assert.ok([...c.terms,...c.translations,c.voice,c.answer,c.tip,c.prompt].every(s=>s?.trim()));
+    for(const r of [0,.528,.99999]){
+     const choices=alternatives(g,i,male,()=>r);
+     assert.equal(new Set(choices).size,3);
+     assert.ok(choices.includes(c.answer));
+    }
+   }
+  }
+ }
+ assert.equal(total,408);
+ assert.equal(cue('short',8).voice,"three o'clock");
+ assert.equal(cue('speakers',0,true).code,'1020');
+ assert.equal(cue('speakers',13).code,'0021');
+ assert.equal(cue('long',0).terms[1],'experience through travel');
+ assert.equal(cue('pairs',1).terms[1],'avoid driving to work');
+ assert.equal(cue('gaps',0).answer,'green · dinner · movies');
+ assert.equal(cue('constructor',1),null);
+ assert.equal(cue('long',59),null);
+ const file=readFileSync(new URL('../dist/client/assets/Mew-Aptis-408-key.txt',import.meta.url),'utf8');
+ assert.equal(file.trim(),studyText().trim());
+ assert.equal(file.match(/^\d+\. /gm).length,total);
+ assert.doesNotMatch(file,/undefined|NaN|EBDC|BAFC|@/);
+});
+test('All tips, sample letters and solutions are present online and offline',async()=>{
+ const {cue,studyText}=await import('../dist/client/aptis-cues.mjs');
+ const {tips,drills,letters,stories,spoken}=await import('../dist/client/aptis-guides.mjs');
+ const {solutions,solutionNote}=await import('../dist/client/aptis-solutions.mjs');
+ const file=studyText();
+ assert.equal(stories.length,11);
+ assert.equal(new Set(stories).size,11);
+ stories.forEach((s,i)=>{assert.equal(cue('headings',i).tip,s);assert.ok(file.includes(s))});
+ assert.equal(Object.values(tips).flat().length,25);
+ for(const [name,sections] of Object.entries(tips)){
+  assert.equal(drills[name].length,sections.length);
+  for(const text of drills[name])assert.ok(file.includes(text));
+ }
+ assert.equal(spoken.length,4);
+ const [short,long]=letters.map(s=>s.split(/\s+/).length);
+ assert.ok(short>=45&&short<=55&&long>=120&&long<=150);
+ assert.ok(file.includes(solutionNote));
+ assert.equal(solutions.length,10);
+ assert.equal(new Set(solutions.map(s=>s.source)).size,10);
+ for(const s of solutions){
+  assert.equal(s.rows.length,10);
+  assert.ok(s.rows.every(r=>r.length===5&&r.every(v=>v.trim())));
+  assert.ok(file.includes(s.source+'.html'));
+ }
+ assert.equal(solutions[0].rows[4][2],'đề lỗi*');
+});

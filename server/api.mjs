@@ -8,8 +8,8 @@ import {grade} from './grading.mjs';
 // with their own authenticated principal and ignore all visitor ID headers.
 const aptisCounts={short:210,pairs:13,speakers:17,long:59,gaps:45,order:39,people:14,headings:11,grammar:22};
 function validAptisKey(k){
- const match=/^(?:result-)?([a-z]+)-(0|[1-9][0-9]{0,2})$/.exec(k);
- return !!match&&Object.hasOwn(aptisCounts,match[1])&&Number(match[2])<aptisCounts[match[1]];
+ const match=/^(?:(?:result|recall)-)?([a-z]+)-(0|[1-9][0-9]{0,2})$/.exec(k);
+ return !!match&&!k.startsWith('recall-grammar-')&&Object.hasOwn(aptisCounts,match[1])&&Number(match[2])<aptisCounts[match[1]];
 }
 const limits = { basics:100000, practice:1200000, languages:460000, aptis:460000, study: 500000, exams: 1200000, plan: 12000, dictation: 1200000, feedback: 1400000 };
 const apiHeaders = {

@@ -187,3 +187,47 @@ test('Standalone and mixed Reading tasks display English sentences and hide code
   assert.doesNotMatch(html,/data-pick=|OMWVD|Luyện nhớ mã/);
  }
 });
+test('Aptis memory cards, original samples and Mew tests use distinct paths and progress',async()=>{
+ const {keyData}=await import('../dist/client/key-data.mjs');
+ assert.match(page('keys'),/href="#keys\/memo"/);
+ saveDoc('aptis',{'recall-long-0':true,'recall-pairs-0':false,'result-short-0':true});
+ const home=page('keys/memo');
+ assert.match(home,/1 \/ 408 mục đã nhớ/);
+ assert.match(home,/Ôn lại 1 mục sai/);
+ assert.match(home,/Mew-Aptis-408-key.txt/);
+ for(const [g,rows] of Object.entries(keyData)){
+  for(const i of [1,rows.length]){
+   const html=page('keys/memo/'+g+'/'+i);
+   assert.equal(html.match(/data-choice=/g).length,3);
+   assert.ok(html.includes('href="#keys/'+g+'/'+i+'"'));
+   assert.doesNotMatch(html,/Chính xác|mem-explain/);
+  }
+ }
+ assert.match(page('keys/memo/long/99'),/data-index="0"/);
+ assert.match(page('keys/memo/constructor/1'),/Học thuộc key/);
+ for(let i=0;i<40;i++)assert.ok(page('studio/'+i).includes('/writingkey'+String(i+1).padStart(3,'0')+'.html'));
+ for(let i=1;i<=4;i++)assert.ok(page('keys/speak/'+i).includes('/speaking_question'+i+'.html'));
+});
+test('Aptis tips open the matching deck, model and grammar pack',()=>{
+ assert.match(page('keys/memo'),/href="#keys\/tips"/);
+ const home=page('keys/tips');
+ for(const k of ['reading','listening','speaking','writing','grammar']){
+  assert.ok(home.includes('href="#keys/tips/'+k+'"'));
+  assert.doesNotMatch(page('keys/tips/'+k),/undefined|NaN/);
+ }
+ assert.equal(page('keys/tips/listening').match(/href="#keys\/memo\/speakers\/\d+"/g).length,18);
+ assert.match(page('keys/tips/listening'),/W · B · M · B \(2010\)/);
+ assert.match(page('keys/tips/reading'),/href="#keys\/memo\/headings\/11"/);
+ assert.equal(page('keys/tips/writing').match(/Nghe mẫu/g).length,2);
+ for(let n=1;n<=4;n++)assert.match(page('keys/speak/'+n),/Nghe mẫu/);
+ const index=page('keys/solutions');
+ for(let n=1;n<=10;n++){
+  assert.ok(index.includes('href="#keys/solutions/'+n+'"'));
+  const p=page('keys/solutions/'+n);
+  assert.match(p,/Mew tự giải/);
+  assert.match(p,/aptis\.aixstores\.com\/grammar_(key|test)00[1-5]\.html/);
+  assert.equal(p.match(/class="ak-sol"/g).length,10);
+  assert.match(p,/Điểm dễ nhầm/);
+ }
+ assert.equal(page('keys/solutions/11'),index);
+});

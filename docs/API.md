@@ -36,7 +36,7 @@ Lần lưu tiếp theo sử dụng `revision` nhận được từ lần trướ
 
 Trong `basics`, các chỉ số bắt đầu từ 0. Mỗi ô bảng âm có khóa dạng `ja-sound-0-45` (ô cuối bảng Hiragana), giá trị boolean. Số ô theo thứ tự nhóm của `ja` là 46, 46, 25, 33, 8. Tương ứng `zh` có 21, 36, 5, 8 và `en` có 26, 12, 8, 24. Các bước `mix`, `word`, `sentence` lưu boolean cho bài 0 đến 17, ví dụ `zh-mix-0`. Khóa `en-draft-0` lưu bản nháp của bài đầu, tối đa 350 đơn vị UTF-16. Tài liệu này dùng cùng quy tắc phân quyền và phiên bản với các mục tiến độ khác. Bản thu âm được lưu ở thiết bị.
 
-Trong `aptis`, chỉ số bắt đầu từ 0. Số mục tối đa theo nhóm là `short` 210, `pairs` 13, `speakers` 17, `long` 59, `gaps` 45, `order` 39, `people` 14, `headings` 11 và `grammar` 22. Tiền tố `result-` ghi kết quả tự luyện, `false` biểu thị cần ôn, `true` biểu thị đúng toàn bộ. Bỏ trống khi chưa chấm. Điểm tự luyện tính trên thiết bị, không dùng cấp chứng chỉ.
+Trong `aptis`, chỉ số bắt đầu từ 0. Số mục tối đa theo nhóm là `short` 210, `pairs` 13, `speakers` 17, `long` 59, `gaps` 45, `order` 39, `people` 14, `headings` 11 và `grammar` 22. Tiền tố `recall-` ghi kết quả thẻ ghi nhớ cho tám nhóm Nghe và Đọc, ví dụ `recall-long-58`. Không nhận `recall-grammar-`. Xem đáp án trước không thay đổi trạng thái thẻ. Tiền tố `result-` ghi kết quả tự luyện, `false` biểu thị cần ôn, `true` biểu thị đúng toàn bộ. Bỏ trống khi chưa chấm. Điểm tự luyện tính trên thiết bị, không dùng cấp chứng chỉ.
 
 `levels` lưu từng cấp riêng. Aptis dùng `a1`, `a2`, `b1`, `b2`, HSK dùng chuỗi `1` đến `6` và `7-9`, JLPT dùng `n5` đến `n1`. API vẫn nhận các khóa lộ trình cũ và giữ tên header `X-Mochi-Learner` để tương thích với phiên bản trước.
 

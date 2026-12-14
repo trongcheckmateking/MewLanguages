@@ -181,3 +181,64 @@
  .ao-shortcut{display:none}
  .ak-paper:has(.ao-board) .ak-settings button{margin:auto}
 }
+/* Retrieval practice */
+.mem-wrap{max-width:880px;margin:auto}
+.mem-wrap h1{margin:14px 0 8px}
+.mem-wrap h2{font-size:1.24rem;margin:25px 0 12px}
+.mem-wrap>.helper{margin:18px 0 12px;line-height:1.65}
+.mem-head,.mem-overview,.mem-groups a>div,.mem-pick,.mem-pick label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.mem-head>span,.mem-groups a span{color:var(--accent);font-size:.95rem;font-weight:550}
+.mem-overview{background:linear-gradient(115deg,var(--tint),var(--surface) 93%);gap:16px}
+.mem-overview>div:first-child{flex:1 1 240px}
+.mem-overview progress{display:block;width:100%;height:9px;accent-color:var(--accent);margin-top:8px}
+.mem-wrap .actions{margin:0}
+.mem-groups{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mem-groups a{padding:18px;transition:border-color .15s ease}
+.mem-groups a:hover{border-color:var(--accent)}
+.mem-groups b{font-size:1.09rem}
+.mem-groups p,.mem-card>p,.mem-explain p{line-height:1.55;color:var(--muted);margin:7px 0 0}
+.mem-single{max-width:740px}
+.mem-pick{margin:20px 0 14px}
+.mem-pick label{flex:1;min-width:0;font-size:.95rem;font-weight:550;gap:6px}
+.mem-pick label+label{flex:1.45}
+.mem-pick select{font-size:1rem;appearance:none;flex:1;min-width:0;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23868a89' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center/16px;color:var(--ink);padding:10px 32px 10px 12px;border:1px solid var(--border);border-radius:12px}
+.mem-card .modes{justify-content:center}
+.mem-card>p,.mem-card>h1{text-align:center}
+.mem-card>h1{font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.3;margin:10px 0 22px}
+.mem-picks{display:grid;gap:10px;margin:18px 0}
+.mem-picks button{border-radius:14px;padding:14px;border:1px solid var(--border);display:flex;align-items:center;gap:12px;background:var(--soft);text-align:left;line-height:1.55;font-size:1rem;overflow-wrap:anywhere}
+.mem-picks b{font-weight:550}
+.mem-picks button span{width:30px;height:30px;border-radius:50%;flex-shrink:0;background:var(--hover);display:grid;place-items:center;font-size:.95rem}
+.mem-picks button:disabled{cursor:default;opacity:.67}
+.mem-picks .mem-ok:disabled,.mem-picks button:not(:disabled):hover{color:var(--accent);background:var(--tint);border-color:var(--accent);opacity:1}
+.mem-picks .mem-no:disabled{color:var(--danger);background:var(--alert);border-color:var(--danger);opacity:1}
+.mem-explain{outline:none;border-top:1px solid var(--border);padding-top:16px;margin-top:17px;line-height:1.6}
+.mem-explain ol{padding-left:1.5rem;margin:10px 0}
+.mem-explain li{padding:4px 0}
+.mem-explain li span{color:var(--muted);margin-left:.4rem}
+.mem-explain .actions{margin-top:12px}
+.mem-bottom{margin-top:16px}
+.ref-row details p[lang]{font-weight:550}
+.ref-row details[open]{padding-bottom:14px}
+@media(max-width:650px){
+ .mem-groups{grid-template-columns:1fr}
+ .mem-card,.mem-groups a{padding:15px}
+ .mem-picks button{padding:11px;gap:8px}
+ .mem-pick{align-items:flex-start;gap:8px}
+ .mem-pick label{align-items:stretch;flex-direction:column}
+ .mem-pick label+label{flex:1.2}
+ .mem-pick select{max-width:100%;width:100%}
+ .mem-bottom .btn{padding:9px 12px}
+ .mem-explain li span{display:block;margin:0}
+}
+.ak-mnemonics{margin:20px 0 12px}
+.ak-sol,.ak-example{border-top:1px solid var(--border);line-height:1.65}
+.ak-example{margin:7px 0}
+.ak-example[open],.ak-sol[open]{padding:0 0 14px}
+.ak-example summary,.ak-sol summary{padding:11px 0;color:var(--accent);font-weight:600;cursor:pointer;overflow-wrap:anywhere}
+.ak-list .ak-example p{white-space:pre-line;color:inherit;line-height:1.7;overflow-wrap:anywhere}
+.ak-list .ak-example p[lang=en]{border-left:3px solid var(--accent);padding-left:15px;margin:4px 0 14px}
+.ak-sol ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;margin:0;padding:0;list-style-position:inside}
+.ak-sol li{padding:8px 10px;background:var(--soft);border-radius:10px;overflow-wrap:anywhere}
+.ak-sol li::marker{color:var(--muted)}
+.ak-list .actions{margin-top:12px;gap:16px}

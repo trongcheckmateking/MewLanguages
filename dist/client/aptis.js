@@ -1,3 +1,5 @@
+import {memoryPage} from './aptis-recall.js';
+import {cue,shuffledLetters,cardUrl} from './aptis-cues.mjs';
 import {hub,lab} from './aptis-lab.js';
 import {keyData,swapVoice} from './key-data.mjs';
 import {esc,fold,icon,toast} from './ui.js';
@@ -6,9 +8,9 @@ import {recordBlock} from './media.js';
 import {modules} from './modules.mjs';
 const sources={
  short:['Listening 1–13','listening_question1_13','Tìm theo số câu trong kho. Mở một dòng để xem nghĩa gợi nhớ và vị trí đáp án.'],
- pairs:['Listening 14','listening_question14','Theo thứ tự bốn người nói. A–F là sáu lựa chọn khi đối chiếu. Ưu tiên nội dung nếu đề đảo thứ tự.'],
+ pairs:['Listening 14','listening_question14','Bốn ý theo thứ tự người nói. Aptis Free có đảo lựa chọn. Mã A–F ở đây chỉ áp dụng cho bài Mew.'],
  speakers:['Listening 15','listening_meo_cau15_method2','1 là nam, 2 là nữ, 0 là cả hai. Chọn giọng mở đầu đúng với phiên bản đang nghe.'],
- long:['Listening 16–17','listening_question16_17','Mỗi đoạn có hai câu. Các bản cùng tên có thể khác thứ tự lựa chọn.'],
+ long:['Listening 16–17','listening_question16_17','Mỗi đoạn có hai ý. Aptis Free có đảo lựa chọn. Mã A–C ở đây chỉ áp dụng cho bài Mew.'],
  gaps:['Reading 1','reading_question1','Đọc mã từ trái qua phải theo năm chỗ trống. A, B, C là vị trí từ trên xuống.'],
  order:['Reading 2–3','reading_question2','Mỗi cụm là chữ đầu của tối đa năm từ đầu câu. Tách từ ở dấu nháy đơn. Ví dụ “We met at the park” thành WMATP.'],
  people:['Reading 4','reading_question4','Ghép bảy ý với bốn người A–D theo thứ tự trên trang luyện.'],
@@ -22,13 +24,17 @@ function rows(){
   const group=keyData[selected];
   const visible=group.map(([meaning,k,extra],i)=>{
     const key=male&&selected==='speakers'?swapVoice(k):k;
+    const info=cue(selected,i,male);
     const id=selected+'-'+i,number=String(i+1).padStart(3,'0'),starred=!!memo()[id];
     if(review&&!starred)return '';
     const q=fold(search.trim());
-    if(q&&!(/^\d+$/.test(q)&&selected!=='speakers'?Number(q)===i+1:fold([number,meaning,key,extra].join(' ')).includes(q)))return '';
+    if(q&&!(/^\d+$/.test(q)&&selected!=='speakers'?Number(q)===i+1:fold([number,meaning,key,extra,...info.terms,...info.translations].join(' ')).includes(q)))return '';
     return `<div class="ref-row"><button data-star="${id}" aria-pressed="${starred}" aria-label="Đánh dấu mục ${i+1}">${icon('bookmark')}</button>
       <details><summary><span>${number}</span> ${esc(selected==='short'?'Câu nghe '+(i+1):meaning)}</summary>
-      <p><b>${esc(key)}</b> ${esc(selected==='short'?meaning:extra||'')}</p></details><a class="ak-launch" href="#keys/${selected}/${i+1}">Luyện câu này →</a></div>`;
+      <p>${shuffledLetters(selected)?'<small>Vị trí trong bài Mew </small>':''}<b>${esc(key)}</b> ${esc(selected==='short'?meaning:extra||'')}</p>
+      ${!['order','people'].includes(selected)?`<p lang="en">${esc(info.terms.join(' · '))}</p>`:''}
+      ${selected==='long'?`<p>${esc(info.translations.join(' · '))}</p>`:''}
+      <a class="textlink" href="${cardUrl(selected,i)}">Ôn bằng thẻ</a></details><a class="ak-launch" href="#keys/${selected}/${i+1}">Luyện câu này</a></div>`;
   }).filter(Boolean);
   return `<small>${visible.length}/${group.length} mục</small>`+(visible.join('')||'<p>Chưa có mục phù hợp. Hãy đổi từ khóa hoặc bộ lọc.</p>');
 }
@@ -45,9 +51,10 @@ function sheet(){
   const [title,path,note]=sources[selected];
   return `<div class="row-between"><h2>${title}</h2><a class="btn primary" href="#keys/${selected}/1">${selected==='order'?'Luyện xếp câu':'Luyện chọn đáp án'}</a>${external(path,'Mở bài trên Aptis Free')}</div><p class="helper">${note}</p>
     ${selected==='speakers'?`<div class="modes"><button data-speaker="0" aria-pressed="${!male}">Nữ nói trước</button><button data-speaker="1" aria-pressed="${male}">Nam nói trước</button></div>`:''}
+    <div class="actions"><a class="textlink" href="${cardUrl(selected,0)}">Học thuộc nhóm này</a></div>
     <form id="check-key">
       <label>Mục số<input name="number" type="number" min="1" max="${keyData[selected].length}" value="1" inputmode="numeric" required></label>
-      <label>Đáp án của bạn<input name="reply" type="text" autocomplete="off" spellcheck="false" maxlength="100" placeholder="${examples[selected]}" required></label>
+      <label>${shuffledLetters(selected)?'Mã trong bài Mew':'Đáp án của bạn'}<input name="reply" type="text" autocomplete="off" spellcheck="false" maxlength="100" placeholder="${examples[selected]}" required></label>
       <button class="btn primary" type="submit">Đối chiếu</button>
       <output aria-live="polite"></output>
     </form>
@@ -56,13 +63,14 @@ function sheet(){
     <button class="btn" data-reveal>Hiện đáp án</button></div><div id="ref-list">${rows()}</div>`;
 }
 export function references(mode,n,sub){
+  if(mode==='memo')return memoryPage(n,sub);
   if(mode&&mode!=='bank')return lab(mode,n,sub);
   const inner=bank();
   if(mode==='bank')return '<a class="ak-back" href="#keys">‹ Key Aptis</a>'+inner;
   return hub()+'<details class="ak-bank"><summary>Tra cứu nhanh 408 key</summary>'+inner+'</details>';
 }
 function bank(){
-  return `<div class="page-head"><div><h2>Tra cứu đáp án</h2><p>Mở một dòng để xem key hoặc chọn Luyện câu này.</p></div><a class="btn" href="#studio">Luyện nói và viết</a></div>
+  return `<div class="page-head"><div><h2>Tra cứu đáp án</h2><p>Mở một dòng để xem key hoặc chọn Luyện câu này. Tìm được bằng từ khóa tiếng Anh lẫn tiếng Việt.</p></div><a class="btn" href="#keys/memo">Học thuộc và tải key</a></div>
   <section id="ref"><div class="modes">${Object.entries(sources).map(([k,[name]])=>`<button data-ref="${k}" aria-pressed="${selected===k}">${name}</button>`).join('')}</div>
   <p class="helper">Mã và gợi ý Mew tổng hợp từ bài luyện miễn phí của ${external('home','Aptis Free')}. Mở nguồn để nghe và đọc đề. Kiểm tra lại nếu thứ tự lựa chọn thay đổi. Chỉ dùng để tự luyện.</p>
   <div id="ref-sheet" class="panel">${sheet()}</div></section>
@@ -82,10 +90,10 @@ Cooking:create a vegetarian menu
 Debate:allow the audience to vote
 English:launch a pronunciation group
 Film:make a documentary about the area
-Fitness:replace morning classes with weekend sessions
+Fitness Power:replace morning classes with weekend sessions
 Food:reduce food waste at events
 Garden:start a seed exchange
-Health:arrange a talk on sleep
+Healthy:arrange a talk on sleep
 Home living:share tips on saving electricity
 Language:run an exchange evening
 Language II:pair beginners with experienced members
@@ -117,7 +125,8 @@ export function studio(raw){
   return `<div class="page-head"><div><h1>Aptis · Câu lạc bộ</h1><p>40 tình huống nói và viết do Mew biên soạn.</p></div><a href="#keys" class="btn">Key Aptis</a></div>
   <div class="learn-layout"><section class="panel unit-form"><label for="club">Chủ đề</label>
   <select id="club">${clubs.map(([s],j)=>`<option value="${j}" ${i===j?'selected':''}>${j+1}. ${s}</option>`).join('')}</select>
-  <p class="passage" lang="en">${esc(prompt)}</p>
+  <div class="actions">${external('writingkey'+String(Number(i)+1).padStart(3,'0'),'Đề và bài mẫu gốc · '+name)} ${external('writing_meo','Mẫu thư Aptis Free')}</div>
+  <p class="helper">Tình huống luyện riêng của Mew</p><p class="passage" lang="en">${esc(prompt)}</p>
   <button class="btn" data-voice="en-GB" data-text="${esc(prompt)}">${icon('volume')} Nghe tình huống</button>
   <label for="club-note">Viết thư gửi ban tổ chức</label><textarea rows="9" lang="en" maxlength="2500" id="club-note" data-note="${id}">${esc(saved)}</textarea>
   <small><span id="club-count">${saved.match(/\S+/g)?.length||0}</span> từ · Tự lưu bản nháp</small>

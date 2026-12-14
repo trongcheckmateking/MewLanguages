@@ -175,6 +175,16 @@ erDiagram
 
 `modules.mjs` chứa bài và câu hỏi. `key-data.mjs` chứa mã đối chiếu và gợi ý. Số thứ tự trên màn hình bắt đầu từ 1, còn mã đánh dấu và chủ đề trong dữ liệu bắt đầu từ 0. Không đổi thứ tự các mục cũ khi bổ sung dữ liệu. Bài kiểm tra gửi bảy lựa chọn đến API. `aptis-audio.mjs` và `aptis-practice.mjs` ghép bài luyện Mew với mã tham khảo. `aptis-lab.js` hiển thị theo nhóm hoặc bộ, chấm tại thiết bị và chỉ đồng bộ kết quả đúng hoặc sai gần nhất, dấu ôn và bản nháp qua tài liệu `aptis`. Lựa chọn đang làm, hẹn giờ và lượt nghe chỉ giữ trong bộ nhớ trang. Hai bản hội thoại dùng chung kết quả theo mục. Đánh dấu bỏ chọn không xóa kết quả ôn. Với Reading 2–3, `aptis-stories.mjs` lưu câu dẫn, năm câu và lý do sắp xếp. `aptis-order.js` trộn câu, nhận thao tác kéo, chạm hoặc bàn phím và chỉ hiện mã sau khi chấm. Kiểm thử đối chiếu thứ tự của cả 195 câu với các mã trong `key-data.mjs`. Bài nhớ mã tiêu đề có liên kết tới nội dung đầy đủ bên ngoài. Mở bài ở nguồn bằng liên kết riêng, Mew không thu thập thông tin đăng nhập của trang nguồn.
 
+### Thẻ học thuộc Aptis
+
+`/#keys/memo` mở tám nhóm thẻ. Mỗi thẻ có đường dẫn riêng, ví dụ `/#keys/memo/long/1`. `aptis-cues.mjs` ghép ý Anh – Việt với mã trong `key-data.mjs`. Các phương án được trộn và loại trùng trước khi hiển thị. `aptis-recall.js` lưu kết quả từng thẻ qua tài liệu `aptis`. Khi đề nguồn đảo lựa chọn, bản chữ chỉ hiển thị ý đúng. Bài tập Mew vẫn dùng mã theo thứ tự phương án của chính bài đó.
+
+Chạy lại lệnh bên dưới khi sửa gợi ý. Kiểm thử đối chiếu toàn bộ tệp tải xuống với dữ liệu đang hiển thị. Các liên kết mẫu Speaking và Writing chỉ mở trang nguồn, không chuyển tài khoản, nội dung bài viết hay bản thu sang trang đó.
+
+```sh
+node --input-type=module -e "import {writeFileSync} from 'node:fs';import {studyText} from './dist/client/aptis-cues.mjs';writeFileSync('dist/client/assets/Mew-Aptis-408-key.txt','\ufeff'+studyText()+'\n')"
+```
+
 ## Luồng khôi phục mật khẩu của bản tự triển khai
 
 ```mermaid

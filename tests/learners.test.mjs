@@ -102,3 +102,13 @@ test('Beginner drafts and completed steps stay private, validated and revisioned
  assert.deepEqual((await account('A')).docs.basics.data,data);
  assert.equal((await account('B')).docs.basics,undefined);
 });
+test('Aptis recall only accepts bounded flags, independent of the exercise score',async t=>{
+ const {account,put}=setup(t),a=await account('learner-A');
+ const doc={'recall-short-209':true,'recall-long-58':false,'result-long-58':true,'club-0':'My plan'};
+ assert.equal((await put('learner-A',a.namespace,doc,0,'aptis')).status,200);
+ for(const invalid of [{'recall-grammar-0':true},{'recall-short-210':true},{'recall-short-1':'yes'},{'recall-club-1':true}]){
+  assert.equal((await put('learner-A',a.namespace,invalid,1,'aptis')).status,400);
+ }
+ assert.deepEqual((await account('learner-A')).docs.aptis.data,doc);
+ assert.equal((await account('learner-B')).docs.aptis,undefined);
+});

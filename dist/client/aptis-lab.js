@@ -1,3 +1,6 @@
+import {tips,drills,skillName,tipPath,spoken,letters} from './aptis-guides.mjs';
+import {solutions,solutionNote,rowLabels} from './aptis-solutions.mjs';
+import {cue,cardUrl} from './aptis-cues.mjs';
 import {bindOrderBoard,moveSentence,orderBoard,orderResult,shuffledOrder} from './aptis-order.js';
 import {esc,icon,toast} from './ui.js';
 import {readDoc,saveDoc} from './account.js';
@@ -28,8 +31,8 @@ export function hub(){
   ['Listening','headphone','#ed5363',[['keys/listening','Học theo dạng câu'],['keys/listen','Luyện theo bộ','cards'],['keys/tips/listening','Mẹo nghe','target']]],
   ['Speaking','mic','#0daec5',[['keys/speaking','Luyện nói 4 phần','mic'],['studio','40 chủ đề','cards'],['keys/tips/speaking','Mẹo nói','target']]],
   ['Writing','edit','#219b6f',[['studio','Luyện viết thư','edit'],['keys/tips/writing','Mẹo viết','target']]],
-  ['Grammar','book','#8166ed',[['keys/grammar/1','Luyện ngữ pháp'],['keys/tips/grammar','Mẹo chọn từ','target']]],
-  ['Ôn tập','repeat','#326be8',[['keys/wrong','Câu sai · '+wrong,'repeat'],['keys/saved','Đã lưu · '+saved,'bookmark'],['keys/bank','Tra cứu 408 key','search']]]
+  ['Grammar','book','#8166ed',[['keys/grammar/1','Luyện ngữ pháp'],['keys/solutions','Giải 10 bộ Grammar','cards'],['keys/tips/grammar','Mẹo chọn từ','target']]],
+  ['Ôn tập','repeat','#326be8',[['keys/memo','Học thuộc 408 key','cards'],['keys/tips','Tất cả mẹo','target'],['keys/wrong','Câu sai · '+wrong,'repeat'],['keys/saved','Đã lưu · '+saved,'bookmark'],['keys/bank','Tra cứu 408 key','search']]]
  ];
  const next=all.find(x=>result(x)===undefined)||all[0];
  return `<div class="ak-home">
@@ -38,43 +41,46 @@ export function hub(){
  <div class="ak-grid">${cards.map(([name,glyph,color,actions])=>`<section style="--tile:${color}"><h2><i>${icon(glyph)}</i>${name}</h2>${actions.map(a=>route(...a)).join('')}</section>`).join('')}</div>
  <div class="ak-note">${icon('headphone')}<div><b>299 bài nghe · 109 mục đọc · 22 câu ngữ pháp</b><p>Mew biên soạn lời thoại, giọng tổng hợp và bài luyện theo mã tham khảo. Để nghe bản thu hoặc xem đề gốc, mở ${external('home','Aptis Free')}.</p></div></div></div>`;
 }
-const tips={
- listening:[
-  ['1–13 · Nghe chi tiết','Đọc câu hỏi trước. Nếu hỏi giờ đến, khoanh từ arrive trong đầu. Khi nghe “Dinner is at seven. We arrive half an hour earlier”, lùi 30 phút để ra 6:30.'],
-  ['14 · Ghép người nói','Ghi một động từ cho mỗi người. “I pass my old coats on to others” gợi ý donate. Đừng chọn theo danh từ coats vì nhiều người có thể cùng nói về quần áo.'],
-  ['15 · Phân biệt quan điểm','Ghi M, W hoặc B sau từng nhận định. “I see your point, but…” thường báo hiệu ý kiến khác. Kiểm tra người mở đầu trước khi học chuỗi số.'],
-  ['16–17 · Nghe lập luận','Tách nguyên nhân khỏi kết quả. “We expected X. In fact, Y happened” xác nhận Y. Lượt một nắm mạch, lượt hai nghe lại chỗ chuyển ý.']
- ],
- reading:[
-  ['1 · Điền từ','Đọc cả hai bên chỗ trống. Sau “look forward to” chọn dạng V-ing. Trong “to meet a friend”, to lại đứng trước động từ nguyên mẫu.'],
-  ['2–3 · Nối câu','Tìm câu giới thiệu người hoặc vật trước câu dùng he, it hoặc this. Tiếp theo gạch mốc thời gian. Mã đầu câu chỉ giúp nhớ thứ tự sau khi hiểu đoạn.'],
-  ['4 · Ghép người','Đưa câu hỏi về một ý ngắn. “Who finds it expensive?” khớp với “I wish it cost less.” Tìm cách diễn đạt tương đương và kiểm tra phủ định.'],
-  ['5 · Tiêu đề','Tự đặt tiêu đề 3–5 từ trước khi nhìn lựa chọn. Nếu cả đoạn bàn cách giải quyết một khó khăn, đừng chọn tiêu đề chỉ nêu ví dụ ở câu đầu.']
- ],
- speaking:[
-  ['1 · Trả lời cá nhân','Nêu thói quen, lý do rồi thêm một chi tiết. “I usually cycle to class because it saves money. It takes about ten minutes.”'],
-  ['2 · Mô tả ảnh','Đi từ toàn cảnh đến hành động. Dùng “In the foreground…” và “They seem to be…” khi suy đoán.'],
-  ['3 · So sánh','Nêu một điểm chung, một điểm khác biệt rồi đưa ra lựa chọn. Dùng “Both pictures show…” và “whereas…”.'],
-  ['4 · Nói dài','Ghi ba từ khóa cho trải nghiệm, cảm xúc và quan điểm. Dành ví dụ cụ thể cho ý khó nhất, sau đó kết lại bằng điều rút ra.']
- ],
- writing:[
-  ['Thông tin ngắn','Đọc đúng loại thông tin được hỏi. Nếu cần một ngày trong tuần, chỉ viết ngày.'],
-  ['Phản hồi câu lạc bộ','Trả lời thẳng, giải thích bằng because và kết thúc bằng một chi tiết thực tế. Đọc lại số từ theo từng yêu cầu.'],
-  ['Tin nhắn thân mật','Dùng cách xưng hô tự nhiên với bạn bè. “Hi Jo, I just heard about the change. How about meeting on Friday instead?”'],
-  ['Thư trang trọng','Viết mục đích ngay đầu thư, sau đó đưa đề xuất kèm lý do. “Could we consider a weekend session? This would allow more members to attend.”']
- ],
- grammar:[
-  ['Thì của động từ','Yesterday gợi quá khứ đơn. Since kèm thời điểm bắt đầu có thể đi với hiện tại hoàn thành khi hành động còn tiếp diễn.'],
-  ['Hòa hợp chủ ngữ','Trong “The list of names is ready”, chủ ngữ chính là list. Tạm bỏ cụm of names để chọn động từ.'],
-  ['Giới từ thời gian','Dùng at với giờ, on với ngày, in với tháng hoặc năm. So sánh “in the morning” và “on Monday morning”.'],
-  ['Loại từ','Nhìn vị trí trống. “A careful driver” dùng tính từ trước danh từ. “She drives carefully” dùng trạng từ để mô tả hành động.']
- ]
-};
-const skillName={listening:'Listening',reading:'Reading',speaking:'Speaking',writing:'Writing',grammar:'Grammar'};
-const tipPath={listening:'listening_meo',reading:'reading_meo',speaking:'speaking_meo',writing:'writing_bode',grammar:'grammar_meo'};
+const model=(label,text)=>`<details class="ak-example"><summary>${label} · ${text.trim().split(/\s+/).length} từ</summary><p lang="en">${esc(text)}</p>
+ <button type="button" class="btn" data-voice="en-GB" data-text="${esc(text)}">${icon('volume')} Nghe mẫu</button></details>`;
+const grammarLink=()=>route('keys/solutions','10 bộ Grammar · Lời giải gợi ý','list');
+function solutionPage(n){
+ const list=heading('Giải Grammar & Vocabulary',solutionNote,'/tips/grammar','Mẹo Grammar');
+ if(!/^(?:[1-9]|10)$/.test(n))return list+`<div class="ak-list">${solutions.map(({title,label},i)=>route('keys/solutions/'+(i+1),label+' · '+title,'book')).join('')}${external('grammar_bode','Danh sách bài trên Aptis Free')}</div>`;
+ const i=Number(n)-1,{label,title,rows,source,notes}=solutions[i];
+ return heading(label+' · '+title,solutionNote,'/solutions','10 bộ Grammar')+`<div class="ak-list">
+ <div class="actions">${external(source,'Mở đề tự luyện gốc')}<a class="textlink" href="#keys/tips/grammar">Xem mẹo ngữ pháp</a></div>
+ <section class="panel"><h2>Ngữ pháp</h2><p>Thử trả lời trước rồi mở từng nhóm để so đáp án.</p>
+ ${rows.map((row,j)=>`${j===5?'</section><section class="panel"><h2>Từ vựng</h2><p>Mỗi câu gồm năm ô, tính từ trên xuống.</p>':''}
+ <details class="ak-sol"><summary>Câu ${rowLabels[j]}</summary><ol start="${j<5?j*5+1:1}">${row.map(word=>`<li>${esc(word)}</li>`).join('')}</ol></details>`).join('')}</section>
+ <section class="panel"><h2>Điểm dễ nhầm</h2>${notes.map(s=>`<p>${esc(s)}</p>`).join('')}</section>
+ <div class="actions">${i?`<a class="btn" href="#keys/solutions/${i}">‹ Bộ trước</a>`:''}${i<9?`<a class="btn primary" href="#keys/solutions/${i+2}">Bộ sau ›</a>`:'<a class="btn primary" href="#keys/solutions">Tất cả các bộ</a>'}</div></div>`;
+}
+function guideIndex(){
+ return heading('Mẹo học Aptis','Chọn dạng bài để xem cách làm, thử nhớ lại rồi đối chiếu với ví dụ.')+`<div class="ak-list">
+ ${[['listening','Listening · 17 mẹo nhớ giọng nói','headphone'],['reading','Reading · 11 câu chuyện nhớ tiêu đề','book'],['speaking','Speaking · 4 khung nói và bài mẫu','mic'],['writing','Writing · Hai email cho cùng một đề','edit'],['grammar','Grammar · 9 nhóm quy tắc','list']].map(([k,label,g])=>route('keys/tips/'+k,label,g)).join('')}
+ ${grammarLink()}${route('keys/memo','Học thuộc 408 key','cards')}</div>`;
+}
+function anchors(g){
+ const people=g==='speakers';
+ return `<div class="ak-mnemonics"><h3>${people?'17 chủ đề · Chữ và số':'11 chủ đề · Kể theo bảy ý'}</h3>
+ ${sequence(g).map(([,j])=>{
+  const c=cue(g,j);
+  const roles=item=>item.terms.map(t=>t[0].toUpperCase()).join(' · ')+' ('+item.code+')';
+  return `<details class="ak-example"><summary>${j+1}. ${esc(c.title)}</summary>
+  ${people?`<p>Nữ trước · <b>${roles(c)}</b><br>Nam trước · <b>${roles(cue(g,j,true))}</b></p>`:`<p lang="en"><b>${esc(c.terms.join(' → '))}</b></p><p>${esc(c.translations.join(' → '))}</p>`}
+  <p>${esc(c.tip)}</p><a class="textlink" href="${cardUrl(g,j)}">Thử nhớ lại →</a></details>`;
+ }).join('')}</div>`;
+}
 function guide(k){
- const link=k==='writing'?'studio':k==='grammar'?'keys/grammar/1':'keys/'+k;
- return heading('Mẹo '+skillName[k],'Thử áp dụng từng mẹo rồi làm lại một câu cùng dạng.')+`<div class="ak-list">${tips[k].map(([label,note],i)=>`<section class="panel"><h2>${label}</h2><p>${note}</p><a class="textlink" href="#${groupIds[k]?.[i]&&k!=='grammar'?'keys/'+groupIds[k][i]+'/1':link}">Luyện ngay →</a></section>`).join('')}${external(tipPath[k],'Xem thêm trên Aptis Free')}</div>`;
+ return heading('Mẹo '+skillName[k],'Mew biên soạn mẹo và ví dụ luyện tập. Luôn đối chiếu với nội dung đề đang làm.','/tips','Tất cả mẹo')+`<div class="ak-list">${k==='grammar'?grammarLink():''}${tips[k].map(([label,note],i)=>{
+  const g=groupIds[k]?.[i],path=k==='writing'?'studio':k==='speaking'?'keys/speak/'+(i+1):k==='grammar'?'keys/grammar/1':'keys/'+g+'/1';
+  return `<section class="panel"><h2>${esc(label)}</h2><p>${esc(note)}</p><p>${esc(drills[k][i])}</p>
+  ${g==='speakers'||g==='headings'?anchors(g):''}
+  ${k==='speaking'?model('Bài nói mẫu · Part '+(i+1),spoken[i]):''}
+  ${k==='writing'&&i>=2?`<p><b>Book Club</b> · Đề xuất mời tác giả nào và chọn chủ đề gì cho buổi giao lưu của câu lạc bộ?</p>${model(i===2?'Email cho bạn':'Email cho quản lý',letters[i-2])}`:''}
+  <div class="actions"><a class="textlink" href="#${path}">Luyện ngay →</a>${g&&k!=='grammar'?`<a class="textlink" href="${cardUrl(g,0)}">Ôn bằng thẻ</a>`:''}</div></section>`;
+ }).join('')}${external(tipPath[k],'Mở hướng dẫn trên Aptis Free')}</div>`;
 }
 function speaking(part){
  const prompts=[
@@ -88,10 +94,10 @@ function speaking(part){
   return heading('Speaking · Part '+part,'Bài luyện bằng lời gợi cảnh.','/speaking','Speaking')+
   `<div class="ak-list"><section class="panel"><p lang="en">${prompt}</p>
   <button class="btn" data-voice="en-GB" data-text="${prompt}">${icon('volume')} Nghe đề</button>
-  <p>${tips.speaking[part-1][1]}</p>${recordBlock('aptis-speak-'+part)}</section>
+  <p>${tips.speaking[part-1][1]}</p>${model('Bài nói mẫu · Part '+part,spoken[part-1])}${external('speaking_question'+part,'Xem đề và bài mẫu gốc · Part '+part)}${recordBlock('aptis-speak-'+part)}</section>
   ${route('keys/speak/'+(part%4+1),'Part '+(part%4+1),'mic')}</div>`;
  }
- return heading('Speaking','Bốn bài luyện bằng lời gợi cảnh. Bản thu được giữ trên thiết bị.')+`<div class="ak-list">${prompts.map((p,i)=>`<section class="panel"><h2>Part ${i+1}</h2><p lang="en">${p}</p><button class="btn" data-voice="en-GB" data-text="${esc(p)}">${icon('volume')} Nghe đề</button> <a class="textlink" href="#keys/speak/${i+1}">Thu âm →</a></section>`).join('')}${external('speaking_question','Đề Speaking gốc')}</div>`;
+ return heading('Speaking','Bốn bài luyện bằng lời gợi cảnh. Bản thu được giữ trên thiết bị.')+`<div class="ak-list">${prompts.map((p,i)=>`<section class="panel"><h2>Part ${i+1}</h2><p lang="en">${p}</p><button class="btn" data-voice="en-GB" data-text="${esc(p)}">${icon('volume')} Nghe đề</button> <a class="textlink" href="#keys/speak/${i+1}">Thu âm →</a> <p>${external("speaking_question"+(i+1),"Xem bài mẫu Aptis Free · Part "+(i+1))}</p></section>`).join('')}${external('speaking_question','Đề Speaking gốc')}</div>`;
 }
 function shelf(k){
  const source=k==='reading'?'reading_question':'listening_question';
@@ -121,6 +127,8 @@ export function lab(mode,n,sub){
  if(mode==='wrong'||mode==='saved')return review(mode);
  if(mode==='speaking')return speaking();
  if(mode==='speak'&&/^[1-4]$/.test(n))return speaking(Number(n));
+ if(mode==='solutions')return solutionPage(n);
+ if(mode==='tips'&&!n)return guideIndex();
  if(mode==='tips'&&Object.hasOwn(tips,n))return guide(n);
  const isSet=Object.hasOwn(series,mode);
  const set=isSet?Number(n):0,list=sequence(mode,set);
@@ -167,6 +175,8 @@ function actions(q,x){
  return `<div class="ak-answers">${q.order?orderBoard(q,x):questionRows(q,x.picks,x.checked)}</div>
  <div id="ak-feedback" role="status" tabindex="-1">${x.checked?feedback(q,x):''}</div>
  <div class="ak-aids">
+ ${x.group==='grammar'?'':`<a class="textlink" href="#keys/memo/${x.group}/${x.i+1}">Ôn bằng thẻ · ${groups[x.group][0]}</a>`}
+ ${['pairs','long'].includes(x.group)?'<p class="helper">Aptis Free có đảo đáp án. Chữ cái chỉ đúng với thứ tự trên bài Mew này. Dùng thẻ để nhớ theo nghĩa.</p>':''}
  ${q.lines?`<details><summary>${icon('book')} Xem lời thoại</summary>${q.lines.map(([v,line])=>`<p lang="en">${x.group==='speakers'?`<strong>${v==='slt'?'Nữ':'Nam'} · </strong>`:''}${esc(line)}</p>`).join('')}</details>`:''}
  <details><summary>${icon('target')} Mẹo làm bài</summary><p>${tips[skill(x.group)][groupIds[skill(x.group)].indexOf(x.group)][1]}</p></details>
  </div>

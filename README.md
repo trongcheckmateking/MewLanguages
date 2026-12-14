@@ -39,6 +39,25 @@ Trong 26 bài theo cấp độ, người học học năm từ, đặt câu, ngh
 
 ### Ôn Aptis
 
+[Mở thẻ học thuộc](https://mew-languages.im-trong-0113.chatgpt.site/#keys/memo) · [Bản chữ để ôn ngoại tuyến](https://mew-languages.im-trong-0113.chatgpt.site/assets/Mew-Aptis-408-key.txt)
+
+Đối chiếu ngày 14/12/2026 với màn hình đáp án tự luyện trên [Aptis Free](https://aptis.aixstores.com/home.html). 408 mục gồm 299 mục Listening và 109 mục Reading. Bản chữ chứa mã và các ý tóm tắt Anh – Việt. Mỗi thẻ có ba lựa chọn. **Xem key** chỉ hiện đáp án. Chọn sai sẽ thêm thẻ vào nhóm cần ôn. Trả lời đúng để đưa thẻ khỏi nhóm này. Tiến độ thẻ tách riêng với bài luyện đầy đủ.
+
+| Phần | Số mục | Cách đối chiếu |
+| --- | ---: | --- |
+| Listening 1–13 | 210 | Mã A/B/C và từ khóa theo nghĩa, lưu ý giờ trên đồng hồ và khoảng thời gian |
+| Listening 14 | 13 | Bốn ý theo thứ tự người nói, tổng cộng 52 ý |
+| Listening 15 | 17 | Mã bốn chữ số của bản nữ trước, kèm mẹo và bản đảo 1, 2 cho nam trước |
+| Listening 16–17 | 59 | Hai ý theo thứ tự câu hỏi, tổng cộng 118 ý |
+| Reading 1 | 45 | Năm từ điền vào chỗ trống và mã vị trí |
+| Reading 2–3 | 39 | Năm cụm chữ đầu theo thứ tự đúng của 195 câu |
+| Reading 4 | 14 | Chuỗi bảy lựa chọn người viết |
+| Reading 5 | 11 | Bảy mã tiêu đề và từ khóa gợi nhớ |
+
+[Mẹo và bài mẫu](https://mew-languages.im-trong-0113.chatgpt.site/#keys/tips) gồm 25 mục, 17 chủ đề nhớ giọng theo chữ và số, 11 câu chuyện nối ý Reading 5, bốn bài mẫu nói và hai email mẫu. Mew tự biên soạn các ví dụ. Bản chữ có cả mẹo và phụ lục [10 bộ Grammar & Vocabulary](https://mew-languages.im-trong-0113.chatgpt.site/#keys/solutions). Năm bộ đề và năm Grammar Test là lời giải gợi ý từ câu hỏi hiển thị trước khi nộp. Dấu * dẫn tới ghi chú ở các câu có nhiều cách hiểu hoặc thiếu đáp án phù hợp. Chưa đối chiếu với kết quả chấm của trang nguồn.
+
+**Listening 14 và 16–17 có đảo phương án khi mở lại.** Mã chữ cái trên Mew dùng để chấm đúng phiên bản Mew. Khi chuyển sang trang nguồn, đối chiếu theo ý trong thẻ. Mở từng phần [Speaking](https://mew-languages.im-trong-0113.chatgpt.site/#keys/speaking) và từng chủ đề [Writing](https://mew-languages.im-trong-0113.chatgpt.site/#studio) để đi tới bài mẫu gốc. Trang nguồn có thể yêu cầu tài khoản riêng. Các bài nói, viết và ngữ pháp nằm ngoài số 408 mục trên.
+
 [Mở Key Aptis](https://mew-languages.im-trong-0113.chatgpt.site/#keys) hoặc [nghe câu 1](https://mew-languages.im-trong-0113.chatgpt.site/#keys/short/1). Chạm vào dòng đáp án, chọn **Kiểm tra** hoặc bật **Chấm ngay khi chọn đủ**. Sau khi chấm, đáp án đúng có dấu ✓ và lựa chọn sai có dấu ×. **Làm lại** cho phép tự kiểm tra lần nữa. Nhập số câu rồi nhấn Enter hoặc chọn từ danh sách.
 
 - **Listening** có 210 câu ngắn, 13 bài ghép, 17 hội thoại với hai thứ tự người nói và 59 bài nghe hai câu hỏi. Mở lời thoại, đổi tốc độ hoặc giới hạn hai lượt nghe. 15 bộ luyện tập bao phủ toàn bộ câu ngắn. Các bài dài còn lại có trong mục học theo dạng câu.
