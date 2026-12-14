@@ -126,3 +126,21 @@ test('HSK study records stay private, validate IDs and cannot be replaced from a
  assert.deepEqual((await account('zh-B')).docs,{});
  assert.equal((await put('zh-B',b.namespace,{goal:5},0,'hsk')).status,200);
 });
+test('HSK handwriting and saved tests are private, versioned, and isolated from vocabulary progress',async t=>{
+ const {account,put}=setup(t),a=await account('lab-A');
+ const draft={version:1,seed:12578,position:9,answers:[...Array(9).fill('0'),'20','','']};
+ const submitted={version:1,seed:23,date:1797330000,answers:[...Array(9).fill('3'),'012','102','201'],score:7};
+ const doc={written:{'你':[2,1]},pending:{1:draft},history:{'7-9':[submitted]}};
+ const save=(data,rev=1)=>put('lab-A',a.namespace,data,rev,'hsklab');
+ assert.equal((await save(doc,0)).status,200);
+ assert.equal((await put('lab-B',a.namespace,doc,0,'hsklab')).status,403);
+ assert.equal((await save({written:{}},0)).status,409);
+ for(const invalid of [{owner:'a'},{written:{a:[3,1]}},{written:{'你':[0,1]}},{written:{'你':[1,-1]}},
+  {pending:{9:draft}},{pending:{1:{...draft,answers:[1]}}},{pending:{1:{...draft,position:12}}},
+  {history:{1:[{...submitted,score:13}]}},{history:{1:Array(6).fill(submitted)}}]){
+  assert.equal((await save(invalid)).status,400);
+ }
+ assert.deepEqual((await account('lab-B')).docs,{});
+ assert.equal((await put('lab-A',a.namespace,{goal:20},0,'hsk')).status,200);
+ assert.deepEqual((await account('lab-A')).docs.hsklab.data,doc);
+});

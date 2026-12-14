@@ -1,3 +1,5 @@
+import {validLab} from '../dist/client/hsk-lab-model.mjs';
+import glyphs from '../dist/client/data/hanzi/chars.json' with {type:'json'};
 import {validHsk} from '../dist/client/hsk-model.mjs';
 import {configured,assess} from './tutor.mjs';
 import {validBasics} from '../dist/client/intro-progress.mjs';
@@ -5,6 +7,7 @@ import {validPractice} from '../dist/client/drills.mjs';
 import {byId} from '../dist/client/modules.mjs';
 import {paths,courses,canChoose} from '../dist/client/course.mjs';
 import {grade} from './grading.mjs';
+const hanzi=new Set(glyphs);
 // Only the Sites gateway may provide identity. Local adapters call handleApi
 // with their own authenticated principal and ignore all visitor ID headers.
 const aptisCounts={short:210,pairs:13,speakers:17,long:59,gaps:45,order:39,people:14,headings:11,grammar:22};
@@ -12,7 +15,7 @@ function validAptisKey(k){
  const match=/^(?:(?:result|recall)-)?([a-z]+)-(0|[1-9][0-9]{0,2})$/.exec(k);
  return !!match&&!k.startsWith('recall-grammar-')&&Object.hasOwn(aptisCounts,match[1])&&Number(match[2])<aptisCounts[match[1]];
 }
-const limits = { hsk:1400000, basics:100000, practice:1200000, languages:460000, aptis:460000, study: 500000, exams: 1200000, plan: 12000, dictation: 1200000, feedback: 1400000 };
+const limits = { hsklab:120000, hsk:1400000, basics:100000, practice:1200000, languages:460000, aptis:460000, study: 500000, exams: 1200000, plan: 12000, dictation: 1200000, feedback: 1400000 };
 const apiHeaders = {
   'cache-control': 'private, no-store',
   'content-type': 'application/json; charset=utf-8',
@@ -52,6 +55,7 @@ function valid(kind, data) {
     && (data.track===undefined||Object.hasOwn(courses,data.track))
     && (data.levels===undefined||record(data.levels)&&Object.entries(data.levels).every(([k,v])=>k!=='toeic'&&canChoose(k,v)))
     && [15,30,45].includes(data.minutes) && typeof data.name === 'string' && data.name.length <= 40;
+  if(kind==='hsklab')return validLab(data,hanzi);
   if(kind==='hsk')return validHsk(data);
   if(kind==='basics')return validBasics(data);
   if(kind==='practice')return validPractice(data);

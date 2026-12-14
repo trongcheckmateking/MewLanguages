@@ -44,6 +44,9 @@ footer span{font-weight:500}
 .quiet .icon{width:21px;height:21px}
 .quiet:hover,#sidebar nav a:hover,#base a:hover,#switcher a:hover,#switcher summary:hover{background:var(--hover);color:var(--ink)}
 #sidebar nav,#base{display:flex;gap:3px;width:100%;flex-direction:column;margin:6px 0 24px;overflow:visible;flex:none}
+@media(min-height:480px){
+ #sidebar nav{min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border) transparent;margin-bottom:10px}
+}
 #base{margin:auto 0 0;padding-top:12px;border-top:1px solid var(--border)}
 #sidebar :is(nav,#base) a{padding:10px 13px;min-height:43px;gap:13px;border-radius:11px;justify-content:flex-start;font-size:15px;color:var(--ink);font-weight:450;white-space:nowrap;line-height:1.4}
 #sidebar :is(nav,#base) a span{overflow:hidden;text-overflow:ellipsis}

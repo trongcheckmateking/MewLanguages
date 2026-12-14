@@ -1,4 +1,4 @@
-import {hskHome} from './hsk.js';
+import {hskHome,hskContinuation} from './hsk.js';
 import {beginnerPath} from './intro.js';
 import {languageInfo,languageOf} from './targets.mjs';
 import {icon,esc} from './ui.js';
@@ -38,7 +38,7 @@ export function navigation(page,tab){
  const items=[['home','home','Trang chủ']];
  if(!home){
    items.push(['learn/'+lang,'globe',info.title],['start/'+lang,'grid',({zh:'Pinyin và ghép chữ',ja:'Kana và ghép chữ',en:'ABC và ghép âm'})[lang]],['plan','route','Lộ trình'],['vocab','cards','Từ vựng'],['skills','book','Luyện kỹ năng'],['coach','target','Luyện theo mục tiêu']);
-   if(t==='hsk')items.splice(4,1,['hsk/vocab','cards','Từ vựng HSK'],['hsk/listen','headphone','Nghe chép'],['hsk/grammar','book','Ngữ pháp'],['hsk/review','repeat','Ôn tập và từ đã lưu']);
+   if(t==='hsk')items.splice(4,1,['hsk/vocab','cards','Từ vựng HSK'],['hsk/write','edit','Viết chữ Hán'],['hsk/roots','grid','Bộ thủ'],['hsk/listen','headphone','Nghe chép'],['hsk/grammar','book','Ngữ pháp'],['hsk/review','repeat','Ôn tập và từ đã lưu'],['hsk/check','target','Kiểm tra nhanh']);
    if(t==='toeic')items.push(['dictation','headphone','Chép chính tả']);
    items.push(['exams','flag','Luyện đề']);
    if(t==='aptis')items.push(['keys','list','Key Aptis'],['studio','mic','Nói và viết']);
@@ -60,11 +60,11 @@ export function shell([page,tab],streak){
 }
 function continuation(pathway,weeklyCard,home){
  const p=profile(),t=p.track,lang=languageOf(t);
- const info=t==='toeic'?pathway.resume():resumeLanguage(p);
- const pc=info.total?Math.round(info.done/info.total*100):0;
+ const info=t==='toeic'?pathway.resume():t==='hsk'?hskContinuation(p.levels.hsk):resumeLanguage(p);
+ const pc=info.total?Math.min(info.done<info.total?99:100,Math.round(info.done/info.total*100)):0;
  return `<div class="today-grid"><section class="panel resume"><div class="row-between"><h2>${icon('route')} ${home?'Học tiếp':'Tiến độ của bạn'}</h2><a href="#${home?'learn/'+lang:'plan'}" class="textlink">${home?languageInfo[lang].title:'Lộ trình'}</a></div>
  <h3>${currentTitle(p)}</h3><p>${esc(info.title)}</p><div class="progress-line"><progress value="${info.done}" max="${info.total}" aria-label="Tiến độ"></progress>${pc}%</div>
- <div class="actions"><a href="#${home?'learn/'+lang:info.url}" class="btn primary">${icon('play')}${home?'Vào học':pc===100?'Xem lại':info.done?'Học tiếp':'Bắt đầu học'}</a>
+ <div class="actions"><a href="#${home&&t!=='hsk'?'learn/'+lang:info.url}" class="btn primary">${icon('play')}${info.action||(home?'Vào học':pc===100?'Xem lại':info.done?'Học tiếp':'Bắt đầu học')}</a>
  ${!home&&t==='toeic'?'<a href="#exams/set/placement" class="btn">Kiểm tra đầu vào</a>':''}</div></section>${weeklyCard()}</div>`;
 }
 export function dashboard(pathway,weeklyCard){

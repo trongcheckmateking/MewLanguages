@@ -39,12 +39,24 @@ const foot=`<div class="hz-credit"><a href="/data/hsk/credits.txt" target="_blan
 const levelTabs=(l,m)=>`<nav class="hz-levels" aria-label="Cấp HSK">${levels.map(k=>`<a href="${root(m,k)}" ${k===l?'aria-current="page"':''}>${levelName(k)}</a>`).join('')}</nav>`;
 const tile=(to,g,t,s,cls='')=>`<a href="${to}" class="hz-tile ${cls}"><i>${icon(g)}</i><div><strong>${t}</strong><small>${s}</small></div></a>`;
 const firstUnit=l=>'#unit/h'+l.replace('-','');
-const levelData=(l,t=totals(l))=>`<div class="hz-progress"><div><strong>${nfmt(t.done)} / ${nfmt(size(l))} từ đã nhớ</strong><span>${Math.round(t.done*100/size(l))}%</span></div>${meter(t.done,size(l))}</div>`;
+const levelData=(l,t=totals(l))=>`<div class="hz-progress"><div><strong>${nfmt(t.done)} / ${nfmt(size(l))} từ đã nhớ</strong><span>${Math.min(t.done<size(l)?99:100,Math.round(t.done*100/size(l)))}%</span></div>${meter(t.done,size(l))}</div>`;
 const today=()=>store().daily?.date===dayKey()?store().daily.count:0;
 const goal=()=>store().goal||10;
 const title=(h,desc,back='#learn/zh',label='Tiếng Trung')=>`<div class="hz-title"><a href="${back}">${label}</a><h1>${h}</h1>${desc?`<p>${desc}</p>`:''}</div>`;
 
+function labSummary(l){
+ const lab=readDoc('hsklab')||{},score=lab.history?.[l]?.[0]?.score;
+ return {count:Object.keys(lab.written||{}).length,check:lab.pending?.[l]?'Tiếp tục bài đang làm':score!=null?'Gần nhất · '+score+'/12 câu đúng':'12 câu · 4 dạng bài'};
+}
+export function hskContinuation(l){
+ const {done,due:dueCount}=totals(l),total=size(l);
+ const quiz=readDoc('hsklab')?.pending?.[l];
+ const next=quiz?['Kiểm tra nhanh · Câu '+(quiz.position+1)+'/12','hsk/check/'+l,'Làm tiếp bài kiểm tra']:
+  dueCount?[dueCount+' từ đến hạn ôn','hsk/study/'+l+'/due','Ôn ngay']:['','learn/zh','Vào học'];
+ return {done,total,title:'Từ vựng · Đã nhớ '+nfmt(done)+'/'+nfmt(total)+' từ'+(next[0]?' · '+next[0]:''),url:next[1],action:next[2]};
+}
 export function hskHome(l){
+ const lab=labSummary(l);
  const t=totals(l),d=store(),now=today(),i=levelIndex(l),cursor=d.cursor?.[l]||0;
  return `<div class="hz">
  <div class="hz-welcome"><div><h1>Tiếng Trung</h1><p>${t.due?'Bạn có '+t.due+' từ đến lịch ôn ở cấp này.':'Chọn cấp độ và bắt đầu buổi học hôm nay.'}</p></div>
@@ -62,8 +74,11 @@ export function hskHome(l){
  <div class="hz-heading"><h2>Góc luyện tập</h2><a class="textlink" href="#plan/hsk">Lộ trình HSK</a></div>
  <div class="hz-grid">${tile('#start/zh','grid','Pinyin & thanh điệu','Học âm, ghép chữ và đọc câu','hz-amber')}
  ${tile(root('vocab',l),'cards','Từ vựng',nfmt(size(l))+' từ · 20 từ mỗi nhóm')}
+ ${tile(root('write',l),'edit','Viết chữ Hán',lab.count?'Đã luyện '+nfmt(lab.count)+' chữ trong kho':'Xem từng nét và viết theo','hz-blue')}
+ ${tile(root('roots',l),'grid','Bộ thủ','24 bộ thường gặp · 72 ví dụ','hz-lilac')}
  ${tile(root('listen',l),'headphone','Nghe chép',t.heard+'/'+nfmt(listenCounts[i])+' câu đã nghe đúng','hz-blue')}
  ${tile(root('grammar',l),'book','Ngữ pháp',t.grammar+'/16 câu đã xếp đúng','hz-lilac')}
+ ${tile(root('check',l),'target','Kiểm tra nhanh',lab.check,'hz-amber')}
  ${tile(root('review',l),'repeat','Ôn tập',t.due+' từ đến hạn · '+t.pins+' đã lưu','hz-rose')}
  ${tile('#skills','mic','Luyện kỹ năng','Đọc, viết, nghe và luyện nói','hz-blue')}</div>
  ${beginnerPath('zh')}
@@ -73,12 +88,18 @@ export function hskHome(l){
 export function hskOverview(l){
  const t=totals(l);
  return `<section class="hz panel hz-summary"><div class="hz-heading"><h2>${levelName(l)} · Tiến độ tự học</h2><a class="textlink" href="#learn/zh">Góc học</a></div>${levelData(l,t)}
- <div class="hz-actions">${jump(root('vocab',l),'Kho từ','cards')}${jump(root('listen',l),'Đã nghe đúng '+t.heard+' câu','headphone')}${jump(root('grammar',l),'Xếp đúng '+t.grammar+'/16 câu','book')}${jump(root('review',l),'Ôn tập · '+t.due,'repeat')}</div></section>`;
+ <div class="hz-actions">${jump(root('vocab',l),'Kho từ','cards')}${jump(root('listen',l),'Đã nghe đúng '+t.heard+' câu','headphone')}${jump(root('grammar',l),'Xếp đúng '+t.grammar+'/16 câu','book')}${jump(root('review',l),'Ôn tập · '+t.due,'repeat')}${jump(root('write',l),'Đã tập viết '+labSummary(l).count+' chữ','edit')}${jump(root('check',l),labSummary(l).check,'target')}</div></section>`;
 }
-let view,recordDay=()=>{};
+let view,recordDay=()=>{},leaveLab;
+const labPages=['write','roots','check'];
 const studyModes=['study','quiz','ear','pinyin'];
 const sections=['vocab','listen','grammar','review'];
 export function hskPage(mode,l,part){
+ if(labPages.includes(mode)){
+  const text={write:['Viết chữ Hán','Xem thứ tự nét, viết theo mẫu rồi thử viết từ trí nhớ.'],roots:['Bộ thủ','24 bộ thường gặp. Chọn một chữ để xem bộ thủ được tô màu trên trang tập viết.'],check:['Kiểm tra nhanh','Luyện 12 câu theo cấp độ và xem lại từng đáp án.']}[mode];
+  return `<div class="hz hz-lab">${title(...text)}${mode==='roots'?'':levelTabs(l,mode)}
+  <div id="hz-root" data-mode="${mode}" data-l="${l}" data-part="${/^\d{1,5}(?:-\d{1,4})?$/.test(part)?part:''}">${waiting()}</div>${foot}</div>`;
+ }
  if(mode==='home'||![...sections,...studyModes,'sentence','pattern'].includes(mode))return hskHome(l);
  const m=mode==='pattern'?'grammar':mode==='sentence'?'listen':studyModes.includes(mode)?'vocab':mode;
  const captions={vocab:['Từ vựng HSK','11.000 mục từ có pinyin, nghĩa tiếng Việt và câu ví dụ.'],listen:['Nghe chép','Nghe câu, gõ lại chữ Hán rồi kiểm tra từng chữ.'],grammar:['Ngữ pháp','Xem cấu trúc và ghép các cụm từ thành câu.'],review:['Ôn tập','Ôn theo lịch hoặc mở các từ bạn đã lưu.']};
@@ -106,13 +127,18 @@ async function corpus(l){
 function go(href){if(href===location.hash)mountHsk();else location.hash=href}
 function errorBox(){return empty('Chưa tải được học liệu. Hãy kiểm tra kết nối.')+button('retry','Tải lại','repeat')}
 export async function mountHsk(){
+ leaveLab?.();leaveLab=null;
  const el=document.querySelector('#hz-root');
  view=null;
  if(!el)return;
  const {mode,l,part}=el.dataset;
  const v=view={el,mode,l,part,sub:'all',text:'',pg:0,round:0};
  try{
-  if(mode==='listen'||mode==='sentence'){
+  if(labPages.includes(mode)){
+   const {startLab}=await import('./hsk-lab.js');
+   if(v!==view)return;
+   leaveLab=startLab({el,mode,l,part,getFile,wordFile,scene,corpus,talk,recordDay});
+  }else if(mode==='listen'||mode==='sentence'){
    v.scenes=await corpus(l);
    if(v!==view)return;
    if(mode==='sentence'){
@@ -273,7 +299,7 @@ function showWord(){
  <div class="hz-reveal" hidden><div class="hz-answer">
  <div><b lang="zh-Hans">${esc(zh)}</b><span>${esc(py)}</span>${talk(zh,'Nghe chậm','',true)}</div>
  <h2>${esc(tr)}</h2><small>${esc(type)}</small></div>
- <div class="hz-result-actions"></div><div class="hz-example">${waiting()}</div>
+ <div class="hz-result-actions"></div><div class="hz-actions lab-word"><span>Tập viết</span>${[...new Set(zh)].map(c=>jump(root('write',l,c.codePointAt(0)+'-'+v.words.indexOf(item)),c,'edit')).join('')}</div><div class="hz-example">${waiting()}</div>
  <details class="hz-compose" ${store().sentences?.[id]?'open':''}><summary>Đặt câu với ${esc(zh)}</summary>
  <textarea rows="2" id="hz-write" lang="zh-Hans" placeholder="Viết câu của bạn…" aria-label="Đặt câu" maxlength="240">${esc(store().sentences?.[id]||'')}</textarea>
  <div class="hz-actions">${button('save','Lưu câu','check')}<button type="button" class="btn" data-read="hz-write" data-voice="zh-CN">${icon('volume')} Nghe câu vừa viết</button></div><p role="status" class="hz-write-feedback"></p></details></div></section>

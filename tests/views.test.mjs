@@ -256,3 +256,18 @@ test('HSK review renders both pinned and rated words with their original card po
  assert.equal(list.innerHTML.match(/class="hz-word"/g)?.length,2);
  for(const i of [2,8])assert.ok(list.innerHTML.includes('#hsk/study/1/w'+i+'"'));
 });
+test('HSK continuation uses actual vocabulary counts instead of completion of a single situation',()=>{
+ saveDoc('plan',choose(profile(),'hsk','1'));
+ saveDoc('languages',{h1:{done:true,best:7}});
+ saveDoc('hsk',{cards:{147:[1,9999999999],146:[1,9999999999]}});
+ const home=dashboard(pathway,()=>'');
+ assert.match(home,/Đã nhớ 2\/300 từ/);
+ assert.doesNotMatch(home,/Đã xong cấp độ này|100%/);
+ for(const mode of ['write','roots','check']){
+  assert.ok(page('hsk/home/1').includes('#hsk/'+mode+'/1'));
+  assert.ok(page('hsk/'+mode+'/1').includes('data-mode="'+mode+'"'));
+ }
+ saveDoc('hsklab',{pending:{1:{position:2}}});
+ assert.match(dashboard(pathway,()=>''),/Câu 3\/12/);
+ assert.ok(page('hsk/write/1/20320-0').includes('data-part="20320-0"'));
+});

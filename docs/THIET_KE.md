@@ -29,6 +29,8 @@ flowchart TD
 | Bài kỹ năng | `/#drill/h1/grammar`, `/#drill/j5/script` | Luyện và chấm từng kỹ năng, lưu lần gần nhất và kết quả tốt nhất |
 | Học từ đầu | `/#start/zh`, `/#start/ja`, `/#start/en` | Bảng âm, ghép âm, từ và câu theo phòng |
 | Môn học | `/#plan/aptis`, `/#plan/hsk`, `/#plan/jlpt`, `/#plan/toeic` | Chuyển môn và chọn cấp độ riêng |
+| Tập viết HSK | `/#hsk/write/1`, `/#hsk/roots/1` | Xem thứ tự nét, viết theo, tự viết và tra bộ thủ |
+| Kiểm tra HSK | `/#hsk/check/1` | Làm bài theo cấp, lưu dở, xem lại và luyện câu sai |
 | Bài theo cấp | `/#unit/h1`, `/#quiz/h1` | Học năm từ theo đoạn văn, luyện phát âm và kiểm tra bảy câu |
 | Aptis | `/#keys`, `/#studio` | Tra cứu, đối chiếu, đánh dấu và luyện nói, viết theo chủ đề |
 | Hồ sơ | `/#account` | Đăng nhập, nhập phần học thử vào mục trống, tải dữ liệu JSON, đổi tên, mục tiêu và nhịp học |
@@ -158,6 +160,14 @@ erDiagram
 - Mã câu nghe bằng số nhóm cấp nhân 10.000 cộng thứ tự câu bắt đầu từ 1. Nhóm 7 tương ứng HSK 7–9. `s*.json` chia tối đa 1.200 câu mỗi tệp. ID bài xếp câu chạy từ 0 đến 111, mỗi cấp có 16 câu theo thứ tự trong `grammar.json`.
 - `PUT /api/progress/hsk` lưu cùng cơ chế phiên bản và chủ sở hữu trong bảng `progress`. `cards[id]` lưu mốc 0–6 và thời điểm ôn tiếp theo theo giây Unix. `heard` và `grammar` đánh dấu các câu đã tự làm đúng. `pins` và `sentences` dùng ID thẻ. `cursor` ghi vị trí học dở theo cấp. `daily` đếm thẻ mới trong ngày trên toàn bộ các cấp.
 - Giọng đọc mẫu tải theo mã câu. Máy chủ học tập lưu tiến độ và câu tự viết của người đã đăng nhập. Bản thu nghe chép nằm trong IndexedDB của thiết bị. Học liệu, cơ chế cấp phép và giới hạn của từng bộ được ghi trong [credits.txt](../dist/client/data/hsk/credits.txt).
+
+### Luyện nét và bài kiểm tra nhanh
+
+Khi dựng ứng dụng, `scripts/prepare-hanzi.mjs` ghép dữ liệu từ hai phụ thuộc đã khóa phiên bản. Mỗi nhóm tối đa 40 chữ. Trình duyệt tải mục lục và nhóm chứa chữ đang học. Các điểm bút chỉ xử lý tại trình duyệt. Khi hoàn tất chữ, dữ liệu `written` lưu số lượt và số lỗi ít nhất. Một chữ xuất hiện ở nhiều cấp dùng cùng thành tích. Chế độ viết, gợi ý và số lỗi phục vụ luyện tập cá nhân.
+
+Mỗi lượt kiểm tra dùng một số khởi tạo để dựng lại 12 câu theo cùng thứ tự. Khi quay lại, ứng dụng đọc phiên bản thuật toán, số khởi tạo, vị trí và lựa chọn. Mỗi cấp có một bài làm dở và tối đa năm kết quả. Phiên bản 1 dựa trên thứ tự học liệu hiện tại. Khi đổi thứ tự dữ liệu hoặc thuật toán sinh đề, cần giữ đường đọc phiên bản cũ hoặc chuyển đổi các bản ghi tương ứng. Chấm tại trình duyệt, không dùng điểm này để cấp chứng nhận hay xếp hạng.
+
+`PUT /api/progress/hsklab` dùng cùng cơ chế chủ sở hữu và kiểm soát phiên bản với các tài liệu khác. Máy chủ kiểm tra danh sách chữ, cấp độ, cấu trúc và giới hạn giá trị. Không lưu bản vẽ tay hoặc ghi âm trong tài liệu này. Thẻ Học tiếp HSK trên trang chủ tính tỉ lệ từ đã nhớ tại cấp được chọn và ưu tiên mở bài kiểm tra đang làm dở.
 
 ### Bảng âm và bài nhập môn
 

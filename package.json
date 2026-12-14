@@ -10,13 +10,15 @@
     "dev": "node scripts/dev.mjs",
     "test": "node --test tests/*.mjs",
     "start": "node --env-file-if-exists=.env scripts/dev.mjs",
-    "build": "esbuild server/api.mjs --format=esm --bundle --platform=browser --target=es2022 --outfile=dist/server/index.js",
+    "build": "node scripts/prepare-hanzi.mjs && esbuild server/api.mjs --format=esm --bundle --platform=browser --target=es2022 --outfile=dist/server/index.js",
     "pretest": "npm run build",
     "prestart": "npm run build",
     "predev": "npm run build"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.120.0"
+    "@supabase/supabase-js": "2.120.0",
+    "hanzi-writer": "3.7.3",
+    "hanzi-writer-data": "2.0.1"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

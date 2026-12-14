@@ -194,3 +194,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+• Mew Languages · Bổ sung ngày 15/12/2026
+Bảng 24 bộ thủ và bài kiểm tra nhanh do Mew biên soạn. Nét chữ dùng Hanzi Writer 3.7.3 (MIT) và Hanzi Writer Data 2.0.1 (Arphic Public License), từ Make Me a Hanzi. Dữ liệu được chia nhóm, giữ nguyên đường nét. Giấy phép và ghi công đầy đủ tại /data/hanzi/LICENSE.txt
+https://github.com/chanind/hanzi-writer
+https://github.com/chanind/hanzi-writer-data

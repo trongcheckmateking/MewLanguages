@@ -55,6 +55,13 @@ Xem [nguồn và giấy phép học liệu](dist/client/data/hsk/credits.txt). H
 
 Khi phát câu có bản ghi, trình duyệt tải MP3 của học liệu từ `raw.githubusercontent.com/no7z/hsk-sentences-audio/main/dist/audio/`. Nếu dùng thêm CSP ở máy chủ, cho phép đường dẫn này trong `media-src`. Khi không tải được bản ghi, ứng dụng dùng giọng đọc tiếng Trung có trên thiết bị. Từ riêng lẻ và câu tự viết cũng dùng giọng này. Bản thu lưu trong trình duyệt.
 
+#### Viết chữ Hán và tự kiểm tra
+
+- [Tập viết](https://mew-languages.im-trong-0113.chatgpt.site/#hsk/write/1) có 3.088 chữ riêng biệt lấy từ 11.000 mục từ. Mở từ thanh bên hoặc chọn một chữ trên thẻ từ. Bấm **Xem mẫu**, chọn từng nét, sau đó dùng **Viết theo** hoặc **Tự viết**. Hệ thống so sánh đường viết với mẫu, nhận biết một số nét ngược chiều và gợi ý nét tiếp theo. Bảng thành tích ghi số lần hoàn thành và số lỗi thấp nhất. Chỉ xem mẫu sẽ không ghi thành tích.
+- [Tra bộ thủ](https://mew-languages.im-trong-0113.chatgpt.site/#hsk/roots/1) theo tên Hán Việt, nghĩa hoặc chữ ví dụ. Bảng gồm 24 bộ thường gặp và 72 chữ minh họa. Chọn ví dụ để mở chữ ở cấp có từ đó và xem các nét của bộ thủ được tô màu.
+- [Kiểm tra nhanh](https://mew-languages.im-trong-0113.chatgpt.site/#hsk/check/1) tự tạo 12 câu từ nội dung theo cấp, gồm chọn nghĩa, đọc điền từ, nghe chọn câu và xếp cụm theo mẫu. Có thể tạm dừng, xem lại năm lượt gần nhất ở mỗi cấp và làm lại riêng các câu sai. Điểm tự luyện được tính trong trình duyệt. Kết quả mỗi lượt ôn tách khỏi lịch sử chính.
+- Tài khoản đăng nhập đồng bộ tiến độ. Trên trang công khai, phần học thử chỉ lưu trong tab. Tệp mẫu nét được đóng gói từ [Hanzi Writer](https://github.com/chanind/hanzi-writer) và [Hanzi Writer Data](https://github.com/chanind/hanzi-writer-data) khi chạy `npm run build` và phục vụ từ chính ứng dụng. [Giấy phép](https://mew-languages.im-trong-0113.chatgpt.site/data/hanzi/LICENSE.txt).
+
 ### Ôn Aptis
 
 [Mở thẻ học thuộc](https://mew-languages.im-trong-0113.chatgpt.site/#keys/memo) · [Bản chữ để ôn ngoại tuyến](https://mew-languages.im-trong-0113.chatgpt.site/assets/Mew-Aptis-408-key.txt)
