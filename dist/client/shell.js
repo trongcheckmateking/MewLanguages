@@ -1,3 +1,4 @@
+import {hskHome} from './hsk.js';
 import {beginnerPath} from './intro.js';
 import {languageInfo,languageOf} from './targets.mjs';
 import {icon,esc} from './ui.js';
@@ -30,13 +31,14 @@ document.addEventListener('click',e=>{
  if(e.target.closest('a'))drawer(false);
  if(!e.target.closest('#switcher')||e.target.closest('a'))$('#switcher details')?.removeAttribute('open');
 });
-export function navigation(page){
+export function navigation(page,tab){
  const p=profile(),t=p.track,lang=languageOf(t),info=languageInfo[lang],home=page==='home';
- const area=page==='learn'?'learn/'+lang:page==='start'?'start/'+lang:({word:'vocab',review:'vocab',lesson:'skills',skill:'skills',drill:'skills',unit:'skills',quiz:'exams',courses:'plan'})[page]||page;
+ const area=(page==='hsk'&&tab==='home')?'learn/zh':(page==='vocab'&&t==='hsk')?'hsk/vocab':page==='hsk'?('hsk/'+({study:'vocab',quiz:'vocab',ear:'vocab',pinyin:'vocab',listen:'listen',sentence:'listen',pattern:'grammar',saved:'review'}[tab]||tab)):page==='learn'?'learn/'+lang:page==='start'?'start/'+lang:({word:'vocab',review:'vocab',lesson:'skills',skill:'skills',drill:'skills',unit:'skills',quiz:'exams',courses:'plan'})[page]||page;
  const nav=([key,g,name])=>`<a href="#${key}" title="${esc(name)}" ${area===key?'class="on" aria-current="page"':''}>${icon(g)}<span>${esc(name)}</span></a>`;
  const items=[['home','home','Trang chủ']];
  if(!home){
    items.push(['learn/'+lang,'globe',info.title],['start/'+lang,'grid',({zh:'Pinyin và ghép chữ',ja:'Kana và ghép chữ',en:'ABC và ghép âm'})[lang]],['plan','route','Lộ trình'],['vocab','cards','Từ vựng'],['skills','book','Luyện kỹ năng'],['coach','target','Luyện theo mục tiêu']);
+   if(t==='hsk')items.splice(4,1,['hsk/vocab','cards','Từ vựng HSK'],['hsk/listen','headphone','Nghe chép'],['hsk/grammar','book','Ngữ pháp'],['hsk/review','repeat','Ôn tập và từ đã lưu']);
    if(t==='toeic')items.push(['dictation','headphone','Chép chính tả']);
    items.push(['exams','flag','Luyện đề']);
    if(t==='aptis')items.push(['keys','list','Key Aptis'],['studio','mic','Nói và viết']);
@@ -46,8 +48,8 @@ export function navigation(page){
  const top=home?'':`<a href="#learn/${lang}" class="where">${icon('globe')}<span>${info.title}</span><small>${currentTitle(p).split(' · ').pop()}</small></a>`;
  return {side,top,nav};
 }
-export function shell([page],streak){
- const {side,top,nav}=navigation(page);
+export function shell([page,tab],streak){
+ const {side,top,nav}=navigation(page,tab);
  $('#nav').innerHTML=side;
  $('#base').innerHTML=nav(['settings','sliders','Cài đặt'])+nav(['account','user',signedIn()?authLabel():'Hồ sơ học tập'])+(signedIn()?'':'<a class="signin" href="#login" title="Đăng nhập">'+icon('user')+'<span>Đăng nhập</span></a>');
  document.querySelectorAll('[data-menu].quiet').forEach(el=>el.innerHTML=icon('sidebar'));
@@ -75,6 +77,7 @@ export function dashboard(pathway,weeklyCard){
 }
 export function languageHome(pathway,weeklyCard){
  const p=profile(),t=p.track,lang=languageOf(t),info=languageInfo[lang];
+ if(t==='hsk')return hskHome(p.levels.hsk);
  const shortcuts=t==='toeic'?[['vocab','cards','Từ vựng','600 từ theo chủ đề'],['skills','book','Bốn kỹ năng','48 bài tình huống'],['exams','flag','Luyện đề','Đề ngắn và đề 200 câu']]:
  [['skills','book','Luyện kỹ năng',t==='jlpt'?'Kana, Kanji, ngữ pháp, đọc và nghe':t==='hsk'?'Pinyin, nghe, đọc và viết':'Nghe, đọc và ngữ pháp'],['vocab','cards','Từ vựng','Nghe từ và đặt câu'],t==='aptis'?['keys','list','Key Aptis','Luyện chọn đáp án và tra cứu 408 key']:['exams','flag','Kiểm tra','7 câu mỗi bài']];
  return `<section class="postcard language-banner c${info.art} room-cover">${print(info.art)}<span>${info.native}</span><h1>${info.title}</h1>

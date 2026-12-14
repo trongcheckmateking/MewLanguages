@@ -1,0 +1,562 @@
+[
+  {
+    "level": "1",
+    "title": "Giới thiệu bằng 是",
+    "pattern": "Chủ ngữ + 是 + danh từ",
+    "note": "Dùng 是 để cho biết ai là ai hoặc một thứ là gì. Khi phủ định, đặt 不 trước 是.",
+    "lines": [
+      [["我", "是", "她的同学"], "Wǒ shì tā de tóngxué.", "Tôi là bạn học của cô ấy."],
+      [["今天", "不是", "星期三"], "Jīntiān bú shì xīngqīsān.", "Hôm nay không phải là thứ Tư."]
+    ]
+  },
+  {
+    "level": "1",
+    "title": "Miêu tả với 很",
+    "pattern": "Chủ ngữ + 很 + tính từ",
+    "note": "Trong câu miêu tả thông thường, 很 có thể chỉ nối chủ ngữ với tính từ nên không nhất thiết phải dịch là “rất”. Tránh thêm 是 trước 很.",
+    "lines": [
+      [["妈妈", "很", "高兴"], "Māma hěn gāoxìng.", "Mẹ rất vui."],
+      [["我们学校", "很", "大"], "Wǒmen xuéxiào hěn dà.", "Trường chúng tôi rộng lắm."]
+    ]
+  },
+  {
+    "level": "1",
+    "title": "Chỉ sự sở hữu với 的",
+    "pattern": "Người sở hữu + 的 + danh từ",
+    "note": "Trong tiếng Trung, người sở hữu đứng trước đồ vật. Đừng đảo thứ tự theo cách nói “sách của bố” trong tiếng Việt.",
+    "lines": [
+      [["这", "是", "我爸爸的", "书"], "Zhè shì wǒ bàba de shū.", "Đây là sách của bố tôi."],
+      [["我", "喜欢", "她的", "猫"], "Wǒ xǐhuan tā de māo.", "Tôi thích con mèo của cô ấy."]
+    ]
+  },
+  {
+    "level": "1",
+    "title": "Có và không có",
+    "pattern": "Chủ ngữ + 有 / 没有 + danh từ",
+    "note": "Dùng 有 để nói ai có gì. Dạng phủ định là 没有, tránh dùng 不有.",
+    "lines": [
+      [["我", "有", "一个", "妹妹"], "Wǒ yǒu yí ge mèimei.", "Tôi có một em gái."],
+      [["他", "没有", "哥哥"], "Tā méiyǒu gēge.", "Anh ấy không có anh trai."]
+    ]
+  },
+  {
+    "level": "1",
+    "title": "Chỉ nơi chốn với 在",
+    "pattern": "Chủ ngữ + 在 + nơi chốn (+ động từ)",
+    "note": "Có thể dừng sau địa điểm nếu chỉ nói ai hoặc vật gì ở đâu. Khi kể một hoạt động, đặt cụm 在 chỉ nơi chốn trước động từ.",
+    "lines": [
+      [["杯子", "在", "桌子上"], "Bēizi zài zhuōzi shang.", "Cái cốc ở trên bàn."],
+      [["我爸爸", "在医院", "工作"], "Wǒ bàba zài yīyuàn gōngzuò.", "Bố tôi làm việc ở bệnh viện."]
+    ]
+  },
+  {
+    "level": "1",
+    "title": "Đặt thời gian trước hành động",
+    "pattern": "Chủ ngữ + thời gian + động từ + tân ngữ",
+    "note": "Đặt mốc thời gian trước động từ hoặc ở đầu câu. Nếu có cả buổi và giờ, nói buổi trước rồi đến giờ.",
+    "lines": [
+      [["我", "早上七点", "吃", "早饭"], "Wǒ zǎoshang qī diǎn chī zǎofàn.", "Tôi ăn sáng lúc bảy giờ."],
+      [["我们", "明天", "去", "北京"], "Wǒmen míngtiān qù Běijīng.", "Ngày mai chúng tôi đi Bắc Kinh."]
+    ]
+  },
+  {
+    "level": "1",
+    "title": "Nói về sở thích",
+    "pattern": "Chủ ngữ + 喜欢 + cụm động từ",
+    "note": "Đặt hoạt động mình thích ngay sau 喜欢. Muốn nói không thích làm gì, đặt 不 trước 喜欢.",
+    "lines": [
+      [["我", "喜欢", "看书"], "Wǒ xǐhuan kàn shū.", "Tôi thích đọc sách."],
+      [["他", "不喜欢", "喝茶"], "Tā bù xǐhuan hē chá.", "Anh ấy không thích uống trà."]
+    ]
+  },
+  {
+    "level": "1",
+    "title": "Hỏi có hay không với 吗",
+    "pattern": "Câu trần thuật + 吗？",
+    "note": "Giữ nguyên trật tự câu rồi thêm 吗 ở cuối. Khi đã dùng dạng hỏi có lặp như 是不是, thường bỏ 吗.",
+    "lines": [
+      [["你", "认识", "她吗？"], "Nǐ rènshi tā ma?", "Bạn có quen cô ấy không?"],
+      [["他", "会", "说汉语吗？"], "Tā huì shuō Hànyǔ ma?", "Anh ấy có biết nói tiếng Trung không?"]
+    ]
+  },
+  {
+    "level": "2",
+    "title": "Việc đang diễn ra",
+    "pattern": "Chủ ngữ + 正在 + cụm động từ + 呢",
+    "note": "正在 nhấn mạnh hành động đang diễn ra ngay lúc nói. Có thể lược 呢 ở cuối câu mà vẫn giữ nghĩa này.",
+    "lines": [
+      [["妈妈", "正在", "做饭呢"], "Māma zhèngzài zuò fàn ne.", "Mẹ đang nấu cơm."],
+      [["他们", "正在", "打篮球呢"], "Tāmen zhèngzài dǎ lánqiú ne.", "Họ đang chơi bóng rổ."]
+    ]
+  },
+  {
+    "level": "2",
+    "title": "Hành động đã hoàn thành",
+    "pattern": "Động từ + 了 + số lượng + danh từ",
+    "note": "了 sau động từ cho biết hành động đã được thực hiện. Để nói việc đó chưa xảy ra, đặt 没 trước động từ và bỏ 了.",
+    "lines": [
+      [["我", "昨天", "买了", "两本书"], "Wǒ zuótiān mǎi le liǎng běn shū.", "Hôm qua tôi mua hai cuốn sách."],
+      [["她", "早上", "喝了", "一杯牛奶"], "Tā zǎoshang hē le yì bēi niúnǎi.", "Sáng nay cô ấy đã uống một cốc sữa."]
+    ]
+  },
+  {
+    "level": "2",
+    "title": "Kể trải nghiệm với 过",
+    "pattern": "Chủ ngữ + (没) + động từ + 过 + tân ngữ",
+    "note": "过 cho biết ai đã từng làm gì. Khi nói chưa từng, thêm 没 trước động từ và vẫn giữ 过.",
+    "lines": [
+      [["我", "去过", "上海"], "Wǒ qù guo Shànghǎi.", "Tôi từng đến Thượng Hải."],
+      [["爸爸", "没坐过", "飞机"], "Bàba méi zuò guo fēijī.", "Bố chưa từng đi máy bay."]
+    ]
+  },
+  {
+    "level": "2",
+    "title": "So sánh hơn với 比",
+    "pattern": "A + 比 + B + tính từ + mức chênh lệch",
+    "note": "Đặt mức chênh lệch sau tính từ. Trong mẫu so sánh này, tránh đặt 很 ngay trước tính từ.",
+    "lines": [
+      [["今天", "比昨天", "冷", "三度"], "Jīntiān bǐ zuótiān lěng sān dù.", "Hôm nay lạnh hơn hôm qua ba độ."],
+      [["姐姐", "比我", "高", "一点儿"], "Jiějie bǐ wǒ gāo yìdiǎnr.", "Chị gái cao hơn tôi một chút."]
+    ]
+  },
+  {
+    "level": "2",
+    "title": "Từ đâu đến đâu",
+    "pattern": "从 + điểm đầu + 到 + điểm cuối",
+    "note": "Cặp 从 và 到 dùng được cho cả địa điểm lẫn thời gian. Đừng đảo hai mốc vì 从 luôn giới thiệu điểm bắt đầu.",
+    "lines": [
+      [["从我家", "到学校", "要走", "十分钟"], "Cóng wǒ jiā dào xuéxiào yào zǒu shí fēnzhōng.", "Đi bộ từ nhà tôi đến trường mất mười phút."],
+      [["从上午九点", "到下午五点，", "他", "都在", "店里"], "Cóng shàngwǔ jiǔ diǎn dào xiàwǔ wǔ diǎn, tā dōu zài diàn lǐ.", "Từ chín giờ sáng đến năm giờ chiều, anh ấy ở cửa hàng suốt."]
+    ]
+  },
+  {
+    "level": "2",
+    "title": "Nêu nguyên nhân và kết quả",
+    "pattern": "因为 + nguyên nhân，所以 + kết quả",
+    "note": "Đặt lý do sau 因为 và điều xảy ra sau 所以. Có thể lược một trong hai từ khi quan hệ nhân quả đã rõ.",
+    "lines": [
+      [["因为", "下雨了，", "所以", "我们", "没去", "踢足球"], "Yīnwèi xià yǔ le, suǒyǐ wǒmen méi qù tī zúqiú.", "Vì trời mưa nên chúng tôi không đi đá bóng."],
+      [["因为", "学校很远，", "所以", "我", "坐车", "去上学"], "Yīnwèi xuéxiào hěn yuǎn, suǒyǐ wǒ zuò chē qù shàngxué.", "Vì trường ở xa nên tôi đi học bằng xe."]
+    ]
+  },
+  {
+    "level": "2",
+    "title": "Báo việc sắp xảy ra",
+    "pattern": "Chủ ngữ + (thời gian) + 就要 + động từ + 了",
+    "note": "就要…了 báo một việc sắp xảy ra. Khi có mốc giờ cụ thể, ưu tiên 就要 thay cho 快要.",
+    "lines": [
+      [["火车", "八点", "就要", "开了"], "Huǒchē bā diǎn jiù yào kāi le.", "Tám giờ là tàu chạy rồi đấy."],
+      [["我们", "就要", "到家了"], "Wǒmen jiù yào dào jiā le.", "Chúng ta sắp về đến nhà rồi."]
+    ]
+  },
+  {
+    "level": "2",
+    "title": "Nhận xét cách làm với 得",
+    "pattern": "Động từ + 得 + từ ngữ miêu tả",
+    "note": "Đặt 得 ngay sau động từ. Nếu đã có tân ngữ, có thể lặp động từ trước 得 như trong 说汉语说得很好.",
+    "lines": [
+      [["她", "跑得", "很快"], "Tā pǎo de hěn kuài.", "Cô ấy chạy rất nhanh."],
+      [["他", "说汉语", "说得", "很好"], "Tā shuō Hànyǔ shuō de hěn hǎo.", "Anh ấy nói tiếng Trung rất giỏi."]
+    ]
+  },
+  {
+    "level": "3",
+    "title": "Trạng thái kéo dài với 着",
+    "pattern": "Chủ ngữ + động từ + 着 (+ tân ngữ)",
+    "note": "着 diễn tả trạng thái đang được duy trì. Chẳng hạn, 开着 nghĩa là đang mở sẵn, còn 正在开门 là đang thực hiện động tác mở cửa.",
+    "lines": [
+      [["房间的门", "还", "开着"], "Fángjiān de mén hái kāi zhe.", "Cửa phòng vẫn mở."],
+      [["她", "穿着", "一件", "白衬衫"], "Tā chuān zhe yí jiàn bái chènshān.", "Cô ấy đang mặc một chiếc áo sơ mi trắng."]
+    ]
+  },
+  {
+    "level": "3",
+    "title": "Tác động lên đồ vật với 把",
+    "pattern": "Chủ ngữ + 把 + vật xác định + động từ + kết quả",
+    "note": "Đưa vật mà người nghe đã biết lên sau 把. Thường cần nói rõ vật đó thay đổi ra sao hoặc được đưa đến đâu, tránh dừng ở một động từ đơn.",
+    "lines": [
+      [["请", "把书", "放在", "桌子上"], "Qǐng bǎ shū fàng zài zhuōzi shang.", "Vui lòng đặt sách lên bàn."],
+      [["我", "把作业", "写完了"], "Wǒ bǎ zuòyè xiěwán le.", "Tôi đã làm xong bài tập."]
+    ]
+  },
+  {
+    "level": "3",
+    "title": "Câu bị động với 被",
+    "pattern": "Đối tượng chịu tác động + 被 + người thực hiện + hành động",
+    "note": "Đưa người hoặc vật chịu tác động lên đầu câu. Nếu biết ai thực hiện hành động, đặt người đó ngay sau 被.",
+    "lines": [
+      [["我的自行车", "被弟弟", "骑走了"], "Wǒ de zìxíngchē bèi dìdi qízǒu le.", "Xe đạp của tôi bị em trai lấy đi rồi."],
+      [["蛋糕", "被孩子们", "吃完了"], "Dàngāo bèi háizimen chīwán le.", "Chiếc bánh kem đã bị bọn trẻ ăn hết rồi."]
+    ]
+  },
+  {
+    "level": "3",
+    "title": "Làm hai việc cùng lúc",
+    "pattern": "Chủ ngữ + 一边 + hành động A，一边 + hành động B",
+    "note": "Hai hành động phải có thể diễn ra cùng lúc. Nếu việc thứ hai chỉ bắt đầu khi việc đầu đã xong, hãy dùng mẫu 先…再… để chỉ thứ tự.",
+    "lines": [
+      [["奶奶", "一边听音乐，", "一边做饭"], "Nǎinai yìbiān tīng yīnyuè, yìbiān zuò fàn.", "Bà nội vừa nghe nhạc vừa nấu cơm."],
+      [["我们", "一边走，", "一边聊天"], "Wǒmen yìbiān zǒu, yìbiān liáo tiān.", "Chúng tôi vừa đi vừa trò chuyện."]
+    ]
+  },
+  {
+    "level": "3",
+    "title": "Có làm được hay không",
+    "pattern": "Động từ + 得 / 不 + bổ ngữ kết quả",
+    "note": "Chèn 得 hoặc 不 giữa động từ và kết quả để nói về khả năng đạt được kết quả đó. 看不懂 là đọc không hiểu, còn 没看懂 là đã đọc mà chưa hiểu.",
+    "lines": [
+      [["这道题", "我", "看不懂"], "Zhè dào tí wǒ kàn bu dǒng.", "Tôi đọc đề bài này mà không hiểu."],
+      [["这么多菜，", "你", "吃得完吗？"], "Zhème duō cài, nǐ chī de wán ma?", "Nhiều thức ăn thế này, bạn có ăn hết được không?"]
+    ]
+  },
+  {
+    "level": "3",
+    "title": "Thay đổi dần với 越来越",
+    "pattern": "Chủ ngữ + 越来越 + tính từ hoặc động từ chỉ cảm xúc + 了",
+    "note": "Dùng 越来越 khi một đặc điểm hoặc cảm xúc tăng dần theo thời gian. Không cần thêm 很 trước tính từ.",
+    "lines": [
+      [["天气", "越来越", "暖和了"], "Tiānqì yuèláiyuè nuǎnhuo le.", "Trời ngày càng ấm."],
+      [["他", "越来越", "喜欢", "这座城市了"], "Tā yuèláiyuè xǐhuan zhè zuò chéngshì le.", "Anh ấy ngày càng thích thành phố này."]
+    ]
+  },
+  {
+    "level": "3",
+    "title": "Sắp xếp thứ tự công việc",
+    "pattern": "Chủ ngữ + 先 + việc đầu，再 + việc tiếp theo",
+    "note": "Dùng 先…再… khi hướng dẫn hoặc lên kế hoạch. 再 ở đây chỉ bước tiếp theo, không nhất thiết là làm lại việc cũ.",
+    "lines": [
+      [["你", "先洗手，", "再吃饭"], "Nǐ xiān xǐ shǒu, zài chī fàn.", "Con rửa tay trước rồi hãy ăn cơm."],
+      [["我们", "先坐地铁，", "再换", "公共汽车"], "Wǒmen xiān zuò dìtiě, zài huàn gōnggòng qìchē.", "Chúng ta đi tàu điện ngầm trước rồi chuyển sang xe buýt."]
+    ]
+  },
+  {
+    "level": "3",
+    "title": "Đặt giả thiết với 如果",
+    "pattern": "如果 + điều kiện，chủ ngữ + 就 + kết quả",
+    "note": "Nếu vế sau có chủ ngữ riêng, đặt 就 sau chủ ngữ đó. Khi hai vế cùng chủ ngữ, vế sau có thể lược chủ ngữ.",
+    "lines": [
+      [["如果", "明天", "不下雨，", "我们", "就去", "爬山"], "Rúguǒ míngtiān bú xià yǔ, wǒmen jiù qù pá shān.", "Nếu mai trời không mưa thì chúng ta đi leo núi."],
+      [["如果", "你累了，", "就", "休息", "一会儿"], "Rúguǒ nǐ lèi le, jiù xiūxi yíhuìr.", "Nếu mệt thì bạn nghỉ một lát nhé."]
+    ]
+  },
+  {
+    "level": "4",
+    "title": "Bổ sung ý với 不但…而且…",
+    "pattern": "不但 + ý thứ nhất，而且 + ý bổ sung",
+    "note": "Khi hai vế chung chủ ngữ, thường đặt chủ ngữ trước 不但. Khi mỗi vế có một chủ ngữ, đặt 不但 trước chủ ngữ thứ nhất.",
+    "lines": [
+      [["这家餐厅", "不但", "菜好吃，", "而且", "服务", "也很好"], "Zhè jiā cāntīng búdàn cài hǎochī, érqiě fúwù yě hěn hǎo.", "Nhà hàng này không chỉ có đồ ăn ngon mà còn phục vụ rất tốt."],
+      [["不但", "老师", "同意了，", "而且", "家长们", "也同意了"], "Búdàn lǎoshī tóngyì le, érqiě jiāzhǎngmen yě tóngyì le.", "Không chỉ giáo viên mà cả phụ huynh cũng đã đồng ý."]
+    ]
+  },
+  {
+    "level": "4",
+    "title": "Điều kiện đủ với 只要",
+    "pattern": "只要 + điều kiện，chủ ngữ + 就 + kết quả",
+    "note": "只要 có nghĩa là “chỉ cần”. Điều kiện nêu ra đã đủ để có kết quả, nên từ thường đi cùng ở vế sau là 就.",
+    "lines": [
+      [["只要", "你提前", "告诉我，", "我", "就能", "安排好"], "Zhǐyào nǐ tíqián gàosu wǒ, wǒ jiù néng ānpái hǎo.", "Chỉ cần bạn báo trước thì tôi có thể thu xếp ổn thỏa."],
+      [["只要", "每天", "练习，", "发音", "就会", "有进步"], "Zhǐyào měitiān liànxí, fāyīn jiù huì yǒu jìnbù.", "Chỉ cần luyện tập hằng ngày thì cách phát âm sẽ tiến bộ."]
+    ]
+  },
+  {
+    "level": "4",
+    "title": "Điều kiện cần với 只有",
+    "pattern": "只有 + điều kiện，chủ ngữ + 才 + kết quả",
+    "note": "只有…才… nghĩa là “chỉ khi… mới…”. Đừng nhầm với 只要, vì ở đây thiếu điều kiện đã nêu thì không thể có kết quả.",
+    "lines": [
+      [["只有", "买了票，", "才能", "进场"], "Zhǐyǒu mǎi le piào, cái néng jìnchǎng.", "Chỉ khi mua vé mới được vào cửa."],
+      [["只有", "亲自试过，", "你", "才知道", "合不合适"], "Zhǐyǒu qīnzì shì guo, nǐ cái zhīdào hé bu héshì.", "Chỉ khi tự mình thử, bạn mới biết có phù hợp hay không."]
+    ]
+  },
+  {
+    "level": "4",
+    "title": "Giả định với 即使…也…",
+    "pattern": "即使 + tình huống giả định，chủ ngữ + 也 + kết quả",
+    "note": "Dùng 即使 khi giả sử một trở ngại vẫn không làm thay đổi kết quả. Với sự việc đã biết là có thật, 虽然 thường tự nhiên hơn.",
+    "lines": [
+      [["即使", "下大雨，", "他", "也会", "按时到"], "Jíshǐ xià dà yǔ, tā yě huì ànshí dào.", "Dù trời có mưa to, anh ấy vẫn sẽ đến đúng giờ."],
+      [["即使", "再忙，", "我", "也要", "陪孩子", "吃晚饭"], "Jíshǐ zài máng, wǒ yě yào péi háizi chī wǎnfàn.", "Dù bận đến mấy, tôi vẫn muốn ăn tối cùng con."]
+    ]
+  },
+  {
+    "level": "4",
+    "title": "Vừa xảy ra đã có kết quả",
+    "pattern": "Chủ ngữ + 一 + hành động，就 + kết quả",
+    "note": "一…就… có thể tả hai việc xảy ra sát nhau hoặc một phản ứng lặp lại. Trong mẫu này 一 không phải số đếm.",
+    "lines": [
+      [["我", "一到家，", "就给你", "打电话"], "Wǒ yí dào jiā, jiù gěi nǐ dǎ diànhuà.", "Vừa về đến nhà tôi sẽ gọi cho bạn ngay."],
+      [["他", "一喝咖啡，", "就睡不着觉"], "Tā yì hē kāfēi, jiù shuì bu zháo jiào.", "Cứ uống cà phê là anh ấy không ngủ được."]
+    ]
+  },
+  {
+    "level": "4",
+    "title": "Nhấn mạnh với 连",
+    "pattern": "连 + đối tượng được nhấn mạnh + 都 / 也 + vị ngữ",
+    "note": "Đặt điều gây bất ngờ ngay sau 连 để diễn đạt “ngay cả”. Đừng quên 都 hoặc 也 trước vị ngữ.",
+    "lines": [
+      [["他", "忙得", "连午饭", "都没吃"], "Tā máng de lián wǔfàn dōu méi chī.", "Anh ấy bận đến mức chẳng ăn cả bữa trưa."],
+      [["这个字", "连老师", "也不认识"], "Zhè ge zì lián lǎoshī yě bú rènshi.", "Chữ này đến cả giáo viên cũng không biết."]
+    ]
+  },
+  {
+    "level": "4",
+    "title": "Thêm ý hay loại trừ với 除了",
+    "pattern": "除了 + đối tượng + 以外，chủ ngữ + 还 / 都 + vị ngữ",
+    "note": "Để ý từ ở vế sau. 还 thường thêm một trường hợp nữa, còn 都 thường nói về tất cả những trường hợp còn lại sau khi đã trừ ngoại lệ.",
+    "lines": [
+      [["除了中文以外，", "她", "还会", "说法语"], "Chúle Zhōngwén yǐwài, tā hái huì shuō Fǎyǔ.", "Ngoài tiếng Trung, cô ấy còn biết nói tiếng Pháp."],
+      [["除了周三以外，", "图书馆", "每天", "都开放"], "Chúle zhōusān yǐwài, túshūguǎn měitiān dōu kāifàng.", "Thư viện mở cửa hằng ngày trừ thứ Tư."]
+    ]
+  },
+  {
+    "level": "4",
+    "title": "Càng làm càng thấy",
+    "pattern": "越 + yếu tố thay đổi，越 + kết quả thay đổi theo",
+    "note": "越…越… liên kết hai thay đổi. Nếu hai vế có chủ ngữ khác nhau, đặt mỗi chủ ngữ trước chữ 越 tương ứng.",
+    "lines": [
+      [["这本书", "我越读", "越喜欢"], "Zhè běn shū wǒ yuè dú yuè xǐhuan.", "Cuốn sách này tôi càng đọc càng thích."],
+      [["天气", "越冷，", "这家店的生意", "越好"], "Tiānqì yuè lěng, zhè jiā diàn de shēngyi yuè hǎo.", "Trời càng lạnh, cửa hàng này càng làm ăn phát đạt."]
+    ]
+  },
+  {
+    "level": "5",
+    "title": "Đề xuất cách tốt hơn với 不如",
+    "pattern": "与其 + phương án A，不如 + phương án B",
+    "note": "Người nói cho rằng phương án sau 不如 tốt hơn. Khi dịch “thay vì… chi bằng…”, giữ đúng thứ tự hai lựa chọn.",
+    "lines": [
+      [["与其", "在这里等，", "不如", "走过去"], "Yǔqí zài zhèlǐ děng, bùrú zǒu guòqu.", "Thay vì chờ ở đây, chi bằng đi bộ đến đó."],
+      [["与其", "抱怨", "时间不够，", "不如", "先列个计划"], "Yǔqí bàoyuàn shíjiān bú gòu, bùrú xiān liè ge jìhuà.", "Thay vì than phiền không đủ thời gian, chi bằng lập kế hoạch trước."]
+    ]
+  },
+  {
+    "level": "5",
+    "title": "Thà làm việc này còn hơn",
+    "pattern": "宁可 + điều chấp nhận，也不愿 + điều muốn tránh",
+    "note": "Sau 宁可 là cái giá người nói sẵn lòng chấp nhận. Đặt điều kiên quyết muốn tránh sau 也不愿 để không đảo ngược ý.",
+    "lines": [
+      [["他", "宁可", "绕远路，", "也不愿", "走那座桥"], "Tā nìngkě rào yuǎnlù, yě bú yuàn zǒu nà zuò qiáo.", "Anh ấy thà đi đường vòng còn hơn đi qua cây cầu đó."],
+      [["我", "宁可", "多花点儿钱，", "也不愿", "浪费时间"], "Wǒ nìngkě duō huā diǎnr qián, yě bú yuàn làngfèi shíjiān.", "Tôi thà tốn thêm chút tiền còn hơn lãng phí thời gian."]
+    ]
+  },
+  {
+    "level": "5",
+    "title": "Suy ra từ việc đã biết với 既然",
+    "pattern": "既然 + sự việc đã biết，chủ ngữ + 就 + đề xuất hoặc kết luận",
+    "note": "Dùng 既然 khi người nói coi vế đầu là sự thật. Nếu sự việc còn là giả thiết, dùng 如果 sẽ phù hợp hơn.",
+    "lines": [
+      [["既然", "大家", "都到了，", "我们", "就开始吧"], "Jìrán dàjiā dōu dào le, wǒmen jiù kāishǐ ba.", "Mọi người đã đến đủ rồi thì chúng ta bắt đầu thôi."],
+      [["既然", "答应了别人，", "就应该", "做到"], "Jìrán dāying le biéren, jiù yīnggāi zuòdào.", "Đã hứa với người khác thì nên làm cho được."]
+    ]
+  },
+  {
+    "level": "5",
+    "title": "Giải thích lý do với 之所以",
+    "pattern": "Chủ ngữ + 之所以 + kết quả，是因为 + nguyên nhân",
+    "note": "Câu này nêu hiện tượng cần giải thích trước. Đặt lý do thật sự sau 是因为, tránh nhầm thứ tự với mẫu nêu lý do trước.",
+    "lines": [
+      [["这条路", "之所以", "这么堵，", "是因为", "前面", "在修桥"], "Zhè tiáo lù zhī suǒyǐ zhème dǔ, shì yīnwèi qiánmiàn zài xiū qiáo.", "Sở dĩ con đường này tắc đến vậy là vì phía trước đang sửa cầu."],
+      [["他", "之所以", "拒绝邀请，", "是因为", "另有安排"], "Tā zhī suǒyǐ jùjué yāoqǐng, shì yīnwèi lìng yǒu ānpái.", "Anh ấy từ chối lời mời vì đã có kế hoạch khác."]
+    ]
+  },
+  {
+    "level": "5",
+    "title": "Tranh thủ cơ hội với 趁",
+    "pattern": "趁 + lúc thuận lợi，hành động cần làm",
+    "note": "趁 gợi ý nên hành động trước khi cơ hội qua đi. Nếu chỉ kể thời điểm một việc xảy ra, dùng 的时候 sẽ trung tính hơn.",
+    "lines": [
+      [["趁", "汤还热，", "赶快", "喝吧"], "Chèn tāng hái rè, gǎnkuài hē ba.", "Tranh thủ ăn canh lúc còn nóng đi."],
+      [["我", "想趁", "放假", "学会游泳"], "Wǒ xiǎng chèn fàngjià xuéhuì yóuyǒng.", "Tôi muốn tranh thủ kỳ nghỉ để học bơi."]
+    ]
+  },
+  {
+    "level": "5",
+    "title": "Đính chính với 不是…而是…",
+    "pattern": "Chủ ngữ + 不是 + ý bị bác bỏ，而是 + ý đúng",
+    "note": "Dùng 而是 để thay ý bị bác bỏ bằng thông tin đúng. Giữ hai vế cùng dạng, chẳng hạn cùng là danh từ hoặc cùng là cụm động từ.",
+    "lines": [
+      [["我担心的", "不是", "价格，", "而是", "质量"], "Wǒ dānxīn de bú shì jiàgé, ér shì zhìliàng.", "Điều tôi lo không phải là giá cả mà là chất lượng."],
+      [["他", "不是", "忘了开会，", "而是", "记错了", "时间"], "Tā bú shì wàng le kāi huì, ér shì jìcuò le shíjiān.", "Anh ấy không quên cuộc họp mà nhớ nhầm giờ."]
+    ]
+  },
+  {
+    "level": "5",
+    "title": "Rút ra nhận xét với 可见",
+    "pattern": "Dữ kiện，可见 + nhận xét suy ra",
+    "note": "可见 báo hiệu kết luận rút ra từ bằng chứng ở vế trước. Đừng dùng nó để nối hai sự việc chỉ xảy ra kế tiếp nhau.",
+    "lines": [
+      [["他", "连十年前的事", "都记得，", "可见", "他的记性", "很好"], "Tā lián shí nián qián de shì dōu jìde, kějiàn tā de jìxing hěn hǎo.", "Chuyện từ mười năm trước anh ấy vẫn nhớ, đủ thấy trí nhớ của anh ấy rất tốt."],
+      [["票", "一小时内", "就卖完了，", "可见", "这场演出", "很受欢迎"], "Piào yì xiǎoshí nèi jiù màiwán le, kějiàn zhè chǎng yǎnchū hěn shòu huānyíng.", "Vé bán hết chỉ trong một giờ, đủ thấy buổi diễn được yêu thích đến mức nào."]
+    ]
+  },
+  {
+    "level": "5",
+    "title": "Vỡ lẽ với 难怪",
+    "pattern": "Lý do vừa biết，难怪 + điều giờ đã hiểu",
+    "note": "难怪 mang nghĩa “thảo nào” khi một thông tin mới giải thích điều từng khiến người nói thắc mắc. Đặt hiện tượng được giải thích sau 难怪.",
+    "lines": [
+      [["原来", "今天", "是节日，", "难怪", "街上", "这么热闹"], "Yuánlái jīntiān shì jiérì, nánguài jiē shang zhème rènao.", "Hóa ra hôm nay là ngày lễ, thảo nào đường phố nhộn nhịp thế."],
+      [["你", "一夜没睡，", "难怪", "脸色", "这么差"], "Nǐ yí yè méi shuì, nánguài liǎnsè zhème chà.", "Bạn thức trắng đêm, thảo nào sắc mặt kém thế."]
+    ]
+  },
+  {
+    "level": "6",
+    "title": "Nhượng bộ với 尽管…仍然…",
+    "pattern": "尽管 + trở ngại có thật，chủ ngữ + 仍然 + kết quả",
+    "note": "尽管 thừa nhận một trở ngại thực tế, còn 仍然 nhấn mạnh điều vẫn xảy ra. Trong cách dùng này, 尽 đọc là jǐn.",
+    "lines": [
+      [["尽管", "市场需求", "有所下降，", "公司", "仍然决定", "扩大生产"], "Jǐnguǎn shìchǎng xūqiú yǒusuǒ xiàjiàng, gōngsī réngrán juédìng kuòdà shēngchǎn.", "Dù nhu cầu thị trường có phần sụt giảm, công ty vẫn quyết định mở rộng sản xuất."],
+      [["尽管", "多次", "遭到拒绝，", "他", "仍然", "没有放弃"], "Jǐnguǎn duō cì zāodào jùjué, tā réngrán méiyǒu fàngqì.", "Dù nhiều lần bị từ chối, anh ấy vẫn không bỏ cuộc."]
+    ]
+  },
+  {
+    "level": "6",
+    "title": "Mốc quyết định với 一旦",
+    "pattern": "一旦 + sự việc xảy ra，chủ ngữ + 就 + hệ quả",
+    "note": "一旦 nhấn mạnh thời điểm một điều kiện trở thành hiện thực và kéo theo hệ quả. Với thói quen lặp lại hằng ngày, 一…就… thường tự nhiên hơn.",
+    "lines": [
+      [["一旦", "错过", "报名时间，", "就只能", "再等一年"], "Yídàn cuòguò bàomíng shíjiān, jiù zhǐ néng zài děng yì nián.", "Một khi lỡ hạn đăng ký thì chỉ còn cách đợi thêm một năm."],
+      [["合同", "一旦生效，", "双方", "就必须", "履行义务"], "Hétong yídàn shēngxiào, shuāngfāng jiù bìxū lǚxíng yìwù.", "Một khi hợp đồng có hiệu lực, hai bên phải thực hiện nghĩa vụ của mình."]
+    ]
+  },
+  {
+    "level": "6",
+    "title": "Phòng ngừa với 以免",
+    "pattern": "Biện pháp phòng ngừa，以免 + điều muốn tránh",
+    "note": "Bản thân 以免 đã có nghĩa là “để tránh”. Thêm 不 một cách máy móc trước điều muốn tránh có thể đảo ngược ý câu.",
+    "lines": [
+      [["请", "提前核对", "地址，", "以免", "包裹", "寄错地方"], "Qǐng tíqián héduì dìzhǐ, yǐmiǎn bāoguǒ jìcuò dìfang.", "Vui lòng kiểm tra địa chỉ trước để tránh chuyển bưu kiện nhầm nơi."],
+      [["他", "把手机", "调成静音，", "以免", "打扰", "其他乘客"], "Tā bǎ shǒujī tiáochéng jìngyīn, yǐmiǎn dǎrǎo qítā chéngkè.", "Anh ấy chuyển điện thoại sang chế độ im lặng để tránh làm phiền hành khách khác."]
+    ]
+  },
+  {
+    "level": "6",
+    "title": "Mọi trường hợp với 无论",
+    "pattern": "无论 + từ nghi vấn hoặc các lựa chọn，chủ ngữ + 都 + kết luận",
+    "note": "Vế đầu phải mở ra nhiều khả năng, thường có 如何, 哪 hoặc 还是. Dù có từ nghi vấn, cả câu vẫn có thể là câu trần thuật.",
+    "lines": [
+      [["无论", "结果如何，", "我们", "都应", "尊重", "评委的决定"], "Wúlùn jiéguǒ rúhé, wǒmen dōu yīng zūnzhòng píngwěi de juédìng.", "Dù kết quả thế nào, chúng ta cũng nên tôn trọng quyết định của ban giám khảo."],
+      [["无论", "采用", "哪种方案，", "都得", "考虑", "实际成本"], "Wúlùn cǎiyòng nǎ zhǒng fāng'àn, dōu děi kǎolǜ shíjì chéngběn.", "Dù chọn phương án nào cũng phải tính đến chi phí thực tế."]
+    ]
+  },
+  {
+    "level": "6",
+    "title": "Kết quả ngoài dự tính với 以至于",
+    "pattern": "Sự việc đạt mức độ cao，以至于 + hệ quả",
+    "note": "以至于 nhấn mạnh một việc đã đến mức kéo theo hệ quả, thường ngoài dự tính. Nếu chỉ nêu mục đích hành động, hãy dùng 为了.",
+    "lines": [
+      [["她", "修改论文", "太专心，", "以至于", "忘了", "吃午饭"], "Tā xiūgǎi lùnwén tài zhuānxīn, yǐzhìyú wàng le chī wǔfàn.", "Cô ấy mải sửa luận văn đến mức quên cả ăn trưa."],
+      [["雨", "下得太大，", "以至于", "大量航班", "延误"], "Yǔ xià de tài dà, yǐzhìyú dàliàng hángbān yánwù.", "Mưa lớn đến mức hàng loạt chuyến bay bị chậm."]
+    ]
+  },
+  {
+    "level": "6",
+    "title": "Dè dặt khi nhận định với 未必",
+    "pattern": "Chủ ngữ + 未必 + điều thường được suy ra",
+    "note": "未必 nghĩa là “chưa chắc”, chỉ bác bỏ sự chắc chắn của một kết luận. Cách nói này vẫn để ngỏ khả năng kết luận ấy đúng.",
+    "lines": [
+      [["价格高的商品", "未必", "更耐用"], "Jiàgé gāo de shāngpǐn wèibì gèng nàiyòng.", "Hàng giá cao chưa chắc đã bền hơn."],
+      [["多数人", "赞成的办法", "未必", "适合", "每个人"], "Duōshù rén zànchéng de bànfǎ wèibì shìhé měi ge rén.", "Cách làm được số đông tán thành chưa chắc đã phù hợp với từng người."]
+    ]
+  },
+  {
+    "level": "6",
+    "title": "Lập luận tăng tiến với 何况",
+    "pattern": "连 + trường hợp A + 都 + nhận xét，何况 + trường hợp B + 呢？",
+    "note": "Chọn trường hợp B sao cho nhận xét càng hiển nhiên hơn với B. Câu hỏi kết thúc bằng 呢 ở đây thường không cần lời đáp.",
+    "lines": [
+      [["这道题", "连老师", "都觉得难，", "何况", "初学者呢？"], "Zhè dào tí lián lǎoshī dōu juéde nán, hékuàng chūxuézhě ne?", "Bài này đến giáo viên còn thấy khó, huống chi người mới học?"],
+      [["他", "连走路", "都费劲，", "何况", "爬楼梯呢？"], "Tā lián zǒu lù dōu fèijìn, hékuàng pá lóutī ne?", "Anh ấy đi bộ còn vất vả, huống chi leo cầu thang?"]
+    ]
+  },
+  {
+    "level": "6",
+    "title": "Chọn cách diễn đạt sát hơn",
+    "pattern": "与其说 + cách hiểu A，不如说 + cách hiểu B",
+    "note": "Hai chữ 说 cho thấy người nói đang cân nhắc hai cách mô tả cùng một việc. Cách diễn đạt sau 不如说 được cho là chính xác hơn.",
+    "lines": [
+      [["与其说", "他生气了，", "不如说", "他有点失望"], "Yǔqí shuō tā shēngqì le, bùrú shuō tā yǒudiǎn shīwàng.", "Nói anh ấy hơi thất vọng thì đúng hơn là nói anh ấy nổi giận."],
+      [["这次旅行", "与其说", "是度假，", "不如说", "是一次", "实地考察"], "Zhè cì lǚxíng yǔqí shuō shì dùjià, bùrú shuō shì yí cì shídì kǎochá.", "Gọi chuyến đi này là chuyến khảo sát thực địa thì đúng hơn là kỳ nghỉ."]
+    ]
+  },
+  {
+    "level": "7-9",
+    "title": "Thừa nhận một phần với 诚然",
+    "pattern": "Chủ ngữ + 诚然 + điều thừa nhận，但 + ý cần nhấn mạnh",
+    "note": "诚然 thừa nhận giá trị của một ý trước khi nêu giới hạn của nó. Trong lập luận này, trọng tâm nằm ở vế sau 但.",
+    "lines": [
+      [["这套方案", "诚然", "能降低成本，", "但", "实施起来", "并不容易"], "Zhè tào fāng'àn chéngrán néng jiàngdī chéngběn, dàn shíshī qǐlai bìng bù róngyì.", "Phương án này quả thực có thể giảm chi phí, nhưng triển khai lại không hề dễ."],
+      [["经验", "诚然可贵，", "但", "也可能", "成为", "创新的障碍"], "Jīngyàn chéngrán kěguì, dàn yě kěnéng chéngwéi chuàngxīn de zhàng'ài.", "Kinh nghiệm quả là đáng quý, song cũng có thể trở thành rào cản đối với sự đổi mới."]
+    ]
+  },
+  {
+    "level": "7-9",
+    "title": "Kết quả trái dự tính với 反而",
+    "pattern": "Chủ ngữ + 非但没能 + mục tiêu，反而 + kết quả trái ngược",
+    "note": "Vế đầu nêu điều mong đợi nhưng không đạt được. Vế sau phải cho thấy tình hình đi ngược kỳ vọng thì 反而 mới phù hợp.",
+    "lines": [
+      [["这项措施", "非但没能", "缓解拥堵，", "反而", "延长了", "通勤时间"], "Zhè xiàng cuòshī fēidàn méi néng huǎnjiě yōngdǔ, fǎn'ér yáncháng le tōngqín shíjiān.", "Biện pháp này chẳng những không giảm được ùn tắc mà còn kéo dài thời gian đi làm."],
+      [["他的一番解释", "非但没能", "消除误会，", "反而", "让人", "更加困惑"], "Tā de yì fān jiěshì fēidàn méi néng xiāochú wùhuì, fǎn'ér ràng rén gèngjiā kùnhuò.", "Lời giải thích của anh ấy chẳng những không hóa giải được hiểu lầm mà còn khiến người ta bối rối hơn."]
+    ]
+  },
+  {
+    "level": "7-9",
+    "title": "Điều kiện tiên quyết trong văn viết",
+    "pattern": "唯有 + điều kiện cần，方能 + kết quả",
+    "note": "唯有…方能… diễn đạt ý “chỉ khi… mới…” trong văn viết trang trọng. Chữ 方 ở đây mang nghĩa “mới”, không chỉ phương hướng.",
+    "lines": [
+      [["唯有", "核实史料，", "方能", "还原", "事件的全貌"], "Wéiyǒu héshí shǐliào, fāng néng huányuán shìjiàn de quánmào.", "Chỉ khi kiểm chứng sử liệu mới có thể tái hiện toàn cảnh sự việc."],
+      [["唯有", "尊重差异，", "方能", "建立", "持久的互信"], "Wéiyǒu zūnzhòng chāyì, fāng néng jiànlì chíjiǔ de hùxìn.", "Chỉ khi tôn trọng sự khác biệt mới có thể xây dựng lòng tin bền vững giữa đôi bên."]
+    ]
+  },
+  {
+    "level": "7-9",
+    "title": "Giả định trái thực tế với 若非",
+    "pattern": "若非 + điều đã xảy ra，chủ ngữ + 恐怕 + hệ quả giả định",
+    "note": "若非 đặt giả định “nếu không có” một điều thực tế đã xảy ra. Đừng dịch vế sau 恐怕 như thể hệ quả ấy đã xảy ra thật.",
+    "lines": [
+      [["若非", "邻居", "及时提醒，", "我恐怕", "就误了", "末班车"], "Ruòfēi línjū jíshí tíxǐng, wǒ kǒngpà jiù wù le mòbānchē.", "Nếu hàng xóm không nhắc kịp, e rằng tôi đã lỡ chuyến xe cuối."],
+      [["若非", "这本日记", "得以保存，", "后人", "恐怕", "无从了解", "那段往事"], "Ruòfēi zhè běn rìjì déyǐ bǎocún, hòurén kǒngpà wúcóng liǎojiě nà duàn wǎngshì.", "Nếu cuốn nhật ký này không được lưu giữ, e rằng hậu thế chẳng có cách nào biết được chuyện xưa ấy."]
+    ]
+  },
+  {
+    "level": "7-9",
+    "title": "So sánh với 无异于",
+    "pattern": "Hành động A，无异于 + hành động B",
+    "note": "无异于 cho rằng hai hành động về thực chất hoặc hệ quả chẳng khác gì nhau. Sắc thái khẳng định mạnh hơn cách so sánh bằng 像.",
+    "lines": [
+      [["仅凭一次考试", "就评判", "学生的能力，", "无异于", "以偏概全"], "Jǐn píng yí cì kǎoshì jiù píngpàn xuésheng de nénglì, wúyìyú yǐ piān gài quán.", "Đánh giá năng lực học sinh qua một kỳ thi duy nhất thì chẳng khác nào lấy một phần để suy ra toàn thể."],
+      [["此时", "中止谈判，", "无异于", "放弃", "最后的机会"], "Cǐshí zhōngzhǐ tánpàn, wúyìyú fàngqì zuìhòu de jīhuì.", "Dừng đàm phán lúc này chẳng khác nào từ bỏ cơ hội cuối cùng."]
+    ]
+  },
+  {
+    "level": "7-9",
+    "title": "Nêu căn cứ trong thông báo",
+    "pattern": "鉴于 + tình hình thực tế，chủ thể + 特 + hành động",
+    "note": "鉴于 nêu căn cứ cho một quyết định, còn 特 cho biết hành động được thực hiện riêng cho tình huống ấy. Mẫu này phù hợp với thông báo chính thức.",
+    "lines": [
+      [["鉴于", "报名人数众多，", "主办方", "特加开", "一场讲座"], "Jiànyú bàomíng rénshù zhòngduō, zhǔbànfāng tè jiākāi yì chǎng jiǎngzuò.", "Do số người đăng ký đông, ban tổ chức quyết định mở thêm một buổi chuyên đề."],
+      [["鉴于", "近期", "咨询量激增，", "本中心", "特设", "服务热线"], "Jiànyú jìnqī zīxúnliàng jīzēng, běn zhōngxīn tè shè fúwù rèxiàn.", "Do số yêu cầu tư vấn gần đây tăng vọt, trung tâm chúng tôi mở riêng một đường dây nóng."]
+    ]
+  },
+  {
+    "level": "7-9",
+    "title": "Tạm gác một khía cạnh khi lập luận",
+    "pattern": "姑且不论 + yếu tố A，单是 + yếu tố B + 就 + nhận xét",
+    "note": "Người viết tạm gác A để cho thấy chỉ riêng B đã đủ làm cơ sở nhận xét. 姑且不论 không hàm ý phủ nhận giá trị của A.",
+    "lines": [
+      [["姑且不论", "后期维护费用，", "单是", "采购设备", "就要", "花掉", "一半的预算"], "Gūqiě bú lùn hòuqī wéihù fèiyòng, dān shì cǎigòu shèbèi jiù yào huādiào yíbàn de yùsuàn.", "Tạm chưa tính phí bảo trì về sau, riêng việc mua thiết bị đã ngốn mất nửa ngân sách."],
+      [["姑且不论", "文笔如何，", "单是", "史料的丰富程度", "就", "令人赞叹"], "Gūqiě bú lùn wénbǐ rúhé, dān shì shǐliào de fēngfù chéngdù jiù lìng rén zàntàn.", "Tạm gác chuyện văn phong, riêng sự phong phú của nguồn sử liệu đã khiến người đọc thán phục."]
+    ]
+  },
+  {
+    "level": "7-9",
+    "title": "Khẳng định kín đáo với 不无",
+    "pattern": "不无 + danh từ chỉ lý lẽ hoặc cảm xúc",
+    "note": "Hai lớp phủ định trong 不无 tạo nghĩa khẳng định dè dặt, gần với “cũng có phần”. Dịch thành “hoàn toàn không có” sẽ đảo ngược ý.",
+    "lines": [
+      [["这个结论", "虽有争议，", "却", "不无道理"], "Zhè ge jiélùn suī yǒu zhēngyì, què bùwú dàolǐ.", "Kết luận này tuy còn gây tranh cãi nhưng cũng có phần hợp lý."],
+      [["她", "不无遗憾地", "表示，", "原定计划", "只能", "暂时搁置"], "Tā bùwú yíhàn de biǎoshì, yuándìng jìhuà zhǐ néng zànshí gēzhì.", "Cô cho biết với đôi chút tiếc nuối rằng kế hoạch ban đầu đành phải tạm gác lại."]
+    ]
+  }
+]

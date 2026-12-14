@@ -31,6 +31,7 @@ Lần lưu tiếp theo sử dụng `revision` nhận được từ lần trướ
 | feedback | 1.400.000 byte | Tối đa 650 mục, thang điểm luyện tập từ 0 đến 100 |
 | practice | 1.200.000 byte | Theo mã hoạt động. `a21.speaking`, `h1.writing` hay `j5.vocab.0` lưu `text` tối đa 3.000 ký tự và `done`. Bài như `h1.grammar` lưu `answers` đúng độ dài cùng `best` |
 | languages | 460.000 byte | Mã bài có trong danh mục. Mỗi bài có thể có `draft` tối đa 3.000 ký tự, `sentences` cho 5 từ, mỗi câu tối đa 350 ký tự, `done` kiểu boolean, `best` từ 0 tới 7, `last` gồm 7 lựa chọn từ 0 tới 2 |
+| hsk | 1.400.000 byte | Thẻ và lịch ôn `cards`, từ đã lưu `pins`, câu `sentences` tối đa 240 ký tự mỗi từ, `heard`, `grammar`, `cursor`, `daily` và `goal`. Định dạng trong [hsk-model.mjs](../dist/client/hsk-model.mjs) |
 | basics | 100.000 byte | Tiến độ nhập môn cho `zh`, `ja`, `en` và câu tự viết, kiểm tra bằng `validBasics` |
 | aptis | 460.000 byte | Cờ ôn như `short-0` và kết quả gần nhất `result-short-0` kiểu boolean. Bài viết từ `club-0` tới `club-39` tối đa 2.500 ký tự mỗi bài |
 

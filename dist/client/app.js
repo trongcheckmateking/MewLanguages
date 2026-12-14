@@ -1,3 +1,4 @@
+import {mountHsk,setupHsk} from './hsk.js';
 import {setupIntro} from './intro.js';
 import {setupPractice} from './practice.js';
 import {shell,dashboard,languageHome} from './shell.js';
@@ -86,7 +87,7 @@ function render(){
  else if(page==='lesson'&&Object.hasOwn(skills,k)&&/^\d+$/.test(num)&&lessons[k][Number(num)])html=lessonPage(k,Number(num));
  else html=home();
  }
- main.innerHTML='<div class="view">'+html+'</div>';if(page==='vocab'&&profile().track==='toeic')wordList();if(page==='dictation')mountDictation();mountRecorder();mountLab();
+ main.innerHTML='<div class="view">'+html+'</div>';if(page==='vocab'&&profile().track==='toeic')wordList();if(page==='dictation')mountDictation();mountRecorder();mountLab();mountHsk();
 }
 function route(){
  leaveDictation();leaveMedia();selected=null;checked=false;shownModel=false;reviewShown=false;
@@ -156,7 +157,7 @@ async function init(){
  words=[...work,...commerce,...life];lessons=exercises;topicNames=[...new Set(words.map(w=>w.topic))];
  const clips=await load('audio');setAudioIndex(clips);
  setupDictation({words,listening:lessons.listening,audio:clips,log});
- setupLanguages({log,route});setupIntro(log);
+ setupLanguages({log,route});setupIntro(log);setupHsk(log);
  setupPractice({log});
  pathway=setupPaths({catalog,words,lessons,state,render});
  setupExams({render,log,vocabulary:words,catalog,clips});

@@ -112,3 +112,17 @@ test('Aptis recall only accepts bounded flags, independent of the exercise score
  assert.deepEqual((await account('learner-A')).docs.aptis.data,doc);
  assert.equal((await account('learner-B')).docs.aptis,undefined);
 });
+test('HSK study records stay private, validate IDs and cannot be replaced from a stale tab',async t=>{
+ const {account,put}=setup(t),a=await account('zh-A'),b=await account('zh-B');
+ const save=(data,rev=0)=>put('zh-A',a.namespace,data,rev,'hsk');
+ const progress={cards:{147:[1,1750000000]},sentences:{147:'老师，你好！'},pins:{147:true},heard:{10001:true},grammar:{0:true},goal:10,cursor:{1:2},daily:{date:'2026-12-14',count:2}};
+ assert.equal((await save(progress)).status,200);
+ assert.equal((await put('zh-B',a.namespace,progress,0,'hsk')).status,403);
+ assert.equal((await save({goal:5})).status,409);
+ for(const invalid of [{goal:60},{cards:{1:[10,99]}},{pins:{11001:true}},{sentences:{1:'字'.repeat(241)}},{heard:{10282:true}},{grammar:{112:true}},{cursor:{1:300}},{owner:'zh-B'}]){
+  assert.equal((await save(invalid,1)).status,400);
+ }
+ assert.deepEqual((await account('zh-A')).docs.hsk.data,progress);
+ assert.deepEqual((await account('zh-B')).docs,{});
+ assert.equal((await put('zh-B',b.namespace,{goal:5},0,'hsk')).status,200);
+});

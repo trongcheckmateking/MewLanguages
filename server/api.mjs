@@ -1,3 +1,4 @@
+import {validHsk} from '../dist/client/hsk-model.mjs';
 import {configured,assess} from './tutor.mjs';
 import {validBasics} from '../dist/client/intro-progress.mjs';
 import {validPractice} from '../dist/client/drills.mjs';
@@ -11,7 +12,7 @@ function validAptisKey(k){
  const match=/^(?:(?:result|recall)-)?([a-z]+)-(0|[1-9][0-9]{0,2})$/.exec(k);
  return !!match&&!k.startsWith('recall-grammar-')&&Object.hasOwn(aptisCounts,match[1])&&Number(match[2])<aptisCounts[match[1]];
 }
-const limits = { basics:100000, practice:1200000, languages:460000, aptis:460000, study: 500000, exams: 1200000, plan: 12000, dictation: 1200000, feedback: 1400000 };
+const limits = { hsk:1400000, basics:100000, practice:1200000, languages:460000, aptis:460000, study: 500000, exams: 1200000, plan: 12000, dictation: 1200000, feedback: 1400000 };
 const apiHeaders = {
   'cache-control': 'private, no-store',
   'content-type': 'application/json; charset=utf-8',
@@ -51,6 +52,7 @@ function valid(kind, data) {
     && (data.track===undefined||Object.hasOwn(courses,data.track))
     && (data.levels===undefined||record(data.levels)&&Object.entries(data.levels).every(([k,v])=>k!=='toeic'&&canChoose(k,v)))
     && [15,30,45].includes(data.minutes) && typeof data.name === 'string' && data.name.length <= 40;
+  if(kind==='hsk')return validHsk(data);
   if(kind==='basics')return validBasics(data);
   if(kind==='practice')return validPractice(data);
   if(kind==='aptis')return Object.entries(data).every(([k,v])=>

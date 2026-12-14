@@ -32,10 +32,28 @@ Tham khảo [Yangdexin](https://www.youtube.com/watch?v=RDb12NKX0wk), [SenMandar
 | --- | --- | --- |
 | [TOEIC](https://mew-languages.im-trong-0113.chatgpt.site/#plan/toeic) | 0 đến 990 | 600 từ, 48 bài bốn kỹ năng, 12 đề ngắn, một đề 200 câu, ba bài mở rộng |
 | [Aptis ESOL General](https://mew-languages.im-trong-0113.chatgpt.site/#plan/aptis) | A1, A2, B1, B2 | 11 bài, gồm bốn bài A2 và sáu bài B1/B2, hai bài bổ sung và 40 tình huống nói và viết |
-| [HSK](https://mew-languages.im-trong-0113.chatgpt.site/#plan/hsk) | 1 đến 6 và nhóm 7–9 | Bảy bài khởi đầu có pinyin và một bài bổ sung HSK 1 |
+| [HSK](https://mew-languages.im-trong-0113.chatgpt.site/#plan/hsk) | 1 đến 6 và nhóm 7–9 | 11.000 mục từ, 9.931 câu nghe chép, 56 bài ngữ pháp và tám bài tình huống |
 | [JLPT](https://mew-languages.im-trong-0113.chatgpt.site/#plan/jlpt) | N5, N4, N3, N2, N1 | Năm bài khởi đầu có cách đọc và một bài bổ sung N5 |
 
 Trong 26 bài theo cấp độ, người học học năm từ, đặt câu, nghe đoạn mẫu, nghe lại câu của mình, ghi âm và viết câu trả lời. Mỗi bài có bảy câu trắc nghiệm kèm giải thích. Hoàn thành phần thực hành và đạt ít nhất 5/7 để đánh dấu hoàn tất. Các bài mới dùng giọng đọc có trên thiết bị. Nói và viết của những bài này được tự đối chiếu. Đây là học liệu khởi đầu, đặc biệt ở cấp cao, chưa phải giáo trình đầy đủ cho từng kỳ thi.
+
+### Phòng tiếng Trung
+
+[Mở phòng HSK](https://mew-languages.im-trong-0113.chatgpt.site/#learn/zh) · [Học từ mới](https://mew-languages.im-trong-0113.chatgpt.site/#hsk/study/1/new) · [Nghe chép](https://mew-languages.im-trong-0113.chatgpt.site/#hsk/listen/1) · [Xếp câu](https://mew-languages.im-trong-0113.chatgpt.site/#hsk/pattern/1/0)
+
+1. Người mới có thể bắt đầu từ **Pinyin và ghép chữ**. Chọn cấp và mục tiêu 5, 10, 20, 30 hoặc 50 từ mới mỗi ngày.
+2. Tra chữ Hán, pinyin hoặc nghĩa Việt. Chọn **Tất cả cấp** để tìm trong 11.000 mục từ. Các mục đồng tự khác âm hoặc nghĩa có thể có thẻ riêng. Mỗi nhóm có 20 mục, luyện bằng lật thẻ, chọn nghĩa, nghe chọn hoặc gõ pinyin.
+3. Lật thẻ, đọc câu ví dụ, tự đặt một câu rồi bấm **Lưu câu**. Vào **Ôn tập và từ đã lưu** để tìm lại câu hoặc học theo lịch. Từ chưa nhớ quay lại sau 10 phút. Các mốc ôn tiếp theo là 1, 3, 7, 14, 30 và 60 ngày.
+4. Thử nghe chậm, gõ lại chữ Hán rồi thu âm và nghe lại. Mỗi bài ngữ pháp có hai câu ghép theo cụm từ. Chỉ lời giải đúng được ghi nhận. Xem đáp án xong có thể làm lại.
+
+| Học liệu | HSK 1 | HSK 2 | HSK 3 | HSK 4 | HSK 5 | HSK 6 | HSK 7–9 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Mục từ mới | 300 | 200 | 500 | 1.000 | 1.600 | 1.800 | 5.600 |
+| Câu nghe chép | 281 | 538 | 727 | 801 | 965 | 1.042 | 5.577 |
+
+Xem [nguồn và giấy phép học liệu](dist/client/data/hsk/credits.txt). Hai kho dùng khung phân cấp riêng. HSK 1–2 có 819 câu nghe kèm bản dịch tiếng Việt. Từ HSK 3, kho nghe có bản dịch tiếng Anh. Một số câu ví dụ trên thẻ dùng bản dịch từ kho nghe. Nghĩa của mục từ là tiếng Việt. Đây là tài liệu luyện tập độc lập.
+
+Khi phát câu có bản ghi, trình duyệt tải MP3 của học liệu từ `raw.githubusercontent.com/no7z/hsk-sentences-audio/main/dist/audio/`. Nếu dùng thêm CSP ở máy chủ, cho phép đường dẫn này trong `media-src`. Khi không tải được bản ghi, ứng dụng dùng giọng đọc tiếng Trung có trên thiết bị. Từ riêng lẻ và câu tự viết cũng dùng giọng này. Bản thu lưu trong trình duyệt.
 
 ### Ôn Aptis
 

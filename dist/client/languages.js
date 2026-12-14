@@ -1,3 +1,4 @@
+import {hskPage,hskOverview} from './hsk.js';
 import {languageOf,languageInfo} from './targets.mjs';
 import {skillsPage,drillPage,coachPage,practiceSummary} from './practice.js';
 import {courses,levelOf,choose,canChoose} from './course.mjs';
@@ -85,13 +86,14 @@ export function syncTrack([page,id,num]){
    return;
  }
  const toeic=['dictation','word','review','skill','lesson'].includes(page)||(page==='exams'&&id)||(page==='plan'&&/^s\d\d$/.test(id));
- const track=u?.track||(['plan','courses'].includes(page)&&Object.hasOwn(courses,id)?id:['keys','studio'].includes(page)?'aptis':toeic?'toeic':null);
+ const track=page==='hsk'?'hsk':u?.track||(['plan','courses'].includes(page)&&Object.hasOwn(courses,id)?id:['keys','studio'].includes(page)?'aptis':toeic?'toeic':null);
  if(!track)return;
- const level=u?.level||(page==='courses'&&canChoose(track,num)?num:levelOf(p,track));
+ const level=page==='hsk'&&canChoose('hsk',num)?num:u?.level||(page==='courses'&&canChoose(track,num)?num:levelOf(p,track));
  if(p.track!==track||level!==levelOf(p))saveDoc('plan',choose(p,track,level));
 }
 export function languages([page,id,index,sub],pathway){
  const p=profile(),t=p.track,l=levelOf(p),name=courses[t].title,here=group(t,l);
+ if(t==='hsk'&&(page==='hsk'||page==='vocab'))return hskPage(page==='vocab'?'vocab':id,l,sub);
  if(page==='start')return introPage(languageOf(t),index,sub);
  if(page==='coach')return coachPage(p,id,index,sub);
  if(page==='drill'&&byId.has(id))return drillPage(byId.get(id),index,sub);
@@ -101,13 +103,13 @@ export function languages([page,id,index,sub],pathway){
  if(page==='studio')return studio(id);
  if(page==='plan'||page==='courses'&&Object.hasOwn(courses,id)&&!units[id+'/'+index]){
   if(t==='toeic'&&/^s\d\d$/.test(id))return pathway.plan(id);
-  return plan(pathway,t,l,here);
+  return (t==='hsk'?hskOverview(l):'')+plan(pathway,t,l,here);
  }
  if(t==='toeic')return null;
  if(page==='vocab')return vocab(t,id);
  const all=group(t);
  if(page==='skills')return skillsPage(p,here)+list(here);
- if(page==='progress')return practiceSummary(t)+title('Tiến độ · '+name,all.filter(completed).length+'/'+all.length+' bài hoàn tất. Cần hoàn thành phần thực hành và đạt 5/7 câu đúng.')+
+ if(page==='progress')return (t==='hsk'?hskOverview(l):'')+practiceSummary(t)+title('Tiến độ · '+name,all.filter(completed).length+'/'+all.length+' bài hoàn tất. Cần hoàn thành phần thực hành và đạt 5/7 câu đúng.')+
  `<section class="panel">${all.map(u=>`<div class="track-row"><a href="#unit/${u.id}"><b>${levelName(t,u.level)} · ${esc(u.title)}</b><p>${row(u).done?'Đã luyện':'Chưa hoàn thành bài luyện'} · ${row(u).best!==undefined?'Tốt nhất '+row(u).best+'/7':'Chưa kiểm tra'}</p></a>${link('quiz/'+u.id+(row(u).last?'/result':''),row(u).last?'Xem kết quả':'Làm bài')}</div>`).join('')}</section>`;
  if(page==='exams')return title('Kiểm tra · '+name,'Luyện theo cấp độ. Điểm dùng để theo dõi việc tự học.')+list(all,page==='exams')+(t==='aptis'?'<div class="actions section">'+link('keys','Key Aptis')+link('studio','40 chủ đề nói và viết')+'</div>':'');
  return null;
@@ -119,7 +121,7 @@ export function setupLanguages({log,route}){
     const p=profile();saveDoc('plan',choose(p,p.track,b.dataset.level));
     if(location.hash==='#plan')route();else location.hash='plan';
   }
-  if(b.dataset.voice)speak(b.dataset.read?document.getElementById(b.dataset.read).value:b.dataset.text,b,b.dataset.slow==='true',b.dataset.voice);
+  if(b.dataset.voice)speak(b.dataset.read?document.getElementById(b.dataset.read).value:b.dataset.text,b,b.dataset.slow==='true',b.dataset.voice,b.dataset.hskAudio);
   if(b.dataset.complete){
     const u=byId.get(b.dataset.complete);
     if(!row(u).draft?.trim()){toast('Viết câu trả lời trước khi hoàn thành bài luyện.');document.querySelector('#unit-draft').focus();return;}

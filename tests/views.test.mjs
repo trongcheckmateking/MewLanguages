@@ -231,3 +231,28 @@ test('Aptis tips open the matching deck, model and grammar pack',()=>{
  }
  assert.equal(page('keys/solutions/11'),index);
 });
+test('HSK home, study, review and exercise links select Chinese and the requested level',()=>{
+ for(const l of ['1','2','3','4','5','6','7-9']){
+  const home=page('hsk/home/'+l);
+  assert.equal(profile().track,'hsk');
+  assert.equal(profile().levels.hsk,l);
+  assert.ok(home.includes('#hsk/study/'+l+'/new'));
+  assert.doesNotMatch(home,/JLPT|TOEIC|Aptis/);
+  for(const mode of ['vocab','review','grammar','listen','study','quiz','ear','pinyin','pattern','sentence']){
+   const html=page('hsk/'+mode+'/'+l+'/0');
+   assert.ok(html.includes('data-mode="'+mode+'" data-l="'+l+'"'));
+  }
+ }
+});
+test('HSK review renders both pinned and rated words with their original card positions',async t=>{
+ const {mountHsk}=await import('../dist/client/hsk.js');
+ const words=read('hsk/v1');
+ saveDoc('hsk',{pins:{[words[2][0]]:true},cards:{[words[8][0]]:[1,1700000000]}});
+ const list={innerHTML:''},host={dataset:{mode:'review',l:'1',part:'0'},querySelector:s=>s==='#hz-list'?list:null};
+ t.mock.method(document,'querySelector',s=>s==='#hz-root'?host:null);
+ t.mock.method(globalThis,'fetch',async url=>({ok:url==='/data/hsk/v1.json',json:async()=>words}));
+ await mountHsk();
+ assert.match(list.innerHTML,/2 mục từ/);
+ assert.equal(list.innerHTML.match(/class="hz-word"/g)?.length,2);
+ for(const i of [2,8])assert.ok(list.innerHTML.includes('#hsk/study/1/w'+i+'"'));
+});

@@ -150,6 +150,15 @@ erDiagram
 
 Đây là mô hình logic. Danh mục từ, bài, câu hỏi và đề là JSON có phiên bản trong Git. Mỗi lần nộp lưu danh sách ID, đáp án và thời gian để đối chiếu. Giữ ổn định ID câu hỏi, thứ tự bài kỹ năng, vị trí chủ đề và tên từ khi cập nhật học liệu. Nếu cần đổi khóa, chuyển dữ liệu cũ trước khi sử dụng khóa mới.
 
+### Học và ôn HSK
+
+`/#learn/zh` mở phòng học. Các trang `/#hsk/vocab/1`, `/#hsk/review/1`, `/#hsk/listen/1` và `/#hsk/grammar/1` dùng cấp đã chọn. Học liệu tĩnh trong `dist/client/data/hsk` dùng chung cho mọi người. Trình duyệt tải từng cấp khi cần. Lọc toàn bộ kho từ mới tải cả bảy tệp từ vựng.
+
+- Mỗi thẻ trong `v*.json` có ID ổn định, chữ, pinyin, nghĩa Việt, từ loại và liên kết câu nghe hoặc ví dụ riêng. Số thứ tự hiển thị thay đổi được mà vẫn giữ ID.
+- Mã câu nghe bằng số nhóm cấp nhân 10.000 cộng thứ tự câu bắt đầu từ 1. Nhóm 7 tương ứng HSK 7–9. `s*.json` chia tối đa 1.200 câu mỗi tệp. ID bài xếp câu chạy từ 0 đến 111, mỗi cấp có 16 câu theo thứ tự trong `grammar.json`.
+- `PUT /api/progress/hsk` lưu cùng cơ chế phiên bản và chủ sở hữu trong bảng `progress`. `cards[id]` lưu mốc 0–6 và thời điểm ôn tiếp theo theo giây Unix. `heard` và `grammar` đánh dấu các câu đã tự làm đúng. `pins` và `sentences` dùng ID thẻ. `cursor` ghi vị trí học dở theo cấp. `daily` đếm thẻ mới trong ngày trên toàn bộ các cấp.
+- Giọng đọc mẫu tải theo mã câu. Máy chủ học tập lưu tiến độ và câu tự viết của người đã đăng nhập. Bản thu nghe chép nằm trong IndexedDB của thiết bị. Học liệu, cơ chế cấp phép và giới hạn của từng bộ được ghi trong [credits.txt](../dist/client/data/hsk/credits.txt).
+
 ### Bảng âm và bài nhập môn
 
 `intro-sounds.mjs` cung cấp các bảng phát âm và ví dụ. `intro-words.mjs` giữ các phần của từ, câu đã tách cụm, cách đọc và nghĩa. Một bài giữ cùng chỉ số khi chuyển từ `mix` sang `word` và `sentence`. Trình duyệt so sánh nội dung từng thẻ theo thứ tự nên có thể hoán đổi hai thẻ giống nhau. Khi luyện Pinyin, người học có thể đổi thanh mà vẫn giữ âm đầu và vần. Thẻ âm trong `sound` có chỉ số riêng theo nhóm. Giữ nguyên thứ tự của các ô và bài cũ khi bổ sung dữ liệu.

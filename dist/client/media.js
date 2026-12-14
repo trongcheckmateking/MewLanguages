@@ -10,7 +10,7 @@ export function stopVoice(){
  if(activeButton){activeButton.classList.remove('playing');activeButton.setAttribute('aria-pressed','false');}
  activeButton=null;
 }
-export function speak(text,button,slow=false,locale='en-US'){
+export function speak(text,button,slow=false,locale='en-US',audioId=''){
  const same=button===activeButton;
  stopVoice(); if(same)return;
  if(!text.trim()){toast('Viết một câu trước khi nghe lại.');return;}
@@ -25,8 +25,9 @@ export function speak(text,button,slow=false,locale='en-US'){
   utterance.onend=end;utterance.onerror=()=>{if(sequence===current){end();toast('Chưa phát được giọng đọc. Kiểm tra giọng '+locale+' của thiết bị.');}};
   speechSynthesis.speak(utterance);
  };
- if(locale==='en-US'&&Object.hasOwn(urls,text)){
-  player=new Audio(urls[text]);player.playbackRate=slow?.78:1;player.onended=end;
+ const remote=locale==='zh-CN'&&/^hsk[1-7]-[0-9]{4}$/.test(audioId);
+ if(remote||(locale==='en-US'&&Object.hasOwn(urls,text))){
+  player=new Audio(remote?'https://raw.githubusercontent.com/no7z/hsk-sentences-audio/main/dist/audio/'+audioId+'.mp3':urls[text]);player.playbackRate=slow?.78:1;player.onended=end;
   let retried=false;const fallback=()=>{if(!retried&&sequence===current){retried=true;native();}};
   player.onerror=fallback;player.play().catch(fallback);
  }else native();
