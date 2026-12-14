@@ -27,6 +27,7 @@ flowchart TD
 | Phòng học | `/#learn/en`, `/#learn/zh`, `/#learn/ja` | Thanh bên và lựa chọn theo đúng ngôn ngữ. Quay lại Trang chủ để đổi |
 | Luyện theo mục tiêu | `/#coach/a21/speaking`, `/#coach/a22/vocab/3` | Chọn cấp, chủ đề và kỹ năng, lưu nháp, nhận gợi ý hoặc chấm AI |
 | Bài kỹ năng | `/#drill/h1/grammar`, `/#drill/j5/script` | Luyện và chấm từng kỹ năng, lưu lần gần nhất và kết quả tốt nhất |
+| Học từ đầu | `/#start/zh`, `/#start/ja`, `/#start/en` | Bảng âm, ghép âm, từ và câu theo phòng |
 | Môn học | `/#plan/aptis`, `/#plan/hsk`, `/#plan/jlpt`, `/#plan/toeic` | Chuyển môn và chọn cấp độ riêng |
 | Bài theo cấp | `/#unit/h1`, `/#quiz/h1` | Học năm từ theo đoạn văn, luyện phát âm và kiểm tra bảy câu |
 | Aptis | `/#keys`, `/#studio` | Tra cứu, đối chiếu, đánh dấu và luyện nói, viết theo chủ đề |
@@ -95,6 +96,7 @@ Các bảng trên dùng chung cho D1 và SQLite. `ai_usage.owner` dùng cùng m�
 | `plan` | `name, path, track, english, levels, minutes` | Hồ sơ và cấp độ theo từng môn |
 | `practice` | `text, done` hoặc `answers, best` theo bài và kỹ năng | Phòng luyện và hoạt động theo mục tiêu |
 | `languages` | `draft, done, best, last, sentences` theo mã bài | Bài theo cấp độ và kiểm tra |
+| `basics` | Ô âm đã nhớ, trạng thái từng bước và câu tự viết theo ngôn ngữ và số bài | Học từ đầu |
 | `aptis` | Dấu ôn tập theo mã tham chiếu và bài viết theo mã câu lạc bộ | Tra cứu và luyện nói, viết |
 | `study` | `words, saved, reviews, drafts, lessons, days, first` | Sổ từ, 4 kỹ năng, nhật ký |
 | `dictation` | `settings` cùng từng bản nháp, số lượt và lần đối chiếu gần nhất | Phòng nghe chép |
@@ -148,6 +150,12 @@ erDiagram
 
 Đây là mô hình logic. Danh mục từ, bài, câu hỏi và đề là JSON có phiên bản trong Git. Mỗi lần nộp lưu danh sách ID, đáp án và thời gian để đối chiếu. Giữ ổn định ID câu hỏi, thứ tự bài kỹ năng, vị trí chủ đề và tên từ khi cập nhật học liệu. Nếu cần đổi khóa, chuyển dữ liệu cũ trước khi sử dụng khóa mới.
 
+### Bảng âm và bài nhập môn
+
+`intro-sounds.mjs` cung cấp các bảng phát âm và ví dụ. `intro-words.mjs` giữ các phần của từ, câu đã tách cụm, cách đọc và nghĩa. Một bài giữ cùng chỉ số khi chuyển từ `mix` sang `word` và `sentence`. Trình duyệt so sánh nội dung từng thẻ theo thứ tự nên có thể hoán đổi hai thẻ giống nhau. Khi luyện Pinyin, người học có thể đổi thanh mà vẫn giữ âm đầu và vần. Thẻ âm trong `sound` có chỉ số riêng theo nhóm. Giữ nguyên thứ tự của các ô và bài cũ khi bổ sung dữ liệu.
+
+`intro-progress.mjs` kiểm tra các khóa và giới hạn bản nháp khi ghi `basics` theo tài khoản. Tài liệu dùng chung bảng lưu tiến độ theo phiên bản nên không cần thêm bảng hay di chuyển dữ liệu. IndexedDB lưu riêng bản thu của từng bài trên thiết bị.
+
 ### Dữ liệu các môn và kho Aptis
 
 ```mermaid
@@ -165,7 +173,7 @@ erDiagram
   CLUB ||--o{ CLUB_DRAFT : prompts
 ```
 
-`modules.mjs` chứa bài và câu hỏi. `key-data.mjs` chứa mã đối chiếu và gợi ý. Số thứ tự trên màn hình bắt đầu từ 1, còn mã đánh dấu và chủ đề trong dữ liệu bắt đầu từ 0. Không đổi thứ tự các mục cũ khi bổ sung dữ liệu. Bài kiểm tra gửi bảy lựa chọn đến API. `aptis-audio.mjs` và `aptis-practice.mjs` ghép bài luyện Mew với mã tham khảo. `aptis-lab.js` hiển thị theo nhóm hoặc bộ, chấm tại thiết bị và chỉ đồng bộ kết quả đúng hoặc sai gần nhất, dấu ôn và bản nháp qua tài liệu `aptis`. Lựa chọn đang làm, hẹn giờ và lượt nghe chỉ giữ trong bộ nhớ trang. Hai bản hội thoại dùng chung kết quả theo mục. Đánh dấu bỏ chọn không xóa kết quả ôn. Các bài nhớ mã có liên kết tới nội dung đầy đủ bên ngoài. Mở bài ở nguồn bằng liên kết riêng, Mew không thu thập thông tin đăng nhập của trang nguồn.
+`modules.mjs` chứa bài và câu hỏi. `key-data.mjs` chứa mã đối chiếu và gợi ý. Số thứ tự trên màn hình bắt đầu từ 1, còn mã đánh dấu và chủ đề trong dữ liệu bắt đầu từ 0. Không đổi thứ tự các mục cũ khi bổ sung dữ liệu. Bài kiểm tra gửi bảy lựa chọn đến API. `aptis-audio.mjs` và `aptis-practice.mjs` ghép bài luyện Mew với mã tham khảo. `aptis-lab.js` hiển thị theo nhóm hoặc bộ, chấm tại thiết bị và chỉ đồng bộ kết quả đúng hoặc sai gần nhất, dấu ôn và bản nháp qua tài liệu `aptis`. Lựa chọn đang làm, hẹn giờ và lượt nghe chỉ giữ trong bộ nhớ trang. Hai bản hội thoại dùng chung kết quả theo mục. Đánh dấu bỏ chọn không xóa kết quả ôn. Với Reading 2–3, `aptis-stories.mjs` lưu câu dẫn, năm câu và lý do sắp xếp. `aptis-order.js` trộn câu, nhận thao tác kéo, chạm hoặc bàn phím và chỉ hiện mã sau khi chấm. Kiểm thử đối chiếu thứ tự của cả 195 câu với các mã trong `key-data.mjs`. Bài nhớ mã tiêu đề có liên kết tới nội dung đầy đủ bên ngoài. Mở bài ở nguồn bằng liên kết riêng, Mew không thu thập thông tin đăng nhập của trang nguồn.
 
 ## Luồng khôi phục mật khẩu của bản tự triển khai
 

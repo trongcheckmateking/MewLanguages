@@ -1,3 +1,4 @@
+import {setupIntro} from './intro.js';
 import {setupPractice} from './practice.js';
 import {shell,dashboard,languageHome} from './shell.js';
 import {syncTrack,languages,setupLanguages} from './languages.js';
@@ -155,7 +156,7 @@ async function init(){
  words=[...work,...commerce,...life];lessons=exercises;topicNames=[...new Set(words.map(w=>w.topic))];
  const clips=await load('audio');setAudioIndex(clips);
  setupDictation({words,listening:lessons.listening,audio:clips,log});
- setupLanguages({log,route});
+ setupLanguages({log,route});setupIntro(log);
  setupPractice({log});
  pathway=setupPaths({catalog,words,lessons,state,render});
  setupExams({render,log,vocabulary:words,catalog,clips});

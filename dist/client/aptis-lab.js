@@ -1,7 +1,8 @@
+import {bindOrderBoard,moveSentence,orderBoard,orderResult,shuffledOrder} from './aptis-order.js';
 import {esc,icon,toast} from './ui.js';
 import {readDoc,saveDoc} from './account.js';
 import {exercise,gradeExercise,groups,lengths,sequence,series} from './aptis-practice.mjs';
-import {recordBlock} from './media.js';
+import {recordBlock,stopVoice} from './media.js';
 
 const memo=()=>readDoc('aptis')||{};
 const save=(id,value)=>saveDoc('aptis',{...memo(),[id]:value});
@@ -23,7 +24,7 @@ const progress=items=>{
 export function hub(){
  const saved=selectedList('saved').length,wrong=selectedList('wrong').length;
  const cards=[
-  ['Reading','book','#3179f5',[['keys/reading','Học theo dạng câu'],['keys/read','Luyện theo bộ','cards'],['keys/tips/reading','Mẹo đọc','target']]],
+  ['Reading','book','#3179f5',[['keys/reading','Học theo dạng câu'],['keys/order/1','Xếp câu Reading 2–3','list'],['keys/read','Luyện theo bộ','cards'],['keys/tips/reading','Mẹo đọc','target']]],
   ['Listening','headphone','#ed5363',[['keys/listening','Học theo dạng câu'],['keys/listen','Luyện theo bộ','cards'],['keys/tips/listening','Mẹo nghe','target']]],
   ['Speaking','mic','#0daec5',[['keys/speaking','Luyện nói 4 phần','mic'],['studio','40 chủ đề','cards'],['keys/tips/speaking','Mẹo nói','target']]],
   ['Writing','edit','#219b6f',[['studio','Luyện viết thư','edit'],['keys/tips/writing','Mẹo viết','target']]],
@@ -130,7 +131,11 @@ export function lab(mode,n,sub){
  current={list,mode,group,i,pos,set,from,male:false,prefix:'#keys/'+mode+'/'+(isSet?set+'/':'')};
  const s=sessions.get(memoKey(current));
  if(s&&!from)Object.assign(current,s);
- else {current.checked=false;current.picks=[];}
+ else {
+  current.checked=false;
+  current.picks=group==='order'?shuffledOrder(exercise(group,i).questions):[];
+  if(group==='order')remember(current);
+ }
  return quiz(current);
 }
 function questionRows(q,picks,checked){
@@ -154,11 +159,12 @@ function audio(q,x){
 }
 function feedback(q,x){
  const report=gradeExercise(q,x.picks);
+ if(q.order)return orderResult(q,report);
  return `<div class="ak-feedback ${report.perfect?'yes':'no'}"><b>${report.perfect?'Chính xác!':q.questions.length===1?'Chưa đúng':'Đúng '+report.correct+'/'+q.questions.length+' ý'}   ·   Key ${esc(report.key)}</b>
  ${q.clue?`<p>${esc(q.clue)}</p>`:''}${!report.perfect?'<p>Đã thêm vào mục Ôn câu sai. Chọn lại đúng tất cả để hoàn thành.</p>':''}</div>`;
 }
 function actions(q,x){
- return `<div class="ak-answers">${questionRows(q,x.picks,x.checked)}</div>
+ return `<div class="ak-answers">${q.order?orderBoard(q,x):questionRows(q,x.picks,x.checked)}</div>
  <div id="ak-feedback" role="status" tabindex="-1">${x.checked?feedback(q,x):''}</div>
  <div class="ak-aids">
  ${q.lines?`<details><summary>${icon('book')} Xem lời thoại</summary>${q.lines.map(([v,line])=>`<p lang="en">${x.group==='speakers'?`<strong>${v==='slt'?'Nữ':'Nam'} · </strong>`:''}${esc(line)}</p>`).join('')}</details>`:''}
@@ -179,18 +185,18 @@ function quiz(x){
  ${parent?`<a href="#keys/${parent}">${text}</a> · `:''}<strong>${name}</strong>
  <button data-mark aria-label="Lưu câu này" aria-pressed="${!!memo()[key]}">${icon('bookmark')}<span>${memo()[key]?'Đã lưu':'Lưu'}</span></button></div>
  <section class="panel ak-paper">
- <div class="ak-top"><form id="ak-jump"><label for="ak-num">${set?'Bài':'Câu'}</label><input id="ak-num" name="number" type="number" inputmode="numeric" min="1" max="${list.length}" value="${pos}" required><span>/ ${list.length}</span><button aria-label="Tới câu đã nhập" title="Tới câu đã nhập">→</button></form>
+ <div class="ak-top"><form id="ak-jump"><label for="ak-num">${set||q.order?'Bài':'Câu'}</label><input id="ak-num" name="number" type="number" inputmode="numeric" min="1" max="${list.length}" value="${pos}" required><span>/ ${list.length}</span><button aria-label="Tới câu đã nhập" title="Tới câu đã nhập">→</button></form>
  <details class="ak-index"><summary>${icon('grid')} Danh sách</summary><div>${list.map((item,j)=>`<a class="${result(item)===true?'yes':result(item)===false?'no':''}" href="${x.prefix}${j+1}" ${pos===j+1?'aria-current="step"':''}>${j+1}</a>`).join('')}</div></details></div>
  <div class="ak-line"><i style="width:${100*pos/list.length}%"></i></div>
  ${g==='speakers'?`<div class="ak-switch"><button data-first="f" aria-pressed="${!male}">Nữ nói trước</button><button data-first="m" aria-pressed="${male}">Nam nói trước</button></div>`:''}
- ${q.audio?audio(q,x):`<div class="ak-source"><span>${q.memory?'Luyện nhớ mã · Mở bài gốc để đọc đầy đủ':'Bài luyện Mew'}</span>${external(path,'Bài gốc')}</div>`}
+ ${q.audio?audio(q,x):`<div class="ak-source"><span>${q.order?'Bài luyện Mew · '+esc(groups[g][0])+' · '+(i+1):q.memory?'Luyện nhớ mã · Mở bài gốc để đọc đầy đủ':'Bài luyện Mew'}</span>${external(path,'Bài gốc')}</div>`}
  ${q.title?`<h1>${esc(q.title)}</h1>`:''}
- ${q.questions.length>1?`<p class="ak-task">${task}${g==='pairs'?' · Hai phương án không dùng':''}${q.memory?' · Mỗi mã dùng một lần':''}</p>`:''}
+ ${q.questions.length>1?`<p class="ak-task">${q.order?'Sắp xếp 5 câu sau thành một đoạn văn có nghĩa.':task}${g==='pairs'?' · Hai phương án không dùng':''}${q.memory?' · Mỗi mã dùng một lần':''}</p>`:''}
  ${q.passage?`<section class="ak-passage" lang="en">${q.passage.map(p=>`<p>${esc(p)}</p>`).join('')}</section>`:''}
  <div id="ak-work">${actions(q,x)}</div>
- <div class="ak-settings"><label><input type="checkbox" data-instant ${instant?'checked':''}> Chấm ngay khi chọn đủ</label>
+ <div class="ak-settings">${q.order?'<span class="ao-shortcut">Alt + ↑ / ↓ để di chuyển câu</span>':`<label><input type="checkbox" data-instant ${instant?'checked':''}> Chấm ngay khi chọn đủ</label>`}
  ${q.audio?`<label><input type="checkbox" data-twice ${twice?'checked':''}> Nghe tối đa 2 lượt</label>`:''}
- <button type="button" data-clock>${icon('clock')} <span>Hẹn giờ 40 phút</span></button></div></section>
+ <button type="button" data-clock>${icon('clock')} <span>Hẹn giờ ${minutes(x)} phút</span></button></div></section>
  <div class="ak-progress-foot">${progress(list)}</div>
  </div>`;
 }
@@ -206,14 +212,29 @@ function summary(x){
 function remember(x){
  sessions.set(memoKey(x),{checked:x.checked,picks:[...x.picks]});
 }
+function mountOrder(){
+ const board=document.querySelector('.ao-board');
+ if(!board)return;
+ const x=current;
+ bindOrderBoard(board,(from,to,swap)=>{
+  if(!board.isConnected||x!==current||x.checked)return;
+  x.picks=moveSentence(x.picks,from,to,swap);
+  remember(x);
+  const q=exercise(x.group,x.i);
+  board.outerHTML=orderBoard(q,x);
+  mountOrder();
+ });
+}
 function redrawWork(x){
  const q=exercise(x.group,x.i,x.male);
  document.querySelector('#ak-work').innerHTML=actions(q,x);
+ mountOrder();
  document.querySelector('.ak-progress-foot').innerHTML=progress(x.list);
  const badge=document.querySelector('.ak-index [aria-current]');
  if(badge)badge.className=result([x.group,x.i])===false?'no':result([x.group,x.i])?'yes':'';
 }
 let player,twice=false,alarm,deadline=0,clockPrefix='';
+const minutes=x=>skill(x.group)==='reading'?35:40;
 const counts=new Map();
 function tick(){
  const label=document.querySelector('[data-clock] span');
@@ -221,16 +242,16 @@ function tick(){
  const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));
  if(deadline&&left===0){
   deadline=0;clearInterval(alarm);
-  toast('Hết 40 phút. Hãy kiểm tra các câu còn lại trước khi xem tổng kết.');
+  toast('Hết giờ luyện. Hãy kiểm tra các câu còn lại trước khi xem tổng kết.');
  }
- label.textContent=left?String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')+' · Dừng':'Hẹn giờ 40 phút';
+ label.textContent=left?String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')+' · Dừng':'Hẹn giờ '+minutes(current)+' phút';
 }
 function stop(){
  clearInterval(alarm);
  if(player){player.pause();player=null;}
 }
 export function mountLab(){
- stop();
+ stop();mountOrder();
  if(!document.querySelector('[data-clock]')){deadline=0;return;}
  if(clockPrefix!==current.prefix)deadline=0;
  if(deadline){tick();alarm=setInterval(tick,1000);}
@@ -282,7 +303,7 @@ document.addEventListener('change',e=>{
  if(el.matches('[data-rate]')&&player){speed=Number(el.value);player.playbackRate=speed;return;}
  if(!el.matches('[data-pick]')||x.checked)return;
  const index=Number(el.dataset.pick);
- if(['pairs','order','headings'].includes(x.group)){
+ if(['pairs','headings'].includes(x.group)){
   const other=x.picks.indexOf(el.value);
   if(other>=0&&other!==index){
    x.picks[other]='';
@@ -302,7 +323,7 @@ document.addEventListener('click',e=>{
  const d=button.dataset;
  if('clock' in d){
   clearInterval(alarm);
-  deadline=deadline?0:Date.now()+2400000;
+  deadline=deadline?0:Date.now()+minutes(x)*60000;
   clockPrefix=x.prefix;tick();
   if(deadline)alarm=setInterval(tick,1000);
  }else if('mark' in d){
@@ -324,8 +345,18 @@ document.addEventListener('click',e=>{
   save('result-'+idOf([x.group,x.i]),gradeExercise(q,x.picks).perfect);
   redrawWork(x);
   document.querySelector('#ak-feedback').focus();
- }else if('again' in d){
-  x.checked=false;x.picks=[];remember(x);redrawWork(x);
+ }else if('again' in d||'mix' in d||'fixOrder' in d){
+  x.checked=false;
+  if(x.group==='order'){
+   stopVoice();
+   if(!('fixOrder' in d))x.picks=shuffledOrder(exercise('order',x.i).questions,x.picks);
+  }else x.picks=[];
+  remember(x);redrawWork(x);
+  if('mix' in d){
+   document.querySelector('[data-mix]').focus({preventScroll:true});
+   document.querySelector('#ao-status').textContent='Đã trộn lại 5 câu. Chạm hai câu để đổi chỗ.';
+   return;
+  }
   if(player){player.pause();player.currentTime=0;counts.delete(memoKey(x));mountLab();}
   document.querySelector('#ak-quiz').scrollIntoView();
  }else if('move' in d){

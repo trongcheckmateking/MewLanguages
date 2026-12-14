@@ -5,7 +5,7 @@ let session = {signedIn:false};
 const docs = new Map();
 const dirty = new Set();
 const revisions = new Map();
-const kinds = ['study','plan','exams','dictation','feedback','languages','aptis','practice'];
+const kinds = ['study','plan','exams','dictation','feedback','languages','aptis','practice','basics'];
 let timer, saving, issue = '', conflict = false;
 const guestKey = kind => 'mochi-guest-4:'+kind;
 const legacyKeys = {study:'mochi-toeic-study-v1', exams:'mochi-toeic-exams-v1'};
@@ -134,7 +134,7 @@ function transferable() {
   const guest=Object.fromEntries(kinds.map(k=>[k,read(sessionStorage,guestKey(k))]).filter(([,v])=>v));
   return {legacy:oldDocs(),guest};
 }
-const labels={practice:'Phòng luyện theo cấp độ',study:'Bài học và sổ từ',plan:'Lộ trình',dictation:'Chép chính tả',exams:'Bài thi',feedback:'Nhận xét',languages:'Bài ngoại ngữ',aptis:'Key và bài viết Aptis'};
+const labels={basics:'Học từ đầu',practice:'Phòng luyện theo cấp độ',study:'Bài học và sổ từ',plan:'Lộ trình',dictation:'Chép chính tả',exams:'Bài thi',feedback:'Nhận xét',languages:'Bài ngoại ngữ',aptis:'Key và bài viết Aptis'};
 function importArea() {
   return Object.entries(transferable()).map(([source,items])=>{
     const empty=kinds.filter(k=>items[k]&&!readDoc(k));

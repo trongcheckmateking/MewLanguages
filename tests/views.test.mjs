@@ -140,3 +140,50 @@ test('Key Aptis hides solutions on entry, exposes selectable options, local audi
  assert.match(page('keys/read/1/5'),/Luyện nhớ mã/);
  assert.doesNotMatch(page('keys/short/%3Cimg%3E'),/%3Cimg|<img/);
 });
+test('Every beginner board and quiz works through isolated, bounded language routes',async()=>{
+ const {lessons}=await import('../dist/client/intro-words.mjs');
+ const {charts}=await import('../dist/client/intro-sounds.mjs');
+ const {scramble,blocksFor}=await import('../dist/client/intro.js');
+ for(const [lang,list] of Object.entries(lessons)){
+  const prefix='start/'+lang+'/';
+  for(const [g,group] of charts[lang].entries()){
+   const board=page(prefix+'sound/'+g);
+   assert.equal(board.match(/data-letter="/g).length,group.tiles.length);
+   assert.ok(board.includes('href="#learn/'+lang+'"'));
+   assert.ok(board.includes('data-know'));
+   const room=languageHome(pathway,()=>'');
+   assert.equal(room.match(/class="found-stop"/g).length,4);
+   for(const other of Object.keys(lessons).filter(l=>l!==lang)){
+    assert.ok(!(room+board+navigation('start').side).includes('href="#start/'+other));
+   }
+  }
+  for(const [i,row] of list.entries()){
+   const word=page(prefix+'word/'+i);
+   assert.equal(word.match(/data-meaning="/g).length,3);
+   assert.ok(word.includes('data-meaning="'+i+'"'));
+   for(const stage of ['mix','sentence']){
+    const rendered=page(prefix+stage+'/'+i);
+    const {parts,pieces,bank,tones}=blocksFor(lang,stage,row);
+    assert.equal(rendered.match(/data-block="/g).length,bank.length);
+    assert.equal(rendered.match(/data-tone disabled/g)?.length||0,tones?4:0);
+    assert.ok(parts.every(p=>bank.includes(p)));
+    const order=scramble(pieces,()=>.999);
+    assert.notDeepEqual(order.map(n=>pieces[n]),pieces);
+    assert.deepEqual(order.map(n=>pieces[n]).sort(),[...pieces].sort());
+    if(stage==='sentence')assert.ok(rendered.includes('data-rec-key="basics-'+lang+'-'+i+'"'));
+   }
+  }
+  assert.match(page(prefix+'word/99'),/data-item="0"/);
+ }
+ saveDoc('basics',{'en-draft-0':'</textarea><script>'});
+ assert.match(page('start/en/sentence/0'),/&lt;\/textarea&gt;&lt;script&gt;/);
+ assert.doesNotMatch(page('start/zh/sentence/0'),/&lt;script/);
+});
+test('Standalone and mixed Reading tasks display English sentences and hide codes until grading',()=>{
+ for(const route of ['keys/order/1','keys/read/1/2','keys/order/39']){
+  const html=page(route);
+  assert.equal(html.match(/data-line="/g).length,5);
+  assert.match(html,/Câu mở đầu/);
+  assert.doesNotMatch(html,/data-pick=|OMWVD|Luyện nhớ mã/);
+ }
+});

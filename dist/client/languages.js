@@ -7,6 +7,7 @@ import {readDoc,saveDoc,profile} from './account.js';
 import {esc,icon,toast,fold} from './ui.js';
 import {speak,recordBlock} from './media.js';
 import {gradeSubmission} from './feedback.js';
+import {introPage} from './intro.js';
 import {references,studio} from './aptis.js';
 
 const row=u=>readDoc('languages')?.[u.id]||{};
@@ -26,6 +27,7 @@ function plan(pathway,t,l,here){
  const track=courses[t],index=track.levels.findIndex(x=>x.id===l),next=track.levels[index+1];
  const tabs=`<section class="pick"><div class="modes">${Object.entries(courses).filter(([key])=>languageOf(key)===languageOf(t)).map(([k,x])=>`<a href="#plan/${k}" ${k===t?'aria-current="page"':''}>${x.title}</a>`).join('')}</div>
  <p class="helper">${track.intro||toeicBands[index].focus+'.'+(toeicBands[index].extension?' Đây là phần luyện mở rộng. Hãy làm thêm đề mới để đánh giá trình độ.':'')}</p>
+ <a class="textlink" href="#start/${languageOf(t)}">Học từ đầu · ${{en:"ABC và IPA",zh:"Pinyin và thanh điệu",ja:"Hiragana và Katakana"}[languageOf(t)]}</a>
  <div class="levels modes">${track.levels.map(x=>`<button data-level="${x.id}" aria-pressed="${l===x.id}"><b>${x.name}</b><span>${t==='toeic'?x.goal:group(t,x.id).length+' bài'}</span></button>`).join('')}</div></section>`;
  const extra=units[t+'/'+l];
  const body=t==='toeic'?pathway.plan()+(here.length?'<section class="section"><h2>Bài nâng cao</h2>'+list(here)+'</section>':''):
@@ -52,18 +54,18 @@ function lesson(u,idx){
  const i=/^[0-4]$/.test(idx)?Number(idx):0;
  const state=row(u),[word,meaning,reading]=u.words[i];
  return `<div class="crumb">${link('plan',currentTitle(profile()))}</div>${title(u.title,u.focus)}
- <div class="learn-layout"><div class="stack"><section class="panel">${passage(u)}</section>
- <section class="panel unit-form"><h2>Luyện nói và viết</h2><p>${esc(u.task)}</p>${recordBlock('lang-'+u.id)}
- <label for="unit-draft">Bài viết của bạn</label><textarea id="unit-draft" data-unit="${u.id}" rows="5" maxlength="3000" lang="${u.locale}" placeholder="Viết câu trả lời…">${esc(state.draft)}</textarea>
- <div class="actions"><button class="btn" data-read="unit-draft" data-voice="${u.locale}">${icon('volume')} Nghe bài viết</button><button class="btn primary" data-complete="${u.id}">Lưu và kiểm tra</button></div>
- <small>Bản nháp tự lưu.</small>${u.track==='toeic'?'':link('coach/'+u.id+'/speaking','Luyện nói theo mục tiêu')+link('coach/'+u.id+'/writing','Luyện viết theo mục tiêu')}</section></div>
- <aside class="stack"><section class="panel unit-form"><h2>Từ trong bài</h2>
+ <div class="learn-layout words-first"> <aside class="stack"><section class="panel unit-form"><h2>1. Từ trong bài</h2>
  <div class="modes">${u.words.map(([w],n)=>`<a href="#unit/${u.id}/${n}" ${i===n?'aria-current="true"':''}>${esc(w)}${state.sentences?.[n]?.trim()?icon('check'):''}</a>`).join('')}</div>
  <div class="row-between"><h3 lang="${u.locale}">${esc(word)}</h3>${voice(u,word,'')}</div>
  <p>${reading?esc(reading)+' · ':''}${esc(meaning)}</p><label for="unit-sentence">Đặt câu với “${esc(word)}”</label>
  <textarea rows="3" maxlength="350" id="unit-sentence" data-unit="${u.id}" data-index="${i}" lang="${u.locale}" placeholder="Câu của bạn…">${esc(state.sentences?.[i])}</textarea>
  <div class="actions"><button class="btn" data-read="unit-sentence" data-voice="${u.locale}">${icon('volume')} Nghe lại</button>${link('unit/'+u.id+'/'+((i+1)%5),'Từ tiếp theo')}</div>
- <small>Câu của bạn được lưu khi nhập.</small></section>${link('quiz/'+u.id,'Làm kiểm tra 7 câu')}</aside></div>`;
+ <small>Câu của bạn được lưu khi nhập.</small></section></aside>
+ <div class="stack"><section class="panel"><h2>2. Nghe và đọc</h2>${passage(u)}</section>
+ <section class="panel unit-form"><h2>3. Luyện nói và viết</h2><p>${esc(u.task)}</p>${recordBlock('lang-'+u.id)}
+ <label for="unit-draft">Bài viết của bạn</label><textarea id="unit-draft" data-unit="${u.id}" rows="5" maxlength="3000" lang="${u.locale}" placeholder="Viết câu trả lời…">${esc(state.draft)}</textarea>
+ <div class="actions"><button class="btn" data-read="unit-draft" data-voice="${u.locale}">${icon('volume')} Nghe bài viết</button><button class="btn primary" data-complete="${u.id}">Lưu và kiểm tra</button></div>
+ <small>Bản nháp tự lưu.</small>${u.track==='toeic'?'':link('coach/'+u.id+'/speaking','Luyện nói theo mục tiêu')+link('coach/'+u.id+'/writing','Luyện viết theo mục tiêu')}</section>${link('quiz/'+u.id,'Làm kiểm tra 7 câu')}</div></div>`;
 }
 function quiz(u,show){
  const state=row(u),report=show&&gradeModule(u.id,state.last);
@@ -77,7 +79,7 @@ function quiz(u,show){
 }
 export function syncTrack([page,id,num]){
  const p=profile(),u=['unit','quiz','drill','coach'].includes(page)?byId.get(id):null;
- if(page==='learn'&&Object.hasOwn(languageInfo,id)){
+ if((page==='learn'||page==='start')&&Object.hasOwn(languageInfo,id)){
    const options=languageInfo[id].tracks;
    if(!options.includes(p.track))saveDoc('plan',choose(p,id==='en'&&p.english==='aptis'?'aptis':options[0]));
    return;
@@ -90,6 +92,7 @@ export function syncTrack([page,id,num]){
 }
 export function languages([page,id,index,sub],pathway){
  const p=profile(),t=p.track,l=levelOf(p),name=courses[t].title,here=group(t,l);
+ if(page==='start')return introPage(languageOf(t),index,sub);
  if(page==='coach')return coachPage(p,id,index,sub);
  if(page==='drill'&&byId.has(id))return drillPage(byId.get(id),index,sub);
  if(page==='unit'&&byId.has(id))return lesson(byId.get(id),index);

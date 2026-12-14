@@ -90,3 +90,15 @@ test('language drafts, key flags and plans remain private and bounded',async t=>
  assert.equal((await account('A')).docs.aptis.data['club-0'],'Hello');
  assert.equal(b.signedIn,true);
 });
+test('Beginner drafts and completed steps stay private, validated and revisioned',async t=>{
+ const {account,put}=setup(t);
+ const {namespace}=await account('A');
+ const data={'zh-sound-2-0':true,'zh-mix-0':true,'ja-draft-2':'ねこがすきです。','en-sentence-0':true};
+ assert.equal((await put('A',namespace,data,0,'basics')).status,200);
+ assert.equal((await put('A',namespace,{...data,'ja-draft-2':'new'},0,'basics')).status,409);
+ assert.equal((await put('B',namespace,data,1,'basics')).status,403);
+ assert.equal((await put('A',namespace,{'ja-draft-2':'x'.repeat(351)},1,'basics')).status,400);
+ assert.equal((await put('A',namespace,{'zh-sound-2-5':true},1,'basics')).status,400);
+ assert.deepEqual((await account('A')).docs.basics.data,data);
+ assert.equal((await account('B')).docs.basics,undefined);
+});

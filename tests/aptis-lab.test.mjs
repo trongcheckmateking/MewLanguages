@@ -13,7 +13,7 @@ test('Every selectable Aptis exercise validates the existing reference code and 
    for(const male of group==='speakers'?[false,true]:[false]){
     const ex=exercise(group,i,male);
     const expected=male?swapVoice(raw):raw;
-    const answers=ex.memory?expected.split(' '):[...expected];
+    const answers=ex.memory||ex.order?expected.split(' '):[...expected];
     assert.equal(ex.questions.length,answers.length);
     assert.equal(gradeExercise(ex,answers).perfect,true);
     assert.equal(gradeExercise(ex,answers).key.replaceAll(' · ',' '),expected);
@@ -49,4 +49,29 @@ test('The listening sets cover all 210 short questions once. Set routes stay in 
  assert.equal(exercise('short',210),null);
  assert.equal(exercise('constructor',1),null);
  assert.equal(lengths.grammar,22);
+});
+test('All 39 Reading passages match the five original codes and always shuffle for a new attempt',async()=>{
+ const {shuffledOrder,moveSentence}=await import('../dist/client/aptis-order.js');
+ assert.equal(keyData.order.length,39);
+ for(const [i,[,key]] of keyData.order.entries()){
+  const q=exercise('order',i);
+  assert.ok(q.order&&q.intro&&q.why&&!q.memory);
+  assert.equal(q.sentences.length,5);
+  const solution=q.sentences.map(s=>s.trim().split(/[\s']+/).slice(0,5).map(w=>w[0]).join('').toUpperCase());
+  assert.equal(new Set(solution).size,5);
+  assert.equal(solution.join(' '),key);
+  const prev=shuffledOrder(q.questions,[],()=>.999);
+  const next=shuffledOrder(q.questions,prev,()=>.999);
+  assert.notDeepEqual(next,prev);
+  for(const picks of [prev,next]){
+   assert.deepEqual([...picks].sort(),[...solution].sort());
+   assert.equal(gradeExercise(q,picks).perfect,false);
+  }
+  assert.equal(gradeExercise(q,solution).perfect,true);
+  assert.equal(gradeExercise(q,moveSentence(solution,0,4)).correct,0);
+  assert.equal(gradeExercise(q,moveSentence(solution,0,4,true)).correct,3);
+  assert.deepEqual(moveSentence(moveSentence(solution,3,0),0,3),solution);
+  assert.deepEqual(moveSentence(solution,0,99),solution);
+  assert.equal(solution.join(' '),key);
+ }
 });

@@ -43,7 +43,7 @@ export function checkReference(group,number,reply,maleFirst=false){
 const examples={short:'A, B hoặc C',pairs:'4 chữ cái A–F',speakers:'4 số 0, 1 hoặc 2',long:'2 chữ cái A–C',gaps:'5 chữ cái A–C',order:'5 cụm chữ đầu',people:'7 chữ cái A–D',headings:'7 cụm chữ đầu'};
 function sheet(){
   const [title,path,note]=sources[selected];
-  return `<div class="row-between"><h2>${title}</h2><a class="btn primary" href="#keys/${selected}/1">Luyện chọn đáp án</a>${external(path,'Mở bài trên Aptis Free')}</div><p class="helper">${note}</p>
+  return `<div class="row-between"><h2>${title}</h2><a class="btn primary" href="#keys/${selected}/1">${selected==='order'?'Luyện xếp câu':'Luyện chọn đáp án'}</a>${external(path,'Mở bài trên Aptis Free')}</div><p class="helper">${note}</p>
     ${selected==='speakers'?`<div class="modes"><button data-speaker="0" aria-pressed="${!male}">Nữ nói trước</button><button data-speaker="1" aria-pressed="${male}">Nam nói trước</button></div>`:''}
     <form id="check-key">
       <label>Mục số<input name="number" type="number" min="1" max="${keyData[selected].length}" value="1" inputmode="numeric" required></label>

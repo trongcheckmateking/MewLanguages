@@ -1,3 +1,4 @@
+import {beginnerPath} from './intro.js';
 import {languageInfo,languageOf} from './targets.mjs';
 import {icon,esc} from './ui.js';
 import {authLabel,profile,signedIn} from './account.js';
@@ -31,11 +32,11 @@ document.addEventListener('click',e=>{
 });
 export function navigation(page){
  const p=profile(),t=p.track,lang=languageOf(t),info=languageInfo[lang],home=page==='home';
- const area=page==='learn'?'learn/'+lang:({word:'vocab',review:'vocab',lesson:'skills',skill:'skills',drill:'skills',unit:'skills',quiz:'exams',courses:'plan'})[page]||page;
+ const area=page==='learn'?'learn/'+lang:page==='start'?'start/'+lang:({word:'vocab',review:'vocab',lesson:'skills',skill:'skills',drill:'skills',unit:'skills',quiz:'exams',courses:'plan'})[page]||page;
  const nav=([key,g,name])=>`<a href="#${key}" title="${esc(name)}" ${area===key?'class="on" aria-current="page"':''}>${icon(g)}<span>${esc(name)}</span></a>`;
  const items=[['home','home','Trang chủ']];
  if(!home){
-   items.push(['learn/'+lang,'globe',info.title],['plan','route','Lộ trình'],['vocab','cards','Từ vựng'],['skills','book','Luyện kỹ năng'],['coach','target','Luyện theo mục tiêu']);
+   items.push(['learn/'+lang,'globe',info.title],['start/'+lang,'grid',({zh:'Pinyin và ghép chữ',ja:'Kana và ghép chữ',en:'ABC và ghép âm'})[lang]],['plan','route','Lộ trình'],['vocab','cards','Từ vựng'],['skills','book','Luyện kỹ năng'],['coach','target','Luyện theo mục tiêu']);
    if(t==='toeic')items.push(['dictation','headphone','Chép chính tả']);
    items.push(['exams','flag','Luyện đề']);
    if(t==='aptis')items.push(['keys','list','Key Aptis'],['studio','mic','Nói và viết']);
@@ -76,9 +77,10 @@ export function languageHome(pathway,weeklyCard){
  const p=profile(),t=p.track,lang=languageOf(t),info=languageInfo[lang];
  const shortcuts=t==='toeic'?[['vocab','cards','Từ vựng','600 từ theo chủ đề'],['skills','book','Bốn kỹ năng','48 bài tình huống'],['exams','flag','Luyện đề','Đề ngắn và đề 200 câu']]:
  [['skills','book','Luyện kỹ năng',t==='jlpt'?'Kana, Kanji, ngữ pháp, đọc và nghe':t==='hsk'?'Pinyin, nghe, đọc và viết':'Nghe, đọc và ngữ pháp'],['vocab','cards','Từ vựng','Nghe từ và đặt câu'],t==='aptis'?['keys','list','Key Aptis','Luyện chọn đáp án và tra cứu 408 key']:['exams','flag','Kiểm tra','7 câu mỗi bài']];
- return `<section class="postcard language-banner c${info.art}">${print(info.art)}<span>${info.native}</span><h1>${info.title}</h1>
- <div>${info.tracks.map(k=>`<a href="#plan/${k}">${courses[k].title}</a>`).join('')}</div></section>
- <div class="room-title"><h2>Chọn lộ trình</h2><a href="#home" class="textlink">Đổi ngôn ngữ</a></div>
+ return `<section class="postcard language-banner c${info.art} room-cover">${print(info.art)}<span>${info.native}</span><h1>${info.title}</h1>
+ <div><a class="room-start" href="#start/${lang}">${icon('play')} ${{zh:'Bắt đầu với Pinyin',ja:'Bắt đầu với Hiragana',en:'Bắt đầu với ABC'}[lang]}</a>${info.tracks.map(k=>`<a href="#plan/${k}">${courses[k].title}</a>`).join('')}</div></section>
+ ${beginnerPath(lang)}
+ <div class="room-title"><h2>Lộ trình luyện thi</h2><a href="#home" class="textlink">Đổi ngôn ngữ</a></div>
  <section class="path-options">${info.tracks.map(k=>`<a href="#plan/${k}" class="panel"><b>${courses[k].title}</b><span>${({toeic:'0 đến 990 · 5 khoảng điểm',aptis:'A1 đến B2 · Aptis ESOL General',hsk:'HSK 1 đến 6 và nhóm 7–9',jlpt:'N5 đến N1'})[k]}</span><small>${currentTitle(p,k).split(' · ').pop()} · Mở lộ trình</small></a>`).join('')}
  <a class="panel tutor-link" href="#coach"><b>${icon('target')} Luyện theo mục tiêu</b><span>${lang==='en'?'Nói, viết và từ vựng theo cấp A1–B2':'Nói, viết và đặt câu theo cấp đang học'}</span><small>Chọn kỹ năng và nhận gợi ý</small></a></section>
  <section class="quick"><h2>Luyện nhanh</h2><div>${shortcuts.map(([url,g,title,desc])=>`<a href="#${url}"><i>${icon(g)}</i><span><b>${title}</b><small>${desc}</small></span></a>`).join('')}</div></section>

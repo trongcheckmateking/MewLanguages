@@ -12,6 +12,20 @@ Chọn [Tiếng Anh](https://mew-languages.im-trong-0113.chatgpt.site/#learn/en)
 - **Luyện theo mục tiêu** có khung câu, gợi ý, bài nghe mẫu, từ theo chủ đề, thu âm và bản nháp riêng. Thử [Nói A2](https://mew-languages.im-trong-0113.chatgpt.site/#coach/a21/speaking) và [đặt câu với without](https://mew-languages.im-trong-0113.chatgpt.site/#coach/a22/vocab/3). Bốn tình huống A2 gồm đổi lịch gặp, gọi món, việc làm và đổi đồ, với 20 từ mục tiêu. Các mốc số từ và thời gian là gợi ý luyện tập của Mew.
 - **Tự kiểm tra** hoạt động không cần khóa dịch vụ. Ứng dụng xem từ khóa và hình thức của lời người học nhập lại. Việc kiểm tra này không chấm phát âm. Nhận xét AI cần cấu hình máy chủ, đăng nhập và thao tác gửi bài của người học.
 
+### Học từ đầu
+
+Mỗi phòng có 18 bài nhập môn. Nghe một âm, ghép thành từ, chọn nghĩa rồi xếp một câu với chính từ đó. Chọn **Chọn bài** để nhảy tới bài muốn luyện. Chạm vào thẻ đã xếp để trả lại. Khi hoàn thành, nghe cả câu, thu âm và viết thêm một câu của riêng mình. Có thể học vài âm và dùng chúng ngay trong một câu ngắn.
+
+| Phòng | Bảng phát âm và bài ghép | Thử ngay |
+| --- | --- | --- |
+| [Tiếng Trung](https://mew-languages.im-trong-0113.chatgpt.site/#start/zh) | 21 thanh mẫu, 36 vận mẫu, bốn thanh và thanh nhẹ, quy tắc viết Pinyin. Ghép âm với đường thanh và nhận biết các thành phần của chữ Hán. | [m + a + thanh 1 → mā → 妈 → 我爱妈妈。](https://mew-languages.im-trong-0113.chatgpt.site/#start/zh/mix/0) |
+| [Tiếng Nhật](https://mew-languages.im-trong-0113.chatgpt.site/#start/ja) | 46 Hiragana, 46 Katakana, âm đục, bán đục, âm ghép, âm ngắt, âm dài, trợ từ và vài Kanji đầu tiên. | [ね + こ → ねこ → わたしはねこがすきです。](https://mew-languages.im-trong-0113.chatgpt.site/#start/ja/mix/2) |
+| [Tiếng Anh](https://mew-languages.im-trong-0113.chatgpt.site/#start/en) | 26 chữ cái và 44 âm theo mẫu Anh–Anh. Phân biệt tên chữ với âm trong từ, luyện nhóm chữ, âm câm và từ ghép. | [c + a + t → cat → I have a cat.](https://mew-languages.im-trong-0113.chatgpt.site/#start/en/mix/0) |
+
+Bấm từng ô để nghe âm hoặc từ ví dụ. Đánh dấu ô đã nhớ để lưu tiến độ. Các bài nhập môn dùng giọng đọc trên thiết bị (`zh-CN`, `ja-JP`, `en-GB`). Máy có thể cần cài thêm giọng, cách đọc từ đứng riêng có thể khác cách đọc trong câu. Bản thu nằm trên thiết bị. Tiến độ và câu tự viết đồng bộ theo tài khoản khi đăng nhập.
+
+Tham khảo [Yangdexin](https://www.youtube.com/watch?v=RDb12NKX0wk), [SenMandarin](https://www.senmandarin.com/pinyin/), [Irodori của Japan Foundation](https://www.irodori.jpf.go.jp/en/starter/pdf.html), [Tofugu](https://www.tofugu.com/japanese/learn-hiragana/) và [British Council](https://www.teachingenglish.org.uk/sites/teacheng/files/PhonemicCharts.pdf). Mew tự biên soạn bài tập và ví dụ.
+
 ## Chương trình học
 
 | Môn | Lộ trình | Học liệu |
@@ -21,15 +35,15 @@ Chọn [Tiếng Anh](https://mew-languages.im-trong-0113.chatgpt.site/#learn/en)
 | [HSK](https://mew-languages.im-trong-0113.chatgpt.site/#plan/hsk) | 1 đến 6 và nhóm 7–9 | Bảy bài khởi đầu có pinyin và một bài bổ sung HSK 1 |
 | [JLPT](https://mew-languages.im-trong-0113.chatgpt.site/#plan/jlpt) | N5, N4, N3, N2, N1 | Năm bài khởi đầu có cách đọc và một bài bổ sung N5 |
 
-Trong 26 bài theo cấp độ, người học nghe đoạn mẫu, học năm từ, đặt câu, nghe lại câu của mình, ghi âm và viết câu trả lời. Mỗi bài có bảy câu trắc nghiệm kèm giải thích. Hoàn thành phần thực hành và đạt ít nhất 5/7 để đánh dấu hoàn tất. Các bài mới dùng giọng đọc có trên thiết bị. Nói và viết của những bài này được tự đối chiếu. Đây là học liệu khởi đầu, đặc biệt ở cấp cao, chưa phải giáo trình đầy đủ cho từng kỳ thi.
+Trong 26 bài theo cấp độ, người học học năm từ, đặt câu, nghe đoạn mẫu, nghe lại câu của mình, ghi âm và viết câu trả lời. Mỗi bài có bảy câu trắc nghiệm kèm giải thích. Hoàn thành phần thực hành và đạt ít nhất 5/7 để đánh dấu hoàn tất. Các bài mới dùng giọng đọc có trên thiết bị. Nói và viết của những bài này được tự đối chiếu. Đây là học liệu khởi đầu, đặc biệt ở cấp cao, chưa phải giáo trình đầy đủ cho từng kỳ thi.
 
 ### Ôn Aptis
 
 [Mở Key Aptis](https://mew-languages.im-trong-0113.chatgpt.site/#keys) hoặc [nghe câu 1](https://mew-languages.im-trong-0113.chatgpt.site/#keys/short/1). Chạm vào dòng đáp án, chọn **Kiểm tra** hoặc bật **Chấm ngay khi chọn đủ**. Sau khi chấm, đáp án đúng có dấu ✓ và lựa chọn sai có dấu ×. **Làm lại** cho phép tự kiểm tra lần nữa. Nhập số câu rồi nhấn Enter hoặc chọn từ danh sách.
 
 - **Listening** có 210 câu ngắn, 13 bài ghép, 17 hội thoại với hai thứ tự người nói và 59 bài nghe hai câu hỏi. Mở lời thoại, đổi tốc độ hoặc giới hạn hai lượt nghe. 15 bộ luyện tập bao phủ toàn bộ câu ngắn. Các bài dài còn lại có trong mục học theo dạng câu.
-- **Reading** có 45 bài điền từ theo mẫu, 39 bài nhớ mã sắp xếp câu, 14 bài ghép người và 11 bài nhớ mã tiêu đề. Có 11 bộ luyện kết hợp. Mỗi mã đầu câu hoặc tiêu đề chỉ được chọn một lần trong cùng bài.
-- **Ôn tập** có danh sách câu sai, câu đã lưu, 22 câu ngữ pháp ở mục Grammar và [bảng tra 408 key](https://mew-languages.im-trong-0113.chatgpt.site/#keys/bank). Khi làm đúng toàn bộ một mục, mục đó tự rời danh sách sai. Bảng tra vẫn cho nhập mã thủ công. Giờ luyện 40 phút là lời nhắc tùy chọn. Tắt giờ hoặc chuyển nhóm để dừng hẹn giờ.
+- **Reading** có 45 bài điền từ theo mẫu, 39 bài [xếp câu Reading 2–3](https://mew-languages.im-trong-0113.chatgpt.site/#keys/order/1), 14 bài ghép người và 11 bài nhớ mã tiêu đề. Có 11 bộ luyện kết hợp. Đọc câu mở đầu và kéo năm câu tiếp theo cho thành đoạn có nghĩa. Trên màn hình cảm ứng, kéo bằng tay nắm hoặc chạm hai câu để đổi chỗ. Dùng Alt + ↑/↓ khi tập bằng bàn phím. Sau khi chấm, xem điểm theo vị trí, lời giải tiếng Việt và key, nghe toàn đoạn, sửa thứ tự hoặc trộn lại. Các đoạn do Mew viết theo mã của từng câu.
+- **Ôn tập** có danh sách câu sai, câu đã lưu, 22 câu ngữ pháp ở mục Grammar và [bảng tra 408 key](https://mew-languages.im-trong-0113.chatgpt.site/#keys/bank). Khi làm đúng toàn bộ một mục, mục đó tự rời danh sách sai. Bảng tra vẫn cho nhập mã thủ công. Hẹn giờ tùy chọn có 35 phút cho Reading và 40 phút cho các nhóm còn lại. Tắt giờ hoặc chuyển nhóm để dừng hẹn giờ.
 - **Nguồn học liệu** gồm mã tham khảo và gợi ý tiếng Việt đã tổng hợp từ [Aptis Free](https://aptis.aixstores.com/home.html). Mew soạn riêng bài tập, phương án, lời thoại và mẹo. Toàn bộ 316 MP3 mới là giọng tổng hợp từ lời thoại Mew. Nút **Bài gốc** dẫn sang trang nguồn, có thể cần đăng nhập. Đối chiếu phiên bản và thứ tự lựa chọn ở nguồn. Mã chỉ dùng tự luyện và không bảo đảm trùng đề thi.
 - [Luyện nói và viết](https://mew-languages.im-trong-0113.chatgpt.site/#studio) có 40 chủ đề do Mew biên soạn, kèm giọng đọc, ghi âm, đếm từ và lưu nháp.
 

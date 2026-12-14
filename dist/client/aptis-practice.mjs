@@ -1,3 +1,4 @@
+import {story} from './aptis-stories.mjs';
 import {keyData} from './key-data.mjs';
 import {audioName,listening,listeningGroups} from './aptis-audio.mjs';
 import {modules} from './modules.mjs';
@@ -10,7 +11,7 @@ export const groups={
  speakers:['Listening 15','Ai đồng ý với nhận định?','listening_meo_cau15_method2'],
  long:['Listening 16–17','Nghe và chọn hai ý','listening_question16_17'],
  gaps:['Reading 1','Chọn từ điền vào chỗ trống','reading_question1'],
- order:['Reading 2–3','Sắp xếp mã đầu câu','reading_question2'],
+ order:['Reading 2–3','Sắp xếp câu thành đoạn văn','reading_question2'],
  people:['Reading 4','Ghép ý với người viết','reading_question4'],
  headings:['Reading 5','Ghép ý với mã tiêu đề','reading_question5'],
  grammar:['Grammar','Ngữ pháp A1–B2','grammar_bode']
@@ -69,6 +70,12 @@ function reading(g,i){
   return {title,passage:['Four people discuss '+topics[i]+'.',...accounts.map(([name,lines])=>name+'. '+lines.join(' '))],questions};
  }
  const tokens=key.split(' '),hints=extra?.split(' · ');
+ if(g==='order'){
+  const {topic,intro,sentences,why}=story(i);
+  const choices=tokens.map((code,j)=>[code,sentences[j]]);
+  const questions=tokens.map((code,j)=>({code,question:'Vị trí '+(j+1),choices}));
+  return {title:topic,order:true,intro,sentences,why,questions};
+ }
  const choices=tokens.map(s=>[s,s]).sort(([a],[b])=>a.localeCompare(b));
  return {title,memory:true,questions:tokens.map((code,j)=>({question:hints?.[j]||'Câu '+(j+1),choices,code}))};
 }
@@ -89,8 +96,8 @@ export function sequence(mode,set){
  if(mode==='listen')return [...Array.from({length:14},(_,i)=>['short',14*n+i]),['pairs',n%13],['speakers',n],['long',2*n],['long',2*n+1]];
  return [['gaps',n],['order',2*n],['order',2*n+1],['people',n],['headings',n]];
 }
-export function gradeExercise({questions,memory},picks){
+export function gradeExercise({questions,order,memory},picks){
  const marks=questions.map(({code},i)=>picks[i]===code);
  const correct=marks.filter(Boolean).length;
- return {correct,marks,perfect:correct===marks.length,key:questions.map(q=>q.code).join(memory?' · ':'')};
+ return {correct,marks,perfect:correct===marks.length,key:questions.map(q=>q.code).join(memory||order?' · ':'')};
 }
