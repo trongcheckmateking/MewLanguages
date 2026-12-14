@@ -25,8 +25,12 @@ Trong 26 bài theo cấp độ, người học nghe đoạn mẫu, học năm t�
 
 ### Ôn Aptis
 
-- [Key Aptis](https://mew-languages.im-trong-0113.chatgpt.site/#keys) có 299 mục nghe và 109 mục đọc, chia thành tám nhóm. Chọn nhóm, mở bài tại [Aptis Free](https://aptis.aixstores.com/home.html), nhập số mục và mã trả lời, rồi nhấn **Đối chiếu**. Dạng hội thoại cho phép đổi người mở đầu. Có thể tìm kiếm và đánh dấu để ôn sau.
-- Kho này tập hợp mã ngắn và gợi ý tiếng Việt để tự kiểm tra. Đề, âm thanh và các bài tương tác gốc nằm ở trang nguồn, có thể cần đăng nhập. Đối chiếu theo đúng phiên bản và thứ tự lựa chọn. Các mã này không phải đáp án thi chính thức.
+[Mở Key Aptis](https://mew-languages.im-trong-0113.chatgpt.site/#keys) hoặc [nghe câu 1](https://mew-languages.im-trong-0113.chatgpt.site/#keys/short/1). Chạm vào dòng đáp án, chọn **Kiểm tra** hoặc bật **Chấm ngay khi chọn đủ**. Sau khi chấm, đáp án đúng có dấu ✓ và lựa chọn sai có dấu ×. **Làm lại** cho phép tự kiểm tra lần nữa. Nhập số câu rồi nhấn Enter hoặc chọn từ danh sách.
+
+- **Listening** có 210 câu ngắn, 13 bài ghép, 17 hội thoại với hai thứ tự người nói và 59 bài nghe hai câu hỏi. Mở lời thoại, đổi tốc độ hoặc giới hạn hai lượt nghe. 15 bộ luyện tập bao phủ toàn bộ câu ngắn. Các bài dài còn lại có trong mục học theo dạng câu.
+- **Reading** có 45 bài điền từ theo mẫu, 39 bài nhớ mã sắp xếp câu, 14 bài ghép người và 11 bài nhớ mã tiêu đề. Có 11 bộ luyện kết hợp. Mỗi mã đầu câu hoặc tiêu đề chỉ được chọn một lần trong cùng bài.
+- **Ôn tập** có danh sách câu sai, câu đã lưu, 22 câu ngữ pháp ở mục Grammar và [bảng tra 408 key](https://mew-languages.im-trong-0113.chatgpt.site/#keys/bank). Khi làm đúng toàn bộ một mục, mục đó tự rời danh sách sai. Bảng tra vẫn cho nhập mã thủ công. Giờ luyện 40 phút là lời nhắc tùy chọn. Tắt giờ hoặc chuyển nhóm để dừng hẹn giờ.
+- **Nguồn học liệu** gồm mã tham khảo và gợi ý tiếng Việt đã tổng hợp từ [Aptis Free](https://aptis.aixstores.com/home.html). Mew soạn riêng bài tập, phương án, lời thoại và mẹo. Toàn bộ 316 MP3 mới là giọng tổng hợp từ lời thoại Mew. Nút **Bài gốc** dẫn sang trang nguồn, có thể cần đăng nhập. Đối chiếu phiên bản và thứ tự lựa chọn ở nguồn. Mã chỉ dùng tự luyện và không bảo đảm trùng đề thi.
 - [Luyện nói và viết](https://mew-languages.im-trong-0113.chatgpt.site/#studio) có 40 chủ đề do Mew biên soạn, kèm giọng đọc, ghi âm, đếm từ và lưu nháp.
 
 ### Lộ trình TOEIC
@@ -63,7 +67,7 @@ npm test
 npm start
 ```
 
-Mở [localhost:8000](http://localhost:8000). Trên Windows có thể dùng `py` thay `python3`. Lệnh chuẩn bị học liệu khôi phục 1.288 MP3 từ các gói ZIP của repo. `npm start` dựng Worker rồi chạy máy chủ Node. Khi chưa cấu hình đăng nhập, chế độ cục bộ lưu tiến độ trên trình duyệt.
+Mở [localhost:8000](http://localhost:8000). Trên Windows có thể dùng `py` thay `python3`. Lệnh chuẩn bị học liệu khôi phục 1.604 MP3 từ các gói ZIP của repo. Để tạo lại riêng 316 bản nghe Aptis khi sửa lời thoại, chạy `python3 tools/render_aptis.py` trên Linux với FFmpeg có bộ lọc Flite và libmp3lame. Người học chỉ cần chạy bước chuẩn bị học liệu ở trên. `npm start` dựng Worker rồi chạy máy chủ Node. Khi chưa cấu hình đăng nhập, chế độ cục bộ lưu tiến độ trên trình duyệt.
 
 Có thể chạy bản tĩnh cá nhân bằng `python3 run.py` hoặc `py run.py --port 8080`. Chế độ này dùng tài nguyên phía trình duyệt và thiếu các API phía máy chủ. Dùng Node để chạy đăng nhập và chấm bài trực tuyến.
 

@@ -31,7 +31,9 @@ Lần lưu tiếp theo sử dụng `revision` nhận được từ lần trướ
 | feedback | 1.400.000 byte | Tối đa 650 mục, thang điểm luyện tập từ 0 đến 100 |
 | practice | 1.200.000 byte | Theo mã hoạt động. `a21.speaking`, `h1.writing` hay `j5.vocab.0` lưu `text` tối đa 3.000 ký tự và `done`. Bài như `h1.grammar` lưu `answers` đúng độ dài cùng `best` |
 | languages | 460.000 byte | Mã bài có trong danh mục. Mỗi bài có thể có `draft` tối đa 3.000 ký tự, `sentences` cho 5 từ, mỗi câu tối đa 350 ký tự, `done` kiểu boolean, `best` từ 0 tới 7, `last` gồm 7 lựa chọn từ 0 tới 2 |
-| aptis | 460.000 byte | Cờ ôn như `short-0` kiểu boolean. Bài viết từ `club-0` tới `club-39` tối đa 2.500 ký tự mỗi bài |
+| aptis | 460.000 byte | Cờ ôn như `short-0` và kết quả gần nhất `result-short-0` kiểu boolean. Bài viết từ `club-0` tới `club-39` tối đa 2.500 ký tự mỗi bài |
+
+Trong `aptis`, chỉ số bắt đầu từ 0. Số mục tối đa theo nhóm là `short` 210, `pairs` 13, `speakers` 17, `long` 59, `gaps` 45, `order` 39, `people` 14, `headings` 11 và `grammar` 22. Tiền tố `result-` ghi kết quả tự luyện, `false` biểu thị cần ôn, `true` biểu thị đúng toàn bộ. Bỏ trống khi chưa chấm. Điểm tự luyện tính trên thiết bị, không dùng cấp chứng chỉ.
 
 `levels` lưu từng cấp riêng. Aptis dùng `a1`, `a2`, `b1`, `b2`, HSK dùng chuỗi `1` đến `6` và `7-9`, JLPT dùng `n5` đến `n1`. API vẫn nhận các khóa lộ trình cũ và giữ tên header `X-Mochi-Learner` để tương thích với phiên bản trước.
 

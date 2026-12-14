@@ -1,3 +1,4 @@
+import {hub,lab} from './aptis-lab.js';
 import {keyData,swapVoice} from './key-data.mjs';
 import {esc,fold,icon,toast} from './ui.js';
 import {readDoc,saveDoc} from './account.js';
@@ -27,7 +28,7 @@ function rows(){
     if(q&&!(/^\d+$/.test(q)&&selected!=='speakers'?Number(q)===i+1:fold([number,meaning,key,extra].join(' ')).includes(q)))return '';
     return `<div class="ref-row"><button data-star="${id}" aria-pressed="${starred}" aria-label="Đánh dấu mục ${i+1}">${icon('bookmark')}</button>
       <details><summary><span>${number}</span> ${esc(selected==='short'?'Câu nghe '+(i+1):meaning)}</summary>
-      <p><b>${esc(key)}</b> ${esc(selected==='short'?meaning:extra||'')}</p></details></div>`;
+      <p><b>${esc(key)}</b> ${esc(selected==='short'?meaning:extra||'')}</p></details><a class="ak-launch" href="#keys/${selected}/${i+1}">Luyện câu này →</a></div>`;
   }).filter(Boolean);
   return `<small>${visible.length}/${group.length} mục</small>`+(visible.join('')||'<p>Chưa có mục phù hợp. Hãy đổi từ khóa hoặc bộ lọc.</p>');
 }
@@ -42,7 +43,7 @@ export function checkReference(group,number,reply,maleFirst=false){
 const examples={short:'A, B hoặc C',pairs:'4 chữ cái A–F',speakers:'4 số 0, 1 hoặc 2',long:'2 chữ cái A–C',gaps:'5 chữ cái A–C',order:'5 cụm chữ đầu',people:'7 chữ cái A–D',headings:'7 cụm chữ đầu'};
 function sheet(){
   const [title,path,note]=sources[selected];
-  return `<div class="row-between"><h2>${title}</h2>${external(path,'Mở bài trên Aptis Free')}</div><p class="helper">${note}</p>
+  return `<div class="row-between"><h2>${title}</h2><a class="btn primary" href="#keys/${selected}/1">Luyện chọn đáp án</a>${external(path,'Mở bài trên Aptis Free')}</div><p class="helper">${note}</p>
     ${selected==='speakers'?`<div class="modes"><button data-speaker="0" aria-pressed="${!male}">Nữ nói trước</button><button data-speaker="1" aria-pressed="${male}">Nam nói trước</button></div>`:''}
     <form id="check-key">
       <label>Mục số<input name="number" type="number" min="1" max="${keyData[selected].length}" value="1" inputmode="numeric" required></label>
@@ -54,8 +55,14 @@ function sheet(){
     <button class="btn" data-saved aria-pressed="${review}">${icon('bookmark')}Đã lưu</button>
     <button class="btn" data-reveal>Hiện đáp án</button></div><div id="ref-list">${rows()}</div>`;
 }
-export function references(){
-  return `<div class="page-head"><div><h1>Key Aptis</h1><p>408 mục tra cứu · Tự trả lời rồi mở từng dòng để kiểm tra.</p></div><a class="btn" href="#studio">Luyện nói và viết</a></div>
+export function references(mode,n,sub){
+  if(mode&&mode!=='bank')return lab(mode,n,sub);
+  const inner=bank();
+  if(mode==='bank')return '<a class="ak-back" href="#keys">‹ Key Aptis</a>'+inner;
+  return hub()+'<details class="ak-bank"><summary>Tra cứu nhanh 408 key</summary>'+inner+'</details>';
+}
+function bank(){
+  return `<div class="page-head"><div><h2>Tra cứu đáp án</h2><p>Mở một dòng để xem key hoặc chọn Luyện câu này.</p></div><a class="btn" href="#studio">Luyện nói và viết</a></div>
   <section id="ref"><div class="modes">${Object.entries(sources).map(([k,[name]])=>`<button data-ref="${k}" aria-pressed="${selected===k}">${name}</button>`).join('')}</div>
   <p class="helper">Mã và gợi ý Mew tổng hợp từ bài luyện miễn phí của ${external('home','Aptis Free')}. Mở nguồn để nghe và đọc đề. Kiểm tra lại nếu thứ tự lựa chọn thay đổi. Chỉ dùng để tự luyện.</p>
   <div id="ref-sheet" class="panel">${sheet()}</div></section>

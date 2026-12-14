@@ -123,3 +123,20 @@ test('A2 vocabulary has its own filter and links to practice for each of the twe
  assert.doesNotMatch(vocab,/href="#unit\/b11/);
  assert.match(page('vocab/all'),/href="#unit\/b11/);
 });
+test('Key Aptis hides solutions on entry, exposes selectable options, local audio and transcripts',()=>{
+ for(const path of ['keys/reading','keys/listening','keys/speaking','keys/speak/4','keys/read','keys/listen','keys/tips/reading','keys/tips/listening','keys/tips/writing','keys/tips/grammar','keys/tips/speaking','keys/bank','keys/saved','keys/wrong']){
+  assert.ok(page(path).length>150);
+ }
+ const one=page('keys/short/1');
+ assert.equal(one.match(/type="radio"/g).length,3);
+ assert.match(one,/audio-aptis\/short-1\.mp3/);
+ assert.match(one,/Xem lời thoại/);
+ assert.match(one,/Kiểm tra/);
+ assert.doesNotMatch(one,/Chính xác!|Key A<|Chưa đúng/);
+ for(const [g,n] of Object.entries({short:210,pairs:13,speakers:17,long:59,gaps:45,order:39,people:14,headings:11,grammar:22})){
+  for(let i=1;i<=n;i++)assert.match(page('keys/'+g+'/'+i),/data-grade/);
+ }
+ assert.match(page('keys/listen/1/15'),/pairs-1.mp3/);
+ assert.match(page('keys/read/1/5'),/Luyện nhớ mã/);
+ assert.doesNotMatch(page('keys/short/%3Cimg%3E'),/%3Cimg|<img/);
+});

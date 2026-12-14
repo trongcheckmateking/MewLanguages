@@ -94,7 +94,7 @@ export function languages([page,id,index,sub],pathway){
  if(page==='drill'&&byId.has(id))return drillPage(byId.get(id),index,sub);
  if(page==='unit'&&byId.has(id))return lesson(byId.get(id),index);
  if(page==='quiz'&&byId.has(id))return quiz(byId.get(id),index==='result');
- if(page==='keys')return references();
+ if(page==='keys')return references(id,index,sub);
  if(page==='studio')return studio(id);
  if(page==='plan'||page==='courses'&&Object.hasOwn(courses,id)&&!units[id+'/'+index]){
   if(t==='toeic'&&/^s\d\d$/.test(id))return pathway.plan(id);

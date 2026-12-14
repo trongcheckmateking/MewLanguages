@@ -8,6 +8,7 @@ import {loadAccount,accountPage,authPage,readDoc,saveDoc,profile,signedIn} from 
 import {setupDictation,dictationPage,dictationPromo,mountDictation,leaveDictation} from './dictation.js';
 import {setupExams,examPage} from './exams.js';
 import {icon,esc,sprite,dayKey,fold,toast,skills} from './ui.js';
+import {mountLab} from './aptis-lab.js';
 import {setAudioIndex,speak,leaveMedia,toggleRecord,recordBlock,mountRecorder,hasClip} from './media.js';
 const $=s=>document.querySelector(s),main=$('#main');
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();main.focus();});
@@ -84,7 +85,7 @@ function render(){
  else if(page==='lesson'&&Object.hasOwn(skills,k)&&/^\d+$/.test(num)&&lessons[k][Number(num)])html=lessonPage(k,Number(num));
  else html=home();
  }
- main.innerHTML='<div class="view">'+html+'</div>';if(page==='vocab'&&profile().track==='toeic')wordList();if(page==='dictation')mountDictation();mountRecorder();
+ main.innerHTML='<div class="view">'+html+'</div>';if(page==='vocab'&&profile().track==='toeic')wordList();if(page==='dictation')mountDictation();mountRecorder();mountLab();
 }
 function route(){
  leaveDictation();leaveMedia();selected=null;checked=false;shownModel=false;reviewShown=false;

@@ -159,11 +159,13 @@ erDiagram
   LEARNER ||--o{ UNIT_PROGRESS : owns
   LEARNER ||--o{ BOOKMARK : saves
   REFERENCE ||--o{ BOOKMARK : identifies
+  LEARNER ||--o{ PRACTICE_RESULT : revises
+  REFERENCE ||--o{ PRACTICE_RESULT : checks
   LEARNER ||--o{ CLUB_DRAFT : writes
   CLUB ||--o{ CLUB_DRAFT : prompts
 ```
 
-`modules.mjs` chứa bài và câu hỏi. `key-data.mjs` chứa mã đối chiếu và gợi ý. Số thứ tự trên màn hình bắt đầu từ 1, còn mã đánh dấu và chủ đề trong dữ liệu bắt đầu từ 0. Không đổi thứ tự các mục cũ khi bổ sung dữ liệu. Bài kiểm tra gửi bảy lựa chọn đến API. Ô đối chiếu Aptis kiểm tra mã ngay trên thiết bị, chỉ đồng bộ dấu ôn và bản nháp. Mở bài ở nguồn bằng liên kết riêng, Mew không thu thập thông tin đăng nhập của trang nguồn.
+`modules.mjs` chứa bài và câu hỏi. `key-data.mjs` chứa mã đối chiếu và gợi ý. Số thứ tự trên màn hình bắt đầu từ 1, còn mã đánh dấu và chủ đề trong dữ liệu bắt đầu từ 0. Không đổi thứ tự các mục cũ khi bổ sung dữ liệu. Bài kiểm tra gửi bảy lựa chọn đến API. `aptis-audio.mjs` và `aptis-practice.mjs` ghép bài luyện Mew với mã tham khảo. `aptis-lab.js` hiển thị theo nhóm hoặc bộ, chấm tại thiết bị và chỉ đồng bộ kết quả đúng hoặc sai gần nhất, dấu ôn và bản nháp qua tài liệu `aptis`. Lựa chọn đang làm, hẹn giờ và lượt nghe chỉ giữ trong bộ nhớ trang. Hai bản hội thoại dùng chung kết quả theo mục. Đánh dấu bỏ chọn không xóa kết quả ôn. Các bài nhớ mã có liên kết tới nội dung đầy đủ bên ngoài. Mở bài ở nguồn bằng liên kết riêng, Mew không thu thập thông tin đăng nhập của trang nguồn.
 
 ## Luồng khôi phục mật khẩu của bản tự triển khai
 

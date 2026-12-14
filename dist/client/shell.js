@@ -75,7 +75,7 @@ export function dashboard(pathway,weeklyCard){
 export function languageHome(pathway,weeklyCard){
  const p=profile(),t=p.track,lang=languageOf(t),info=languageInfo[lang];
  const shortcuts=t==='toeic'?[['vocab','cards','Từ vựng','600 từ theo chủ đề'],['skills','book','Bốn kỹ năng','48 bài tình huống'],['exams','flag','Luyện đề','Đề ngắn và đề 200 câu']]:
- [['skills','book','Luyện kỹ năng',t==='jlpt'?'Kana, Kanji, ngữ pháp, đọc và nghe':t==='hsk'?'Pinyin, nghe, đọc và viết':'Nghe, đọc và ngữ pháp'],['vocab','cards','Từ vựng','Nghe từ và đặt câu'],t==='aptis'?['keys','list','Key Aptis','408 mục tra cứu']:['exams','flag','Kiểm tra','7 câu mỗi bài']];
+ [['skills','book','Luyện kỹ năng',t==='jlpt'?'Kana, Kanji, ngữ pháp, đọc và nghe':t==='hsk'?'Pinyin, nghe, đọc và viết':'Nghe, đọc và ngữ pháp'],['vocab','cards','Từ vựng','Nghe từ và đặt câu'],t==='aptis'?['keys','list','Key Aptis','Luyện chọn đáp án và tra cứu 408 key']:['exams','flag','Kiểm tra','7 câu mỗi bài']];
  return `<section class="postcard language-banner c${info.art}">${print(info.art)}<span>${info.native}</span><h1>${info.title}</h1>
  <div>${info.tracks.map(k=>`<a href="#plan/${k}">${courses[k].title}</a>`).join('')}</div></section>
  <div class="room-title"><h2>Chọn lộ trình</h2><a href="#home" class="textlink">Đổi ngôn ngữ</a></div>
