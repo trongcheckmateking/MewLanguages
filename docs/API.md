@@ -6,10 +6,10 @@ Mọi đường dẫn đều tương đối với tên miền đang chạy. API 
 
 | Phương thức | Đường dẫn | Dữ liệu | Kết quả |
 | --- | --- | --- | --- |
-| GET | `/api/me` | Cookie hiện tại | Khách nhận `signedIn=false`. Tài khoản nhận `namespace` và `docs`. Node trả thêm `provider` và `ai` |
+| GET | `/api/me` | Cookie hiện tại | Khách nhận `signedIn=false`. Tài khoản nhận `namespace` và `docs`. Node trả thêm `provider`. `ai=true` khi đã đăng nhập và máy chủ có khóa |
 | PUT | `/api/progress/{kind}` | `revision` và `data` cùng header `X-Mochi-Learner` bằng namespace của phiên | Phiên bản mới hoặc HTTP 409 nếu có thay đổi khác |
 | POST | `/api/grade` | Bài làm theo bảng bên dưới | Điểm và dữ liệu giải thích |
-| POST | `/api/grade/ai` | Bài làm, chấp thuận, cookie, `X-Mochi-Learner` | Nhận xét AI của bản Node có cấu hình |
+| POST | `/api/grade/ai` | Bài làm, chấp thuận, cookie, `X-Mochi-Learner` | Nhận xét theo mục tiêu trên Worker hoặc Node đã cấu hình |
 
 Ví dụ lần đầu lưu lộ trình qua `PUT /api/progress/plan`.
 
@@ -29,6 +29,7 @@ Lần lưu tiếp theo sử dụng `revision` nhận được từ lần trướ
 | exams | 1.200.000 byte | Bài hiện tại, danh sách lịch sử, sổ sai và ghi chú |
 | dictation | 1.200.000 byte | Tối đa 620 mục gồm bài nghe và tùy chỉnh |
 | feedback | 1.400.000 byte | Tối đa 650 mục, thang điểm luyện tập từ 0 đến 100 |
+| practice | 1.200.000 byte | Theo mã hoạt động. `a21.speaking`, `h1.writing` hay `j5.vocab.0` lưu `text` tối đa 3.000 ký tự và `done`. Bài như `h1.grammar` lưu `answers` đúng độ dài cùng `best` |
 | languages | 460.000 byte | Mã bài có trong danh mục. Mỗi bài có thể có `draft` tối đa 3.000 ký tự, `sentences` cho 5 từ, mỗi câu tối đa 350 ký tự, `done` kiểu boolean, `best` từ 0 tới 7, `last` gồm 7 lựa chọn từ 0 tới 2 |
 | aptis | 460.000 byte | Cờ ôn như `short-0` kiểu boolean. Bài viết từ `club-0` tới `club-39` tối đa 2.500 ký tự mỗi bài |
 
@@ -40,6 +41,7 @@ Gửi một trong các cấu trúc sau đến `POST /api/grade`. Vị trí bài 
 
 | kind | Trường bắt buộc | Cách tính |
 | --- | --- | --- |
+| `drill` | `id`, `skill`, `answers` | Luyện riêng listening, reading, grammar, script hoặc kana theo môn. Mỗi lựa chọn từ 0 đến 2. Sai độ dài hoặc kỹ năng bị từ chối |
 | `unit` | `id`, `answers` | Bảy lựa chọn từ 0 tới 2 theo thứ tự, trả `correct`, phần trăm `score` và `checks` chứa đáp án và giải thích từng câu |
 | `listening`, `reading` | `index`, `choice` | Trả `answer`, `explanation`, `score` bằng 0 hoặc 100 |
 | `exam` | `ids`, `answers` | Tối đa 200 ID duy nhất, trả `correct`, `wrong`, `blank`, `byPart` và % đúng |
@@ -54,7 +56,7 @@ Ví dụ chấm bài HSK 1 bằng `POST /api/grade`.
 {"kind":"unit","id":"h1","answers":[0,2,0,1,1,2,1]}
 ```
 
-Điểm trắc nghiệm do máy chủ tính lại từ đáp án của bài. Khi không kết nối được, trình duyệt có thể chấm cùng bộ câu hỏi ngoại tuyến sau khi tải trang. Phần nói và viết trong bài theo cấp và chủ đề câu lạc bộ dùng tự đối chiếu. API AI của bản tự triển khai phục vụ các bài Nói và Viết TOEIC.
+Điểm trắc nghiệm do máy chủ tính lại từ đáp án của bài. Khi không kết nối được, trình duyệt có thể chấm cùng bộ câu hỏi ngoại tuyến sau khi tải trang. Phần nói và viết trong bài theo cấp và chủ đề câu lạc bộ dùng tự đối chiếu. Phòng Luyện theo mục tiêu và bài TOEIC hỗ trợ nhận xét AI khi được cấu hình.
 
 Ví dụ thực hiện trong một ứng dụng web cùng nguồn bằng JavaScript.
 
@@ -73,7 +75,7 @@ const result = await response.json();
 
 Kết quả gồm 1 câu đúng, 1 câu trống, 0 câu sai và 50%. Các bài luyện dùng thang tự học. Phần trắc nghiệm có thể làm khi máy chủ chấm gián đoạn nếu học liệu đã tải được.
 
-## Chấm AI khi tự triển khai
+## Chấm AI trên Sites và Node
 
 Đăng nhập trước, kiểm tra `ai=true` từ `GET /api/me` và lấy namespace của phiên. Chỉ gửi bài sau khi người học chủ động chọn chấm bằng AI.
 
@@ -86,7 +88,14 @@ Kết quả gồm 1 câu đúng, 1 câu trống, 0 câu sai và 50%. Các bài l
 }
 ```
 
-- `kind=writing` và `kind=vocab` nhận `text` có tối đa 12.000 ký tự.
+Với phòng Luyện theo mục tiêu, dùng `unit` thay cho `index`. Ví dụ đặt câu với từ thứ tư của bài gọi món A2.
+
+```json
+{"kind":"vocab","unit":"a22","word":3,"text":"Can I have a salad without onions?","consent":true}
+```
+
+- Gửi bài nói A2 bằng `kind=speaking`, `unit=a21`, `audio` và `consent=true`. Gửi bài viết HSK 3 bằng `kind=writing`, `unit=h3`, `text` và `consent=true`. Máy chủ tra cấp độ và đề từ danh mục, bỏ qua nội dung chỉ dẫn do máy khách tự gửi. Kết quả có thêm `target` và `locale`.
+- `kind=writing` và `kind=vocab` nhận `text` có tối đa 3.000 ký tự khi dùng `unit` hoặc 12.000 ký tự khi dùng `index` TOEIC. `word` cho từ vựng có chỉ số 0 đến 4.
 - `kind=speaking` nhận `audio` là base64 của WAV PCM 16 bit mono 16 kHz trong 1–180 giây. Trình duyệt chuyển bản thu bằng Web Audio trước khi gửi. Máy chủ kiểm tra cấu trúc WAV, giới hạn toàn bộ yêu cầu 7.750.000 byte.
 - Máy chủ tự chọn đề theo ID, gọi mô hình và kiểm tra đủ bốn tiêu chí. Mỗi tiêu chí gồm `label`, `points` từ 0 đến 5, `evidence` và `advice`. Tổng điểm luyện tập là tổng bốn mục nhân 5. `revision` trong nhận xét AI là cách diễn đạt gợi ý, `next` là bài luyện tiếp theo.
 - Bài nói đánh giá đáp ứng đề, độ rõ khi phát âm, nhịp và ngữ điệu, từ vựng và ngữ pháp. Bài viết đánh giá đáp ứng đề, ngữ pháp, từ vựng và liên kết. Đặt câu đánh giá từ đích, ngữ pháp, tính tự nhiên và ngữ cảnh.

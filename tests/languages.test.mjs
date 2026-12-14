@@ -17,8 +17,8 @@ test('migrate existing learners and restore each track independently',()=>{
  assert.equal(planFor({track:'constructor'}).track,'toeic');
 });
 test('all language levels have material, unique choices and server grading',()=>{
- assert.equal(modules.length,23);
- assert.equal(new Set(modules.map(u=>u.id)).size,23);
+ assert.equal(modules.length,26);
+ assert.equal(new Set(modules.map(u=>u.id)).size,26);
  for(const [key,p] of Object.entries(courses))if(key!=='toeic'){
    for(const level of p.levels)assert.ok(modules.some(u=>u.track===key&&u.level===level.id));
  }

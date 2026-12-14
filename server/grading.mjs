@@ -1,3 +1,4 @@
+import {checkDrill} from '../dist/client/drills.mjs';
 import {gradeModule} from '../dist/client/modules.mjs';
 import lessons from '../dist/client/data/lessons.json' with {type:'json'};
 import exam from '../dist/client/data/exam.json' with {type:'json'};
@@ -75,6 +76,7 @@ function openResponse(kind,index,text,lesson) {
 export function grade(input) {
   if(!input || typeof input!=='object')return null;
   const {kind,index,choice}=input;
+  if(kind==='drill')return checkDrill(input.id,input.skill,input.answers);
   if(kind==='unit')return gradeModule(input.id,input.answers);
   if(kind==='exam'){
     const {ids,answers}=input;

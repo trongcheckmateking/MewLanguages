@@ -12,7 +12,7 @@ globalThis.matchMedia=()=>({matches:false,addEventListener(){}});
 const {saveDoc,profile,authPage}=await import('../dist/client/account.js');
 const {languages,syncTrack}=await import('../dist/client/languages.js');
 const {setupPaths}=await import('../dist/client/pathways.js');
-const {dashboard}=await import('../dist/client/shell.js');
+const {dashboard,languageHome,navigation}=await import('../dist/client/shell.js');
 const {mewCourse,settingsPage}=await import('../dist/client/mew.js');
 const read=name=>JSON.parse(readFileSync(new URL('../dist/client/data/'+name+'.json',import.meta.url)));
 const state={days:{},words:{},reviews:{},lessons:{}};
@@ -34,7 +34,14 @@ test('home, study plans, deep links, settings and sign-in render for each track'
       const html=dashboard(pathway,()=>'');
       assert.ok(html.includes(level.name));
       assert.doesNotMatch(html,/NaN|undefined/);
-      for(const link of Object.keys(courses))assert.ok(html.includes('href="#plan/'+link+'"'));
+      for(const lang of ['en','zh','ja'])assert.ok(html.includes('href="#learn/'+lang+'"'));
+      const room=languageHome(pathway,()=>''),menu=navigation('learn');
+      const content=room+menu.side+menu.top+plan;
+      for(const [key,option] of Object.entries(courses)){
+        const allowed=option.language===course.language;
+        assert.equal(content.includes('href="#plan/'+key+'"'),allowed,track+' link '+key);
+        if(!allowed)assert.ok(!content.includes(option.language),track+' label '+key);
+      }
       if(track!=='toeic'){
         for(const screen of ['skills','vocab','progress','exams'])assert.match(page(screen),/#(?:unit|quiz)\//);
       }
@@ -85,4 +92,34 @@ test('reference checking preserves leading zeroes and accepts readable separator
   assert.equal(checkReference('short',0,'A'),null);
   assert.equal(checkReference('short',1,'  '),null);
   assert.equal(checkReference('constructor',1,'x'),null);
+});
+test('languages stay isolated, including every skill, coach, drill and course switch',async()=>{
+ const {optionsFor}=await import('../dist/client/drills.mjs');
+ const {languageOf,languageInfo}=await import('../dist/client/targets.mjs');
+ for(const u of modules.filter(x=>x.track!=='toeic')){
+  const lang=languageOf(u.track),foreign=Object.entries(languageInfo).filter(([k])=>k!==lang);
+  const pages=['coach/'+u.id+'/speaking','coach/'+u.id+'/writing','coach/'+u.id+'/vocab/1','skills','vocab','progress','exams','plan',...optionsFor(u.track).map(k=>'drill/'+u.id+'/'+k)];
+  for(const path of pages){
+   const html=page(path);
+   const {side,top}=navigation(path.split('/')[0]);
+   for(const [code,room] of foreign){
+    assert.ok(!(html+side+top).includes('#learn/'+code));
+    for(const t of room.tracks)assert.ok(!(html+side+top).includes('#plan/'+t));
+   }
+  }
+ }
+ page('plan/aptis');syncTrack(['learn','ja']);assert.equal(profile().track,'jlpt');
+ syncTrack(['learn','zh']);assert.equal(profile().track,'hsk');
+ syncTrack(['learn','en']);assert.equal(profile().track,'aptis');
+ page('plan/toeic');syncTrack(['learn','zh']);syncTrack(['learn','en']);assert.equal(profile().track,'toeic');
+});
+
+test('A2 vocabulary has its own filter and links to practice for each of the twenty words',()=>{
+ const entry=page('coach/a21/speaking');
+ assert.match(entry,/20–30 giây/);
+ const vocab=page('vocab');
+ assert.equal(vocab.match(/class="textlink vocab-coach"/g).length,20);
+ assert.ok(vocab.includes('#coach/a24/vocab/4'));
+ assert.doesNotMatch(vocab,/href="#unit\/b11/);
+ assert.match(page('vocab/all'),/href="#unit\/b11/);
 });

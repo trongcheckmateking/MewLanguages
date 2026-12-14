@@ -99,7 +99,9 @@ export function createAuth(db,origin,url,key) {
         const sendMail=path==='/auth/email'||path==='/auth/recover';
         if (!allowed(path+':'+email,sendMail?3:8)) return send(429);
         if (path==='/auth/recover') {
-          await auth.resetPasswordForEmail(email);
+          const {error}=await auth.resetPasswordForEmail(email);
+          // Keep the response generic for unknown accounts. Surface provider outages only.
+          if(error&&(!error.status||error.status>=500))return send(503);
           return send(200);
         }
         if (path==='/auth/email') {

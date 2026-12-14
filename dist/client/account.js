@@ -5,7 +5,7 @@ let session = {signedIn:false};
 const docs = new Map();
 const dirty = new Set();
 const revisions = new Map();
-const kinds = ['study','plan','exams','dictation','feedback','languages','aptis'];
+const kinds = ['study','plan','exams','dictation','feedback','languages','aptis','practice'];
 let timer, saving, issue = '', conflict = false;
 const guestKey = kind => 'mochi-guest-4:'+kind;
 const legacyKeys = {study:'mochi-toeic-study-v1', exams:'mochi-toeic-exams-v1'};
@@ -134,7 +134,7 @@ function transferable() {
   const guest=Object.fromEntries(kinds.map(k=>[k,read(sessionStorage,guestKey(k))]).filter(([,v])=>v));
   return {legacy:oldDocs(),guest};
 }
-const labels={study:'Bài học và sổ từ',plan:'Lộ trình',dictation:'Chép chính tả',exams:'Bài thi',feedback:'Nhận xét',languages:'Bài ngoại ngữ',aptis:'Key và bài viết Aptis'};
+const labels={practice:'Phòng luyện theo cấp độ',study:'Bài học và sổ từ',plan:'Lộ trình',dictation:'Chép chính tả',exams:'Bài thi',feedback:'Nhận xét',languages:'Bài ngoại ngữ',aptis:'Key và bài viết Aptis'};
 function importArea() {
   return Object.entries(transferable()).map(([source,items])=>{
     const empty=kinds.filter(k=>items[k]&&!readDoc(k));
@@ -157,9 +157,11 @@ function loginBox() {
     <button class="btn primary" data-account="google">Đăng nhập bằng Google</button>
     <div class="login-modes"><button data-login="email">Mã email</button><button data-login="password">Mật khẩu</button><button data-login="recover">Quên mật khẩu?</button></div>
     <form id="email-login" data-mode="email" class="account-form"><label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
-    <label hidden id="code-label">Mã xác nhận<input name="token" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>
+    <label hidden id="code-label">Mã xác nhận<input name="token" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" minlength="6" maxlength="10"></label>
     <label hidden id="password-label"><span>Mật khẩu</span><input name="password" type="password" minlength="12" maxlength="128" autocomplete="current-password" disabled></label>
-    <button class="btn">Nhận mã qua email</button></form>
+    <label hidden id="repeat-label">Nhập lại mật khẩu mới<input type="password" name="repeat" disabled minlength="12" maxlength="128" autocomplete="new-password"></label>
+    <button class="btn primary" type="submit">Nhận mã qua email</button>
+    <div class="row-between" id="mail-actions" hidden><button type="button" class="textlink" data-resend>Gửi lại mã</button><button type="button" class="textlink" data-address>Đổi email</button></div></form>
     <small>Người mới đăng nhập bằng mã email để tạo tài khoản. Dùng “Quên mật khẩu?” để đặt hoặc đổi mật khẩu qua email.</small>
     <p id="login-message" role="status">${location.search.includes('auth=error')?'Phiên đăng nhập đã hết hạn. Vui lòng thử lại.':''}</p>`;
 }
@@ -185,8 +187,20 @@ export function accountPage() {
     <button class="btn" data-account="export">Tải bản sao</button></section></aside></div>`;
 }
 
+function cooldown(form){
+  const button=form.querySelector('[data-resend]');
+  const start=Date.now();
+  clearInterval(form.resendTimer);
+  const tick=()=>{
+    const wait=60-Math.floor((Date.now()-start)/1000);
+    if(!form.isConnected||wait<=0){clearInterval(form.resendTimer);button.disabled=false;button.textContent='Gửi lại mã';return;}
+    button.disabled=true;button.textContent='Gửi lại sau '+wait+' giây';
+  };
+  form.resendTimer=setInterval(tick,1000);tick();
+}
 async function authCall(action,body={}) {
   const r=await fetch('/auth/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if (r.status===503) throw Error('Dịch vụ xác thực tạm thời chưa sẵn sàng. Hãy thử lại sau.');
   if (r.status===422) throw Error('Mật khẩu chưa được chấp nhận. Hãy lấy mã mới và chọn mật khẩu khác.');
   if (!r.ok) throw Error(r.status===429?'Thao tác quá nhanh hoặc đã hết hạn mức gửi mã. Thử lại sau.':'Chưa thể đăng nhập. Kiểm tra lại thông tin hoặc yêu cầu mã mới.');
   return r.json();
@@ -201,11 +215,16 @@ document.addEventListener('submit',async e=>{
     saveDoc('plan',{...profile(),name:fields.name.trim(),minutes:Number(fields.minutes)});
     location.hash='plan';return;
   }
-  const button=form.querySelector('button'), msg=document.querySelector('#login-message');
+  const button=form.querySelector('[type=submit]'), msg=document.querySelector('#login-message');
   button.disabled=true;
   try {
     const mode=form.dataset.mode;
+    if(mode==='reset'&&fields.password!==fields.repeat){
+      msg.textContent='Hai mật khẩu chưa trùng nhau.';form.elements.repeat.focus();return;
+    }
+    delete fields.repeat;
     await authCall(mode,fields);
+    if(!form.isConnected||mode!==form.dataset.mode)return;
     if (mode==='password'||mode==='verify') {
       location.reload();
     } else if (mode==='reset') {
@@ -215,6 +234,8 @@ document.addEventListener('submit',async e=>{
       const recovering=mode==='recover';
       form.dataset.mode=recovering?'reset':'verify';
       form.querySelector('#code-label').hidden=false;
+      form.querySelector('#mail-actions').hidden=false;
+      cooldown(form);
       form.elements.token.required=true;
       form.elements.email.readOnly=true;
       if (recovering) {
@@ -223,6 +244,8 @@ document.addEventListener('submit',async e=>{
         form.elements.password.disabled=false;
         form.elements.password.required=true;
         form.elements.password.autocomplete='new-password';
+        form.querySelector('#repeat-label').hidden=false;
+        form.elements.repeat.disabled=false;form.elements.repeat.required=true;
       }
       form.elements.token.focus();
       button.textContent=recovering?'Đặt lại mật khẩu':'Xác nhận mã';
@@ -236,6 +259,10 @@ function setMode(mode) {
   const form=document.querySelector('#email-login');
   if(!form || !['password','email','recover'].includes(mode))return;
   const password=mode==='password';
+  clearInterval(form.resendTimer);
+  form.querySelector('#mail-actions').hidden=true;
+  form.querySelector('#repeat-label').hidden=true;
+  form.elements.repeat.value='';form.elements.repeat.disabled=true;form.elements.repeat.required=false;
   form.dataset.mode=mode;
   form.elements.email.readOnly=false;
   form.elements.token.required=false;
@@ -251,6 +278,20 @@ function setMode(mode) {
   document.querySelector('#login-message').textContent='';
 }
 document.addEventListener('click',async e=>{
+  const mailButton=e.target.closest('[data-resend],[data-address]');
+  if(mailButton){
+    const form=mailButton.form,mode=form.dataset.mode==='reset'?'recover':'email';
+    if('address' in mailButton.dataset){setMode(mode);form.elements.email.select();return;}
+    const msg=document.querySelector('#login-message');
+    mailButton.disabled=true;
+    try{
+      await authCall(mode,{email:form.elements.email.value});
+      if(!form.isConnected||form.dataset.mode!==(mode==='recover'?'reset':'verify'))return;
+      form.elements.token.value='';form.elements.token.focus();
+      msg.textContent='Hãy kiểm tra hộp thư và dùng mã mới nhất.';cooldown(form);
+    }catch(error){msg.textContent=error.message;mailButton.disabled=false;}
+    return;
+  }
   const mode=e.target.closest('[data-login]')?.dataset.login;
   if(mode){setMode(mode);return;}
   const button=e.target.closest('[data-account],[data-import]');

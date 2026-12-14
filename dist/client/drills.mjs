@@ -1,0 +1,67 @@
+import {byId} from './modules.mjs';
+import {nativeTracks,targetFor} from './targets.mjs';
+
+// Additional context questions, with the answer and two distractors.
+const extra=Object.fromEntries(`a11|When do they walk?|Every morning|On Sunday evenings|At midnight|Every morning diễn tả thói quen.|I ___ a student.|am|are|is|I đi với am.
+a21|What can the speaker bring?|Tickets|A library card|A bus timetable|I can bring the tickets là lời đề nghị.|I ___ the bus yesterday.|missed|miss|am missing|Yesterday thường đi với quá khứ đơn.
+a22|How would the customer like to pay?|By card|In cash|By bank transfer|By card là bằng thẻ.|Could I have a glass ___ water?|of|at|on|A glass of dùng để chỉ một cốc đồ uống.
+a23|When does the shift start?|At eight|At six|At noon|At eight nghĩa là lúc tám giờ.|I usually ___ guests.|help|helps|helped|Với I dùng động từ nguyên mẫu ở hiện tại đơn.
+a24|What does the customer still have?|The receipt|The original box|A gift card|Receipt là hóa đơn mua hàng.|I ___ the shirt yesterday.|bought|buy|buying|Bought là quá khứ của buy.
+b11|How often is the challenge held?|Once a week|Once a day|Twice a month|Weekly nghĩa là hằng tuần.|I joined ___ I wanted advice.|because|despite|due to|Because đứng trước một mệnh đề.
+b12|What could be shared later?|A recording link|An attendance list|A room number|Record và share a link cùng chỉ bản ghi buổi học.|We could ___ the workshop.|record|recording|recorded|Sau could dùng động từ nguyên mẫu.
+b13|What did they buy?|A small painting|An umbrella|A ticket|Ended up buying kể lại kết quả cuối cùng.|We ended up ___ a painting.|buying|buy|to buy|End up đi với động từ thêm ing.
+b21|Who might be discouraged?|Students|Committee members|Tourists|The proposed fee may discourage students cho biết đối tượng bị ảnh hưởng.|I would appreciate it if you ___ consider this.|could|must|shall|Could làm cho lời đề nghị nhẹ nhàng hơn.
+b22|What may improve concentration?|Working from home|Spontaneous discussion|A fixed schedule|May chỉ khả năng, không khẳng định chắc chắn.|Shared offices ___ to encourage discussion.|tend|tends|tending|Chủ ngữ số nhiều dùng tend.
+b23|What will many commuters probably still use?|The bus|A bicycle|The train|Still take the bus là dự đoán của người nói.|The route is popular, ___ it has a gap.|yet|so that|because of|Yet nối hai ý tương phản.
+h1|Người nói học ngôn ngữ gì?|Tiếng Trung|Tiếng Anh|Tiếng Nhật|汉语 là tiếng Trung.|我___学校学习汉语。|在|和|叫|在 đứng trước nơi diễn ra hành động.
+h2|Họ định làm gì?|Xem phim|Chơi bóng|Đi mua sắm|看电影 là xem phim.|我们一起___电影。|看|喝|听|看 đi với 电影.
+h3|Chênh lệch thời gian là bao lâu?|10 phút|15 phút|20 phút|十分钟 nghĩa là 10 phút.|因为下雨，___我坐地铁。|所以|虽然|但是|因为 đi với 所以 để nối nguyên nhân và kết quả.
+h4|Nhóm có kịp hạn không?|Có|Không|Chưa biết|按时完成 nghĩa là hoàn thành đúng hạn.|大家___把任务完成了。|终于|从来没|还没|终于 nhấn mạnh kết quả sau nỗ lực, phù hợp với 了.
+h5|Theo tác giả, cần hiểu điều gì để tóm tắt chính xác?|Logic của bài|Tốc độ đọc|Độ dài bài|文章的逻辑 là logic của văn bản.|与其追求速度，___停下来思考。|不如|尽管|除非|与其…不如… đưa ra giải pháp ưu tiên.
+h6|Hai yếu tố cần cân bằng là gì?|Hiệu quả và công bằng|Tốc độ và chi phí|Thiết kế và quy mô|兼顾 là quan tâm đồng thời cả hai.|关键并非外观，___居民的实际需求。|而是|不仅|以便|并非…而是… điều chỉnh nhận định.
+h79|Mẫu có hạn chế nào?|Bỏ sót khác biệt vùng miền|Quá ít người|Thiếu ngày phỏng vấn|忽略了地区差异 nêu sai sót của quy trình lấy mẫu.|样本固然可观，结果___可能有偏差。|却|以便|从而|固然…却… nhượng bộ rồi nêu giới hạn.
+j5|Người nói dậy lúc mấy giờ?|7 giờ|6 giờ|8 giờ|七時 là 7 giờ.|友達___勉強します。|と|の|を|と chỉ người cùng thực hiện hành động.
+j4|Ai sẽ phụ giúp?|Em gái|Bạn học|Anh trai|妹 là em gái của người nói.|雨が降りそう___、家にいます。|なので|を|だとき|Với そう chỉ dấu hiệu, dùng そうなので để nối lý do.
+j3|Người nói đi bộ đến đâu?|Nhà ga|Bệnh viện|Công viên|駅まで đánh dấu điểm đến.|健康の___、毎日歩きます。|ために|うちで|ほうが|Danh từ + のために nêu mục đích.
+j2|Thư viện đóng cửa từ khi nào?|Tháng tới|Tuần sau|Hôm nay|来月から nghĩa là từ tháng tới.|予約済みの資料___、受け取れます。|に限り|に反して|を問わず|に限り giới hạn phạm vi áp dụng.
+j1|Điều gì có thể bị ảnh hưởng khi quá chú trọng số liệu?|Sáng kiến tại nơi làm việc|Số lượng nhân viên|Thời gian nghỉ|現場の工夫 chỉ những sáng kiến trong công việc thực tế.|効率を上げても、質が向上する___。|とは限らない|ために|どころで|とは限らない phủ nhận tính tất yếu.`.split('\n').map(row=>{const [id,...rest]=row.split('|');return [id,rest];}));
+
+const kana='あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん';
+const romaji='a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa wo n'.split(' ');
+export const kanaRows=Array.from(kana,(h,i)=>[h,String.fromCharCode(h.charCodeAt(0)+96),romaji[i]]);
+function item([label,right,x,y,why],seed,sound=''){
+ const choices=[x,y],answer=(seed*7+Math.floor(seed/3))%3;
+ choices.splice(answer,0,right);
+ return {label,choices,answer,why,sound};
+}
+export const optionsFor=t=>t==='hsk'?['script','listening','reading','grammar']:t==='jlpt'?['kana','script','grammar','reading','listening']:['listening','reading','grammar'];
+export function questionsFor(id,key){
+ const u=byId.get(id);
+ if(!u||!nativeTracks.includes(u.track)||!optionsFor(u.track).includes(key))return [];
+ const rows=extra[id],seed=id.charCodeAt(id.length-1);
+ if(key==='script')return u.words.map(([term,meaning,reading],i)=>item(
+ ['Chọn cách đọc của '+term,reading,u.words[(i+1)%5][2],u.words[(i+3)%5][2],term+' · '+reading+' · '+meaning],seed+i));
+ if(key==='kana')return kanaRows.map(([h,k,r],i)=>item(['Chọn Katakana tương ứng với '+h,k,kanaRows[(i+12)%46][1],kanaRows[(i+28)%46][1],h+' · '+k+' · '+r],i+2));
+ if(key==='grammar')return [u.questions[6],item(rows.slice(5),seed+2)];
+ if(key==='reading')return [u.questions[5],item(rows.slice(0,5),seed+1)];
+ return [...[1,3].map(i=>u.questions[i]),{...item(rows.slice(0,5),seed+2,u.source)}];
+}
+export function validPractice(data){
+ return Object.entries(data).every(([key,row])=>{
+   const [id,kind,word]=key.split('.');
+   if(!row||typeof row!=='object'||Array.isArray(row))return false;
+   const task=targetFor(id,kind,Number(word??0));
+   if(task)return task.key===key&&Object.keys(row).every(k=>['text','done'].includes(k))&&
+     typeof row.text==='string'&&row.text.length<=3000&&typeof row.done==='boolean';
+   const items=questionsFor(id,kind);
+   return key===id+'.'+kind&&items.length&&Object.keys(row).every(k=>['answers','best'].includes(k))&&
+     Array.isArray(row.answers)&&row.answers.length===items.length&&row.answers.every(a=>Number.isInteger(a)&&a>=0&&a<3)&&
+     Number.isInteger(row.best)&&row.best>=0&&row.best<=items.length;
+ });
+}
+export function checkDrill(id,key,answers){
+ const qs=questionsFor(id,key);
+ if(!qs.length||!Array.isArray(answers)||qs.length!==answers.length||!answers.every(n=>Number.isInteger(n)&&n>=0&&n<3))return null;
+ const correct=qs.filter((q,i)=>answers[i]===q.answer).length;
+ return {correct,score:Math.round(100*correct/qs.length),checks:qs.map(({answer,why})=>({answer,why}))};
+}

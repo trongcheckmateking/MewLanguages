@@ -10,7 +10,7 @@ export async function gradeSubmission(submission) {
   return result.json();
 }
 
-async function audioData(key) {
+export async function audioData(key) {
   const clip=await readClip(key);
   if(!clip)throw Error('Hãy thu âm và dừng ghi trước khi chấm.');
   const decoder=new AudioContext();
@@ -39,14 +39,14 @@ async function audioData(key) {
   return btoa(binary);
 }
 
-function feedbackMarkup(result) {
+export function feedbackMarkup(result) {
   if(!result)return '';
   const ai=result.method==='ai';
-  const title=ai?'Điểm luyện tập AI':result.method==='transcript'?'Độ khớp lời đọc':'Tiêu chí hình thức đạt được';
+  const title=ai?'Điểm luyện tập AI'+(result.target?' · '+esc(result.target):'') :result.method==='transcript'?'Độ khớp lời đọc':'Tiêu chí hình thức đạt được';
   let content='';
   if(ai){
     content=(result.criteria||[]).map(c=>`<div class="grade-item"><strong>${esc(c.label)} · ${Number(c.points)}/5</strong><p>${esc(c.evidence)}</p><p>${esc(c.advice)}</p></div>`).join('');
-    content+=`<h3>Gợi ý diễn đạt</h3><p lang="en">${esc(result.revision)}</p><h3>Lần luyện tiếp theo</h3><p>${esc(result.next)}</p>`;
+    content+=`<h3>Gợi ý diễn đạt</h3><p lang="${esc(result.locale||'en')}">${esc(result.revision)}</p><h3>Lần luyện tiếp theo</h3><p>${esc(result.next)}</p>`;
   }else if(result.method==='transcript'){
     content=`<p>${Number(result.errors)} từ cần đối chiếu. Điểm dựa trên lời chép. Hãy nghe lại bản thu để tự kiểm tra phát âm.</p>`;
     content+=(result.edits||[]).map(e=>`<p>${esc(e.actual||'…')} · mẫu <b>${esc(e.expected||'—')}</b></p>`).join('');
@@ -70,8 +70,18 @@ export function gradeBox(kind,index) {
   </section>`;
 }
 
+export function storeFeedback(key,entry){
+  const result={...readDoc('feedback'),[key]:entry};
+  if(Object.keys(result).length>650||new TextEncoder().encode(JSON.stringify(result)).length>1400000){
+    toast('Kho nhận xét đã đầy. Nhận xét mới chỉ hiển thị trong lần chấm này.');
+    return false;
+  }
+  saveDoc('feedback',result);
+  return true;
+}
+
 export function feedbackHistory(words,lessons) {
-  const entries=Object.entries(readDoc('feedback')||{}).sort((a,b)=>b[1].at-a[1].at);
+  const entries=Object.entries(readDoc('feedback')||{}).filter(([k])=>!k.startsWith('coach:')).sort((a,b)=>b[1].at-a[1].at);
   if(!entries.length)return '';
   return `<section class="section panel"><h2 class="small-title">Nhận xét gần đây</h2>${entries.slice(0,8).map(([key,entry])=>{
     const [kind,n]=key.split('-'),index=Number(n);
@@ -82,7 +92,7 @@ export function feedbackHistory(words,lessons) {
   }).join('')}</section>`;
 }
 
-async function aiGrade(input) {
+export async function aiGrade(input) {
   const r=await fetch('/api/grade/ai',{method:'POST',headers:{'Content-Type':'application/json',...learnerHeader()},
     body:JSON.stringify({...input,consent:true})});
   if(r.status===429)throw Error('Đã hết lượt chấm hoặc đang có bài được xử lý. Hãy thử lại sau.');
@@ -109,9 +119,9 @@ document.addEventListener('click',async event=>{
     }
     const result=useAI?await aiGrade(input):await gradeSubmission(input);
     const entry={...result,at:Date.now()};
-    saveDoc('feedback',{...readDoc('feedback'),[key]:entry});
+    const stored=storeFeedback(key,entry);
     if(box.isConnected)box.querySelector('.grade-view').innerHTML=feedbackMarkup(entry);
-    else toast('Đã chấm bài. Xem nhận xét trong Tiến độ.');
+    else if(stored)toast('Đã chấm bài. Xem nhận xét trong Tiến độ.');
     msg.textContent='';
   }catch(err){msg.textContent=err.message;}
   finally{buttons.forEach(b=>b.disabled=false);}

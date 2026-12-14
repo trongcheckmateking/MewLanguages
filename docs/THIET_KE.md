@@ -24,6 +24,9 @@ flowchart TD
 | Tổng quan | `/#home` | Chọn mục tiêu, xem tuần học, học tiếp và chuyển ngôn ngữ |
 | Cài đặt | `/#settings` | Chọn sáng, tối hoặc theo thiết bị và sáu màu nhấn |
 | Đăng nhập | `/#login` | Dùng phương thức đăng nhập của bản triển khai |
+| Phòng học | `/#learn/en`, `/#learn/zh`, `/#learn/ja` | Thanh bên và lựa chọn theo đúng ngôn ngữ. Quay lại Trang chủ để đổi |
+| Luyện theo mục tiêu | `/#coach/a21/speaking`, `/#coach/a22/vocab/3` | Chọn cấp, chủ đề và kỹ năng, lưu nháp, nhận gợi ý hoặc chấm AI |
+| Bài kỹ năng | `/#drill/h1/grammar`, `/#drill/j5/script` | Luyện và chấm từng kỹ năng, lưu lần gần nhất và kết quả tốt nhất |
 | Môn học | `/#plan/aptis`, `/#plan/hsk`, `/#plan/jlpt`, `/#plan/toeic` | Chuyển môn và chọn cấp độ riêng |
 | Bài theo cấp | `/#unit/h1`, `/#quiz/h1` | Học năm từ theo đoạn văn, luyện phát âm và kiểm tra bảy câu |
 | Aptis | `/#keys`, `/#studio` | Tra cứu, đối chiếu, đánh dấu và luyện nói, viết theo chủ đề |
@@ -55,7 +58,7 @@ flowchart TB
   S --> API[API tiến độ và chấm theo đáp án]
   N --> API
   API --> DB[(D1 trên Sites hoặc SQLite khi tự triển khai)]
-  N -->|Chủ động yêu cầu chấm AI| O[OpenAI]
+  API -->|Chủ động yêu cầu chấm AI| O[OpenAI]
 ```
 
 Mã xử lý API dùng chung nằm trong `server/api.mjs`. Lệnh build đóng gói học liệu và mã chấm vào `dist/server/index.js`. Node chỉ phục vụ tệp công khai từ `dist/client`. Dữ liệu học viên của hai môi trường tách biệt. Khi tự triển khai, Supabase quản lý xác thực và email, máy chủ Node quản lý phiên ứng dụng và dữ liệu học tập.
@@ -65,6 +68,12 @@ Mã xử lý API dùng chung nằm trong `server/api.mjs`. Lệnh build đóng g
 ```mermaid
 erDiagram
   LEARNERS ||--o{ PROGRESS : owns
+  LEARNERS ||..o{ AI_USAGE : budgets
+  AI_USAGE {
+    TEXT day PK
+    TEXT owner PK
+    INTEGER calls
+  }
   LEARNERS {
     TEXT learner_id PK
     TEXT namespace UK
@@ -79,11 +88,12 @@ erDiagram
   }
 ```
 
-Hai bảng trên dùng chung cho D1 và SQLite. `learner_id` là SHA-256 của định danh từ nhà cung cấp. `namespace` là UUID riêng cho từng tài khoản để phát hiện tab cũ khi đổi tài khoản và tách vùng bản thu. Khóa chính ghép giới hạn một bản hiện tại cho mỗi loại dữ liệu của mỗi học viên. `revision` tăng khi lưu. `updated_at` và `created_at` là Unix time theo giây.
+Các bảng trên dùng chung cho D1 và SQLite. `ai_usage.owner` dùng cùng mã băm, không áp đặt khóa ngoại. `learner_id` là SHA-256 của định danh từ nhà cung cấp. `namespace` là UUID riêng cho từng tài khoản để phát hiện tab cũ khi đổi tài khoản và tách vùng bản thu. Khóa chính ghép giới hạn một bản hiện tại cho mỗi loại dữ liệu của mỗi học viên. `revision` tăng khi lưu. `updated_at` và `created_at` là Unix time theo giây.
 
 | Loại | Trường trong JSON | Nguồn cập nhật |
 | --- | --- | --- |
-| `plan` | `name, path, track, levels, minutes` | Hồ sơ và cấp độ theo từng môn |
+| `plan` | `name, path, track, english, levels, minutes` | Hồ sơ và cấp độ theo từng môn |
+| `practice` | `text, done` hoặc `answers, best` theo bài và kỹ năng | Phòng luyện và hoạt động theo mục tiêu |
 | `languages` | `draft, done, best, last, sentences` theo mã bài | Bài theo cấp độ và kiểm tra |
 | `aptis` | Dấu ôn tập theo mã tham chiếu và bài viết theo mã câu lạc bộ | Tra cứu và luyện nói, viết |
 | `study` | `words, saved, reviews, drafts, lessons, days, first` | Sổ từ, 4 kỹ năng, nhật ký |
@@ -110,11 +120,7 @@ erDiagram
     INTEGER n
     INTEGER expires
   }
-  AI_USAGE {
-    TEXT day PK
-    TEXT owner PK
-    INTEGER calls
-  }
+
   MIGRATIONS {
     TEXT name PK
   }
@@ -194,7 +200,7 @@ sequenceDiagram
   alt Đáp án và đối chiếu nhanh
     U->>N: POST /api/grade
     N->>N: Tra học liệu theo ID, kiểm tra câu trả lời
-  else Chấm AI khi tự triển khai
+  else Chấm AI theo mục tiêu khi có khóa
     U->>N: POST /api/grade/ai, bài làm và đồng ý
     N->>D: Xác minh phiên, chủ tài khoản và hạn mức
     N->>A: Đề cùng văn bản hoặc WAV

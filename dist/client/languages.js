@@ -1,3 +1,5 @@
+import {languageOf,languageInfo} from './targets.mjs';
+import {skillsPage,drillPage,coachPage,practiceSummary} from './practice.js';
 import {courses,levelOf,choose,canChoose} from './course.mjs';
 import {modules,byId,gradeModule} from './modules.mjs';
 import {toeicBands,units} from './mew-content.mjs';
@@ -22,23 +24,25 @@ export function resumeLanguage(p){
 }
 function plan(pathway,t,l,here){
  const track=courses[t],index=track.levels.findIndex(x=>x.id===l),next=track.levels[index+1];
- const tabs=`<section class="pick"><div class="modes">${Object.entries(courses).map(([k,x])=>`<a href="#plan/${k}" ${k===t?'aria-current="page"':''}>${x.title}</a>`).join('')}</div>
+ const tabs=`<section class="pick"><div class="modes">${Object.entries(courses).filter(([key])=>languageOf(key)===languageOf(t)).map(([k,x])=>`<a href="#plan/${k}" ${k===t?'aria-current="page"':''}>${x.title}</a>`).join('')}</div>
  <p class="helper">${track.intro||toeicBands[index].focus+'.'+(toeicBands[index].extension?' Đây là phần luyện mở rộng. Hãy làm thêm đề mới để đánh giá trình độ.':'')}</p>
  <div class="levels modes">${track.levels.map(x=>`<button data-level="${x.id}" aria-pressed="${l===x.id}"><b>${x.name}</b><span>${t==='toeic'?x.goal:group(t,x.id).length+' bài'}</span></button>`).join('')}</div></section>`;
  const extra=units[t+'/'+l];
  const body=t==='toeic'?pathway.plan()+(here.length?'<section class="section"><h2>Bài nâng cao</h2>'+list(here)+'</section>':''):
  title(currentTitle(profile()),track.levels[index].goal+' Hoàn thành bài luyện và đạt ít nhất 5/7 câu mỗi lần kiểm tra.')+list(here)
- +`<div class="actions section">${extra?link('courses/'+t+'/'+l,'Bài bổ sung · '+extra.title):''}${link('vocab','Sổ từ')}${link('exams','Tất cả bài kiểm tra')}${t==='aptis'?link('keys','Key Aptis')+link('studio','40 chủ đề nói và viết'):''}</div>`;
+ +`<div class="actions section">${extra?link('courses/'+t+'/'+l,'Bài bổ sung · '+extra.title):''}${link('skills','Luyện từng kỹ năng',true)+link('coach','Luyện theo mục tiêu')+link('vocab','Sổ từ')}${link('exams','Tất cả bài kiểm tra')}${t==='aptis'?link('keys','Key Aptis')+link('studio','40 chủ đề nói và viết'):''}</div>`;
  return tabs+body+`<div class="actions section">${next?`<button class="btn" data-level="${next.id}">Chuyển sang ${next.name}</button>`:link('progress','Xem tiến độ')}${link('home','Đổi ngôn ngữ')}${track.source?`<a class="subtle-link" href="${track.source}" target="_blank" rel="noopener">Thông tin kỳ thi</a>`:''}</div>`;
 }
 function list(items,exam=false){
  return `<div class="path-list">${items.map((u,i)=>`<a class="path-stop" href="#${exam?'quiz':'unit'}/${u.id}"><i class="route-pin ${completed(u)?'complete':''}">${completed(u)?icon('check'):i+1}</i><div><h3>${levelName(u.track,u.level)} · ${esc(u.title)}</h3>
- <p>${exam?'7 câu · Từ vựng, nghe, đọc và ngữ pháp':esc(u.focus)}</p></div><strong class="status-text">${row(u).last?'Cao nhất '+row(u).best+'/7':row(u).done?'Đã luyện':exam?'Làm bài':'Học ngay'}</strong></a>`).join('')}</div>`;
+ <p>${exam?'7 câu · Từ vựng, nghe, đọc và ngữ pháp':esc(u.focus)}</p></div><strong class="status-text">${row(u).last?'Cao nhất '+(row(u).best??gradeModule(u.id,row(u).last)?.correct??0)+'/7':row(u).done?'Đã luyện':exam?'Làm bài':'Học ngay'}</strong></a>`).join('')}</div>`;
 }
-function vocab(t){
- const rows=group(t).flatMap(u=>u.words.map(([w,vi,r],i)=>`<div class="word-unit" data-search="${esc(fold([w,vi,r,levelName(t,u.level)].join(' ')))}">${voice(u,w,'')}<a href="#unit/${u.id}/${i}"><b lang="${u.locale}">${esc(w)}</b> ${esc(r)}<small>${esc(vi)}</small></a><span>${levelName(t,u.level)}</span></div>`));
+function vocab(t,requested){
+ const level=requested==='all'?null:canChoose(t,requested)?requested:levelOf(profile(),t);
+ const levels=[...courses[t].levels,{id:'all',name:'Tất cả'}];
+ const rows=group(t,level).flatMap(u=>u.words.map(([w,vi,r],i)=>`<div class="word-unit" data-search="${esc(fold([w,vi,r,levelName(t,u.level)].join(' ')))}">${voice(u,w,'')}<a href="#unit/${u.id}/${i}"><b lang="${u.locale}">${esc(w)}</b> ${esc(r)}<small>${esc(vi)}</small></a><a class="textlink vocab-coach" href="#coach/${u.id}/vocab/${i}" aria-label="Đặt câu với ${esc(w)}">Đặt câu</a></div>`));
  return title('Sổ từ · '+courses[t].title,rows.length+' từ và cụm từ. Chọn một từ để xem ngữ cảnh và đặt câu.')+
- `<section class="panel"><label class="search">${icon('search')}<input type="search" id="unit-search" placeholder="Tìm từ, cách đọc, nghĩa hoặc cấp độ…" aria-label="Tìm trong sổ từ"></label><p id="no-words" hidden>Không tìm thấy từ phù hợp.</p>${rows.join('')}</section>`;
+ `<div class="modes vocab-levels">${levels.map(x=>`<a href="#vocab/${x.id}" ${(level||'all')===x.id?'aria-current="page"':''}>${x.name}</a>`).join('')}</div><section class="panel"><label class="search">${icon('search')}<input type="search" id="unit-search" placeholder="Tìm từ, cách đọc, nghĩa hoặc cấp độ…" aria-label="Tìm trong sổ từ"></label><p id="no-words" hidden>Không tìm thấy từ phù hợp.</p>${rows.join('')}</section>`;
 }
 function passage(u){
  return `<div class="unit-form"><p class="passage" lang="${u.locale}">${esc(u.source)}</p><div class="actions">${voice(u,u.source,'Nghe mẫu')}${voice(u,u.source,'Nghe chậm',true)}</div>
@@ -52,7 +56,7 @@ function lesson(u,idx){
  <section class="panel unit-form"><h2>Luyện nói và viết</h2><p>${esc(u.task)}</p>${recordBlock('lang-'+u.id)}
  <label for="unit-draft">Bài viết của bạn</label><textarea id="unit-draft" data-unit="${u.id}" rows="5" maxlength="3000" lang="${u.locale}" placeholder="Viết câu trả lời…">${esc(state.draft)}</textarea>
  <div class="actions"><button class="btn" data-read="unit-draft" data-voice="${u.locale}">${icon('volume')} Nghe bài viết</button><button class="btn primary" data-complete="${u.id}">Lưu và kiểm tra</button></div>
- <small>Bản nháp tự lưu. Bạn tự đối chiếu phần nói và viết.</small></section></div>
+ <small>Bản nháp tự lưu.</small>${u.track==='toeic'?'':link('coach/'+u.id+'/speaking','Luyện nói theo mục tiêu')+link('coach/'+u.id+'/writing','Luyện viết theo mục tiêu')}</section></div>
  <aside class="stack"><section class="panel unit-form"><h2>Từ trong bài</h2>
  <div class="modes">${u.words.map(([w],n)=>`<a href="#unit/${u.id}/${n}" ${i===n?'aria-current="true"':''}>${esc(w)}${state.sentences?.[n]?.trim()?icon('check'):''}</a>`).join('')}</div>
  <div class="row-between"><h3 lang="${u.locale}">${esc(word)}</h3>${voice(u,word,'')}</div>
@@ -72,15 +76,22 @@ function quiz(u,show){
  }).join('')}<div class="actions">${report?link('quiz/'+u.id,'Làm lại',true)+link('plan','Về lộ trình'):'<button type="submit" class="btn primary">Nộp bài</button>'}</div></form>`;
 }
 export function syncTrack([page,id,num]){
- const p=profile(),u=['unit','quiz'].includes(page)?byId.get(id):null;
+ const p=profile(),u=['unit','quiz','drill','coach'].includes(page)?byId.get(id):null;
+ if(page==='learn'&&Object.hasOwn(languageInfo,id)){
+   const options=languageInfo[id].tracks;
+   if(!options.includes(p.track))saveDoc('plan',choose(p,id==='en'&&p.english==='aptis'?'aptis':options[0]));
+   return;
+ }
  const toeic=['dictation','word','review','skill','lesson'].includes(page)||(page==='exams'&&id)||(page==='plan'&&/^s\d\d$/.test(id));
  const track=u?.track||(['plan','courses'].includes(page)&&Object.hasOwn(courses,id)?id:['keys','studio'].includes(page)?'aptis':toeic?'toeic':null);
  if(!track)return;
  const level=u?.level||(page==='courses'&&canChoose(track,num)?num:levelOf(p,track));
  if(p.track!==track||level!==levelOf(p))saveDoc('plan',choose(p,track,level));
 }
-export function languages([page,id,index],pathway){
+export function languages([page,id,index,sub],pathway){
  const p=profile(),t=p.track,l=levelOf(p),name=courses[t].title,here=group(t,l);
+ if(page==='coach')return coachPage(p,id,index,sub);
+ if(page==='drill'&&byId.has(id))return drillPage(byId.get(id),index,sub);
  if(page==='unit'&&byId.has(id))return lesson(byId.get(id),index);
  if(page==='quiz'&&byId.has(id))return quiz(byId.get(id),index==='result');
  if(page==='keys')return references();
@@ -90,11 +101,12 @@ export function languages([page,id,index],pathway){
   return plan(pathway,t,l,here);
  }
  if(t==='toeic')return null;
- if(page==='vocab')return vocab(t);
+ if(page==='vocab')return vocab(t,id);
  const all=group(t);
- if(page==='progress')return title('Tiến độ · '+name,all.filter(completed).length+'/'+all.length+' bài hoàn tất. Cần hoàn thành phần thực hành và đạt 5/7 câu đúng.')+
+ if(page==='skills')return skillsPage(p,here)+list(here);
+ if(page==='progress')return practiceSummary(t)+title('Tiến độ · '+name,all.filter(completed).length+'/'+all.length+' bài hoàn tất. Cần hoàn thành phần thực hành và đạt 5/7 câu đúng.')+
  `<section class="panel">${all.map(u=>`<div class="track-row"><a href="#unit/${u.id}"><b>${levelName(t,u.level)} · ${esc(u.title)}</b><p>${row(u).done?'Đã luyện':'Chưa hoàn thành bài luyện'} · ${row(u).best!==undefined?'Tốt nhất '+row(u).best+'/7':'Chưa kiểm tra'}</p></a>${link('quiz/'+u.id+(row(u).last?'/result':''),row(u).last?'Xem kết quả':'Làm bài')}</div>`).join('')}</section>`;
- if(['skills','exams'].includes(page))return title((page==='skills'?'Luyện kỹ năng':'Kiểm tra')+' · '+name,'Luyện theo cấp độ. Điểm dùng để theo dõi việc tự học.')+list(all,page==='exams')+(t==='aptis'?'<div class="actions section">'+link('keys','Key Aptis')+link('studio','40 chủ đề nói và viết')+'</div>':'');
+ if(page==='exams')return title('Kiểm tra · '+name,'Luyện theo cấp độ. Điểm dùng để theo dõi việc tự học.')+list(all,page==='exams')+(t==='aptis'?'<div class="actions section">'+link('keys','Key Aptis')+link('studio','40 chủ đề nói và viết')+'</div>':'');
  return null;
 }
 export function setupLanguages({log,route}){

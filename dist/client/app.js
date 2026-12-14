@@ -1,4 +1,5 @@
-import {shell,dashboard} from './shell.js';
+import {setupPractice} from './practice.js';
+import {shell,dashboard,languageHome} from './shell.js';
 import {syncTrack,languages,setupLanguages} from './languages.js';
 import {mewCourse,settingsPage,bindMew} from './mew.js';
 import {gradeBox,gradeSubmission,feedbackHistory} from './feedback.js';
@@ -56,7 +57,7 @@ function wordPage(i,review){
  return (activeRoute[2]==='plan'?crumbs('plan','Lộ trình'):crumbs('vocab','Sổ từ vựng'))+`<div class="learn-layout"><section class="panel study-panel">${intro}<p class="large-meaning">${esc(w.vi)}</p>${contextBlock(w)}<div class="dc-word-link">${link('dictation/vocab/'+i,'Chép chính tả câu này','volume','subtle-link')}</div><label for="draft" class="field-name">Câu của bạn</label><p class="helper">Dùng “${esc(w.word)}” để viết một câu về việc cậu có thể gặp.</p><textarea id="draft" data-key="${esc('word:'+key)}" rows="3" placeholder="Viết câu tiếng Anh của cậu…" lang="en" maxlength="5000">${esc(saved)}</textarea><div class="actions">${btn('listen-draft','Nghe câu của mình','volume')}${btn('finish-word',learned?'Lưu câu và tiếp tục':'Hoàn thành từ này','check','btn primary')}</div><p class="field-message" role="status"></p>${gradeBox('vocab',i)}</section><aside class="stack"><section class="panel"><h2 class="small-title">${icon('mic')} Luyện nói</h2><p class="helper">Nghe câu mẫu, nhắc lại rồi thu câu của cậu để so sánh.</p>${recordBlock('word:'+key)}</section><section class="panel peach"><h2 class="small-title">${icon('repeat')} Lịch ôn từ</h2><p class="helper">Ôn lại sau 1, 3, 7, 14 và 30 ngày khi cậu nhớ đúng. Từ còn khó sẽ quay lại sau 1 ngày.</p>${state.reviews[key]?`<b>Lần ôn tới · ${esc(dateVi(state.reviews[key].due))}</b>`:''}</section></aside></div>`;
 }
 function dateVi(s){return s.split('-').reverse().join('/');}
-function skillHub(){return pageHead('Phòng luyện tập','Chọn một kỹ năng để bắt đầu bài luyện theo tình huống.')+skillCards()+dictationPromo()+`<section class="section panel"><h2 class="small-title">Học bốn kỹ năng theo cặp</h2><p class="helper">Sau một bài nghe, hãy nói lại thông tin chính. Sau một bài đọc, hãy viết câu trả lời hoặc email ngắn. Cuối buổi, thêm các cụm từ còn lạ vào sổ từ đã lưu.</p>${link('plan','Mở lộ trình học','route','subtle-link')}</section>`;}
+function skillHub(){return '<div class="actions"><a class="btn" href="#coach/a21/speaking">Luyện nói, viết và từ vựng A1–B2</a></div>'+pageHead('Phòng luyện tập','Chọn một kỹ năng để bắt đầu bài luyện theo tình huống.')+skillCards()+dictationPromo()+`<section class="section panel"><h2 class="small-title">Học bốn kỹ năng theo cặp</h2><p class="helper">Sau một bài nghe, hãy nói lại thông tin chính. Sau một bài đọc, hãy viết câu trả lời hoặc email ngắn. Cuối buổi, thêm các cụm từ còn lạ vào sổ từ đã lưu.</p>${link('plan','Mở lộ trình học','route','subtle-link')}</section>`;}
 function skillPage(k){const sk=skills[k];return crumbs('skills','Phòng luyện tập')+pageHead(sk.en+' · Luyện '+sk.vi.toLowerCase(),sk.desc+' '+lessons[k].length+' bài theo tình huống.',k)+(k==='listening'?dictationPromo():'')+`<div class="lesson-grid">${lessons[k].map((l,i)=>`<a class="tile ${k}" href="#lesson/${k}/${i}"><div class="row-between"><span class="word-type">Bài ${String(i+1).padStart(2,'0')}</span>${state.lessons[k+'-'+i]?icon('check'):''}</div><h3>${esc(l.title)}</h3><p>${esc(l.type)}</p></a>`).join('')}</div>`;}
 function lessonPage(k,i){
  const l=lessons[k][i],key=k+'-'+i,quiz=Array.isArray(l.choices);
@@ -77,7 +78,7 @@ function progress(){
 }
 function render(){
  header();const [page,k,num]=activeRoute;let html=languages(activeRoute,pathway);if(html===null){
- if(page==='courses')html=mewCourse(k,num);else if(page==='settings')html=settingsPage();else if(page==='dictation')html=dictationPage(activeRoute);else if(page==='exams')html=examPage(activeRoute);else if(page==='vocab')html=vocab();else if(page==='skills')html=skillHub();else if(page==='plan')html=pathway.plan(k);else if(page==='account')html=accountPage();else if(page==='login')html=signedIn()?accountPage():authPage();else if(page==='progress')html=progress()+feedbackHistory(words,lessons);
+ if(page==='learn')html=languageHome(pathway,weeklyCard);else if(page==='courses')html=mewCourse(k,num);else if(page==='settings')html=settingsPage();else if(page==='dictation')html=dictationPage(activeRoute);else if(page==='exams')html=examPage(activeRoute);else if(page==='vocab')html=vocab();else if(page==='skills')html=skillHub();else if(page==='plan')html=pathway.plan(k);else if(page==='account')html=accountPage();else if(page==='login')html=signedIn()?accountPage():authPage();else if(page==='progress')html=progress()+feedbackHistory(words,lessons);
  else if(['word','review'].includes(page)&&words[Number(k)]&&/^\d+$/.test(k))html=wordPage(Number(k),page==='review');
  else if(page==='skill'&&Object.hasOwn(skills,k))html=skillPage(k);
  else if(page==='lesson'&&Object.hasOwn(skills,k)&&/^\d+$/.test(num)&&lessons[k][Number(num)])html=lessonPage(k,Number(num));
@@ -87,7 +88,10 @@ function render(){
 }
 function route(){
  leaveDictation();leaveMedia();selected=null;checked=false;shownModel=false;reviewShown=false;
- activeRoute=(location.hash.slice(1)||'home').split('/');if(location.search.includes('auth=error')&&activeRoute[0]==='account'&&!signedIn())activeRoute=['login'];if(activeRoute[0]==='vocab-due'){filter={text:'',topic:'',tab:'due',page:1};location.replace('#vocab');return;}
+ activeRoute=(location.hash.slice(1)||'home').split('/');
+ if(activeRoute[0]==='courses'&&!['toeic','aptis','hsk','jlpt'].includes(activeRoute[1]))activeRoute=['home'];
+ if(activeRoute[0]==='learn'&&!['en','zh','ja'].includes(activeRoute[1]))activeRoute=['home'];
+ if(location.search.includes('auth=error')&&activeRoute[0]==='account'&&!signedIn())activeRoute=['login'];if(activeRoute[0]==='vocab-due'){filter={text:'',topic:'',tab:'due',page:1};location.replace('#vocab');return;}
  syncTrack(activeRoute);
  const [page,k,n]=activeRoute;staging=page==='lesson'?{...(state.lessons[k+'-'+n]?.criteria||{})}:{};
  render();window.scrollTo({top:0,behavior:'instant'});
@@ -151,6 +155,7 @@ async function init(){
  const clips=await load('audio');setAudioIndex(clips);
  setupDictation({words,listening:lessons.listening,audio:clips,log});
  setupLanguages({log,route});
+ setupPractice({log});
  pathway=setupPaths({catalog,words,lessons,state,render});
  setupExams({render,log,vocabulary:words,catalog,clips});
  window.addEventListener('hashchange',route);window.addEventListener('pagehide',leaveMedia);window.addEventListener('pagehide',leaveDictation);route();

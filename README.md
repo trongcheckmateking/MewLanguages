@@ -4,16 +4,24 @@
 
 [Mở Mew Languages](https://mew-languages.im-trong-0113.chatgpt.site) · [Kiểm tra đầu vào TOEIC](https://mew-languages.im-trong-0113.chatgpt.site/#exams/set/placement) · [Thiết kế và ERD](docs/THIET_KE.md) · [API và xác thực](docs/API.md)
 
+## Bắt đầu từ phòng học
+
+Chọn [Tiếng Anh](https://mew-languages.im-trong-0113.chatgpt.site/#learn/en), [Tiếng Trung](https://mew-languages.im-trong-0113.chatgpt.site/#learn/zh) hoặc [Tiếng Nhật](https://mew-languages.im-trong-0113.chatgpt.site/#learn/ja) trên trang chủ. Mỗi phòng có thanh bên riêng. Muốn đổi ngôn ngữ, bấm **Trang chủ**. Trong phòng tiếng Anh có thể chuyển qua lại giữa TOEIC và Aptis. Chế độ tối dùng nền đen `#000000`.
+
+- **Luyện kỹ năng** có bài nghe, đọc và ngữ pháp tách riêng. HSK có đối chiếu chữ Hán với Pinyin. JLPT có cách đọc Kanji và bảng 46 cặp Hiragana–Katakana. Nói và viết tiếng Nhật dùng để giao tiếp bổ trợ.
+- **Luyện theo mục tiêu** có khung câu, gợi ý, bài nghe mẫu, từ theo chủ đề, thu âm và bản nháp riêng. Thử [Nói A2](https://mew-languages.im-trong-0113.chatgpt.site/#coach/a21/speaking) và [đặt câu với without](https://mew-languages.im-trong-0113.chatgpt.site/#coach/a22/vocab/3). Bốn tình huống A2 gồm đổi lịch gặp, gọi món, việc làm và đổi đồ, với 20 từ mục tiêu. Các mốc số từ và thời gian là gợi ý luyện tập của Mew.
+- **Tự kiểm tra** hoạt động không cần khóa dịch vụ. Ứng dụng xem từ khóa và hình thức của lời người học nhập lại. Việc kiểm tra này không chấm phát âm. Nhận xét AI cần cấu hình máy chủ, đăng nhập và thao tác gửi bài của người học.
+
 ## Chương trình học
 
 | Môn | Lộ trình | Học liệu |
 | --- | --- | --- |
 | [TOEIC](https://mew-languages.im-trong-0113.chatgpt.site/#plan/toeic) | 0 đến 990 | 600 từ, 48 bài bốn kỹ năng, 12 đề ngắn, một đề 200 câu, ba bài mở rộng |
-| [Aptis ESOL General](https://mew-languages.im-trong-0113.chatgpt.site/#plan/aptis) | A1, A2, B1, B2 | Tám bài, gồm sáu bài B1/B2, hai bài bổ sung và 40 tình huống nói và viết |
+| [Aptis ESOL General](https://mew-languages.im-trong-0113.chatgpt.site/#plan/aptis) | A1, A2, B1, B2 | 11 bài, gồm bốn bài A2 và sáu bài B1/B2, hai bài bổ sung và 40 tình huống nói và viết |
 | [HSK](https://mew-languages.im-trong-0113.chatgpt.site/#plan/hsk) | 1 đến 6 và nhóm 7–9 | Bảy bài khởi đầu có pinyin và một bài bổ sung HSK 1 |
 | [JLPT](https://mew-languages.im-trong-0113.chatgpt.site/#plan/jlpt) | N5, N4, N3, N2, N1 | Năm bài khởi đầu có cách đọc và một bài bổ sung N5 |
 
-Trong 23 bài theo cấp độ, người học nghe đoạn mẫu, học năm từ, đặt câu, nghe lại câu của mình, ghi âm và viết câu trả lời. Mỗi bài có bảy câu trắc nghiệm kèm giải thích. Hoàn thành phần thực hành và đạt ít nhất 5/7 để đánh dấu hoàn tất. Các bài mới dùng giọng đọc có trên thiết bị. Nói và viết của những bài này được tự đối chiếu. Đây là học liệu khởi đầu, đặc biệt ở cấp cao, chưa phải giáo trình đầy đủ cho từng kỳ thi.
+Trong 26 bài theo cấp độ, người học nghe đoạn mẫu, học năm từ, đặt câu, nghe lại câu của mình, ghi âm và viết câu trả lời. Mỗi bài có bảy câu trắc nghiệm kèm giải thích. Hoàn thành phần thực hành và đạt ít nhất 5/7 để đánh dấu hoàn tất. Các bài mới dùng giọng đọc có trên thiết bị. Nói và viết của những bài này được tự đối chiếu. Đây là học liệu khởi đầu, đặc biệt ở cấp cao, chưa phải giáo trình đầy đủ cho từng kỳ thi.
 
 ### Ôn Aptis
 
@@ -42,7 +50,7 @@ Mốc điểm áp dụng cho tổng Nghe và Đọc. Nói và Viết có tiêu c
 
 ## Các cách chạy
 
-Bản công khai trên ChatGPT Sites dùng tài khoản ChatGPT, Cloudflare Worker và D1. Học thử trong tab với tư cách khách. Đăng nhập để đồng bộ dữ liệu. Bản thu nằm trong IndexedDB trên thiết bị. Bản thu, tùy chọn giao diện và nháp trong bốn bài bổ sung cũ gắn với tên miền. Đổi tên miền không tự chuyển các mục này. Các bài trắc nghiệm dùng đáp án. Bài mở TOEIC có kiểm tra hình thức và lời chép. Bản Node tự triển khai có thêm Google, email OTP, mật khẩu và chấm AI tùy cấu hình.
+Bản công khai trên ChatGPT Sites dùng tài khoản ChatGPT, Cloudflare Worker và D1. Học thử trong tab với tư cách khách. Đăng nhập để đồng bộ dữ liệu. Bản thu nằm trong IndexedDB trên thiết bị. Bản thu, tùy chọn giao diện và nháp trong bốn bài bổ sung cũ gắn với tên miền. Đổi tên miền không tự chuyển các mục này. Các bài trắc nghiệm dùng đáp án. Bài mở TOEIC có kiểm tra hình thức và lời chép. Bản Node tự triển khai có thêm Google, email OTP và mật khẩu qua Supabase. Cả hai bản có API AI, mặc định tắt khi thiếu khóa.
 
 ### Chạy đầy đủ mã nguồn
 
@@ -70,13 +78,17 @@ SUPABASE_PUBLISHABLE_KEY=sb_publishable_REPLACE_ME
 PORT=8000
 HOST_BIND=127.0.0.1
 OPENAI_API_KEY=
-MOCHI_TEXT_MODEL=gpt-4.1-mini
-MOCHI_AUDIO_MODEL=gpt-audio-mini
-MOCHI_AI_PER_DAY=10
-MOCHI_AI_TOTAL_PER_DAY=100
+MEW_TEXT_MODEL=gpt-4.1-mini
+MEW_AUDIO_MODEL=gpt-audio-mini
+MEW_AI_PER_DAY=10
+MEW_AI_TOTAL_PER_DAY=100
 ```
 
 ### Supabase Auth và SMTP
+
+Bản công khai dùng tài khoản ChatGPT. Người học quên mật khẩu dùng liên kết khôi phục trên màn hình đăng nhập, hoặc khôi phục qua nhà cung cấp đã dùng. Các bước dưới đây dành cho máy chủ Node dùng tài khoản riêng.
+
+Dùng [mẫu xác thực](emails/signin.html) cho **Confirm signup** và **Magic Link**, [mẫu đặt lại mật khẩu](emails/recovery.html) cho **Reset Password**. Để nguyên biến `{{ .Token }}` trong mẫu. Người dùng nhập mã trên web, điền mật khẩu mới hai lần. Có thể đổi địa chỉ hoặc yêu cầu mã mới sau 60 giây. Supabase quản lý thời hạn mã và gửi thư qua SMTP của dự án.
 
 1. Tạo dự án Supabase. Điền URL và **publishable key**. Trong Authentication, bật Email, xác nhận email và cho phép tạo tài khoản nếu muốn nhận người học mới.
 2. Đặt Site URL bằng `PUBLIC_ORIGIN`. Thêm `https://hoc.example.org/auth/callback` vào danh sách chuyển hướng. Khi thử trên máy, thêm `http://localhost:8000/auth/callback`.
@@ -90,10 +102,14 @@ MOCHI_AI_TOTAL_PER_DAY=100
 
 ### Chấm bằng AI
 
+Với bản Sites, cấu hình `OPENAI_API_KEY` dưới dạng bí mật máy chủ của dự án. Không đưa khóa vào Git hay HTML và không yêu cầu học viên cung cấp khóa. Với bản Node, giữ khóa trong biến môi trường bên cạnh các biến Supabase. Tùy chọn thay đổi `MEW_TEXT_MODEL` hoặc `MEW_AUDIO_MODEL` khi dự án có quyền truy cập mô hình đó. Giữ các khóa cấu hình `MOCHI_*` cũ nếu đang tự triển khai từ phiên bản trước.
+
+POST `/api/grade/ai` dùng cùng logic trên Worker và Node. Máy chủ chọn đề, ngôn ngữ, mục tiêu và thang đánh giá theo mã bài đã biết, xử lý bản thu hoặc bài viết sau khi có đồng ý. Thử bằng một tài khoản của dự án sau khi cấu hình, theo dõi số lượt và chi phí API. Kiểm thử tự động dùng dịch vụ mô phỏng. Áp dụng `drizzle/0001_ai_usage.sql` sau migration đầu tiên. Node tự áp dụng khi khởi động.
+
 Đặt `OPENAI_API_KEY` trong môi trường máy chủ Node và chọn mô hình mà dự án có quyền sử dụng. Để trống để tắt AI. Tài khoản đã đăng nhập mới thấy nút **Chấm bằng AI** ở thẻ từ, bài Viết và bài Nói. Đặt giới hạn chi phí với nhà cung cấp. Hạn mức ứng dụng đếm số lần gọi theo ngày UTC.
 
 - Bài viết và câu tự đặt gửi văn bản kèm đề. Bài nói gửi âm thanh thật sau khi học viên chủ động chọn chấm. Cần HTTPS hoặc localhost để thu âm.
-- Máy chủ yêu cầu nhận xét bằng tiếng Việt, minh chứng, cách sửa, câu mẫu tiếng Anh và bài tập tiếp theo. Điểm chấm bằng AI dựa trên bốn tiêu chí, mỗi tiêu chí từ 0 đến 5. Trình duyệt lưu nhận xét gần nhất của bài.
+- Máy chủ yêu cầu nhận xét bằng tiếng Việt, minh chứng, cách sửa, câu mẫu bằng ngôn ngữ đang học và bài tập tiếp theo. Điểm chấm bằng AI dựa trên bốn tiêu chí, mỗi tiêu chí từ 0 đến 5. Trình duyệt lưu nhận xét gần nhất của bài.
 - Mỗi bản triển khai có cấu hình, tài khoản và dữ liệu riêng. Tránh đưa khóa API, cookie, dữ liệu SQLite hoặc tệp môi trường lên Git.
 
 ## Cấu trúc và kiểm tra
@@ -111,3 +127,9 @@ MOCHI_AI_TOTAL_PER_DAY=100
 | `docs/` | Kiến trúc, ERD, luồng, cấu hình và API |
 
 `npm test` kiểm tra phân tách tài khoản, ghi đồng thời, OTP, PKCE, khôi phục mật khẩu, hạn mức AI, đồng hồ, phân nhóm và học liệu. Các kiểm thử dịch vụ ngoài dùng phản hồi mô phỏng và không gửi thư hay phát sinh phí. Để triển khai Worker từ mã Git, chuẩn bị học liệu, chạy build, đóng gói `dist` và áp dụng các migration theo thứ tự. Chỉ dùng Worker phía sau cổng danh tính Sites. Dùng `npm start` khi tự vận hành trên máy chủ riêng.
+
+## Tham khảo thiết kế hoạt động
+
+- [Du Chinese](https://duchinese.net/) gợi ý kết hợp nghe, đọc và tra từ.
+- [Bunpro](https://bunpro.jp/jlpt_practice_tests) và [cấu trúc JLPT](https://www.jlpt.jp/e/guideline/testsections.html) gợi ý tách phần kiến thức ngôn ngữ, nghe và đọc.
+- [HSK](https://www.chinesetest.cn/HSK/1) và [British Council LearnEnglish A2](https://learnenglish.britishcouncil.org/free-resources/speaking/a2) được dùng để xác định trọng tâm luyện tập. Các tình huống và mục tiêu do Mew biên soạn.

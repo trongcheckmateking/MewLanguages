@@ -12,7 +12,7 @@ export const levelOf=(p,t=p.track)=>t==='toeic'?p.path:p.levels[t];
 export const canChoose=(t,id)=>Object.hasOwn(courses,t)&&courses[t].levels.some(x=>x.id===id);
 export function choose(p,t,id=levelOf(p,t)){
  if(!canChoose(t,id))return p;
- return t==='toeic'?{...p,track:t,path:id}:{...p,track:t,levels:{...p.levels,[t]:id}};
+ return t==='toeic'?{...p,track:t,english:'toeic',path:id}:{...p,track:t,english:t==='aptis'?'aptis':p.english,levels:{...p.levels,[t]:id}};
 }
 export function planFor(raw={},study={},history=[]){
  const track=Object.hasOwn(courses,raw.track)?raw.track:'toeic',levels={};
@@ -23,7 +23,8 @@ export function planFor(raw={},study={},history=[]){
    for(let i=0;i<12;i++)if(Object.keys(skills).some(k=>study.lessons?.[k+'-'+i])||history.some(a=>a.mode==='s'+String(i+1).padStart(2,'0')))index=Math.max(index,i);
    path=Object.keys(paths).find(k=>paths[k].end>index);
  }
- return {track,path,levels,name:typeof raw.name==='string'?raw.name:'',minutes:[15,30,45].includes(raw.minutes)?raw.minutes:30};
+ const english=track==='aptis'||(track!=='toeic'&&raw.english==='aptis')?'aptis':'toeic';
+ return {track,english,path,levels,name:typeof raw.name==='string'?raw.name:'',minutes:[15,30,45].includes(raw.minutes)?raw.minutes:30};
 }
 export const quota = minutes => ({15:3,30:5,45:8})[minutes] || 5;
 export function course(stages,key) {

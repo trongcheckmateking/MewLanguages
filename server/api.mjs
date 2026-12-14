@@ -1,9 +1,11 @@
+import {configured,assess} from './tutor.mjs';
+import {validPractice} from '../dist/client/drills.mjs';
 import {byId} from '../dist/client/modules.mjs';
 import {paths,courses,canChoose} from '../dist/client/course.mjs';
 import {grade} from './grading.mjs';
 // Only the Sites gateway may provide identity. Local adapters call handleApi
 // with their own authenticated principal and ignore all visitor ID headers.
-const limits = { languages:460000, aptis:460000, study: 500000, exams: 1200000, plan: 12000, dictation: 1200000, feedback: 1400000 };
+const limits = { practice:1200000, languages:460000, aptis:460000, study: 500000, exams: 1200000, plan: 12000, dictation: 1200000, feedback: 1400000 };
 const apiHeaders = {
   'cache-control': 'private, no-store',
   'content-type': 'application/json; charset=utf-8',
@@ -39,9 +41,11 @@ async function parseBody(request, limit) {
 function valid(kind, data) {
   if (!record(data)) return false;
   if (kind === 'plan') return (Object.hasOwn(paths,data.path)||['foundation','target','complete'].includes(data.path))
+    && (data.english===undefined||['toeic','aptis'].includes(data.english))
     && (data.track===undefined||Object.hasOwn(courses,data.track))
     && (data.levels===undefined||record(data.levels)&&Object.entries(data.levels).every(([k,v])=>k!=='toeic'&&canChoose(k,v)))
     && [15,30,45].includes(data.minutes) && typeof data.name === 'string' && data.name.length <= 40;
+  if(kind==='practice')return validPractice(data);
   if(kind==='aptis')return Object.entries(data).every(([k,v])=>
     /^club-(?:[0-9]|[1-3][0-9])$/.test(k) ? typeof v==='string'&&v.length<=2500 :
     typeof v==='boolean'&&/^(?:short|pairs|long|speakers|gaps|order|people|headings)-[0-9]{1,3}$/.test(k));
@@ -80,7 +84,7 @@ async function getDocument(db, id, kind) {
   return row ? {revision:row.revision, data:JSON.parse(row.content)} : {revision:0, data:null};
 }
 
-export async function handleApi(request, db, principal) {
+export async function handleApi(request, db, principal, env={}) {
   const url = new URL(request.url);
   const method = request.method;
   if (request.headers.get('sec-fetch-site') === 'cross-site') return fail('origin', 403);
@@ -98,7 +102,17 @@ export async function handleApi(request, db, principal) {
     const docs = {};
     const {results} = await db.prepare('SELECT kind, revision, content FROM progress WHERE learner_id = ?').bind(id).all();
     for (const row of results) docs[row.kind] = {revision:row.revision, data:JSON.parse(row.content)};
-    return json({signedIn:true, namespace:account.namespace, docs});
+    return json({signedIn:true, namespace:account.namespace, docs,...(configured(env)?{ai:true}:{})});
+  }
+  if(url.pathname==='/api/grade/ai'){
+    if(!configured(env))return fail('ai_disabled',503);
+    if(method!=='POST'||request.headers.get('origin')!==url.origin||request.headers.get('content-type')!=='application/json')return fail('origin',403);
+    const account=await db.prepare('SELECT namespace FROM learners WHERE learner_id=?').bind(id).first();
+    if(!account||account.namespace!==request.headers.get('x-mochi-learner'))return fail('account_changed',403);
+    if(Number(request.headers.get('content-length'))>7750000)return fail('size',413);
+    const input=await parseBody(request,7750000);
+    const [status,result]=await assess(input,env,db,id);
+    return status===200?json(result):fail('assessment_unavailable',status);
   }
   const kind = url.pathname.match(/^\/api\/progress\/([a-z]+)$/)?.[1];
   if (!Object.hasOwn(limits, kind)) return fail('route', 404);
@@ -134,7 +148,7 @@ export default {
       return new Response('Not found', {status:404});
     }
     try {
-      return await handleApi(request, env.DB, request.headers.get('oai-authenticated-user-id'));
+      return await handleApi(request, env.DB, request.headers.get('oai-authenticated-user-id'),env);
     } catch { return fail('storage_unavailable',503); }
   }
 };
