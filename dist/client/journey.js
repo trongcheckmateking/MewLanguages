@@ -53,6 +53,11 @@ export function recentInfo(s,data=journey()){
  const stage=page==='lesson'?Number(s.route.split('/')[2]):null;
  const range=stage===null?null:Object.values(paths).find(path=>stage>=path.start&&stage<path.end)?.range;
  const detail=course.title+' · '+(range||name);
+ if(page==='sentences'){
+   const g=readDoc('sentences')?.[id],test=s.route.endsWith('/test'),count=g?.exam?.orders.length||0;
+   if(test)return {...info,detail:detail+' · '+(count===4?'Đã hoàn thành':'Câu '+(count+1)+'/4'),done:count===4};
+   return {...info,detail};
+ }
  if(page==='hsk'&&id==='check'){
   const pending=readDoc('hsklab')?.pending?.[s.level];
   if(pending)return {title:'Kiểm tra nhanh',detail:detail+' · Câu '+(pending.position+1)+'/12'};

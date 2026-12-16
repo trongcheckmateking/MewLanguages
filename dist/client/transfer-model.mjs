@@ -1,9 +1,10 @@
+import {mergeSentences} from './sentence-model.mjs';
 import {valid,limits} from './progress-schema.mjs';
 
 export const labels={
   plan:'Lộ trình cá nhân',study:'Bài học và sổ từ TOEIC',exams:'Đề thi TOEIC',languages:'Bài ngoại ngữ',
   practice:'Luyện theo cấp độ',basics:'Học từ đầu',aptis:'Key và bài viết Aptis',hsk:'Từ vựng và nghe HSK',
-  hsklab:'Viết chữ Hán và thi thử',dictation:'Chép chính tả',feedback:'Nhận xét',journey:'Học nhanh và thế cờ',mentor:'Gia sư Mew',chess:'Ván cờ đang lưu'
+  hsklab:'Viết chữ Hán và thi thử',dictation:'Chép chính tả',feedback:'Nhận xét',journey:'Học nhanh và thế cờ',mentor:'Gia sư Mew',chess:'Ván cờ đang lưu',sentences:'Ghép câu và lịch ôn'
 };
 export const kinds=Object.keys(labels);
 export const transferLimit=Object.values(limits).reduce((a,b)=>a+b,4096);
@@ -116,6 +117,7 @@ function mergeExam(a,b){
 export function mergeDocs(kind,a,b){
  if(!a)return b;
  switch(kind){
+  case 'sentences':return mergeSentences(a,b);
   case 'chess':return a;
   case 'mentor':return union(a,b,(x,y)=>{
      const days=union(x.days,y.days,(m,n)=>[...new Set([...m,...n])].slice(0,12));

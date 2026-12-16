@@ -81,7 +81,7 @@ export async function handleApi(request, db, principal, env={}) {
   if(url.pathname==='/api/transfers'||url.pathname==='/api/transfers/undo'){
     return handleTransfers({request,db,id,url,json,fail,parseBody,hanzi,bank});
   }
-  if(['/api/mentor','/api/account/overview','/api/admin/overview'].includes(url.pathname)){
+  if(['/api/mentor','/api/account/overview','/api/admin/overview','/api/admin/reports'].includes(url.pathname)){
     const account=await db.prepare('SELECT namespace FROM learners WHERE learner_id=?').bind(id).first();
     if(!account||account.namespace!==request.headers.get('x-mochi-learner'))return fail('account_changed',403);
     return mentorApi({db,id,env,request,url,account,json,fail,parseBody});
@@ -90,7 +90,7 @@ export async function handleApi(request, db, principal, env={}) {
     const account=await db.prepare('SELECT namespace FROM learners WHERE learner_id=?').bind(id).first();
     if(!account||account.namespace!==request.headers.get('x-mochi-learner'))return fail('account_changed',403);
     if(method==='GET'){
-      const {results}=await db.prepare('SELECT ticket,category,content,elapsed_ms,created_at FROM learner_reports WHERE learner_id=? ORDER BY created_at DESC LIMIT 10').bind(id).all();
+      const {results}=await db.prepare('SELECT ticket,category,content,elapsed_ms,created_at,status,changed_at FROM learner_reports WHERE learner_id=? ORDER BY created_at DESC LIMIT 10').bind(id).all();
       return json({reports:results});
     }
     if(method!=='POST')return fail('method',405);

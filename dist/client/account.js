@@ -5,7 +5,7 @@ let session = {signedIn:false};
 const docs = new Map();
 const dirty = new Set();
 const revisions = new Map();
-const kinds = ['study','plan','exams','dictation','feedback','languages','aptis','practice','basics','hsk','hsklab','journey','mentor','chess'];
+const kinds = ['study','plan','exams','dictation','feedback','languages','aptis','practice','basics','hsk','hsklab','journey','mentor','chess','sentences'];
 let timer, saving, issue = '', conflict = false;
 const guestKey = kind => 'mochi-guest-4:'+kind;
 const legacyKeys = {study:'mochi-toeic-study-v1', exams:'mochi-toeic-exams-v1'};

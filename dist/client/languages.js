@@ -78,9 +78,15 @@ function quiz(u,show){
  ${r?`<p><strong>${pass?'Đúng':'Chưa đúng'} · ${esc(choices[answer])}</strong> — ${esc(why)}</p>`:''}</fieldset>`;
  }).join('')}<div class="actions">${report?link('quiz/'+u.id,'Làm lại',true)+link('plan','Về lộ trình'):'<button type="submit" class="btn primary">Nộp bài</button>'}</div></form>`;
 }
+import {chapters} from './phrases.mjs';
 import {packs} from './packs.mjs';
 export function syncTrack([page,id,num]){
  const p=profile(),u=['unit','quiz','drill','coach'].includes(page)?byId.get(id):null;
+ if(page==='sentences'&&Object.hasOwn(chapters,id)){
+   const {track}=chapters[id];
+   if(p.track!==track||levelOf(p)!==id)saveDoc('plan',choose(p,track,id));
+   return;
+ }
  const key=page==='sprint'?id:page==='mentor'?num:null;
  const pack=Object.hasOwn(packs,key)&&(page==='sprint'||packs[key].track===id)?packs[key]:null;
  if(pack&&pack.track!=='chess'){

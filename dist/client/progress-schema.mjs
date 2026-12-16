@@ -1,3 +1,4 @@
+import {validSentences} from './sentence-model.mjs';
 import {validGame} from './chess-engine.mjs';
 import {validMemory} from './mentor-model.mjs';
 import {validJourney} from './journey.mjs';
@@ -13,11 +14,12 @@ function validAptisKey(k){
  const match=/^(?:(?:result|recall)-)?([a-z]+)-(0|[1-9][0-9]{0,2})$/.exec(k);
  return !!match&&!k.startsWith('recall-grammar-')&&Object.hasOwn(aptisCounts,match[1])&&Number(match[2])<aptisCounts[match[1]];
 }
-export const limits = { chess:8000, mentor:110000, journey:24000, hsklab:120000, hsk:1400000, basics:100000, practice:1200000, languages:460000, aptis:460000, study: 500000, exams: 1200000, plan: 12000, dictation: 1200000, feedback: 1400000 };
+export const limits = { sentences:48000, chess:8000, mentor:110000, journey:24000, hsklab:120000, hsk:1400000, basics:100000, practice:1200000, languages:460000, aptis:460000, study: 500000, exams: 1200000, plan: 12000, dictation: 1200000, feedback: 1400000 };
 
 export function valid(kind, data, hanzi) {
   if(!Object.hasOwn(limits,kind))return false;
   if (!record(data)) return false;
+  if(kind==='sentences')return validSentences(data);
   if(kind==='chess')return validGame(data);
   if(kind==='mentor')return validMemory(data);
   if (kind === 'journey') return validJourney(data);

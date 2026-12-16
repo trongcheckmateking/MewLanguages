@@ -1,11 +1,13 @@
+import {inboxApi} from './inbox.mjs';
 import {withQuota,configured,allowances} from './tutor.mjs';
 import {tracks,options} from '../dist/client/mentor-model.mjs';
 import {canChoose,courses} from '../dist/client/course.mjs';
+import {chapters} from '../dist/client/phrases.mjs';
 import {packs} from '../dist/client/packs.mjs';
 
 function requestContext(data){
  if(!data||data.consent!==true||typeof data.question!=='string'||!data.question.trim()||data.question.length>600||
-   Object.keys(data).some(k=>!['consent','track','level','focus','question','example','stats'].includes(k)))return null;
+   Object.keys(data).some(k=>!['consent','track','level','focus','question','example','stats','sentence'].includes(k)))return null;
  const {track,level,focus,example,stats}=data;
  if(typeof track!=='string'||!Object.hasOwn(tracks,track)||!options(track).includes(focus)||
     (track==='chess'?level!=='basic':!canChoose(track,level)))return null;
@@ -13,6 +15,14 @@ function requestContext(data){
  if(track!=='chess'){
    const section=courses[track].levels.find(v=>v.id===level);
    context.level=section.name;context.goal=section.goal;
+ }
+ if(data.sentence!==undefined){
+   const input=data.sentence;
+   if(track==='chess'||!input||example!==undefined||Object.keys(input).length!==2||!Number.isInteger(input.index))return null;
+   const course=chapters[level],q=course.items[input.index],order=input.order;
+   if(!q||!Array.isArray(order)||order.length!==q.parts.length||new Set(order).size!==order.length||
+     order.some(v=>!Number.isInteger(v)||v<0||v>=q.parts.length))return null;
+   context.exercise={correct:q.text,translation:q.vi,explanation:q.why,learner:order.map(i=>q.parts[i]).join(course.gap)};
  }
  if(example!==undefined){
    if(!example||typeof example.id!=='string'||!Object.hasOwn(packs,example.id)||
@@ -52,6 +62,10 @@ async function reply(config,context,question){
 
 export async function mentorApi({db,id,env,request,url,account,json,fail,parseBody}){
  const admin=typeof env.MEW_ADMIN_NAMESPACE==='string'&&!!env.MEW_ADMIN_NAMESPACE&&env.MEW_ADMIN_NAMESPACE===account.namespace;
+ if(url.pathname==='/api/admin/reports'){
+   if(!admin)return fail('forbidden',403);
+   return inboxApi({db,request,url,json,fail,parseBody});
+ }
  if(url.pathname==='/api/mentor'){
    if(request.method!=='POST')return fail('method',405);
    if(request.headers.get('origin')!==url.origin||request.headers.get('content-type')!=='application/json')return fail('origin',403);

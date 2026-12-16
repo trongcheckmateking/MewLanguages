@@ -39,8 +39,10 @@ flowchart TD
 | Kiểm tra HSK | `/#hsk/check/1` | Làm bài theo cấp, lưu dở, xem lại và luyện câu sai |
 | Bài theo cấp | `/#unit/h1`, `/#quiz/h1` | Học năm từ theo đoạn văn, luyện phát âm và kiểm tra bảy câu |
 | Aptis | `/#keys`, `/#studio` | Tra cứu, đối chiếu, đánh dấu và luyện nói, viết theo chủ đề |
+| Nghe và ghép câu | `/#sentences/a2` | Từ trong ngữ cảnh, nghe mẫu, ghép cụm, thu âm, kiểm tra, lịch ôn và gợi ý theo cấp |
+| Góp ý | `/#report`, `/#overview` | Học viên theo dõi trạng thái. Quản trị viên được chỉ định phân loại và cập nhật theo phiên bản |
 | Gia sư Mew | `/#mentor`, `/#mentor/aptis` | Chọn mục tiêu, xem lịch và mở lại câu sai. Hỏi AI khi máy chủ đã bật dịch vụ |
-| Bàn cờ | `/#board` | Tập với máy, hai người trên một thiết bị, gợi ý và khôi phục bằng danh sách nước đi |
+| Bàn cờ | `/#board` | Chọn màu, tập với máy, hai người trên một thiết bị, xem lại biên bản và luyện sáu khai cuộc |
 | Tổng quan | `/#overview` | Tiến độ đã lưu, lượt AI và số liệu tổng hợp nếu có quyền |
 | Chuyển tiến độ | `/#transfer` | Xem trước trên máy, xác nhận theo nhóm, tải và khôi phục bản sao gần nhất. Xem [ERD Alpha](MEW-ALPHA.md) |
 | Hồ sơ | `/#account` | Đăng nhập, mở công cụ chuyển tiến độ, tải dữ liệu JSON, đổi tên, mục tiêu và nhịp học |

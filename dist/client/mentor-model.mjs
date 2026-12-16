@@ -1,3 +1,4 @@
+import {sessionInfo} from './sentence-model.mjs';
 import {packs} from './packs.mjs';
 import {courses,levelOf,paths} from './course.mjs';
 import {forLevel,targetFor} from './targets.mjs';
@@ -94,7 +95,12 @@ export function dailyPlan(t,p,d,day,now=Date.now()){
  }
  if(!chess&&['vocab','speaking','writing'].includes(focus))tasks.unshift(tasks.pop());
  else if(!chess&&!missed&&(weak||seq.length||due||t==='toeic'&&examErrors))tasks.unshift(tasks.splice(1,1)[0]);
+ const sentenceInfo=chess?null:sessionInfo(level,d.sentences?.[level],day);
+ if(!chess&&sentenceInfo.due.length&&!missed&&['auto','review'].includes(focus)){
+    const task=push('Ôn câu đã ghép','sentences/'+level+'/'+sentenceInfo.next,'Còn '+sentenceInfo.due.length+' câu cần ôn. Thử ghép lại mà không dùng gợi ý.');
+    tasks.splice(2,1);tasks.unshift(task);
+ }
  const done=current.days[day]||[];
- return {t,label,level,current,attempted,missed,lastError,remedial,advice,id,minutes,day,
+ return {t,label,level,current,attempted,missed,lastError,remedial:tasks[0].title==='Ôn câu đã ghép'?tasks[0].detail:remedial,advice,id,minutes,day,sentenceInfo,
    tasks:tasks.map((task,i)=>({...task,minutes:[5,minutes===45?20:minutes===30?15:5,minutes===45?20:minutes===30?10:5][i],checked:done.includes(task.url)}))};
 }

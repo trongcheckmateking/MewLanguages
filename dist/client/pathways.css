@@ -63,8 +63,8 @@ nav a { padding: .7rem .76rem; white-space: nowrap }
 .test-item small { margin-top: auto }
 .exam-brief { max-width: 800px }
 @media(max-width:1180px) {
-  nav a { font-size: .87rem; padding: .64rem .5rem }
-  nav a .icon { display:none }
+  .top nav a { font-size: .87rem; padding: .64rem .5rem }
+  .top nav a .icon { display:none }
   .nav-wrap { gap: .5rem }
   #account { max-width: 110px }
 }

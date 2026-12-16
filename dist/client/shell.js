@@ -1,10 +1,11 @@
 import {hskHome,hskContinuation} from './hsk.js';
 import {beginnerPath} from './intro.js';
 import {languageInfo,languageOf} from './targets.mjs';
-import {icon,esc} from './ui.js';
+import {icon,esc,dayKey} from './ui.js';
 import {mascot,chessScape} from './scenes.js';
 import {historyList} from './quick.js';
 import {journey,recentInfo} from './journey.js';
+import {sessionInfo,isLevel} from './sentence-model.mjs';
 import {packs} from './packs.mjs';
 import {authLabel,profile,signedIn,readDoc} from './account.js';
 import {courses,levelOf} from './course.mjs';
@@ -37,8 +38,8 @@ document.addEventListener('click',e=>{
 });
 export function navigation(page,tab){
  const p=profile(),t=p.track,lang=languageOf(t),info=languageInfo[lang],home=page==='home';
- const area=(page==='hsk'&&tab==='home')?'learn/zh':(page==='vocab'&&t==='hsk')?'hsk/vocab':page==='hsk'?('hsk/'+({study:'vocab',quiz:'vocab',ear:'vocab',pinyin:'vocab',listen:'listen',sentence:'listen',pattern:'grammar',saved:'review'}[tab]||tab)):page==='learn'?'learn/'+lang:page==='start'?'start/'+lang:({word:'vocab',review:'vocab',lesson:'skills',skill:'skills',drill:'skills',unit:'skills',quiz:'exams',courses:'plan'})[page]||page;
- const nav=([key,g,name])=>`<a href="#${key}" title="${esc(name)}" ${(area===key||page==='mentor'&&key==='mentor/'+tab||page==='sprint'&&key==='sprint/'+tab)?'class="on" aria-current="page"':''}>${icon(g)}<span>${esc(name)}</span></a>`;
+ const area=page==='board'&&tab?'board/italian':(page==='hsk'&&tab==='home')?'learn/zh':(page==='vocab'&&t==='hsk')?'hsk/vocab':page==='hsk'?('hsk/'+({study:'vocab',quiz:'vocab',ear:'vocab',pinyin:'vocab',listen:'listen',sentence:'listen',pattern:'grammar',saved:'review'}[tab]||tab)):page==='learn'?'learn/'+lang:page==='start'?'start/'+lang:({word:'vocab',review:'vocab',lesson:'skills',skill:'skills',drill:'skills',unit:'skills',quiz:'exams',courses:'plan'})[page]||page;
+ const nav=([key,g,name])=>`<a href="#${key}" title="${esc(name)}" ${(area===key||page==='sentences'&&key==='sentences/'+tab||page==='mentor'&&key==='mentor/'+tab||page==='sprint'&&key==='sprint/'+tab)?'class="on" aria-current="page"':''}>${icon(g)}<span>${esc(name)}</span></a>`;
  const items=[['home','home','Trang chủ']];
  const common=['home','quick','overview','saved','activity','settings','login','account','transfer','report'].includes(page);
  if(common){
@@ -58,14 +59,16 @@ export function navigation(page,tab){
    const code=board?'':languageOf(pack?.track||'toeic'),label=board?'Cờ vua':languageInfo[code].title;
    const url=board?'chess':'learn/'+code;
    items.push([url,board?'chess':'globe',label]);
-   if(board)items.push(['board','chess','Bàn cờ tập luyện']);
+   if(board)items.push(['board','chess','Bàn cờ tập luyện'],['board/italian','book','Học khai cuộc']);
    items.push(['mentor/'+(pack?.track||'chess'),'spark','Gia sư Mew']);
+   if(pack&&!board)items.push(['sentences/'+pack.level,'headphone','Nghe và ghép câu']);
    for(const [id,v] of Object.entries(packs))if(board?v.track==='chess':v.track===pack?.track)items.push(['sprint/'+id,'zap',v.title]);
    return {side:items.map(nav).join(''),top:`<a href="#${url}" class="where">${icon(board?'chess':'globe')}<span>${label}</span></a>`,nav};
  }
  if(!home){
    items.push(['learn/'+lang,'globe',info.title],['mentor/'+t,'spark','Gia sư Mew'],['start/'+lang,'grid',({zh:'Pinyin và ghép chữ',ja:'Kana và ghép chữ',en:'ABC và ghép âm'})[lang]],['plan','route','Lộ trình'],['vocab','cards','Từ vựng'],['skills','book','Luyện kỹ năng'],['coach','target','Luyện theo mục tiêu']);
    if(t==='hsk')items.splice(5,1,['hsk/vocab','cards','Từ vựng HSK'],['hsk/write','edit','Viết chữ Hán'],['hsk/roots','grid','Bộ thủ'],['hsk/listen','headphone','Nghe chép'],['hsk/grammar','book','Ngữ pháp'],['hsk/review','repeat','Ôn tập và từ đã lưu'],['hsk/check','target','Kiểm tra nhanh']);
+   items.splice(5,0,['sentences/'+levelOf(p),'headphone','Nghe và ghép câu']);
    if(t==='toeic')items.push(['dictation','headphone','Chép chính tả']);
    items.push(['exams','flag','Luyện đề']);
    if(t==='aptis')items.push(['keys','list','Key Aptis'],['studio','mic','Nói và viết']);
@@ -79,6 +82,15 @@ export function shell([page,tab],streak){
  const {side,top,nav}=navigation(page,tab);
  document.body.dataset.page=page;
  $('#nav').innerHTML=side;
+ const pocket=$('#pocket');
+ if(pocket){
+   const p=profile(),chess=page==='board'||page==='chess'||page==='sprint'&&packs[tab]?.track==='chess'||page==='mentor'&&tab==='chess';
+   const general=['home','quick','saved','activity','account','login','settings','transfer','overview','report'].includes(page);
+   const track=chess?'chess':general?journey().recent[0]?.track||p.track:p.track;
+   const routes=[['home','home','Trang chủ'],general?['quick','zap','Học nhanh']:chess?['board','chess','Bàn cờ']:['sentences/'+levelOf(p),'headphone','Ghép câu'],['mentor/'+track,'chat','Gia sư'],['account','user','Hồ sơ']];
+   pocket.innerHTML=routes.map(([url,g,title])=>`<a href="#${url}" ${url.split('/')[0]===page?'aria-current="page"':''}>${icon(g)}<span>${title}</span></a>`).join('');
+   pocket.hidden=['exams','dictation','lesson','drill','quiz','transfer','login'].includes(page);
+ }
  $('#base').innerHTML=nav(['report','chat','Góp ý'])+nav(['settings','sliders','Cài đặt'])+nav(['account','user',signedIn()?authLabel():'Hồ sơ học tập'])+(signedIn()?'':'<a class="signin" href="#login" title="Đăng nhập">'+icon('user')+'<span>Đăng nhập</span></a>');
  document.querySelectorAll('[data-menu].quiet').forEach(el=>el.innerHTML=icon('sidebar'));
  $('#switcher').innerHTML=top;
@@ -105,6 +117,10 @@ export function dashboard(pathway,weeklyCard){
  const hero=last|| (active?{detail:'TOEIC · Bài đang làm',title:active.title}:
    legacy?{detail:level,title:'Ôn tập từ vựng'}:null);
  const href=last?'resume/0':active?'exams/run':legacy?chinese.url:'quick';
+ const focus=step?.track||p.track,practiceLevel=isLevel(step?.level)?step.level:levelOf(p);
+ const studyInfo=sessionInfo(practiceLevel,readDoc('sentences')?.[practiceLevel],dayKey());
+ const activity=focus==='chess'?['board/italian','chess','Học khai cuộc','6 bài mẫu · Tự đi hoặc xem từng nước']:
+   ['sentences/'+practiceLevel,'headphone','Nghe và ghép câu',courses[focus].title+' · '+courses[focus].levels.find(v=>v.id===practiceLevel)?.name+' · '+(studyInfo.due.length?studyInfo.due.length+' câu cần ôn':studyInfo.count+'/4 câu đã học')];
  const welcome=p.name?'Chào '+p.name+'!':'Hôm nay học gì?';
  const tiles=[['learn/en','Tiếng Anh','TOEIC · Aptis'],['learn/zh','Tiếng Trung','HSK 1–9'],['learn/ja','Tiếng Nhật','JLPT N5–N1'],['chess','Cờ vua','Luyện thế · Đấu máy']];
  return `<div class="mew-hub">
@@ -118,7 +134,8 @@ export function dashboard(pathway,weeklyCard){
  <div class="subject-grid">${tiles.map(([url,title,label],i)=>`<a class="subject-tile landscape-${i}" href="#${url}" aria-label="${title} · ${label}">
  <div class="tile-art">${i===3?chessScape():print(i)}</div>
  <div class="tile-label"><h3>${title}</h3><p>${label}</p></div></a>`).join('')}</div>
- <a class="mentor-ribbon" href="#mentor/${step?.track||p.track}"><span class="mentor-spark">${icon('spark')}</span><span><b>Gia sư Mew</b><small>Gợi ý bài ôn và lịch học ${p.minutes} phút hôm nay</small></span>${icon('arrow')}</a>
+ <div class="practice-row"><a class="mentor-ribbon" href="#mentor/${focus}"><span class="mentor-spark">${icon('chat')}</span><span><b>Gia sư Mew</b><small>Gợi ý bài ôn và lịch học ${p.minutes} phút hôm nay</small></span></a>
+ <a class="mentor-ribbon" href="#${activity[0]}"><span class="mentor-spark">${icon(activity[1])}</span><span><b>${activity[2]}</b><small>${esc(activity[3])}</small></span></a></div>
  <div class="hub-bottom">${weeklyCard()}<section class="panel latest">
  <div class="widget-head"><h2>${icon('clock')}Gần đây</h2>${d.recent.length?'<a href="#activity" class="textlink">Xem tất cả</a>':''}</div>
  ${d.recent.length?historyList(2):`<div class="nothing"><p>${hero?'Bài học gần nhất của bạn đã sẵn sàng.':'Bắt đầu một bài để lưu lại vị trí đang học.'}</p>
@@ -138,6 +155,6 @@ export function languageHome(pathway,weeklyCard){
  <section class="path-options">${info.tracks.map(k=>`<a href="#plan/${k}" class="panel"><b>${courses[k].title}</b><span>${({toeic:'0 đến 990 · 5 khoảng điểm',aptis:'A1 đến C1 · Aptis ESOL General',hsk:'HSK 1 đến 6 và nhóm 7–9',jlpt:'N5 đến N1'})[k]}</span><small>${currentTitle(p,k).split(' · ').pop()} · Mở lộ trình</small></a>`).join('')}
  <a class="panel tutor-link" href="#coach"><b>${icon('target')} Luyện theo mục tiêu</b><span>${lang==='en'?'Nói, viết và từ vựng theo cấp A1–C1':'Nói, viết và đặt câu theo cấp đang học'}</span><small>Chọn kỹ năng và nhận gợi ý</small></a></section>
  <section class="quick"><h2>Luyện nhanh</h2><div>${shortcuts.map(([url,g,title,desc])=>`<a href="#${url}"><i>${icon(g)}</i><span><b>${title}</b><small>${desc}</small></span></a>`).join('')}</div></section>
- <div class="actions section">${Object.entries(packs).filter(([,v])=>info.tracks.includes(v.track)&&v.level===levelOf(p,v.track)).map(([key,v])=>`<a class="btn" href="#sprint/${key}">${icon('zap')}${v.label} · ${v.title}</a>`).join('')}</div>
+ <div class="actions section"><a class="btn" href="#sentences/${levelOf(p)}">${icon('headphone')} Nghe và ghép câu</a>${Object.entries(packs).filter(([,v])=>info.tracks.includes(v.track)&&v.level===levelOf(p,v.track)).map(([key,v])=>`<a class="btn" href="#sprint/${key}">${icon('zap')}${v.label} · ${v.title}</a>`).join('')}</div>
  ${continuation(pathway,weeklyCard,false)}`;
 }

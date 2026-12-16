@@ -147,6 +147,7 @@ export function recommend(s,level='coach',random=Math.random){
  });
  return scored.sort((a,b)=>b.score-a.score)[0].move;
 }
-export const validGame=d=>!!d&&typeof d==='object'&&Object.keys(d).every(k=>['moves','mode','updated'].includes(k))&&
+export const validGame=d=>!!d&&typeof d==='object'&&Object.keys(d).every(k=>['moves','mode','updated','seat'].includes(k))&&
+ (d.seat===undefined||['black','white'].includes(d.seat))&&
  ['easy','coach','duo'].includes(d.mode)&&Number.isSafeInteger(d.updated)&&d.updated>=0&&d.updated<8640000000000000&&
  Array.isArray(d.moves)&&d.moves.length<=500&&d.moves.every(v=>typeof v==='string'&&/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(v))&&!!replay(d.moves);

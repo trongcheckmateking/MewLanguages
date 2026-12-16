@@ -14,6 +14,7 @@ const plan={name:'Minh',minutes:30,path:'t200',levels:{aptis:'c1'}};
 const question='p1-01_1';
 const set={...newAttempt([question],'Đề ngắn','mini',0),answers:{[question]:1}};
 const shot={plan,study,
+ sentences:{a2:{cards:{0:{at:120,stage:1,due:'2026-12-18',choice:[0,1,2,3],help:false}},exam:null}},
  mentor:{toeic:{focus:'auto',note:'Practice',days:{'2026-12-15':['sprint/office']}}},
  chess:{moves:['e2e4'],mode:'duo',updated:120},
  exams:{active:set,history:[],mistakes:{[question]:{last:125,answer:1}},notes:{[question]:'Ôn lại'}},
@@ -27,10 +28,10 @@ const shot={plan,study,
  journey:{runs:{pieces:freshRun('pieces')},pins:['office'],recent:[{track:'chess',level:'basic',route:'sprint/pieces',time:1000}]}
 };
 
-test('all fourteen groups in the original raw JSON export survive preview, including notes and chess',()=>{
+test('all fifteen groups in the original raw JSON export survive preview, including notes and chess',()=>{
  const before=JSON.stringify(shot);
  const rows=previewChanges({},parseExport('\ufeff'+before),ctx);
- assert.equal(kinds.length,14);
+ assert.equal(kinds.length,15);
  assert.deepEqual(toImport(rows).map(r=>r.kind),kinds);
  assert.deepEqual(toImport(previewChanges(shot,structuredClone(shot),ctx)),[]);
  assert.equal(JSON.stringify(shot),before);
@@ -112,11 +113,11 @@ test('atomic multi-group transfer and one-click restore even for originally abse
  const created=await send(payload(shot,{plan:1}));
  assert.equal(created.status,201);
  const {id,count}=await created.json();
- assert.equal(count,14);
+ assert.equal(count,15);
  const after=(await user('A')).docs;
  for(const k of kinds)assert.deepEqual(after[k].data,shot[k]);
  assert.equal(after.plan.revision,2);
- const backup=await status();assert.equal(backup.canUndo,true);assert.equal(backup.kinds.length,14);
+ const backup=await status();assert.equal(backup.canUndo,true);assert.equal(backup.kinds.length,15);
  assert.deepEqual((await (await send(null,'transfers?backup='+id)).json()).docs,{plan:{...plan,name:'Before'}});
  assert.equal((await send({id},'transfers/undo')).status,200);
  const restored=(await user('A')).docs;

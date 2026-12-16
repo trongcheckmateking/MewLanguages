@@ -45,9 +45,32 @@ Năm bài ngoại ngữ trên có năm câu mỗi bài. Mười bảy bài mới
 
 Lộ trình `/#plan/aptis` có thêm ba bài C1 về đọc báo cáo, thương lượng và nhận biết lời phê bình kín đáo. Mỗi bài có năm từ trong ngữ cảnh, phần luyện kỹ năng và bảy câu kiểm tra. Điểm luyện tập chỉ dùng cho tự học.
 
+## Nghe và ghép câu
+
+Mở **Nghe và ghép câu** trong phòng học hoặc chọn một trong các địa chỉ sau. Mỗi mốc có bốn câu do MEW biên soạn. Bài kiểm tra cuối bài dùng lại bốn câu ấy để kiểm tra khả năng nhớ mẫu. Điểm chỉ phản ánh mức độ khớp với trật tự trong bản đọc. Có thể có cách diễn đạt khác vẫn đúng ngữ pháp.
+
+| Nhóm | Bài mẫu | Số câu |
+| --- | --- | --- |
+| TOEIC | `/#sentences/t0` · Ngày đầu nhận việc | 20 |
+| Aptis | `/#sentences/a2` · Hẹn lại buổi tập | 20 |
+| HSK | `/#sentences/1` · Một buổi sáng ở nhà | 28 |
+| JLPT | `/#sentences/n4` · Chuẩn bị đi du lịch | 20 |
+
+1. Nghe từ ở danh sách rồi mở một câu. Nghe ở tốc độ thường hoặc chậm. Nếu thiết bị thiếu giọng tương ứng, học theo bản chữ.
+2. Chạm các cụm theo thứ tự. Chạm cụm đã ghép để bỏ ra. Nút **Gợi ý** giúp ghép đến vị trí đầu tiên cần sửa.
+3. Kiểm tra và đối chiếu trước khi thu âm. Bản thu nằm trong trình duyệt. Nếu tính năng hỏi AI được bật, người học có thể chọn gửi mẫu và thứ tự vừa ghép để xin ví dụ khác.
+4. Câu sai hoặc có gợi ý cần ôn ngay. Ghép đúng độc lập sẽ hẹn lại sau 1, 3, 7 rồi 14 ngày. Làm đúng lần nữa trước ngày đến hạn không tăng bậc. Học viên có thể xem số câu đến hạn trong Gia sư Mew.
+5. Thử làm bài kiểm tra, nộp một câu rồi tải lại. Hệ thống giữ các câu đã nộp. Sau câu thứ tư, xem điểm và so sánh thứ tự đã ghép với mẫu. Luyện riêng từng câu sẽ giữ kết quả lượt kiểm tra gần nhất.
+
+Màn hình nhỏ có thanh truy cập nhanh chuyển giữa trang chủ, bài luyện theo môn, gia sư và hồ sơ. Lúc thi hoặc nhập bài dài, một số màn hình ẩn thanh này để dành diện tích cho nội dung.
+
 ## Bàn cờ tập luyện
 
 Vào `/#board`, chọn **Máy · Dễ**, **Máy · Tập trung** hoặc **Hai người** trên cùng thiết bị. Chọn tốt e2 và chạm e4. Tải lại để kiểm tra biên bản, thử **Gợi ý**, **Đi lại** và **Xoay bàn**. Máy dùng thuật toán đơn giản chạy trên thiết bị. Chưa có đấu trực tuyến hoặc Stockfish.
+
+Chọn **Cầm Đen** để máy đi trước. Có thể quay lại một nước trong biên bản rồi bấm **Thử tìm nước khác**. Nút **Về ván đang chơi** giữ nguyên diễn biến gốc. Đổi màu hoặc chế độ sau khi có nước đi cần xác nhận bắt đầu ván mới.
+
+Trong **Học khai cuộc**, tập theo sáu mẫu gồm Ý, Tây Ban Nha, Sicilia, London, Gambit Hậu và Caro–Kann. Có 55 lượt đi được giải thích. **Ẩn chỉ dẫn** che các nước tiếp theo. Di chuyển một nước hợp lệ khác bài mẫu sẽ được nhắc thử lại. Các bài mẫu và thao tác xem lại không sửa ván thật.
 
 MEW tự lưu một ván. Hợp nhất tiến độ ưu tiên ván đã có vì không thể ghép hai chuỗi nước đi. Chọn **Dùng bản nhập** nếu muốn phục hồi ván từ tệp. Các luật luyện tập tự xử hòa khi lặp thế ba lần, đủ 50 nước mỗi bên không đi tốt hoặc bắt quân, hoặc không đủ quân chiếu hết. Mỗi ván giới hạn 500 lượt đơn.
 
@@ -63,11 +86,15 @@ Trong **Hồ sơ học tập** của bản cũ, chọn **Tải bản sao**. Gi�
 
 Tệp JSON chỉ mang tiến độ học. Công cụ này không liên kết danh tính, chuyển mật khẩu, chuyển góp ý, bản thu hoặc các bài lưu riêng theo trình duyệt. Người học kiểm soát tệp đầu vào. MEW không thể chứng minh tài khoản nguồn chỉ bằng tệp JSON. Tệp được kiểm tra tại máy, tài khoản đích phải đăng nhập và xác nhận mới ghi thay đổi.
 
+## Theo dõi góp ý
+
+Máy chủ áp dụng [migration 0004](../drizzle/0004_report_status.sql) để các góp ý cũ bắt đầu ở trạng thái tiếp nhận. Người học xem tối đa mười góp ý gần nhất của mình ở `/#report`. Máy chủ có thể cấp quyền đọc nội dung góp ý và cập nhật trạng thái cho một tài khoản bằng `MEW_ADMIN_NAMESPACE`. Hộp thư nằm trong `/#overview`, mỗi trang có tối đa 15 mục. Xem [API hộp thư](API.md#hộp-thư-góp-ý). Chưa gửi thông báo qua email hay mời người dùng Beta.
+
 ## Dữ liệu và quyền riêng tư
 
 Bản Alpha dùng danh tính ChatGPT và D1. Bản ghi âm vẫn nằm trên thiết bị, gắn với trình duyệt và tên miền. Giữ nguyên dữ liệu của trang cũ nếu cần nghe lại. Chưa có đồng bộ Google Drive. Tính năng chấm bằng AI cần cấu hình khóa máy chủ và ngân sách riêng. Alpha chưa bật dịch vụ này.
 
-`progress` lưu thêm `kind=mentor` cho ghi chú, ưu tiên và việc đã đánh dấu, cùng `kind=chess` cho ván cờ. Không cần tạo bảng mới. `ai_usage.owner` dùng mã người học do máy chủ tạo. Đây là liên kết logic theo ngày, không có khóa ngoại trong [mã SQL](../drizzle/0001_ai_usage.sql).
+`progress` lưu `kind=sentences` cho bài ghép câu và lần kiểm tra gần nhất. Bản nhập ghép theo dấu thời gian mới hơn cho từng câu và từng lượt kiểm tra. `progress` lưu thêm `kind=mentor` cho ghi chú, ưu tiên và việc đã đánh dấu, cùng `kind=chess` cho ván cờ. Không cần tạo bảng mới. `ai_usage.owner` dùng mã người học do máy chủ tạo. Đây là liên kết logic theo ngày, không có khóa ngoại trong [mã SQL](../drizzle/0001_ai_usage.sql).
 
 `progress` lưu `kind=journey` với danh sách gần đây, bài đã lưu và lượt làm. Cập nhật theo `revision` như các loại tiến độ khác. Có thể xem quy tắc kiểm tra trong [journey.mjs](../dist/client/journey.mjs). Phần góp ý lưu riêng tại [migration 0002](../drizzle/0002_alpha_reports.sql).
 
@@ -112,6 +139,9 @@ erDiagram
         TEXT category
         TEXT content
         INTEGER elapsed_ms
+        TEXT status
+        INTEGER revision
+        INTEGER changed_at
         INTEGER created_at
     }
 ```

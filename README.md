@@ -2,6 +2,8 @@
 
 Bản phát triển trên nhánh `development/mew-1.0` dành cho chủ dự án. Xem [hướng dẫn thử Alpha và sơ đồ dữ liệu](docs/MEW-ALPHA.md). Bản này có Gia sư Mew, 22 bài ngoại ngữ theo cấp, 11 thế cờ, bàn đấu, mục Học tiếp và tổng quan tài khoản. Xem [API gia sư và hạn mức](docs/API.md#gia-sư-mew-và-hạn-mức).
 
+**Mới trên Alpha v5** · Thử [ghép câu Aptis A2](https://mew-alpha.im-trong-0113.chatgpt.site/#sentences/a2), [luyện câu JLPT N4](https://mew-alpha.im-trong-0113.chatgpt.site/#sentences/n4), [cờ vua](https://mew-alpha.im-trong-0113.chatgpt.site/#board/italian) và [theo dõi góp ý](https://mew-alpha.im-trong-0113.chatgpt.site/#report). Có 88 câu mới, 22 bài kiểm tra cuối bài dùng lại các câu này và 6 khai cuộc có chú giải. [Hướng dẫn thử và giới hạn](docs/MEW-ALPHA.md#nghe-và-ghép-câu).
+
 Các liên kết học bên dưới dẫn đến bản công khai trên `main`. Để thử nội dung mới, dùng đường dẫn tương đối ghi trong hướng dẫn Alpha trên môi trường riêng hoặc máy cá nhân.
 
 ### Chuyển tiến độ từ bản cũ

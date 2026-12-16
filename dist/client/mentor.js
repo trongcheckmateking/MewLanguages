@@ -1,10 +1,11 @@
+import {mountInbox} from './report.js';
 import {profile,readDoc,saveDoc,learnerHeader,signedIn,aiEnabled,flush} from './account.js';
 import {dayKey,esc,icon,toast} from './ui.js';
 import {packs} from './packs.mjs';
 import {choose,courses} from './course.mjs';
 import {tracks,dailyPlan,options,focusNames,markDay} from './mentor-model.mjs';
 
-const learningDocs=()=>Object.fromEntries(['study','languages','feedback','mentor','journey','hsk','exams','chess'].map(k=>[k,readDoc(k)]));
+const learningDocs=()=>Object.fromEntries(['study','languages','feedback','mentor','journey','hsk','exams','chess','sentences'].map(k=>[k,readDoc(k)]));
 const stamp=value=>new Date(value*1000).toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'});
 async function loadInfo(path){
  const res=await fetch('/api/'+path+'/overview',{cache:'no-store',headers:learnerHeader()});
@@ -77,6 +78,7 @@ export function mentorView(plan,example,topic){
    <label>Mỗi ngày<select data-pref="minutes">${goalOptions([15,30,45],minutes,{15:'15 phút',30:'30 phút',45:'45 phút'})}</select></label>
    </div></section>
    <section class="panel agenda">${taskSection(plan)}</section>
+   ${t==='chess'?'':`<a class="panel practice-link" href="#sentences/${plan.level}">${icon('headphone')}<span><b>Nghe và ghép câu</b><small>${plan.sentenceInfo.count}/4 câu đã học · ${plan.sentenceInfo.due.length} cần ôn</small></span></a>`}
  </div><div class="mentor-col">
    <section class="panel mentor-ask"><h2>${icon('chat')} Hỏi Mew</h2>
     <div class="mentor-prompts">${questions.map(([id,name])=>`<button data-tip="${id}" aria-pressed="${id===topic}">${name}</button>`).join('')}</div>
@@ -203,6 +205,10 @@ export async function mountOverview(root){
     <div class="actions"><button class="btn" data-account="export">${icon('download')} Tải bản sao</button><a class="btn" href="#transfer">Chuyển tiến độ</a></div>
    </section><div data-admin></div>`;
    if(!info.admin)return;
+   const inbox=document.createElement('section');
+   inbox.className='panel report-inbox';
+   slot.append(inbox);
+   mountInbox(inbox);
    const a=await loadInfo('admin').catch(()=>null);
    if(!a){slot.querySelector('[data-admin]').textContent='Chưa tải được thống kê quản trị.';return;}
    slot.querySelector('[data-admin]').innerHTML=`<section class="panel"><h2>Tổng quan quản trị</h2><p class="helper">Số liệu tổng hợp của môi trường hiện tại</p><div class="stat-grid">

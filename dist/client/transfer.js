@@ -35,6 +35,7 @@ const n=obj=>Object.keys(obj||{}).length;
 const total=a=>Object.values(a||{}).filter(x=>x===true).length;
 const modeName={keep:'Giữ hiện tại',merge:'Hợp nhất',replace:'Dùng bản nhập'};
 const hints={
+ sentences:'Giữ lần học mới hơn của từng câu và lượt kiểm tra gần nhất theo từng cấp.',
  chess:'Giữ ván hiện tại. Chọn Dùng bản nhập nếu bạn muốn chuyển sang ván trong tệp.',
  mentor:'Gộp các việc đã đánh dấu trong 31 ngày học gần nhất. Giữ ghi chú hiện tại.',
  plan:'Giữ mục tiêu và thời lượng hiện tại. Bổ sung cấp độ còn thiếu.',
@@ -53,6 +54,7 @@ const hints={
 export function describe(kind,d){
  if(!d)return 'Chưa có';
  switch(kind){
+  case 'sentences':return Object.values(d).reduce((n,g)=>n+Object.keys(g.cards).length,0)+' câu đã học';
   case 'chess':return d.moves.length+' lượt đi · '+({duo:'Hai người',easy:'Máy dễ',coach:'Máy tập trung'})[d.mode];
   case 'mentor':return n(d)+' mục tiêu · '+Object.values(d).filter(x=>x.note).length+' ghi chú';
   case 'plan':return [d.name,d.track==='toeic'||!d.track?'TOEIC '+(paths[d.path]?.range||''):d.track.toUpperCase()+' '+(d.levels?.[d.track]||'').toUpperCase(),d.minutes+' phút/ngày'].filter(Boolean).join(' · ');
