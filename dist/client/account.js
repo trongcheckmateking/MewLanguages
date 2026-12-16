@@ -1,13 +1,34 @@
+import {syncQueue} from './sync-queue.mjs';
 import {draftStore} from './return-point.js';
 import {planFor,courses} from './course.mjs';
 import {esc,icon,toast} from './ui.js';
 
 let session = {signedIn:false};
 const docs = new Map();
-const dirty = new Set();
 const revisions = new Map();
 const kinds = ['study','plan','exams','dictation','feedback','languages','aptis','practice','basics','hsk','hsklab','journey','mentor','chess','sentences','goals'];
-let timer, saving, issue = '', conflict = false;
+let timer, issue = '';
+const queue=syncQueue({revisions,snapshot:kind=>JSON.stringify(readDoc(kind)),
+  put:async(kind,revision,data)=>{
+    const response=await fetch('/api/progress/'+kind,{
+      method:'PUT',headers:{'Content-Type':'application/json','X-Mochi-Learner':session.namespace},
+      body:'{"revision":'+revision+',"data":'+data+'}',keepalive:new Blob([data]).size<55000,
+      signal:AbortSignal.timeout(12000)
+    });
+    return response.ok?{status:200,...await response.json()}:{status:response.status};
+  }});
+const {dirty,issues}=queue;
+const syncNames={exams:'bài thi',plan:'lộ trình',study:'tiến độ',goals:'mục tiêu',feedback:'nhận xét'};
+function syncIssue(){
+  if(queue.stopped)return 'Phiên đăng nhập đã thay đổi. Tải bản sao ở Hồ sơ rồi đăng nhập lại.';
+  if(!issues.size)return issue;
+  const names=[...issues.keys()].map(k=>syncNames[k]||'nhóm học tập');
+  const messages=['Chưa đồng bộ: '+[...new Set(names)].join(', ')+'. Các nhóm khác vẫn tiếp tục lưu.'];
+  if([...issues.values()].some(n=>[413,400].includes(n)))messages.push('Dữ liệu có thể vượt giới hạn hoặc không hợp lệ. Tải bản sao ở Hồ sơ để giữ các thay đổi.');
+  if([...issues.values()].includes(409))messages.push('Có bản mới từ thiết bị khác. Tải bản sao ở Hồ sơ trước khi tải lại.');
+  if([...issues.values()].some(n=>n!==409&&n!==413&&n!==400))messages.push('Giữ tab mở và thử lại.');
+  return messages.join(' ');
+}
 const guestKey = kind => 'mochi-guest-4:'+kind;
 const legacyKeys = {study:'mochi-toeic-study-v1', exams:'mochi-toeic-exams-v1'};
 const dictPrefix = 'mochi-dictation-v1:';
@@ -36,16 +57,17 @@ const guestStorage = () => {
 };
 const storageWarning='Trình duyệt không lưu được tiến độ. Bạn vẫn có thể học. Tải bản sao trong Hồ sơ trước khi tải lại hoặc đóng thẻ.';
 export const authLabel = () => signedIn() ? (profile().name || 'Tài khoản') : isLocal() ? 'Hồ sơ' : 'Đăng nhập';
-const status = () => issue || (signedIn() ? dirty.size ? 'Đang lưu…' : 'Đã đồng bộ' :
+const status = () => syncIssue() || (signedIn() ? dirty.size ? 'Đang lưu…' : 'Đã đồng bộ' :
   isLocal() ? 'Lưu trên thiết bị' : 'Học thử · Lưu trong tab này');
 
 function showStatus() {
   document.querySelectorAll('[data-sync-status]').forEach(label=>{label.textContent=status();});
   const message = document.querySelector('#sync-error');
   if (message) {
-    message.hidden=!issue;
-    message.querySelector('span').textContent=issue;
-    message.querySelector('button').hidden=conflict || !signedIn();
+    const warning=syncIssue();
+    message.hidden=!warning;
+    message.querySelector('span').textContent=warning;
+    message.querySelector('button').hidden=queue.stopped||!signedIn()||![...issues.values()].some(n=>n!==409);
   }
 }
 
@@ -83,7 +105,7 @@ export function saveDoc(kind,value) {
     try {guestStorage().setItem(guestKey(kind),JSON.stringify(value));}
     catch {issue=storageWarning;}
   } else {
-    dirty.add(kind);
+    queue.mark(kind);
     clearTimeout(timer);
     timer=setTimeout(flush,450);
   }
@@ -91,39 +113,11 @@ export function saveDoc(kind,value) {
   if(!['plan','journey','mentor','chess'].includes(kind)) learningListener?.(kind);
 }
 
-async function savePending() {
-  while (dirty.size && !conflict) {
-    const kind=dirty.values().next().value;
-    const snapshot=JSON.stringify(readDoc(kind));
-    try {
-      const response=await fetch('/api/progress/'+kind,{
-        method:'PUT',headers:{'Content-Type':'application/json','X-Mochi-Learner':session.namespace},
-        body:'{"revision":'+revisions.get(kind)+',"data":'+snapshot+'}',
-        keepalive:new Blob([snapshot]).size<55000
-      });
-      if ([409,401,403].includes(response.status)) {
-        conflict=true;
-        issue=response.status===409
-          ? 'Có thay đổi từ tab hoặc thiết bị khác. Tải bản sao ở Hồ sơ rồi tải lại trang để nhận bản mới.'
-          : 'Phiên đăng nhập đã thay đổi. Tải bản sao ở Hồ sơ rồi đăng nhập lại.';
-        break;
-      }
-      if(!response.ok) throw Error('save');
-      const {revision}=await response.json();
-      revisions.set(kind,revision);
-      if(snapshot===JSON.stringify(readDoc(kind))) dirty.delete(kind);
-      issue='';
-    } catch {
-      issue='Chưa lưu được lên tài khoản. Giữ tab này mở và thử lại.';
-      break;
-    }
-  }
-}
 export async function flush() {
   clearTimeout(timer);
-  if(!saving) saving=savePending().finally(()=>{saving=null;showStatus();});
-  await saving;
-  return !dirty.size;
+  const saved=await queue.flush();
+  showStatus();
+  return saved;
 }
 
 window.addEventListener('online',flush);

@@ -170,11 +170,11 @@ Dùng Node.js 22.13 trở lên. Chạy tại thư mục gốc.
 
 ```sh
 npm ci
-npm test
+npm run verify
 npm run dev
 ```
 
-`npm test` tạo lại học liệu chữ Hán và gói Worker trước khi chạy kiểm thử. Bản chạy cục bộ dùng Node.js và SQLite. Khi tự triển khai có thể cấu hình Supabase Auth theo [README](../README.md). Cần đặt khóa bí mật ở máy chủ và giữ riêng từng môi trường.
+`npm run verify` khôi phục audio từ các ZIP được theo dõi, sau đó `npm test` tạo lại học liệu chữ Hán và gói Worker trước khi chạy kiểm thử. Bản chạy cục bộ dùng Node.js và SQLite. Khi tự triển khai có thể cấu hình Supabase Auth theo [README](../README.md). Cần đặt khóa bí mật ở máy chủ và giữ riêng từng môi trường.
 
 Trước khi mở cho nhiều người, kiểm tra lại việc lưu từ hai thiết bị, thử sao lưu và phục hồi, kiểm tra xung đột tiến độ và đánh giá quyền truy cập bằng các tài khoản thử riêng.
 
@@ -199,6 +199,6 @@ Kế hoạch tự triển khai sau này gồm Next.js với TypeScript, FastAPI 
 
 ### Kiểm tra trước khi mở thử
 
-Chạy `npm ci`, `npm test` và `npm run check:alpha`. Bài kiểm tra đồng thời dùng SQLite trong bộ nhớ, 100 tài khoản tổng hợp chạy theo nhóm 20, 500 yêu cầu nội bộ, 100 xung đột ghi có chủ đích. Không gọi nhà cung cấp AI hoặc hệ thống đang triển khai. Kết quả không đo đường truyền, hạn mức D1, SMTP hay khả năng phục vụ thực tế.
+Chạy `npm ci`, `npm run verify` và `npm run check:alpha`. Bài kiểm tra đồng thời dùng SQLite trong bộ nhớ, 100 tài khoản tổng hợp chạy theo nhóm 20, 500 yêu cầu nội bộ, 100 xung đột ghi có chủ đích. Không gọi nhà cung cấp AI hoặc hệ thống đang triển khai. Kết quả không đo đường truyền, hạn mức D1, SMTP hay khả năng phục vụ thực tế.
 
 Áp dụng migration `drizzle/0005_study_rooms.sql` trước khi bật phòng. Nếu cần quay lại phiên bản trước, giữ nguyên các bảng bổ sung và bản sao dữ liệu. Dùng hai tài khoản thử riêng có quyền truy cập để kiểm tra thiết bị thật. Kiểm tra lại thư đặt mật khẩu và giới hạn chi phí trước khi cấu hình dịch vụ thật. Bản Alpha hiện chỉ dành cho chủ dự án.

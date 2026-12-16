@@ -49,7 +49,7 @@ export function checkSlot(store,t,week,level){
 export const talkKey=(t,l,scene)=>'talk-'+t+'-'+l+'-'+scene;
 export function readyCheck(v,g,isWeek){
  return !!v&&v.level===g.start&&(!isWeek||v.round===g.round&&v.method===g.method)&&Number.isInteger(v.seed)&&v.seed>=0&&v.seed<=2&&
-  Array.isArray(v.votes)&&v.votes.length>0&&v.votes.length<15&&v.votes.every(n=>Number.isInteger(n)&&n>=-1&&n<=(isWeek?3:2));
+  Array.isArray(v.votes)&&v.votes.length>0&&v.votes.length<=14&&v.votes.every(n=>Number.isInteger(n)&&n>=-1&&n<=(isWeek?3:2));
 }
 const text=v=>typeof v==='string'&&v.length<=380;
 export function readyDialogue(v){
@@ -79,11 +79,13 @@ export function pendingDrafts(p,goals,source){
      for(const week of [true,false]){
        const v=checkSlot(store,t,week,l).read();
        if(!readyCheck(v,goals[t]||{start:l,round:0,method:'mixed'},week))continue;
-       if((!week||t==='chess')&&v.votes.length>=2*levels.length)continue;
+       const total=2*levels.length,completed=!week&&v.votes.length===total;
+       if((!week&&v.votes.length>total)||(week&&t==='chess'&&v.votes.length>=total))continue;
        const current=!!goals[t]||l===selected;
        const suffix=current?(week?'/weekly':''):(week?'/weekly/':'/entry/')+l;
        rows.push({t,level:l,at:v.at,selected:current,href:'checkup/'+t+suffix,
-         title:week?'Kiểm tra tuần':'Kiểm tra đầu vào',detail:label+' · Câu '+(v.votes.length+1)});
+         title:completed?'Xem lại kết quả đầu vào':week?'Kiểm tra tuần':'Kiểm tra đầu vào',
+         detail:label+' · '+(completed?'Đã hoàn thành':'Câu '+(v.votes.length+1))});
      }
    }
  }

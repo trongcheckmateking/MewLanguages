@@ -39,9 +39,10 @@ export async function audioData(key) {
   return btoa(binary);
 }
 
-export function feedbackMarkup(result) {
+export function feedbackMarkup(result, kind) {
   if(!result)return '';
   const ai=result.method==='ai';
+  const vocab=!ai&&(kind==='vocab'||result.method==='vocab-checklist');
   const title=ai?'Điểm luyện tập AI'+(result.target?' · '+esc(result.target):'') :result.method==='transcript'?'Độ khớp lời đọc':'Tiêu chí hình thức đạt được';
   let content='';
   if(ai){
@@ -54,6 +55,7 @@ export function feedbackMarkup(result) {
     content=`<ul>${(result.checks||[]).map(c=>`<li>${c.pass?'Đạt':'Xem lại'} · ${esc(c.label)}</li>`).join('')}</ul>
       <small>Hệ thống kiểm tra từ khóa và hình thức. Cách diễn đạt khác vẫn có thể đúng.</small>`;
   }
+  if(vocab)return `<div class="grade-result"><h3>Kiểm tra hình thức câu</h3>${content}<small>Không đánh giá nghĩa, ngữ pháp hay độ tự nhiên của câu.</small></div>`;
   return `<div class="grade-result"><h3>${title} · ${Number(result.score)}/100</h3>${content}<small>Điểm tham khảo cho lần chấm gần nhất.</small></div>`;
 }
 
@@ -66,7 +68,7 @@ export function gradeBox(kind,index) {
     <button class="btn primary" data-grade="ai">Chấm bằng AI</button>`:''}
     ${speaking?`<label class="field-name" for="spoken-text">Lời bạn đã nói</label><textarea id="spoken-text" rows="3" lang="en" maxlength="3000" placeholder="Gõ lại lời đã nói để đối chiếu nội dung…"></textarea>`:''}
     <button class="btn" data-grade="rules">${speaking?'Đối chiếu lời nói':'Kiểm tra nhanh'}</button>
-    <p class="grade-message" role="status"></p><div class="grade-view">${feedbackMarkup(readDoc('feedback')?.[key])}</div>
+    <p class="grade-message" role="status"></p><div class="grade-view">${feedbackMarkup(readDoc('feedback')?.[key],kind)}</div>
   </section>`;
 }
 
@@ -88,7 +90,7 @@ export function feedbackHistory(words,lessons) {
     const title=kind==='vocab'?words[index]?.word:lessons[kind]?.[index]?.title;
     if(!title)return '';
     const url=kind==='vocab'?'word/'+index:'lesson/'+kind+'/'+index;
-    return `<a class="path-task" href="#${esc(url)}"><b>${esc(title)}</b><span>${entry.method==='ai'?'AI':'Đối chiếu'} · ${Number(entry.score)}/100</span></a>`;
+    return `<a class="path-task" href="#${esc(url)}"><b>${esc(title)}</b><span>${kind==='vocab'&&entry.method!=='ai'?'Kiểm tra hình thức':(entry.method==='ai'?'AI':'Đối chiếu')+' · '+Number(entry.score)+'/100'}</span></a>`;
   }).join('')}</section>`;
 }
 
@@ -120,7 +122,7 @@ document.addEventListener('click',async event=>{
     const result=useAI?await aiGrade(input):await gradeSubmission(input);
     const entry={...result,at:Date.now()};
     const stored=storeFeedback(key,entry);
-    if(box.isConnected)box.querySelector('.grade-view').innerHTML=feedbackMarkup(entry);
+    if(box.isConnected)box.querySelector('.grade-view').innerHTML=feedbackMarkup(entry,kind);
     else if(stored)toast('Đã chấm bài. Xem nhận xét trong Tiến độ.');
     msg.textContent='';
   }catch(err){msg.textContent=err.message;}

@@ -20,7 +20,8 @@ const fail = (message, status) => json({error:message}, status);
 const record = x => !!x && typeof x === 'object' && !Array.isArray(x);
 const encoder = new TextEncoder();
 
-async function parseBody(request, limit) {
+async function parseBody(request, limit, onLimit) {
+  if(Number(request.headers.get('content-length'))>limit){onLimit?.();return null;}
   if (!request.body || Number(request.headers.get('content-length')) > limit) return null;
   const reader = request.body.getReader();
   let size = 0, body = '';
@@ -30,7 +31,7 @@ async function parseBody(request, limit) {
       const {done, value} = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > limit) { await reader.cancel(); return null; }
+      if (size > limit) { onLimit?.(); try {await reader.cancel();} catch {} return null; }
       body += decoder.decode(value, {stream:true});
     }
     return JSON.parse(body + decoder.decode(), (key, value) => {
@@ -131,7 +132,9 @@ export async function handleApi(request, db, principal, env={}) {
   // Prevent a tab left open under one account writing into a later session.
   const account = await db.prepare('SELECT namespace FROM learners WHERE learner_id = ?').bind(id).first();
   if (!account || request.headers.get('x-mochi-learner') !== account.namespace) return fail('account_changed', 403);
-  const body = await parseBody(request, limits[kind] + 256);
+  let tooLarge=false;
+  const body = await parseBody(request, limits[kind] + 256,()=>{tooLarge=true});
+  if(tooLarge)return fail('size',413);
   if (!body || !Number.isSafeInteger(body.revision) || body.revision < 0 || !valid(kind, body.data, hanzi)) return fail('payload', 400);
   const content = JSON.stringify(body.data);
   if (encoder.encode(content).length > limits[kind]) return fail('size', 413);

@@ -140,12 +140,11 @@ Cài Node.js 22.13 trở lên (khuyến nghị Node 24), npm và Python 3.8 tr�
 
 ```bash
 npm ci
-python3 tools/prepare_media.py
-npm test
+npm run verify
 npm start
 ```
 
-Mở [localhost:8000](http://localhost:8000). Trên Windows có thể dùng `py` thay `python3`. Lệnh chuẩn bị học liệu khôi phục 1.604 MP3 từ các gói ZIP của repo. Để tạo lại riêng 316 bản nghe Aptis khi sửa lời thoại, chạy `python3 tools/render_aptis.py` trên Linux với FFmpeg có bộ lọc Flite và libmp3lame. Người học chỉ cần chạy bước chuẩn bị học liệu ở trên. `npm start` dựng Worker rồi chạy máy chủ Node. Khi chưa cấu hình đăng nhập, chế độ cục bộ lưu tiến độ trên trình duyệt.
+Mở [localhost:8000](http://localhost:8000). Nếu Windows chỉ có lệnh `py`, chạy `py tools/prepare_media.py` rồi `npm test` thay cho `npm run verify`. Lệnh chuẩn bị học liệu khôi phục 1.604 MP3 từ các gói ZIP của repo. Để tạo lại riêng 316 bản nghe Aptis khi sửa lời thoại, chạy `python3 tools/render_aptis.py` trên Linux với FFmpeg có bộ lọc Flite và libmp3lame. Người học chỉ cần chạy bước chuẩn bị học liệu ở trên. `npm start` dựng Worker rồi chạy máy chủ Node. Khi chưa cấu hình đăng nhập, chế độ cục bộ lưu tiến độ trên trình duyệt.
 
 Có thể chạy bản tĩnh cá nhân bằng `python3 run.py` hoặc `py run.py --port 8080`. Chế độ này dùng tài nguyên phía trình duyệt và thiếu các API phía máy chủ. Dùng Node để chạy đăng nhập và chấm bài trực tuyến.
 

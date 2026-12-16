@@ -86,13 +86,14 @@ async function checkup(el,t,isWeek,log,words){
  const slot=checkSlot(tabStore(),t,isWeek,l),v=slot.read(),valid=readyCheck(v,g,isWeek);
  const seed=valid?v.seed:Math.floor(Math.random()*3);
  const qs=isWeek?weekly(t,l,g.round,terms(t,l,words,han),g.method):placement(t,seed);
- const resume=valid&&v.votes.length<qs.length&&v.votes.every((choice,i)=>choice<qs[i].answers.length);
+ const resume=valid&&v.votes.length<=qs.length&&v.votes.every((choice,i)=>choice<qs[i].answers.length);
  const votes=resume?v.votes:[],title=isWeek?'Kiểm tra tuần':'Kiểm tra đầu vào',locale=t==='jlpt'?'ja-JP':t==='hsk'?'zh-CN':'en-US';
  let saved=resume;
+ const writeResult=()=>slot.put({level:l,round:g.round,method:g.method,seed,votes});
  if(v&&!resume)slot.remove();
  const draw=()=>{
    const i=votes.length,q=qs[i];
-   if(!q)return finish();
+   if(!q)return finish(false);
    el.innerHTML=header(title,tracks[t]+' · Câu '+(i+1)+' / '+qs.length)+`<section class="panel ac-question"><progress value="${i}" max="${qs.length}" aria-label="Tiến độ làm bài"></progress>
     <h2 tabindex="-1" data-ask>${esc(q.ask)}</h2>${q.sound?`<button class="btn" data-voice="${locale}" data-text="${esc(q.sound)}">${icon('volume')} Nghe từ</button><details><summary>Không có giọng đọc?</summary>${esc(q.sound)}</details>`:''}
     ${q.answers.map((a,j)=>`<button class="ac-choice" data-pick="${j}"><strong>${'ABCD'[j]}</strong>${esc(a)}</button>`).join('')}
@@ -107,26 +108,41 @@ async function checkup(el,t,isWeek,log,words){
    }
    for(const b of el.querySelectorAll('[data-pick]'))b.onclick=()=>{
      stopVoice();votes.push(Number(b.dataset.pick));
-     if(votes.length<qs.length)saved=slot.put({level:l,round:g.round,method:g.method,seed,votes});
+     if(votes.length<qs.length||!isWeek)saved=writeResult();
+     if(votes.length===qs.length)return finish(true);
      draw();
    };
  };
- function finish(){
-   slot.remove();
+ function finish(first){
+   if(isWeek)slot.remove();
    const report={...scoreSet(qs,votes),day:dayKey(),stage:l,kind:isWeek?'weekly':'check'};
    const proposal=isWeek?l:suggest(t,qs,votes);
    const updated={...g,round:g.round+Number(isWeek),reports:[report,...g.reports].slice(0,24)};
-   if(isWeek||goals()[t])persist(t,updated);
-   log((isWeek?'weekly-':'check-')+t);
+   if(first&&(isWeek||goals()[t]))persist(t,updated);
+   if(first)log((isWeek?'weekly-':'check-')+t);
+   const miss=qs.find((q,i)=>q.level===proposal&&votes[i]!==q.right);
    el.innerHTML=header(report.score+' / '+report.count+' câu đúng',tracks[t]+' · '+title)+`<section class="panel ac-tint">
     <h2>${isWeek?report.weak?'Ôn thêm · '+weakLabel[report.weak]:'Bạn đã làm đúng cả lượt':'Nên bắt đầu ở '+label(t,proposal)}</h2>
-    <p>Kết quả luyện tập chỉ để định hướng, không quy đổi thành điểm thi.</p>
-    <div class="actions">${isWeek?link('goals/'+t,'Xem lịch học',true):'<button class="btn primary" data-apply>Dùng gợi ý để lập lịch</button>'}${link(routeHome(t),'Về môn học')}</div></section>
+    <p>Kết quả luyện tập chỉ để định hướng, không quy đổi thành điểm thi.${t==='toeic'&&!isWeek?' Bài gồm 10 câu đọc và ngữ pháp, chưa kiểm tra kỹ năng nghe.':''}</p>
+    ${!isWeek&&miss?`<p>Gợi ý ôn mốc này vì câu sau chưa đúng: <span>${esc(miss.ask)}</span></p>`:''}
+    ${!isWeek?`<p>${saved?'Có thể mở lại kết quả trong cùng thẻ hôm nay.':'Trình duyệt không lưu tạm được kết quả này.'}</p>`:''}
+    <div class="actions">${isWeek?link('goals/'+t,'Xem lịch học',true):'<button class="btn primary" data-apply>Dùng gợi ý để lập lịch</button>'}${!isWeek?link('goals/'+t+'/edit','Tự chọn mốc')+'<button class="btn" data-new-check>Làm lượt mới</button>':''}${link(routeHome(t),'Về môn học')}</div></section>
     <h2>Xem lại đáp án</h2>${qs.map((q,i)=>`<details class="panel"><summary>${votes[i]===q.right?'✓':'✗'} ${esc(q.sound||q.ask)}</summary><p>Bạn chọn · ${esc(q.answers[votes[i]]||'Chưa biết')}</p><b>${esc(q.answers[q.right])}</b><p>${esc(q.why)}</p></details>`).join('')}`;
-   if(!isWeek)el.querySelector('[data-apply]').onclick=()=>{
-     const target=stageIndex(t,proposal)>stageIndex(t,goalLevel(t,g.target))?(t==='toeic'?Number(proposal.slice(1))+100:proposal):g.target;
-     goalForm(el,t,{...updated,start:proposal,target});
-   };
+   if(!isWeek){
+     el.querySelector('[data-new-check]').onclick=()=>{
+       if(!confirm('Bắt đầu lượt mới và thay kết quả tạm trong thẻ?'))return;
+       slot.remove();
+       checkup(el,t,false,log,words);
+     };
+     el.querySelector('[data-apply]').onclick=()=>{
+       if(stageIndex(t,proposal)>stageIndex(t,goalLevel(t,g.target))){
+         toast('Mốc gợi ý cao hơn mục tiêu hiện tại. Mew giữ nguyên mục tiêu của bạn.');
+         goalForm(el,t,{...g,reports:goals()[t]?.reports||updated.reports});
+         return;
+       }
+       goalForm(el,t,{...g,reports:goals()[t]?.reports||updated.reports,start:proposal});
+     };
+   }
  }
  if(el.isConnected)draw();
 }
