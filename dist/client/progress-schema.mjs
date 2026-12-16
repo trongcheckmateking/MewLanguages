@@ -1,3 +1,5 @@
+import {validGame} from './chess-engine.mjs';
+import {validMemory} from './mentor-model.mjs';
 import {validJourney} from './journey.mjs';
 import {validLab} from './hsk-lab-model.mjs';
 import {validHsk} from './hsk-model.mjs';
@@ -11,11 +13,13 @@ function validAptisKey(k){
  const match=/^(?:(?:result|recall)-)?([a-z]+)-(0|[1-9][0-9]{0,2})$/.exec(k);
  return !!match&&!k.startsWith('recall-grammar-')&&Object.hasOwn(aptisCounts,match[1])&&Number(match[2])<aptisCounts[match[1]];
 }
-export const limits = { journey:24000, hsklab:120000, hsk:1400000, basics:100000, practice:1200000, languages:460000, aptis:460000, study: 500000, exams: 1200000, plan: 12000, dictation: 1200000, feedback: 1400000 };
+export const limits = { chess:8000, mentor:110000, journey:24000, hsklab:120000, hsk:1400000, basics:100000, practice:1200000, languages:460000, aptis:460000, study: 500000, exams: 1200000, plan: 12000, dictation: 1200000, feedback: 1400000 };
 
 export function valid(kind, data, hanzi) {
   if(!Object.hasOwn(limits,kind))return false;
   if (!record(data)) return false;
+  if(kind==='chess')return validGame(data);
+  if(kind==='mentor')return validMemory(data);
   if (kind === 'journey') return validJourney(data);
   if (kind === 'plan') return (Object.hasOwn(paths,data.path)||['foundation','target','complete'].includes(data.path))
     && (data.english===undefined||['toeic','aptis'].includes(data.english))

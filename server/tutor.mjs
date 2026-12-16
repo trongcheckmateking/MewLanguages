@@ -115,16 +115,23 @@ export async function assess(input,env,db,owner){
   const task=resolveTask(input);
   if(!task||(input.kind==='speaking'?!wavValid(input.audio):
     typeof input.text!=='string'||!input.text.trim()||input.text.length>(input.unit?3000:12000)))return [400];
+  return withQuota(env,db,owner,config=>evaluate(input,task,config));
+}
+
+export function allowances(env){
+  return {personal:positive(env.MEW_AI_PER_DAY??env.MOCHI_AI_PER_DAY,3),
+    global:positive(env.MEW_AI_TOTAL_PER_DAY??env.MOCHI_AI_TOTAL_PER_DAY,100)};
+}
+export async function withQuota(env,db,owner,send){
   if(active.has(owner)||active.size>=5)return [429];
   active.add(owner);
   try{
     const config={key:env.OPENAI_API_KEY,textModel:env.MEW_TEXT_MODEL||env.MOCHI_TEXT_MODEL||'gpt-4.1-mini',
       audioModel:env.MEW_AUDIO_MODEL||env.MOCHI_AUDIO_MODEL||'gpt-audio-mini'};
-    const personal=positive(env.MEW_AI_PER_DAY??env.MOCHI_AI_PER_DAY,3);
-    const global=positive(env.MEW_AI_TOTAL_PER_DAY??env.MOCHI_AI_TOTAL_PER_DAY,100);
+    const {personal,global}=allowances(env);
     const result=await db.prepare(quotaSql).bind(owner,global,owner,personal).run();
     if(!result.meta.changes)return [429];
-    return [200,await evaluate(input,task,config)];
+    return [200,await send(config)];
   }catch{return [502];}
   finally{active.delete(owner);}
 }

@@ -78,8 +78,19 @@ function quiz(u,show){
  ${r?`<p><strong>${pass?'Đúng':'Chưa đúng'} · ${esc(choices[answer])}</strong> — ${esc(why)}</p>`:''}</fieldset>`;
  }).join('')}<div class="actions">${report?link('quiz/'+u.id,'Làm lại',true)+link('plan','Về lộ trình'):'<button type="submit" class="btn primary">Nộp bài</button>'}</div></form>`;
 }
+import {packs} from './packs.mjs';
 export function syncTrack([page,id,num]){
  const p=profile(),u=['unit','quiz','drill','coach'].includes(page)?byId.get(id):null;
+ const key=page==='sprint'?id:page==='mentor'?num:null;
+ const pack=Object.hasOwn(packs,key)&&(page==='sprint'||packs[key].track===id)?packs[key]:null;
+ if(pack&&pack.track!=='chess'){
+   if(p.track!==pack.track||pack.level!==levelOf(p))saveDoc('plan',choose(p,pack.track,pack.level));
+   return;
+ }
+ if(page==='mentor'&&Object.hasOwn(courses,id)){
+   if(p.track!==id)saveDoc('plan',choose(p,id));
+   return;
+ }
  if((page==='learn'||page==='start')&&Object.hasOwn(languageInfo,id)){
    const options=languageInfo[id].tracks;
    if(!options.includes(p.track))saveDoc('plan',choose(p,id==='en'&&p.english==='aptis'?'aptis':options[0]));

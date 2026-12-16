@@ -5,7 +5,7 @@ let session = {signedIn:false};
 const docs = new Map();
 const dirty = new Set();
 const revisions = new Map();
-const kinds = ['study','plan','exams','dictation','feedback','languages','aptis','practice','basics','hsk','hsklab','journey'];
+const kinds = ['study','plan','exams','dictation','feedback','languages','aptis','practice','basics','hsk','hsklab','journey','mentor','chess'];
 let timer, saving, issue = '', conflict = false;
 const guestKey = kind => 'mochi-guest-4:'+kind;
 const legacyKeys = {study:'mochi-toeic-study-v1', exams:'mochi-toeic-exams-v1'};
@@ -71,7 +71,7 @@ export function saveDoc(kind,value) {
     timer=setTimeout(flush,450);
   }
   showStatus();
-  if(kind!=='plan'&&kind!=='journey') learningListener?.(kind);
+  if(!['plan','journey','mentor','chess'].includes(kind)) learningListener?.(kind);
 }
 
 async function savePending() {
@@ -195,7 +195,7 @@ export function accountPage() {
     <a href="#plan" class="subtle-link">${courses[p.track].title} · Đổi lộ trình</a>
     <label>Thời gian mỗi ngày<select name="minutes">${[15,30,45].map(m=>`<option value="${m}" ${m===p.minutes?'selected':''}>${m} phút</option>`).join('')}</select></label>
     <button class="btn primary">Lưu và xem lộ trình</button></form></section>${importArea()}</div>
-    <aside class="stack"><section class="panel account-box"><h2 class="small-title">Tài khoản</h2>${signedIn()?loginBox():'<a class="btn primary" href="#login">Đăng nhập</a>'}</section>
+    <aside class="stack"><section class="panel account-box"><h2 class="small-title">Tài khoản</h2><a href="#overview" class="textlink">${icon('chart')} Tổng quan tài khoản</a>${signedIn()?loginBox():'<a class="btn primary" href="#login">Đăng nhập</a>'}</section>
     <section class="panel account-box"><h2 class="small-title">Dữ liệu học tập</h2>
     <p class="helper">Tải tệp JSON gồm kết quả, lộ trình và nội dung đã nhập. Hãy giữ tệp ở nơi riêng tư.</p>
     <button class="btn" data-account="export">Tải bản sao</button></section></aside></div>`;

@@ -11,6 +11,9 @@ Mọi đường dẫn đều tương đối với tên miền đang chạy. API 
 | GET | `/api/reports` | Phiên đăng nhập và `X-Mochi-Learner` | Tối đa 10 góp ý gần nhất của người gửi |
 | POST | `/api/reports` | Phiên đăng nhập, `X-Mochi-Learner` và nội dung góp ý | Mã góp ý hoặc lỗi giới hạn |
 | POST | `/api/grade` | Bài làm theo bảng bên dưới | Điểm và dữ liệu giải thích |
+| GET | `/api/account/overview` | Phiên và `X-Mochi-Learner` | Dung lượng tiến độ, lần cập nhật và lượt AI |
+| GET | `/api/admin/overview` | Phiên quản trị và `X-Mochi-Learner` | Thống kê tổng hợp trong môi trường hiện tại |
+| POST | `/api/mentor` | Câu hỏi, mục tiêu, chấp thuận, phiên và `X-Mochi-Learner` | Phản hồi bằng văn bản hoặc lỗi hạn mức |
 | POST | `/api/grade/ai` | Bài làm, chấp thuận, cookie, `X-Mochi-Learner` | Nhận xét theo mục tiêu trên Worker hoặc Node đã cấu hình |
 
 Ví dụ lần đầu lưu lộ trình qua `PUT /api/progress/plan`.
@@ -26,6 +29,8 @@ Lần lưu tiếp theo sử dụng `revision` nhận được từ lần trướ
 
 | kind | Giới hạn nội dung UTF-8 | Điều kiện |
 | --- | ---: | --- |
+| mentor | 110.000 byte | Theo từng môn, gồm `focus`, `note` tối đa 180 ký tự và `days` tối đa 31 ngày, mỗi ngày tối đa 12 mục |
+| chess | 8.000 byte | `mode` nhận easy, coach hoặc duo. `moves` chứa tối đa 500 nước theo tọa độ như e2e4, a7a8q. `updated` tính bằng mili giây. Máy chủ kiểm tra lại toàn bộ ván |
 | journey | 24.000 byte | 16 hoạt động gần nhất, mã bài đã lưu, tiến độ và điểm tốt nhất theo bài. Xem [mô hình dữ liệu](../dist/client/journey.mjs) |
 | plan | 12.000 byte | Tên tối đa 40 ký tự. `track` thuộc toeic, aptis, hsk, jlpt. `path` thuộc t0, t200, t400, t600, t800. Thời lượng 15, 30 hoặc 45 phút |
 | study | 500.000 byte | Ngày bắt đầu, nhật ký, từ, bài kỹ năng, bản nháp, lịch ôn |
@@ -182,3 +187,29 @@ Mã gồm 6–10 chữ số. Mật khẩu dài 12–128 ký tự. Khi chạy Sit
 | 409 | Có phiên bản khác. Giữ bản sao trước khi tải lại |
 | 429 | Chờ lượt đang chạy kết thúc hoặc đợi hạn mức được làm mới |
 | 500, 502, 503 | Kiểm tra trạng thái ứng dụng, DB và cấu hình dịch vụ bên ngoài |
+## Gia sư Mew và hạn mức
+
+Gợi ý bài luyện và giải thích đáp án có sẵn trên thiết bị. Muốn dùng `POST /api/mentor` khi tự triển khai, cấu hình đăng nhập theo hướng dẫn ở trên, đặt `OPENAI_API_KEY` trong môi trường máy chủ rồi khởi động lại. Không đưa khóa vào Git hoặc gửi khóa qua giao diện học. Mẫu yêu cầu từ màn hình hỏi đáp sau khi người học đồng ý gửi.
+
+```json
+{
+  "consent": true,
+  "track": "aptis",
+  "level": "a2",
+  "focus": "speaking",
+  "question": "Cho mình một cách hẹn lại lịch bằng câu ngắn.",
+  "example": { "id": "meet", "index": 0 },
+  "stats": { "attempted": 2, "missed": 1 }
+}
+```
+
+- `question` bắt buộc và dài tối đa 600 ký tự. `level` thuộc một trong các mốc của [lộ trình](../dist/client/course.mjs). Cờ vua dùng `chess` và `basic`. `focus` có thể là `auto`, `review`, thêm `play` cho cờ hoặc `speaking`, `writing`, `vocab` cho ngoại ngữ.
+- `example` và `stats` là hai trường tùy chọn. Máy chủ lấy câu và đáp án từ mã bài cùng chỉ số bắt đầu từ 0, kiểm tra đúng môn và mốc. Thống kê do người học chọn gửi chỉ gồm số đã thử và số sai. Máy chủ gửi câu hỏi và ngữ cảnh này đến OpenAI với `store=false`. Luồng này không tự đính kèm ghi chú, bản thu, tên, bản nháp hoặc mã người học.
+- Thành công trả về `{"answer":"…"}`. Yêu cầu sai trả 400, chưa đăng nhập trả 401, sai phiên hoặc nguồn trả 403. Không có cấu hình AI trả 503. Hết lượt hoặc đang bận trả 429. Nhà cung cấp lỗi trả 502. Khi không thể gọi AI, người học vẫn xem được lời giải có sẵn.
+- Hỏi đáp và chấm bài dùng chung bảng `ai_usage`, mặc định 3 lượt mỗi tài khoản và 100 lượt toàn hệ thống mỗi ngày UTC. Đặt `MEW_AI_PER_DAY` và `MEW_AI_TOTAL_PER_DAY` để đổi hạn mức. Máy chủ tính một lượt trước khi gửi đi, kể cả khi phía dịch vụ phản hồi lỗi. Hạn mức lượt không giới hạn được chính xác số tiền.
+
+`GET /api/account/overview` trả `groups`, `bytes`, `updated` (giây Unix hoặc null), `admin` và `ai` gồm `enabled`, `limit`, `used`, `remaining`. Số byte chỉ tính nội dung các nhóm tiến độ đang lưu. Số lượt khả dụng xét cả ngân sách chung. Đăng nhập một lần trên đúng máy chủ để tạo hồ sơ.
+
+`GET /api/admin/overview` mặc định trả 403. Để cấp quyền khi tự triển khai, chủ máy chủ xác minh đúng tài khoản rồi cấu hình biến máy chủ `MEW_ADMIN_NAMESPACE` bằng `learners.namespace` tương ứng. Máy chủ so sánh với bản ghi gắn với danh tính đã xác thực, không nhận vai trò từ trình duyệt. Phản hồi chỉ có số tài khoản, số người có cập nhật tiến độ và góp ý trong 7 ngày, lượt AI hôm nay, hạn mức chung, số bản nhập có thể tra cứu cùng trạng thái dịch vụ. Không trả nội dung bài, danh sách tài khoản hay ghi chú.
+
+Kiểm tra bằng `npm test`. [Bộ kiểm thử](../tests/studio.test.mjs) chạy với SQLite tạm thời và phản hồi AI mô phỏng. Khi vận hành thực tế, cần thử riêng với tài khoản và hạn mức của môi trường triển khai.

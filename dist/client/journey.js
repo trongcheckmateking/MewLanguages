@@ -45,6 +45,7 @@ export function chooseAnswer(route,choice,checked=false){
  touch(step);
 }
 export function recentInfo(s,data=journey()){
+ if(s.route==='board')return {title:'Bàn cờ tập luyện',detail:'Cờ vua · '+(readDoc('chess')?.moves?.length||0)+' lượt đi'};
  const info=resumeLabel(s,data.runs);
  if(s.route.startsWith('sprint/'))return info;
  const [page,id]=s.route.split('/');
@@ -62,7 +63,7 @@ export function recentInfo(s,data=journey()){
 export function restore(index){
  const data=journey(),point=data.recent[index];
  if(!point)return ['home'];
- if(!point.route.startsWith('sprint/'))saveDoc('plan',choose(profile(),point.track,point.level));
+ if(point.route!=='board'&&!point.route.startsWith('sprint/'))saveDoc('plan',choose(profile(),point.track,point.level));
  return point.route.split('/');
 }
 export function storeAttempt(id,run){

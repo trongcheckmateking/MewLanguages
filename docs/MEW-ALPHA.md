@@ -10,7 +10,18 @@ Bản ngày 16/12/2026 chạy trên môi trường riêng. Nhánh `development/m
 4. Vào `/#quick`, đánh dấu **Đọc giữa những dòng chữ**. Mở `/#saved` để tìm lại bài và nghe ví dụ. Tiếng đọc phụ thuộc giọng có trên thiết bị.
 5. Mở `/#activity` xem tối đa 16 bài gần nhất. Dùng `/#report` nếu gặp lỗi. Có thể tự chọn gửi kèm thời gian mở ứng dụng. Tránh nhập thông tin cá nhân.
 
+## Thử Gia sư Mew
+
+1. Mở `/#mentor/aptis`. Chọn A2, ưu tiên **Nói** và đặt 15 phút mỗi ngày. Lịch gồm ba việc. Mở bài luyện nói, xem mục tiêu trước khi thu âm.
+2. Vào `/#quick/aptis`, làm một câu A2 rồi bấm **Hỏi Mew về câu này**. Mew hiển thị lựa chọn của bạn, đáp án và lời giải. Chọn **Quay lại bài luyện** để làm tiếp.
+3. Đánh dấu việc đã xong, ghi chú và mở lại trang. Các môn có ghi chú riêng, thời lượng hằng ngày dùng chung. Khi chuyển dữ liệu, chế độ hợp nhất giữ ưu tiên và ghi chú đã có, ghép các việc đã đánh dấu trong 31 ngày có dữ liệu gần nhất.
+4. Mở `/#overview` sau khi đăng nhập. Kiểm tra lần lưu gần nhất và dung lượng phần tiến độ. Con số này không bao gồm học liệu, bản thu, tệp sao lưu hay chi phí lưu trữ của hệ quản trị dữ liệu.
+
+Mew chọn bài từ kết quả gần đây, câu sai và lịch ôn theo quy tắc trên thiết bị. Hỏi AI bằng văn bản là tùy chọn có hạn mức khi tự triển khai. Xem [API và cách bật quyền quản trị](API.md#gia-sư-mew-và-hạn-mức).
+
 ## Học liệu mới
+
+Học nhanh gồm 24 bài với 104 câu và thế cờ. Mở `/#quick` rồi lọc theo môn. Các bài dưới đây là điểm bắt đầu để thử từng dạng.
 
 | Nội dung | Đường dẫn | Mục tiêu |
 | --- | --- | --- |
@@ -22,9 +33,23 @@ Bản ngày 16/12/2026 chạy trên môi trường riêng. Nhánh `development/m
 | Cờ vua | `/#sprint/pieces` | Sáu bài về đường đi của quân |
 | Cờ vua | `/#sprint/capture` | Năm bài bắt quân trong một nước |
 
-Năm bài ngoại ngữ có năm câu mỗi bài. Lộ trình `/#plan/aptis` có thêm ba bài C1 về đọc báo cáo, thương lượng và nhận biết lời phê bình kín đáo. Mỗi bài có năm từ trong ngữ cảnh, phần luyện kỹ năng và bảy câu kiểm tra. Điểm luyện tập chỉ dùng cho tự học.
+Năm bài ngoại ngữ trên có năm câu mỗi bài. Mười bảy bài mới có bốn câu mỗi bài. Tổng cộng có 93 câu ngoại ngữ do MEW biên soạn, kèm lời giải. Đây là các bài tập ngắn để tự học.
 
-Bàn cờ minh họa từng quy tắc bằng một số quân được chọn. Chưa có ván đấu đầy đủ, ghép đối thủ hay phân tích bằng Stockfish.
+| Bộ lọc | Mốc có bài nhanh |
+| --- | --- |
+| `/#quick/toeic` | 0–200, 200–400, 400–600, 600–800, 800–990 |
+| `/#quick/aptis` | A1, A2, B1, B2, C1 |
+| `/#quick/hsk` | HSK 1 đến 6 và một nhóm nâng cao 7–9 |
+| `/#quick/jlpt` | N5, N4, N3, N2, N1 |
+| `/#quick/chess` | Cách di chuyển và bắt quân |
+
+Lộ trình `/#plan/aptis` có thêm ba bài C1 về đọc báo cáo, thương lượng và nhận biết lời phê bình kín đáo. Mỗi bài có năm từ trong ngữ cảnh, phần luyện kỹ năng và bảy câu kiểm tra. Điểm luyện tập chỉ dùng cho tự học.
+
+## Bàn cờ tập luyện
+
+Vào `/#board`, chọn **Máy · Dễ**, **Máy · Tập trung** hoặc **Hai người** trên cùng thiết bị. Chọn tốt e2 và chạm e4. Tải lại để kiểm tra biên bản, thử **Gợi ý**, **Đi lại** và **Xoay bàn**. Máy dùng thuật toán đơn giản chạy trên thiết bị. Chưa có đấu trực tuyến hoặc Stockfish.
+
+MEW tự lưu một ván. Hợp nhất tiến độ ưu tiên ván đã có vì không thể ghép hai chuỗi nước đi. Chọn **Dùng bản nhập** nếu muốn phục hồi ván từ tệp. Các luật luyện tập tự xử hòa khi lặp thế ba lần, đủ 50 nước mỗi bên không đi tốt hoặc bắt quân, hoặc không đủ quân chiếu hết. Mỗi ván giới hạn 500 lượt đơn.
 
 ## Chuyển tiến độ
 
@@ -42,12 +67,20 @@ Tệp JSON chỉ mang tiến độ học. Công cụ này không liên kết dan
 
 Bản Alpha dùng danh tính ChatGPT và D1. Bản ghi âm vẫn nằm trên thiết bị, gắn với trình duyệt và tên miền. Giữ nguyên dữ liệu của trang cũ nếu cần nghe lại. Chưa có đồng bộ Google Drive. Tính năng chấm bằng AI cần cấu hình khóa máy chủ và ngân sách riêng. Alpha chưa bật dịch vụ này.
 
+`progress` lưu thêm `kind=mentor` cho ghi chú, ưu tiên và việc đã đánh dấu, cùng `kind=chess` cho ván cờ. Không cần tạo bảng mới. `ai_usage.owner` dùng mã người học do máy chủ tạo. Đây là liên kết logic theo ngày, không có khóa ngoại trong [mã SQL](../drizzle/0001_ai_usage.sql).
+
 `progress` lưu `kind=journey` với danh sách gần đây, bài đã lưu và lượt làm. Cập nhật theo `revision` như các loại tiến độ khác. Có thể xem quy tắc kiểm tra trong [journey.mjs](../dist/client/journey.mjs). Phần góp ý lưu riêng tại [migration 0002](../drizzle/0002_alpha_reports.sql).
 
 ```mermaid
 erDiagram
     learners ||--o{ progress : saves
     learners ||--o{ learner_reports : writes
+    learners ||..o{ ai_usage : consumes
+    ai_usage {
+        TEXT day PK
+        TEXT owner PK
+        INTEGER calls
+    }
     learners ||--o| progress_transfers : owns
     progress_transfers ||--|{ progress_snapshots : contains
     progress_transfers {

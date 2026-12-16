@@ -26,13 +26,15 @@ export function historyList(count){
    return `<a class="mew-record" href="#resume/${i}">${stamp(row.track)}<span><b>${esc(info.title)}</b><small>${esc(info.detail)}</small></span><time>${new Date(row.time).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})}</time></a>`;
  }).join('');
 }
-function collection(page){
+function collection(page,filter){
  const d=journey(),chess=page==='chess',saved=page==='saved';
- const ids=saved?d.pins:Object.keys(packs).filter(id=>!chess||packs[id].track==='chess');
+ const subject=chess?'chess':page==='quick'&&Object.hasOwn(role,filter)?filter:'';
+ const ids=saved?d.pins:Object.keys(packs).filter(id=>!subject||packs[id].track===subject);
+ const filters=page!=='quick'?'':`<nav class="mentor-prompts pack-filter" aria-label="Lọc bài theo môn">${['','toeic','aptis','hsk','jlpt','chess'].map(t=>`<a href="#quick${t?'/'+t:''}" ${subject===t?'aria-current="page"':''}>${role[t]||'Tất cả'}</a>`).join('')}</nav>`;
  if(page==='activity')return head('Lịch sử học','Mở lại một trong 16 bài gần nhất. Xem một môn khác không làm mất vị trí đã lưu.')+`<section class="panel all-activity">${historyList(16)}</section>`;
- const start=chess?`<section class="royal-banner">${chessScape()}<div><span>MEW CHESS</span><h1>Cờ vua</h1><p>Nhận biết đường đi và tìm quân có thể bắt trên bàn cờ.</p></div></section><h2 class="fast-heading">Bài tập nhập môn</h2>`:
+ const start=chess?`<section class="royal-banner">${chessScape()}<div><span>MEW CHESS</span><h1>Cờ vua</h1><p>Nhận biết đường đi và tìm quân có thể bắt trên bàn cờ.</p></div></section><div class="actions chess-actions"><a class="btn primary" href="#board">${icon('chess')} Vào bàn cờ</a><a class="btn" href="#mentor/chess">${icon('spark')} Gia sư Mew</a></div><h2 class="fast-heading">Bài tập nhập môn</h2>`:
    saved?head('Bài đã lưu','Các bài học nhanh bạn đánh dấu để luyện lại.'):head('Học nhanh','Chọn một bài ngắn, xem lời giải sau mỗi câu và luyện lại phần còn sai.');
- return start+(ids.length?`<div class="pack-list">${ids.map(id=>card(id,d)).join('')}</div>`:`<div class="nothing panel"><p>Chạm biểu tượng dấu trang cạnh một bài để lưu tại đây.</p><a href="#quick" class="btn primary">Chọn bài học</a></div>`);
+ return start+filters+(ids.length?`<div class="pack-list">${ids.map(id=>card(id,d)).join('')}</div>`:`<div class="nothing panel"><p>Chạm biểu tượng dấu trang cạnh một bài để lưu tại đây.</p><a href="#quick" class="btn primary">Chọn bài học</a></div>`);
 }
 // The pieces are drawn here so the board looks identical without a chess font.
 const shapes={
@@ -72,7 +74,7 @@ function sprint(id){
  const heading=`<header class="fast-top"><div><a href="#${jump[pack.track]}" class="textlink">${pack.label}</a><h1>${pack.title}</h1></div>${pin(id,d)}</header>`;
  if(!q)return `<div class="fast-view">${heading}${results(id,pack,run)}</div>`;
  const progress=`<div class="fast-status"><progress max="${n}" value="${votes.length}" aria-label="Số câu đã trả lời"></progress><span>${isChess?'Thế':'Câu'} ${at+1}/${n}</span></div>`;
- const response=has?`<div role="status" class="fast-answer ${v===q.right?'yes':'no'}"><b>${v===q.right?'Chính xác!':isChess?'Ô đúng là '+q.right:'Đáp án đúng là '+esc(q.answers[q.right])}</b><p>${esc(q.why)}</p></div>
+ const response=has?`<div role="status" class="fast-answer ${v===q.right?'yes':'no'}"><b>${v===q.right?'Chính xác!':isChess?'Ô đúng là '+q.right:'Đáp án đúng là '+esc(q.answers[q.right])}</b><p>${esc(q.why)}</p><a href="#mentor/${pack.track}/${id}/${order[at]}" class="textlink">${icon('spark')} Hỏi Mew về câu này</a></div>
  <button class="btn primary fast-next" data-sprint="next">${at===n-1?'Xem kết quả':isChess?'Thế tiếp theo':'Câu tiếp theo'}</button>`:'';
  const puzzle=isChess?
   `<div class="board-area">${board(q,v)}<div class="panel board-task"><span class="word-type">Trắng đi · ${q.text} ${q.from}</span><h2>Chạm vào quân đen mà ${q.text.toLowerCase()} trắng có thể bắt.</h2><p>${q.ask}</p>${response}</div></div>`:
@@ -82,7 +84,7 @@ function sprint(id){
 }
 export function quickPage(page,id){
  if(page==='sprint')return sprint(id);
- if(['chess','quick','saved','activity'].includes(page))return collection(page);
+ if(['chess','quick','saved','activity'].includes(page))return collection(page,id);
  return null;
 }
 export function bindQuick({render,log}){

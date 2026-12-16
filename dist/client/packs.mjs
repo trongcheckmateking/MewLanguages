@@ -1,3 +1,4 @@
+import {extraPacks} from './extra-packs.mjs';
 // Stable IDs keep saved attempts aligned. Change the ID when reordering questions.
 function lesson(track, level, title, label, voice, questions) {
   return {track,level,title,label,voice,questions:questions.map(([text,ask,answers,right,why,reading])=>
@@ -41,6 +42,8 @@ export const packs = {
     ['友達と勉強します。','Người nói học cùng ai?',['Thầy giáo','Bạn bè','Anh trai'],1,'友達 là bạn bè. と sau danh từ chỉ người cùng thực hiện hành động.','ともだちと べんきょうします。']
   ])
 };
+
+Object.assign(packs,extraPacks(lesson));
 
 // Piece-movement exercises use isolated pieces, not a tournament game.
 const moves = [

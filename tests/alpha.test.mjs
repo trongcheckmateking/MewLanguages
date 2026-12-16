@@ -30,7 +30,7 @@ test('each quick exercise can be completed and replayed, with one vote per item'
   assert.equal(move(id,run,'again').at,0);
   assert.equal(move(id,run,'wrong'),run);
  }
- assert.equal(all,36);
+ assert.equal(all,104);
 });
 
 test('geometry of each chess puzzle allows exactly one capture without jumping blockers',()=>{

@@ -21,7 +21,7 @@ export function setPalette(){
 export function settingsPage(){
  const p=recall(prefsKey,{});
  const field=(title,name,opts,fallback)=>`<label>${title}<select data-mew-pref="${name}">${Object.entries(opts).map(([v,t])=>`<option value="${v}" ${(p[name]||fallback)===v?'selected':''}>${t}</option>`).join('')}</select></label>`;
- return head('Cá nhân hóa','Cài đặt','Thay đổi giao diện trên trình duyệt này.')+`<section class="panel mew-settings">${field('Giao diện','theme',themeOptions,'dark')}${field('Màu nhấn','accent',colorOptions,'teal')}<a class="btn" href="#account">Hồ sơ và dữ liệu</a><a class="btn" href="#transfer">Chuyển tiến độ</a><a class="btn" href="#plan">Chọn lộ trình</a></section>`;
+ return head('Cá nhân hóa','Cài đặt','Thay đổi giao diện trên trình duyệt này.')+`<section class="panel mew-settings">${field('Giao diện','theme',themeOptions,'dark')}${field('Màu nhấn','accent',colorOptions,'teal')}<a class="btn" href="#account">Hồ sơ và dữ liệu</a><a class="btn" href="#overview">Tổng quan tài khoản</a><a class="btn" href="#transfer">Chuyển tiến độ</a><a class="btn" href="#plan">Chọn lộ trình</a></section>`;
 }
 export function courseHub(onHome=false){
  const heading=onHome?'<div class="section-head"><h2>Khóa học trên Mew</h2></div>':head('Không gian học','Chọn mục tiêu của bạn','Chọn TOEIC, Aptis, HSK hoặc JLPT để mở lộ trình đang học.');

@@ -1,6 +1,6 @@
 # MEW · Alpha 1.0
 
-Bản phát triển trên nhánh `development/mew-1.0` dành cho chủ dự án. Xem [hướng dẫn thử Alpha và sơ đồ dữ liệu](docs/MEW-ALPHA.md). Bản này có bảy bài học nhanh, ba bài Aptis C1, cờ vua nhập môn, mục Học tiếp, ôn riêng câu sai và góp ý theo tài khoản.
+Bản phát triển trên nhánh `development/mew-1.0` dành cho chủ dự án. Xem [hướng dẫn thử Alpha và sơ đồ dữ liệu](docs/MEW-ALPHA.md). Bản này có Gia sư Mew, 22 bài ngoại ngữ theo cấp, 11 thế cờ, bàn đấu, mục Học tiếp và tổng quan tài khoản. Xem [API gia sư và hạn mức](docs/API.md#gia-sư-mew-và-hạn-mức).
 
 Các liên kết học bên dưới dẫn đến bản công khai trên `main`. Để thử nội dung mới, dùng đường dẫn tương đối ghi trong hướng dẫn Alpha trên môi trường riêng hoặc máy cá nhân.
 
@@ -154,6 +154,7 @@ MEW_TEXT_MODEL=gpt-4.1-mini
 MEW_AUDIO_MODEL=gpt-audio-mini
 MEW_AI_PER_DAY=3
 MEW_AI_TOTAL_PER_DAY=100
+MEW_ADMIN_NAMESPACE=
 ```
 
 ### Supabase Auth và SMTP

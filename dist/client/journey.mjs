@@ -42,7 +42,7 @@ export function move(id,run,action,value){
  return run;
 }
 
-const permitted=/^(?:lesson|word|review|unit|quiz|drill|coach|dictation|start|exams|hsk|keys|studio|courses|sprint)(?:\/[a-z0-9_-]{1,52}){0,5}$/i;
+const permitted=/^(?:board|lesson|word|review|unit|quiz|drill|coach|dictation|start|exams|hsk|keys|studio|courses|sprint)(?:\/[a-z0-9_-]{1,52}){0,5}$/i;
 export function validStep(s){
  if(!only(s,['track','level','route','time','choice','checked'])||typeof s.route!=='string'||!permitted.test(s.route)
    ||typeof s.track!=='string'||typeof s.level!=='string'||!int(s.time,8640000000000000)
@@ -50,6 +50,7 @@ export function validStep(s){
    ||(s.choice!==undefined&&(!/^lesson\/(reading|listening)\/[0-9]+$/.test(s.route)||!int(s.choice,5))))return false;
  const parts=s.route.split('/');
  if(parts.some(k=>['__proto__','constructor','prototype'].includes(k)))return false;
+ if(parts[0]==='board')return parts.length===1&&s.track==='chess'&&s.level==='basic';
  if(parts[0]==='sprint'){
    const pack=Object.hasOwn(packs,parts[1])&&packs[parts[1]];
    return !!pack&&parts.length===2&&pack.track===s.track&&pack.level===s.level;

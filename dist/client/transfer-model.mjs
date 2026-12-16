@@ -3,7 +3,7 @@ import {valid,limits} from './progress-schema.mjs';
 export const labels={
   plan:'Lộ trình cá nhân',study:'Bài học và sổ từ TOEIC',exams:'Đề thi TOEIC',languages:'Bài ngoại ngữ',
   practice:'Luyện theo cấp độ',basics:'Học từ đầu',aptis:'Key và bài viết Aptis',hsk:'Từ vựng và nghe HSK',
-  hsklab:'Viết chữ Hán và thi thử',dictation:'Chép chính tả',feedback:'Nhận xét',journey:'Học nhanh và cờ vua'
+  hsklab:'Viết chữ Hán và thi thử',dictation:'Chép chính tả',feedback:'Nhận xét',journey:'Học nhanh và thế cờ',mentor:'Gia sư Mew',chess:'Ván cờ đang lưu'
 };
 export const kinds=Object.keys(labels);
 export const transferLimit=Object.values(limits).reduce((a,b)=>a+b,4096);
@@ -116,6 +116,11 @@ function mergeExam(a,b){
 export function mergeDocs(kind,a,b){
  if(!a)return b;
  switch(kind){
+  case 'chess':return a;
+  case 'mentor':return union(a,b,(x,y)=>{
+     const days=union(x.days,y.days,(m,n)=>[...new Set([...m,...n])].slice(0,12));
+     return {...x,note:x.note||y.note,days:Object.fromEntries(Object.entries(days).sort(([i],[j])=>j.localeCompare(i)).slice(0,31))};
+  });
   case 'plan':return union(a,b,(x,y,k)=>k==='levels'?union(x,y):empty(x)?y:x);
   case 'study':return {
     ...a,first:a.first<b.first?a.first:b.first,words:union(a.words,b.words,both),saved:union(a.saved,b.saved,both),

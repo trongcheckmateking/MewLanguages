@@ -69,7 +69,7 @@ createServer(async (req,res)=>{
       method:req.method, headers:req.headers,
       ...(!['GET','HEAD'].includes(req.method) && {body:Readable.toWeb(req),duplex:'half'})
     });
-    const result = await handleApi(request,binding,principal);
+    const result = await handleApi(request,binding,principal,auth?process.env:{});
     res.writeHead(result.status,Object.fromEntries(result.headers));
     if (path==='/api/me' && result.ok) {
       return res.end(JSON.stringify({...await result.json(),provider:auth?'supabase':'local',ai:Boolean(ai&&principal)}));

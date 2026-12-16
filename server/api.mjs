@@ -1,3 +1,4 @@
+import {mentorApi} from './mentor.mjs';
 import {limits,valid} from '../dist/client/progress-schema.mjs';
 import {handleTransfers} from './transfers.mjs';
 import glyphs from '../dist/client/data/hanzi/chars.json' with {type:'json'};
@@ -79,6 +80,11 @@ export async function handleApi(request, db, principal, env={}) {
   }
   if(url.pathname==='/api/transfers'||url.pathname==='/api/transfers/undo'){
     return handleTransfers({request,db,id,url,json,fail,parseBody,hanzi,bank});
+  }
+  if(['/api/mentor','/api/account/overview','/api/admin/overview'].includes(url.pathname)){
+    const account=await db.prepare('SELECT namespace FROM learners WHERE learner_id=?').bind(id).first();
+    if(!account||account.namespace!==request.headers.get('x-mochi-learner'))return fail('account_changed',403);
+    return mentorApi({db,id,env,request,url,account,json,fail,parseBody});
   }
   if(url.pathname==='/api/reports'){
     const account=await db.prepare('SELECT namespace FROM learners WHERE learner_id=?').bind(id).first();
