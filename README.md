@@ -4,6 +4,10 @@ Bản phát triển trên nhánh `development/mew-1.0` dành cho chủ dự án.
 
 Các liên kết học bên dưới dẫn đến bản công khai trên `main`. Để thử nội dung mới, dùng đường dẫn tương đối ghi trong hướng dẫn Alpha trên môi trường riêng hoặc máy cá nhân.
 
+### Chuyển tiến độ từ bản cũ
+
+Trên bản cũ, vào **Hồ sơ học tập → Tải bản sao**. Đăng nhập vào bản Alpha và mở **Cài đặt → Chuyển tiến độ** (`/#transfer`). Chọn tệp `mew-languages.json` để xem trước, điều chỉnh từng nhóm rồi mới xác nhận. Có thể chọn **Thử với dữ liệu mẫu** trước. Đọc [cách hợp nhất và hoàn tác](docs/MEW-ALPHA.md#chuyển-tiến-độ) trước khi nhập lại lần nữa.
+
 ## Mew Languages
 
 Ứng dụng học tiếng Anh, Trung và Nhật cho người Việt. Học thử ngay, đăng nhập để lưu tiến độ theo tài khoản. Mỗi môn nhớ cấp độ đã chọn. Mở [Cài đặt](https://mew-languages.im-trong-0113.chatgpt.site/#settings) để chọn giao diện sáng, tối hoặc theo thiết bị và sáu màu nhấn. Thanh bên thu gọn được trên máy tính và mở từ nút menu trên điện thoại.
@@ -114,7 +118,7 @@ Mốc điểm áp dụng cho tổng Nghe và Đọc. Nói và Viết có tiêu c
 - Phòng chép chính tả gồm 600 câu và 12 bài nghe, bốn tốc độ, phát lặp, lùi ba giây, gợi ý và đối chiếu từ nhầm, thiếu hoặc thừa.
 - 12 đề độc lập, mỗi đề 12 câu trong 15 phút. Các câu hỏi mới dùng một số bản đọc từ sổ từ. Đề tổng hợp 200 câu gồm 7 Part, 100 câu nghe trong 45 phút và 100 câu đọc trong 75 phút. Học viên chủ động phát âm thanh. Chế độ rút gọn và tự chọn Part lấy câu từ đề tổng hợp.
 - Tự lưu đáp án, đánh dấu, ghi chú, lịch sử, kết quả từng phần và sổ câu sai. Đồng hồ tiếp tục chạy khi đóng tab. Bài luyện tự biên soạn và điểm phản hồi chỉ dùng để học.
-- Mở **Hồ sơ** để nhập mục trống từ dữ liệu cũ trên cùng trình duyệt hoặc từ buổi học thử. Mở **Tiến độ** để xem các nhận xét gần nhất.
+- Trên Alpha, mở **Hồ sơ → Chuyển tiến độ** để xem trước và nhập theo nhóm từ tệp JSON, dữ liệu cũ trên cùng trình duyệt hoặc buổi học thử. Mở **Tiến độ** để xem các nhận xét gần nhất.
 
 ## Các cách chạy
 

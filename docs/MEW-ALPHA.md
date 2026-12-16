@@ -26,6 +26,18 @@ Năm bài ngoại ngữ có năm câu mỗi bài. Lộ trình `/#plan/aptis` có
 
 Bàn cờ minh họa từng quy tắc bằng một số quân được chọn. Chưa có ván đấu đầy đủ, ghép đối thủ hay phân tích bằng Stockfish.
 
+## Chuyển tiến độ
+
+Trong **Hồ sơ học tập** của bản cũ, chọn **Tải bản sao**. Giữ tệp `mew-languages.json` ở nơi riêng tư. Trên Alpha, mở **Cài đặt → Chuyển tiến độ** (`/#transfer`). Người dùng có thể thử với bộ dữ liệu minh họa của An mà không gửi bài lên máy chủ.
+
+1. Chọn tệp JSON tối đa 16 MB hoặc kéo thả một tệp. Khi có dữ liệu học thử trong tab hoặc dữ liệu cũ tương thích trên cùng thiết bị và tên miền, công cụ cũng cho chọn các nguồn này.
+2. So sánh ba cột **Hiện tại**, **Bản nhập**, **Sau khi nhập**. Chọn riêng cho mỗi nhóm. Có thể bỏ qua nhóm không hợp lệ. Nhóm trùng khớp không tạo lần ghi mới.
+3. **Hợp nhất** ưu tiên bản nháp và lịch ôn hiện có. Các bài theo cấp độ lấy điểm tốt nhất. Lịch sử đề thi được gộp theo mã lượt, máy chủ tính lại điểm TOEIC từ đáp án. HSK lấy số lần viết lớn hơn và số lỗi ít hơn. Cờ vua giữ lượt gần đây và điểm tốt nhất.
+4. **Giữ hiện tại** bỏ qua nhóm đã chọn. **Dùng bản nhập** thay toàn bộ nhóm, kể cả những mục chỉ có trên tài khoản. Đọc tóm tắt, xác nhận tệp của mình rồi bấm **Xác nhận nhập**.
+5. Muốn quay lại, mở `/#transfer` và chọn **Hoàn tác lần nhập**. Bản sao chỉ lưu các nhóm đã thay đổi, tối đa một lần nhập gần nhất. Khi có bài mới trong bất kỳ nhóm vừa nhập nào, MEW khóa hoàn tác để tránh mất bài. Có thể tải bản sao cũ nếu các nhóm trước đó có nội dung. Hãy tải trước khi nhập lần nữa vì bản sao mới sẽ thay bản trước.
+
+Tệp JSON chỉ mang tiến độ học. Công cụ này không liên kết danh tính, chuyển mật khẩu, chuyển góp ý, bản thu hoặc các bài lưu riêng theo trình duyệt. Người học kiểm soát tệp đầu vào. MEW không thể chứng minh tài khoản nguồn chỉ bằng tệp JSON. Tệp được kiểm tra tại máy, tài khoản đích phải đăng nhập và xác nhận mới ghi thay đổi.
+
 ## Dữ liệu và quyền riêng tư
 
 Bản Alpha dùng danh tính ChatGPT và D1. Bản ghi âm vẫn nằm trên thiết bị, gắn với trình duyệt và tên miền. Giữ nguyên dữ liệu của trang cũ nếu cần nghe lại. Chưa có đồng bộ Google Drive. Tính năng chấm bằng AI cần cấu hình khóa máy chủ và ngân sách riêng. Alpha chưa bật dịch vụ này.
@@ -36,6 +48,19 @@ Bản Alpha dùng danh tính ChatGPT và D1. Bản ghi âm vẫn nằm trên thi
 erDiagram
     learners ||--o{ progress : saves
     learners ||--o{ learner_reports : writes
+    learners ||--o| progress_transfers : owns
+    progress_transfers ||--|{ progress_snapshots : contains
+    progress_transfers {
+        TEXT learner_id PK,FK
+        TEXT transfer_id UK
+        INTEGER created_at
+    }
+    progress_snapshots {
+        TEXT learner_id PK,FK
+        TEXT kind PK
+        INTEGER after_revision
+        TEXT previous_content
+    }
     learners {
         TEXT learner_id PK
         TEXT namespace UK
@@ -60,6 +85,8 @@ erDiagram
 
 `GET /api/reports` chỉ lấy mười góp ý mới nhất của chính người gửi. `POST /api/reports` nhận tối đa 20 góp ý mới mỗi tài khoản trong 24 giờ liên tiếp. [Tài liệu API](API.md) mô tả dữ liệu, xác thực và trường hợp gửi lại.
 
+[Migration 0003](../drizzle/0003_progress_transfers.sql) bổ sung hai bảng khôi phục. Các kiểm thử dùng cơ sở dữ liệu SQLite tạm thời. Chúng bao gồm lỗi giữa chừng, thay đổi từ tab khác, quyền truy cập bản sao, nhập đồng thời, dữ liệu lỗi và hoàn tác.
+
 ## Chạy và kiểm tra
 
 Dùng Node.js 22.13 trở lên. Chạy tại thư mục gốc.
@@ -81,4 +108,4 @@ Trước khi mở cho nhiều người, kiểm tra lại việc lưu từ hai th
 - **Open Beta** mở rộng sau khi theo dõi lỗi, chi phí và khả năng phục hồi dữ liệu.
 - **Production** chỉ chuyển sau khi kiểm tra đăng nhập, đồng bộ, giới hạn dịch vụ và thử khôi phục thành công.
 
-Kế hoạch tự triển khai sau này gồm Next.js với TypeScript, FastAPI và PostgreSQL. Khi chuyển tiến độ, xác minh quyền truy cập cả hai tài khoản, cho xem trước dữ liệu, sao lưu trước khi nhập và hỗ trợ hoàn tác. Không tự động nối hai tài khoản chỉ vì trùng email. Đồng bộ bản thu lên Drive sẽ cần người học chủ động cho phép.
+Kế hoạch tự triển khai sau này gồm Next.js với TypeScript, FastAPI và PostgreSQL. Nếu liên kết trực tiếp các tài khoản trong tương lai, cần xác minh quyền truy cập cả hai tài khoản. Không tự động nối hai tài khoản chỉ vì trùng email. Đồng bộ bản thu lên Drive sẽ cần người học chủ động cho phép.

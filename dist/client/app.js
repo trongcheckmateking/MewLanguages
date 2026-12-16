@@ -18,7 +18,7 @@ import {setAudioIndex,speak,leaveMedia,toggleRecord,recordBlock,mountRecorder,ha
 const $=s=>document.querySelector(s),main=$('#main');
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();main.focus();});
 bindMew();
-let pathway;
+let pathway,transferContext;
 let words=[], lessons={}, topicNames=[],activeRoute=[],selected=null,checked=false,shownModel=false,reviewShown=false;
 let filter={text:'',topic:'',tab:'all',page:1},staging={};
 const emptyState=()=>({saved:{},words:{},lessons:{},drafts:{},reviews:{},days:{},first:dayKey()});
@@ -83,7 +83,7 @@ function progress(){
  return pageHead('Tiến độ học tập','Theo dõi những từ đã học, bài đã hoàn thành và lịch ôn của bạn.')+`<div class="metrics">${[[n+'/'+words.length,'Từ đã học','cards'],[done+'/'+total,'Bài hoàn thành','book'],[due,'Từ đến lịch ôn','repeat'],[countStreak(),'Ngày học liên tiếp','calendar']].map(([v,l,g])=>`<div class="panel metric">${icon(g)}<b>${v}</b><span>${l}</span></div>`).join('')}</div><div class="dashboard-bottom">${weeklyCard()}<section class="panel"><h2 class="small-title">${icon('route')} Buổi học tiếp theo</h2><p class="helper">${due?'Cậu có '+due+' từ đến lịch ôn.':'Tiếp tục với một từ mới rồi chọn một bài luyện.'}</p><div class="actions">${link(nextWord(),due?'Bắt đầu ôn':'Học từ tiếp theo','play','btn primary')}${link('plan','Xem lộ trình','route','subtle-link')}</div></section></div><section class="section"><div class="section-head"><h2>Tiến độ từng kỹ năng</h2></div>${skillCards()}</section>`;
 }
 function render(){
- header();const [page,k,num]=activeRoute;let html=quickPage(page,k)??(page==='report'?reportView():languages(activeRoute,pathway));if(html===null){
+ header();const [page,k,num]=activeRoute;let html=page==='transfer'?'<div id="transfer" class="transfer"><p role="status">Đang mở dữ liệu…</p></div>':quickPage(page,k)??(page==='report'?reportView():languages(activeRoute,pathway));if(html===null){
  if(page==='learn')html=languageHome(pathway,weeklyCard);else if(page==='courses')html=mewCourse(k,num);else if(page==='settings')html=settingsPage();else if(page==='dictation')html=dictationPage(activeRoute);else if(page==='exams')html=examPage(activeRoute);else if(page==='vocab')html=vocab();else if(page==='skills')html=skillHub();else if(page==='plan')html=pathway.plan(k);else if(page==='account')html=accountPage();else if(page==='login')html=signedIn()?accountPage():authPage();else if(page==='progress')html=progress()+feedbackHistory(words,lessons);
  else if(['word','review'].includes(page)&&words[Number(k)]&&/^\d+$/.test(k))html=wordPage(Number(k),page==='review');
  else if(page==='skill'&&Object.hasOwn(skills,k))html=skillPage(k);
@@ -91,6 +91,11 @@ function render(){
  else html=home();
  }
  main.innerHTML='<div class="view">'+html+'</div>';if(page==='vocab'&&profile().track==='toeic')wordList();if(page==='dictation')mountDictation();mountRecorder();mountLab();mountHsk();if(page==='report')loadReports();
+ if(page==='transfer'){
+   const root=document.getElementById('transfer');
+   import('./transfer.js').then(m=>{if(root.isConnected)m.openTransfer(root,transferContext);})
+     .catch(()=>{root.textContent='Chưa mở được công cụ chuyển tiến độ. Hãy tải lại trang.';});
+ }
 }
 function route(){
  leaveDictation();leaveMedia();selected=null;checked=false;shownModel=false;reviewShown=false;
@@ -177,6 +182,7 @@ async function init(){
  setupPractice({log});
  bindQuick({render,log});bindReports();trackLearning(()=>activeRoute);
  pathway=setupPaths({catalog,words,lessons,state,render});
+ transferContext={words,catalog,clips};
  setupExams({render,log,vocabulary:words,catalog,clips});
  bootCompleted();window.addEventListener('hashchange',route);window.addEventListener('pagehide',leaveMedia);window.addEventListener('pagehide',leaveDictation);route();
  }catch{main.innerHTML='<div class="panel empty"><h2>Chưa tải được bài học</h2><p>Kiểm tra kết nối rồi tải lại trang.</p><button class="btn" id="reload">Tải lại</button></div>';$('#reload').onclick=()=>location.reload();}

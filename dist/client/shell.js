@@ -40,10 +40,10 @@ export function navigation(page,tab){
  const area=(page==='hsk'&&tab==='home')?'learn/zh':(page==='vocab'&&t==='hsk')?'hsk/vocab':page==='hsk'?('hsk/'+({study:'vocab',quiz:'vocab',ear:'vocab',pinyin:'vocab',listen:'listen',sentence:'listen',pattern:'grammar',saved:'review'}[tab]||tab)):page==='learn'?'learn/'+lang:page==='start'?'start/'+lang:({word:'vocab',review:'vocab',lesson:'skills',skill:'skills',drill:'skills',unit:'skills',quiz:'exams',courses:'plan'})[page]||page;
  const nav=([key,g,name])=>`<a href="#${key}" title="${esc(name)}" ${(area===key||page==='sprint'&&key==='sprint/'+tab)?'class="on" aria-current="page"':''}>${icon(g)}<span>${esc(name)}</span></a>`;
  const items=[['home','home','Trang chủ']];
- const common=['home','quick','saved','activity','settings','login','account','report'].includes(page);
+ const common=['home','quick','saved','activity','settings','login','account','transfer','report'].includes(page);
  if(common){
    items.push(['quick','zap','Học nhanh'],['saved','bookmark','Bài đã lưu'],['activity','history','Lịch sử học']);
-   const label=items.find(([id])=>page===id)?.[2]||({settings:'Cài đặt',account:'Hồ sơ',login:'Đăng nhập',report:'Góp ý'})[page];
+   const label=items.find(([id])=>page===id)?.[2]||({settings:'Cài đặt',account:'Hồ sơ',transfer:'Chuyển tiến độ',login:'Đăng nhập',report:'Góp ý'})[page];
    return {side:items.map(nav).join(''),top:`<span class="hub-where">${label}</span>`,nav};
  }
  if(page==='chess'||page==='sprint'){
@@ -74,7 +74,7 @@ export function shell([page,tab],streak){
  $('#base').innerHTML=nav(['report','chat','Góp ý'])+nav(['settings','sliders','Cài đặt'])+nav(['account','user',signedIn()?authLabel():'Hồ sơ học tập'])+(signedIn()?'':'<a class="signin" href="#login" title="Đăng nhập">'+icon('user')+'<span>Đăng nhập</span></a>');
  document.querySelectorAll('[data-menu].quiet').forEach(el=>el.innerHTML=icon('sidebar'));
  $('#switcher').innerHTML=top;
- const progressUrl=['home','quick','saved','activity','settings','account','report'].includes(page)?'activity':page==='chess'||page==='sprint'&&packs[tab]?.track==='chess'?'chess':page==='sprint'?'home':'progress';
+ const progressUrl=['home','quick','saved','activity','settings','account','transfer','report'].includes(page)?'activity':page==='chess'||page==='sprint'&&packs[tab]?.track==='chess'?'chess':page==='sprint'?'home':'progress';
  $('#activity').innerHTML=`<a href="#${progressUrl}"  class="streak-count" title="Chuỗi ngày học">${icon('fire')} ${streak} ngày</a><a href="#settings" aria-label="Tùy chỉnh giao diện" class="quiet">${icon('sliders')}</a><a href="#account" class="hub-profile" aria-label="Tài khoản của bạn">${profile().name?esc(Array.from(profile().name.trim())[0]?.toUpperCase()):icon('user')}</a>`;
  document.body.classList.toggle('auth-screen',page==='login'&&!signedIn());
  drawer(false);

@@ -1,22 +1,11 @@
-import {validJourney} from '../dist/client/journey.mjs';
-import {validLab} from '../dist/client/hsk-lab-model.mjs';
+import {limits,valid} from '../dist/client/progress-schema.mjs';
+import {handleTransfers} from './transfers.mjs';
 import glyphs from '../dist/client/data/hanzi/chars.json' with {type:'json'};
-import {validHsk} from '../dist/client/hsk-model.mjs';
 import {configured,assess} from './tutor.mjs';
-import {validBasics} from '../dist/client/intro-progress.mjs';
-import {validPractice} from '../dist/client/drills.mjs';
-import {byId} from '../dist/client/modules.mjs';
-import {paths,courses,canChoose} from '../dist/client/course.mjs';
-import {grade} from './grading.mjs';
+import {grade,bank} from './grading.mjs';
 const hanzi=new Set(glyphs);
 // Only the Sites gateway may provide identity. Local adapters call handleApi
 // with their own authenticated principal and ignore all visitor ID headers.
-const aptisCounts={short:210,pairs:13,speakers:17,long:59,gaps:45,order:39,people:14,headings:11,grammar:28};
-function validAptisKey(k){
- const match=/^(?:(?:result|recall)-)?([a-z]+)-(0|[1-9][0-9]{0,2})$/.exec(k);
- return !!match&&!k.startsWith('recall-grammar-')&&Object.hasOwn(aptisCounts,match[1])&&Number(match[2])<aptisCounts[match[1]];
-}
-const limits = { journey:24000, hsklab:120000, hsk:1400000, basics:100000, practice:1200000, languages:460000, aptis:460000, study: 500000, exams: 1200000, plan: 12000, dictation: 1200000, feedback: 1400000 };
 const apiHeaders = {
   'cache-control': 'private, no-store',
   'content-type': 'application/json; charset=utf-8',
@@ -47,38 +36,6 @@ async function parseBody(request, limit) {
       return value;
     });
   } catch { return null; }
-}
-
-function valid(kind, data) {
-  if (!record(data)) return false;
-  if (kind === 'journey') return validJourney(data);
-  if (kind === 'plan') return (Object.hasOwn(paths,data.path)||['foundation','target','complete'].includes(data.path))
-    && (data.english===undefined||['toeic','aptis'].includes(data.english))
-    && (data.track===undefined||Object.hasOwn(courses,data.track))
-    && (data.levels===undefined||record(data.levels)&&Object.entries(data.levels).every(([k,v])=>k!=='toeic'&&canChoose(k,v)))
-    && [15,30,45].includes(data.minutes) && typeof data.name === 'string' && data.name.length <= 40;
-  if(kind==='hsklab')return validLab(data,hanzi);
-  if(kind==='hsk')return validHsk(data);
-  if(kind==='basics')return validBasics(data);
-  if(kind==='practice')return validPractice(data);
-  if(kind==='aptis')return Object.entries(data).every(([k,v])=>
-    /^club-(?:[0-9]|[1-3][0-9])$/.test(k) ? typeof v==='string'&&v.length<=2500 :
-    typeof v==='boolean'&&validAptisKey(k));
-  if(kind==='languages')return Object.entries(data).every(([id,r])=>byId.has(id)&&record(r)
-    && Object.keys(r).every(k=>['draft','done','best','last','sentences','pending'].includes(k))
-    && (r.draft===undefined||typeof r.draft==='string'&&r.draft.length<=3000)
-    && (r.done===undefined||typeof r.done==='boolean')
-    && (r.best===undefined||Number.isInteger(r.best)&&r.best>=0&&r.best<=7)
-    && (r.pending===undefined||Array.isArray(r.pending)&&r.pending.length===7&&r.pending.every(n=>n===null||Number.isInteger(n)&&n>=0&&n<3))
-    && (r.last===undefined||Array.isArray(r.last)&&r.last.length===7&&r.last.every(n=>Number.isInteger(n)&&n>=0&&n<3))
-    && (r.sentences===undefined||record(r.sentences)&&Object.entries(r.sentences).every(([k,v])=>/^[0-4]$/.test(k)&&typeof v==='string'&&v.length<=350)));
-  if (kind === 'study') return ['saved','words','reviews','lessons','drafts','days'].every(k=>record(data[k]))
-    && typeof data.first === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.first);
-  if (kind === 'feedback') return Object.keys(data).length<=650 && Object.values(data).every(row=>
-    record(row) && Number.isFinite(row.score) && row.score>=0 && row.score<=100);
-  if (kind === 'dictation') return Object.keys(data).length <= 620 && Object.values(data).every(record);
-  return Array.isArray(data.history) && record(data.mistakes) && record(data.notes)
-    && (data.active === null || record(data.active));
 }
 
 async function identityKey(id) {
@@ -120,7 +77,10 @@ export async function handleApi(request, db, principal, env={}) {
     for (const row of results) docs[row.kind] = {revision:row.revision, data:JSON.parse(row.content)};
     return json({signedIn:true, namespace:account.namespace, docs,...(configured(env)?{ai:true}:{})});
   }
-if(url.pathname==='/api/reports'){
+  if(url.pathname==='/api/transfers'||url.pathname==='/api/transfers/undo'){
+    return handleTransfers({request,db,id,url,json,fail,parseBody,hanzi,bank});
+  }
+  if(url.pathname==='/api/reports'){
     const account=await db.prepare('SELECT namespace FROM learners WHERE learner_id=?').bind(id).first();
     if(!account||account.namespace!==request.headers.get('x-mochi-learner'))return fail('account_changed',403);
     if(method==='GET'){
@@ -164,7 +124,7 @@ if(url.pathname==='/api/reports'){
   const account = await db.prepare('SELECT namespace FROM learners WHERE learner_id = ?').bind(id).first();
   if (!account || request.headers.get('x-mochi-learner') !== account.namespace) return fail('account_changed', 403);
   const body = await parseBody(request, limits[kind] + 256);
-  if (!body || !Number.isSafeInteger(body.revision) || body.revision < 0 || !valid(kind, body.data)) return fail('payload', 400);
+  if (!body || !Number.isSafeInteger(body.revision) || body.revision < 0 || !valid(kind, body.data, hanzi)) return fail('payload', 400);
   const content = JSON.stringify(body.data);
   if (encoder.encode(content).length > limits[kind]) return fail('size', 413);
   // A single conditional statement keeps concurrent tabs from overwriting a newer revision.

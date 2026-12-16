@@ -45,6 +45,33 @@ Trong `aptis`, chỉ số bắt đầu từ 0. Số mục tối đa theo nhóm l
 
 `levels` lưu từng cấp riêng. Aptis dùng `a1`, `a2`, `b1`, `b2`, `c1`, HSK dùng chuỗi `1` đến `6` và `7-9`, JLPT dùng `n5` đến `n1`. API vẫn nhận các khóa lộ trình cũ và giữ tên header `X-Mochi-Learner` để tương thích với phiên bản trước.
 
+## Nhập và khôi phục tiến độ
+
+Các thao tác dưới đây yêu cầu phiên đăng nhập và `X-Mochi-Learner` lấy từ `/api/me`. Máy chủ xác định chủ sở hữu từ phiên. Mỗi lần ghi yêu cầu `Origin` cùng nguồn và `Content-Type: application/json`. Tên tệp và thông tin tài khoản nguồn không thuộc dữ liệu nhập.
+
+| Phương thức | Đường dẫn | Kết quả |
+| --- | --- | --- |
+| GET | `/api/transfers` | `backup` bằng null hoặc gồm `id`, `created` (giây Unix), `kinds`, `hasData`, `canUndo` |
+| GET | `/api/transfers?backup={id}` | `docs` chứa dữ liệu cũ của các nhóm đã thay đổi và có nội dung trước khi nhập, sai mã trả 404 |
+| POST | `/api/transfers` | 201 và `id` cùng số nhóm `count` khi ghi thành công |
+| POST | `/api/transfers/undo` | Gửi `{"id":"<mã lần nhập>"}`. Trả `{"restored":true}` khi khôi phục thành công |
+
+Ví dụ yêu cầu nhập lần đầu sau khi đã xem trước trên thiết bị. Từng nhóm mang toàn bộ kết quả sau khi hợp nhất, kèm phiên bản hiện tại của tài khoản đích.
+
+```json
+{
+  "previous": null,
+  "changes": {
+    "languages": {"revision": 0, "data": {"c11":{"best":6,"draft":"The report suggests a link."}}},
+    "hsk": {"revision": 0, "data": {"pins":{"1":true,"2":true}}}
+  }
+}
+```
+
+Nếu đã có bản sao tự động, gửi mã `backup.id` vào `previous`. Mã mới được sinh trên máy chủ. Khi một nhóm sai cấu trúc, ứng dụng từ chối toàn bộ yêu cầu với HTTP 400. Khi mã bản sao hoặc phiên bản nhóm đã thay đổi, máy chủ trả 409. Tải lại tiến độ, kiểm tra bản sao và xem trước lại trước khi gửi tiếp.
+
+Máy chủ thực hiện cùng lúc việc kiểm tra phiên bản, lưu trạng thái cũ và ghi các nhóm được chọn trong một giao dịch. Mỗi lần nhập thành công thay thế bản sao tự động trước đó. Xem [cách dùng batch của D1](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch) và [mã xử lý](../server/transfers.mjs). Khi hoàn tác, hệ thống tăng phiên bản kể cả với nhóm trước đây chưa có dữ liệu. Trong trường hợp này `/api/me` trả `data: null` kèm `revision` mới. Khi ghi lần tiếp theo, phải dùng phiên bản này để tránh ghi đè từ tab cũ.
+
 ## Góp ý trong Alpha
 
 Mỗi lần gửi mới, trình duyệt sinh một UUID cho `ticket`. Với `POST /api/reports`, gửi đúng các trường bên dưới. Bỏ `elapsed_ms` nếu người gửi không đồng ý đính kèm thời gian tải.

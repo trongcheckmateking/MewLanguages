@@ -39,7 +39,8 @@ flowchart TD
 | Kiểm tra HSK | `/#hsk/check/1` | Làm bài theo cấp, lưu dở, xem lại và luyện câu sai |
 | Bài theo cấp | `/#unit/h1`, `/#quiz/h1` | Học năm từ theo đoạn văn, luyện phát âm và kiểm tra bảy câu |
 | Aptis | `/#keys`, `/#studio` | Tra cứu, đối chiếu, đánh dấu và luyện nói, viết theo chủ đề |
-| Hồ sơ | `/#account` | Đăng nhập, nhập phần học thử vào mục trống, tải dữ liệu JSON, đổi tên, mục tiêu và nhịp học |
+| Chuyển tiến độ | `/#transfer` | Xem trước trên máy, xác nhận theo nhóm, tải và khôi phục bản sao gần nhất. Xem [ERD Alpha](MEW-ALPHA.md) |
+| Hồ sơ | `/#account` | Đăng nhập, mở công cụ chuyển tiến độ, tải dữ liệu JSON, đổi tên, mục tiêu và nhịp học |
 | Lộ trình | `/#plan`, `/#plan/s01` | Xem chặng, ôn ngữ pháp, mở đúng chủ đề, học bốn kỹ năng và thi |
 | Sổ từ | `/#vocab`, `/#word/0` | Lọc, nghe câu, đặt câu, thu âm, kiểm tra, đặt lịch ôn |
 | Luyện tập | `/#skills`, `/#lesson/writing/0` | Trắc nghiệm, nhập bài viết, thu âm, tự đối chiếu hoặc nhận nhận xét |
@@ -263,7 +264,7 @@ sequenceDiagram
 
 ## Ranh giới dữ liệu
 
-- Khách trên web công khai lưu bài trong tab. Người đã đăng nhập được hỏi trước khi nhập các mục trống từ buổi học thử hoặc từ bản cá nhân trước đây.
+- Khách trên web công khai lưu bài trong tab. Trên Alpha, người dùng đã đăng nhập có thể xem và xác nhận nhập theo nhóm ở `/#transfer`.
 - Giao diện sáng tối, màu nhấn, bốn bài bổ sung cũ và bản thu gắn với tên miền. Đổi địa chỉ không tự chuyển các nội dung cục bộ này.
 - Trình duyệt lưu bản thu trong IndexedDB theo namespace. Khi chọn chấm Nói bằng AI, trình duyệt chuyển bản thu sang PCM 16 kHz, một kênh rồi gửi WAV cho máy chủ. API chấm không ghi bản WAV vào SQLite.
 - Chỉ cổng Sites cấp danh tính cho Worker. Khi tự triển khai, adapter Node bỏ qua danh tính do trình duyệt khai báo và tra phiên theo cookie HttpOnly. Chỉ chạy Worker sau cổng Sites.

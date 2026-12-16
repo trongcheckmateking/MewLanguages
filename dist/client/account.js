@@ -132,21 +132,32 @@ function oldDocs() {
   if(Object.keys(notes).length) result.dictation=notes;
   return result;
 }
-function transferable() {
+export function transferable() {
   if(!signedIn())return {};
-  const guest=Object.fromEntries(kinds.map(k=>[k,read(sessionStorage,guestKey(k))]).filter(([,v])=>v));
-  return {legacy:oldDocs(),guest};
+  let guest={};
+  try {guest=Object.fromEntries(kinds.map(k=>[k,read(sessionStorage,guestKey(k))]).filter(([,v])=>v));} catch {}
+  let legacy={};
+  try {legacy=oldDocs();} catch { /* Browser storage may be disabled. File imports remain available. */ }
+  return {legacy,guest};
 }
-const labels={journey:'Bài học nhanh, lịch sử và bài đã lưu',hsklab:'Viết chữ Hán và kiểm tra nhanh',hsk:'Sổ từ, nghe và ngữ pháp HSK',basics:'Học từ đầu',practice:'Phòng luyện theo cấp độ',study:'Bài học và sổ từ',plan:'Lộ trình',dictation:'Chép chính tả',exams:'Bài thi',feedback:'Nhận xét',languages:'Bài ngoại ngữ',aptis:'Key và bài viết Aptis'};
-function importArea() {
-  return Object.entries(transferable()).map(([source,items])=>{
-    const empty=kinds.filter(k=>items[k]&&!readDoc(k));
-    if (!empty.length) return '';
-    return `<section class="panel"><h2 class="small-title">${source==='legacy'?'Dữ liệu bản cũ trên máy':'Buổi học thử trong tab'}</h2>
-      <p class="helper">Chỉ nhập dữ liệu của chính bạn vào các mục đang trống. Bản thu vẫn ở trên thiết bị.</p>
-      <p>${empty.map(key=>labels[key]).join(' · ')}</p>
-      <button class="btn" data-import="${source}">Nhập vào tài khoản</button></section>`;
-  }).join('');
+export const snapshot=()=>({
+  data:structuredClone(Object.fromEntries(docs)),
+  revisions:Object.fromEntries(revisions)
+});
+
+export function downloadProgress(data=Object.fromEntries(docs),filename='mew-languages.json'){
+  if(!Object.keys(data).length){toast('Bạn chưa có bài học nào để tải.');return;}
+  const a=document.createElement('a');
+  a.download=filename;
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+function importArea(){
+  const local=Object.values(transferable()).some(items=>Object.keys(items).length);
+  return `<section class="panel transfer-teaser"><h2 class="small-title">${icon('history')} Chuyển tiến độ</h2>
+    <p class="helper">${local?'Có bài học cũ trên thiết bị này. ':''}Nhập bản sao MEW, xem trước thay đổi và chọn cách xử lý từng nhóm bài.</p>
+    <a class="btn" href="#transfer">Mở công cụ chuyển tiến độ ${icon('arrow')}</a></section>`;
 }
 
 function loginBox() {
@@ -297,25 +308,16 @@ document.addEventListener('click',async e=>{
   }
   const mode=e.target.closest('[data-login]')?.dataset.login;
   if(mode){setMode(mode);return;}
-  const button=e.target.closest('[data-account],[data-import]');
+  const button=e.target.closest('[data-account]');
   if(!button)return;
   const action=button.dataset.account;
   try {
-    if(button.dataset.import){
-      const source=transferable()[button.dataset.import];
-      for(const kind of kinds) if(source[kind]&&!readDoc(kind)) saveDoc(kind,source[kind]);
-      if(await flush()) location.reload();
-    } else if(action==='retry')await flush();
+    if(action==='retry')await flush();
     else if(action==='google')location.assign((await authCall('google')).url);
     else if(action==='logout'){
       if(!await flush())return;
       if(isSupabase()){await authCall('logout');location.replace('/');}
       else window.top.location.href='/signout-with-chatgpt?return_to=%2F';
-    } else if(action==='export'){
-      const a=document.createElement('a');
-      a.download='mew-languages.json';
-      a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.fromEntries(docs),null,2)],{type:'application/json'}));
-      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-    }
+    } else if(action==='export')downloadProgress();
   }catch(error){toast(error.message);}
 });

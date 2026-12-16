@@ -11,7 +11,7 @@ import {practiceBank} from '../dist/client/course.mjs';
 import {compareTranscript} from '../dist/client/dictation-score.mjs';
 
 const words=[...work,...commerce,...life];
-const bank=indexBank([...exam,...practiceBank(catalog,words,{}).groups]);
+export const bank=indexBank([...exam,...practiceBank(catalog,words,{}).groups]);
 
 // These checks report visible language features, not semantic or pronunciation scores.
 const targets={
