@@ -2,6 +2,13 @@
 
 Bản ngày 16/12/2026 chạy trên môi trường riêng. Nhánh `development/mew-1.0` dùng cơ sở dữ liệu riêng với nhánh `main`. Quyền mở website do máy chủ quản lý. Chỉ chủ dự án được thử trong giai đoạn này. Chưa có lời mời thử nghiệm hay dữ liệu tài khoản từ website công khai.
 
+## Điều hướng và học tiếp trên Alpha v7
+
+1. Vào `/#learn/zh`, bấm kính lúp hoặc Ctrl + K (⌘ + K trên Mac) rồi gõ `viet chu han`. Dùng phím mũi tên và Enter để chọn, Esc để đóng. Tìm kiếm dựa trên tên mục, nhóm và đường dẫn trong menu của phòng đang mở. Để chuyển ngôn ngữ, về trang chủ.
+2. Đã chơi cờ trước đó thì thử vào `/#goals/hsk` trên điện thoại và bấm **Gia sư**. Mew mở đúng gia sư tiếng Trung. Trang chủ ưu tiên mục tiêu có lịch hôm nay, nút **Mọi mục tiêu** mở danh sách đầy đủ.
+3. Trả lời một câu ở `/#checkup/hsk` hoặc nhập chữ ở `/#talk/hsk`, rồi tải lại trong cùng thẻ. Kiểm tra đầu vào, kiểm tra tuần và phần chữ của bài nói, viết có bản nháp riêng theo tài khoản trong ngày. Bản nháp dùng `sessionStorage`, không đồng bộ giữa các thiết bị. Nếu trình duyệt chặn lưu trữ, bạn vẫn có thể học. Bản thu và phản hồi AI không được đưa vào bản nháp.
+4. Mở một đề TOEIC có giờ rồi về trang chủ. Đồng hồ vẫn chạy kể cả khi chuyển qua môn khác. Thẻ ưu tiên trên trang chủ hiển thị thời gian và số câu đã trả lời. Bấm **Tiếp tục đề** để quay lại.
+
 ## Thử học trong năm phút
 
 1. Mở `/#chess`, chọn **Cách đi của 6 quân cờ**. Chọn sai một nước để đọc giải thích và làm tiếp đến thế thứ hai.

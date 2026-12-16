@@ -1,9 +1,10 @@
-import {profile,signedIn,readDoc,saveDoc} from './account.js';
+import {tabStore,profile,signedIn,readDoc,saveDoc} from './account.js';
 import {icon,esc,dayKey,toast} from './ui.js';
 import {tracks,focusNames,options,emptyMemory,dailyPlan} from './mentor-model.mjs';
 import {choose,levelOf} from './course.mjs';
 import {placement,weekly,terms} from './placement.mjs';
 import {stages,stageIndex,validTrack,goalLevel,label,suggest,scoreSet,validGoals,schedule,growth} from './goals-model.mjs';
+import {checkKey,readyCheck} from './return-point.js';
 import {stopVoice} from './media.js';
 
 const week=['CN','T2','T3','T4','T5','T6','T7'];
@@ -82,18 +83,36 @@ function showPlan(el,t){
 async function checkup(el,t,isWeek,log,words){
  const g=goals()[t]||standard(t),l=g.start;
  const han=t==='hsk'&&isWeek?await (await fetch('/data/hsk/v'+(l==='7-9'?7:l)+'.json')).json():[];
- const qs=isWeek?weekly(t,l,g.round,terms(t,l,words,han),g.method):placement(t,Math.floor(Math.random()*3));
- const votes=[],title=isWeek?'Kiểm tra tuần':'Kiểm tra đầu vào',locale=t==='jlpt'?'ja-JP':t==='hsk'?'zh-CN':'en-US';
+ const store=tabStore(),key=checkKey(t,isWeek),v=store.get(key),valid=readyCheck(v,g,isWeek);
+ const seed=valid?v.seed:Math.floor(Math.random()*3);
+ const qs=isWeek?weekly(t,l,g.round,terms(t,l,words,han),g.method):placement(t,seed);
+ const resume=valid&&v.votes.length<qs.length&&v.votes.every((choice,i)=>choice<qs[i].answers.length);
+ const votes=resume?v.votes:[],title=isWeek?'Kiểm tra tuần':'Kiểm tra đầu vào',locale=t==='jlpt'?'ja-JP':t==='hsk'?'zh-CN':'en-US';
+ let saved=resume;
+ if(v&&!resume)store.remove(key);
  const draw=()=>{
    const i=votes.length,q=qs[i];
    if(!q)return finish();
-   el.innerHTML=header(title,tracks[t]+' · Câu '+(i+1)+' / '+qs.length)+`<section class="panel ac-question"><progress value="${i}" max="${qs.length}"></progress>
-    <h2>${esc(q.ask)}</h2>${q.sound?`<button class="btn" data-voice="${locale}" data-text="${esc(q.sound)}">${icon('volume')} Nghe từ</button><details><summary>Không có giọng đọc?</summary>${esc(q.sound)}</details>`:''}
+   el.innerHTML=header(title,tracks[t]+' · Câu '+(i+1)+' / '+qs.length)+`<section class="panel ac-question"><progress value="${i}" max="${qs.length}" aria-label="Tiến độ làm bài"></progress>
+    <h2 tabindex="-1" data-ask>${esc(q.ask)}</h2>${q.sound?`<button class="btn" data-voice="${locale}" data-text="${esc(q.sound)}">${icon('volume')} Nghe từ</button><details><summary>Không có giọng đọc?</summary>${esc(q.sound)}</details>`:''}
     ${q.answers.map((a,j)=>`<button class="ac-choice" data-pick="${j}"><strong>${'ABCD'[j]}</strong>${esc(a)}</button>`).join('')}
-    <div class="ac-line"><button class="btn" data-pick="-1">Chưa biết</button>${link('goals/'+t,'Thoát')}</div></section>`;
-   for(const b of el.querySelectorAll('[data-pick]'))b.onclick=()=>{stopVoice();votes.push(Number(b.dataset.pick));draw()};
+    <div class="ac-line"><button class="btn" data-pick="-1">Chưa biết</button>${link('goals/'+t,saved?'Tạm dừng':'Thoát')}</div>
+    ${i?`<div class="tab-save"><span>${saved?'Đã lưu tạm trong thẻ này hôm nay.':'Không thể lưu tạm trên trình duyệt này.'}</span><button data-restart>Làm lại từ đầu</button></div>`:''}</section>`;
+   if(i){
+     el.querySelector('[data-restart]').onclick=()=>{
+       if(!confirm('Xóa lựa chọn của lượt này để làm lại?'))return;
+       stopVoice();store.remove(key);votes.length=0;saved=false;draw();
+     };
+     el.querySelector('[data-ask]').focus({preventScroll:true});
+   }
+   for(const b of el.querySelectorAll('[data-pick]'))b.onclick=()=>{
+     stopVoice();votes.push(Number(b.dataset.pick));
+     if(votes.length<qs.length)saved=store.put(key,{level:l,round:g.round,method:g.method,seed,votes});
+     draw();
+   };
  };
  function finish(){
+   store.remove(key);
    const report={...scoreSet(qs,votes),day:dayKey(),stage:l,kind:isWeek?'weekly':'check'};
    const proposal=isWeek?l:suggest(t,qs,votes);
    const updated={...g,round:g.round+Number(isWeek),reports:[report,...g.reports].slice(0,24)};

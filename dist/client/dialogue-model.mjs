@@ -25,7 +25,7 @@ export function dialogueTask(level,scene,step){
  const section=scenes(level).find(s=>s.id===scene),item=section?.items[step];
  if(!item)return null;
  const c=courses[chapters[level].track],band=c.levels.find(x=>x.id===level);
- return {locale:chapters[level].locale,target:c.title+' '+band.name,language:c.language||chapters[level].locale,goal:band.goal+' · '+item.vi,prompt:section.title+' · '+item.ask,stimulus:item.text};
+ return {locale:chapters[level].locale,target:chapters[level].track==='hsk'?band.name:c.title+' '+band.name,language:c.language||chapters[level].locale,goal:band.goal+' · '+item.vi,prompt:section.title+' · '+item.ask,stimulus:item.text};
 }
 // Compare wording with one example. Alternate formulations are valid.
 export function compareExample(sample,value){

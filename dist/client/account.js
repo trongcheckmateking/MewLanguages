@@ -1,3 +1,4 @@
+import {draftStore} from './return-point.js';
 import {planFor,courses} from './course.mjs';
 import {esc,icon,toast} from './ui.js';
 
@@ -20,6 +21,10 @@ export function firstVisit(){
   if(!signedIn()||docs.size)return false;
   const key='mew-intro:'+session.namespace;
   try{if(localStorage.getItem(key))return false;localStorage.setItem(key,'seen');return true}catch{return false}
+}
+export function tabStore(){
+ let storage;try{storage=sessionStorage}catch{}
+ return draftStore(storage,voiceDB());
 }
 export const readDoc = kind => docs.get(kind);
 export const profile = () => planFor(readDoc('plan'),readDoc('study'),readDoc('exams')?.history);

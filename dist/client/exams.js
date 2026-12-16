@@ -1,3 +1,4 @@
+import {examSummary,timeLeft} from './return-point.js';
 import {supplement,paperTwo} from './paper-two.mjs';
 import {gradeSubmission} from './feedback.js';
 import {esc,icon,sprite,toast} from './ui.js';
@@ -59,8 +60,14 @@ function syncTime(){
  return true;
 }
 function tick(){
+ const home=(strip()[0]||'home')==='home';
+ if(home&&data.active?.deadline){
+   const timer=document.querySelector('[data-home-clock]');
+   if(timer)timer.textContent=timeLeft(examSummary(data.active)?.until-Date.now()||0);
+   if(!bank&&Date.now()>=data.active.deadline&&!loadError&&!loadTask)loadBank();
+ }
  if(!bank)return;
- if(syncTime()&&isExam()){redraw();return;}
+ if(syncTime()&&(isExam()||home)){redraw();return;}
  const el=document.getElementById('exam-clock'),a=data.active;
  if(el&&a){el.textContent=a.deadline?clock(a.deadline-Date.now()):clock(Date.now()-a.start);el.classList.toggle('low',Boolean(a.deadline&&a.deadline-Date.now()<minute));}
 }

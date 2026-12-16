@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="/transfer.css">
 <link rel="stylesheet" href="/studio.css">
 <link rel="stylesheet" href="/practice-room.css">
+<link rel="stylesheet" href="/room-nav.css">
 <script type="module" src="/app.js"></script>
 </head>
 <body>
@@ -40,5 +41,13 @@
 <nav id="pocket" aria-label="Truy cập nhanh"></nav>
 <main id="main" tabindex="-1"><div class="loading">Đang mở góc học…</div></main>
 <footer><span>MEW</span><a data-sync-status href="#account">Hồ sơ</a></footer></div>
+<dialog id="room-finder" aria-label="Tìm chức năng">
+ <div class="find-body">
+ <div class="find-input"><label for="find-feature">Tìm chức năng</label><button type="button" data-dismiss>Đóng</button></div>
+ <input type="search" id="find-feature" placeholder="Nhập tên mục, có thể gõ không dấu" autocomplete="off" maxlength="80" autofocus>
+ <div class="find-info"><span>Trong menu hiện tại</span><small role="status"></small></div>
+ <div data-matches></div>
+ </div>
+</dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 </body></html>

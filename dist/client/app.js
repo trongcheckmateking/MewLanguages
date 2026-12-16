@@ -1,3 +1,4 @@
+import {bindFinder} from './room-nav.js';
 import {reminders} from './pocket.js';
 import {quickPage,bindQuick} from './quick.js';
 import {reportView,bindReports,loadReports,bootCompleted} from './report.js';
@@ -181,7 +182,7 @@ async function init(){
  const load=async name=>{const res=await fetch('/data/'+name+'.json');if(!res.ok)throw Error(name);return res.json();};
  const [work,commerce,life,exercises,catalog]=await Promise.all([...['work','commerce','life','lessons','pathways'].map(load),loadAccount()]);
  state={...emptyState(),...readDoc('study')};
- reminders();words=[...work,...commerce,...life];lessons=exercises;topicNames=[...new Set(words.map(w=>w.topic))];
+ bindFinder();reminders();words=[...work,...commerce,...life];lessons=exercises;topicNames=[...new Set(words.map(w=>w.topic))];
  const clips=await load('audio');setAudioIndex(clips);
  setupDictation({words,listening:lessons.listening,audio:clips,log});
  setupLanguages({log,route});setupIntro(log);setupHsk(log);
