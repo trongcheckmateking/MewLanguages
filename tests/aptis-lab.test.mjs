@@ -48,7 +48,7 @@ test('The listening sets cover all 210 short questions once. Set routes stay in 
  for(const input of [NaN,-1,0,1.2,Infinity,16])assert.deepEqual(sequence('listen',input),[]);
  assert.equal(exercise('short',210),null);
  assert.equal(exercise('constructor',1),null);
- assert.equal(lengths.grammar,22);
+ assert.equal(lengths.grammar,28);
 });
 test('All 39 Reading passages match the five original codes and always shuffle for a new attempt',async()=>{
  const {shuffledOrder,moveSentence}=await import('../dist/client/aptis-order.js');

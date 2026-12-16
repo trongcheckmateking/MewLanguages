@@ -5,7 +5,7 @@ let session = {signedIn:false};
 const docs = new Map();
 const dirty = new Set();
 const revisions = new Map();
-const kinds = ['study','plan','exams','dictation','feedback','languages','aptis','practice','basics','hsk','hsklab'];
+const kinds = ['study','plan','exams','dictation','feedback','languages','aptis','practice','basics','hsk','hsklab','journey'];
 let timer, saving, issue = '', conflict = false;
 const guestKey = kind => 'mochi-guest-4:'+kind;
 const legacyKeys = {study:'mochi-toeic-study-v1', exams:'mochi-toeic-exams-v1'};
@@ -58,6 +58,8 @@ export async function loadAccount() {
   showStatus();
 }
 
+let learningListener;
+export function onLearningChange(fn){learningListener=fn;}
 export function saveDoc(kind,value) {
   docs.set(kind,value);
   if (!signedIn()) {
@@ -69,6 +71,7 @@ export function saveDoc(kind,value) {
     timer=setTimeout(flush,450);
   }
   showStatus();
+  if(kind!=='plan'&&kind!=='journey') learningListener?.(kind);
 }
 
 async function savePending() {
@@ -134,7 +137,7 @@ function transferable() {
   const guest=Object.fromEntries(kinds.map(k=>[k,read(sessionStorage,guestKey(k))]).filter(([,v])=>v));
   return {legacy:oldDocs(),guest};
 }
-const labels={hsklab:'Viết chữ Hán và kiểm tra nhanh',hsk:'Sổ từ, nghe và ngữ pháp HSK',basics:'Học từ đầu',practice:'Phòng luyện theo cấp độ',study:'Bài học và sổ từ',plan:'Lộ trình',dictation:'Chép chính tả',exams:'Bài thi',feedback:'Nhận xét',languages:'Bài ngoại ngữ',aptis:'Key và bài viết Aptis'};
+const labels={journey:'Bài học nhanh, lịch sử và bài đã lưu',hsklab:'Viết chữ Hán và kiểm tra nhanh',hsk:'Sổ từ, nghe và ngữ pháp HSK',basics:'Học từ đầu',practice:'Phòng luyện theo cấp độ',study:'Bài học và sổ từ',plan:'Lộ trình',dictation:'Chép chính tả',exams:'Bài thi',feedback:'Nhận xét',languages:'Bài ngoại ngữ',aptis:'Key và bài viết Aptis'};
 function importArea() {
   return Object.entries(transferable()).map(([source,items])=>{
     const empty=kinds.filter(k=>items[k]&&!readDoc(k));
@@ -168,7 +171,7 @@ function loginBox() {
 
 export function authPage() {
   return `<section class="mew-signin"><img src="/assets/mew.svg" width="44" height="44" alt="">
-    <h1>${signedIn()?'Tài khoản của bạn':'Đăng nhập vào Mew Languages'}</h1>
+    <h1>${signedIn()?'Tài khoản của bạn':'Đăng nhập vào MEW'}</h1>
     ${loginBox()}
     <a class="btn" href="#home">Về trang học</a></section>`;
 }

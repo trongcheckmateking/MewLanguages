@@ -133,7 +133,7 @@ test('Key Aptis hides solutions on entry, exposes selectable options, local audi
  assert.match(one,/Xem lời thoại/);
  assert.match(one,/Kiểm tra/);
  assert.doesNotMatch(one,/Chính xác!|Key A<|Chưa đúng/);
- for(const [g,n] of Object.entries({short:210,pairs:13,speakers:17,long:59,gaps:45,order:39,people:14,headings:11,grammar:22})){
+ for(const [g,n] of Object.entries({short:210,pairs:13,speakers:17,long:59,gaps:45,order:39,people:14,headings:11,grammar:28})){
   for(let i=1;i<=n;i++)assert.match(page('keys/'+g+'/'+i),/data-grade/);
  }
  assert.match(page('keys/listen/1/15'),/pairs-1.mp3/);
@@ -270,4 +270,36 @@ test('HSK continuation uses actual vocabulary counts instead of completion of a 
  saveDoc('hsklab',{pending:{1:{position:2}}});
  assert.match(dashboard(pathway,()=>''),/Câu 3\/12/);
  assert.ok(page('hsk/write/1/20320-0').includes('data-part="20320-0"'));
+});
+test('choosing an answer persists the return point while browsing a different room does not',async()=>{
+ const {chooseAnswer,journey,restore,storeAttempt}=await import('../dist/client/journey.js');
+ const {newJourney,freshRun,move}=await import('../dist/client/journey.mjs');
+ const {quickPage}=await import('../dist/client/quick.js');
+ saveDoc('journey',newJourney());saveDoc('hsklab',{});saveDoc('hsk',{});
+ saveDoc('plan',choose(profile(),'toeic','t0'));
+ assert.doesNotMatch(dashboard(pathway,()=>''),/Học tiếp/);
+ chooseAnswer(['lesson','reading','0'],2);
+ syncTrack(['plan','aptis']);
+ syncTrack(['learn','ja']);
+ assert.equal(profile().track,'jlpt');
+ assert.match(dashboard(pathway,()=>''),/Đọc · Bài 1/);
+ assert.deepEqual(restore(0),['lesson','reading','0']);
+ assert.equal(profile().track,'toeic');assert.equal(journey().recent[0].choice,2);
+ const run=move('pieces',move('pieces',freshRun('pieces'),'answer','h2'),'next');
+ storeAttempt('pieces',run);
+ syncTrack(['learn','zh']);
+ assert.match(dashboard(pathway,()=>''),/Thế 2\/6/);
+ assert.deepEqual(restore(0),['sprint','pieces']);
+ assert.match(quickPage('sprint','pieces'),/Tượng c1/);
+ assert.doesNotMatch(navigation('sprint','pieces').side,/TOEIC|JLPT|HSK|Aptis/);
+ assert.deepEqual(restore(1),['lesson','reading','0']);
+});
+
+test('a completed N5 lesson is not labelled as a finished certificate level',()=>{
+ saveDoc('plan',choose(profile(),'jlpt','n5'));
+ saveDoc('languages',{j5:{done:true,best:5}});
+ const room=languageHome(pathway,()=>'');
+ assert.match(room,/Đã học xong các bài hiện có/);
+ assert.match(room,/1\/1 bài/);
+ assert.doesNotMatch(room,/Đã xong cấp độ này/);
 });

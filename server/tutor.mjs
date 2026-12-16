@@ -120,7 +120,7 @@ export async function assess(input,env,db,owner){
   try{
     const config={key:env.OPENAI_API_KEY,textModel:env.MEW_TEXT_MODEL||env.MOCHI_TEXT_MODEL||'gpt-4.1-mini',
       audioModel:env.MEW_AUDIO_MODEL||env.MOCHI_AUDIO_MODEL||'gpt-audio-mini'};
-    const personal=positive(env.MEW_AI_PER_DAY??env.MOCHI_AI_PER_DAY,10);
+    const personal=positive(env.MEW_AI_PER_DAY??env.MOCHI_AI_PER_DAY,3);
     const global=positive(env.MEW_AI_TOTAL_PER_DAY??env.MOCHI_AI_TOTAL_PER_DAY,100);
     const result=await db.prepare(quotaSql).bind(owner,global,owner,personal).run();
     if(!result.meta.changes)return [429];

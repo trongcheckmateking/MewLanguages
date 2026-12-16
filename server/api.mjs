@@ -1,3 +1,4 @@
+import {validJourney} from '../dist/client/journey.mjs';
 import {validLab} from '../dist/client/hsk-lab-model.mjs';
 import glyphs from '../dist/client/data/hanzi/chars.json' with {type:'json'};
 import {validHsk} from '../dist/client/hsk-model.mjs';
@@ -10,12 +11,12 @@ import {grade} from './grading.mjs';
 const hanzi=new Set(glyphs);
 // Only the Sites gateway may provide identity. Local adapters call handleApi
 // with their own authenticated principal and ignore all visitor ID headers.
-const aptisCounts={short:210,pairs:13,speakers:17,long:59,gaps:45,order:39,people:14,headings:11,grammar:22};
+const aptisCounts={short:210,pairs:13,speakers:17,long:59,gaps:45,order:39,people:14,headings:11,grammar:28};
 function validAptisKey(k){
  const match=/^(?:(?:result|recall)-)?([a-z]+)-(0|[1-9][0-9]{0,2})$/.exec(k);
  return !!match&&!k.startsWith('recall-grammar-')&&Object.hasOwn(aptisCounts,match[1])&&Number(match[2])<aptisCounts[match[1]];
 }
-const limits = { hsklab:120000, hsk:1400000, basics:100000, practice:1200000, languages:460000, aptis:460000, study: 500000, exams: 1200000, plan: 12000, dictation: 1200000, feedback: 1400000 };
+const limits = { journey:24000, hsklab:120000, hsk:1400000, basics:100000, practice:1200000, languages:460000, aptis:460000, study: 500000, exams: 1200000, plan: 12000, dictation: 1200000, feedback: 1400000 };
 const apiHeaders = {
   'cache-control': 'private, no-store',
   'content-type': 'application/json; charset=utf-8',
@@ -50,6 +51,7 @@ async function parseBody(request, limit) {
 
 function valid(kind, data) {
   if (!record(data)) return false;
+  if (kind === 'journey') return validJourney(data);
   if (kind === 'plan') return (Object.hasOwn(paths,data.path)||['foundation','target','complete'].includes(data.path))
     && (data.english===undefined||['toeic','aptis'].includes(data.english))
     && (data.track===undefined||Object.hasOwn(courses,data.track))
@@ -63,10 +65,11 @@ function valid(kind, data) {
     /^club-(?:[0-9]|[1-3][0-9])$/.test(k) ? typeof v==='string'&&v.length<=2500 :
     typeof v==='boolean'&&validAptisKey(k));
   if(kind==='languages')return Object.entries(data).every(([id,r])=>byId.has(id)&&record(r)
-    && Object.keys(r).every(k=>['draft','done','best','last','sentences'].includes(k))
+    && Object.keys(r).every(k=>['draft','done','best','last','sentences','pending'].includes(k))
     && (r.draft===undefined||typeof r.draft==='string'&&r.draft.length<=3000)
     && (r.done===undefined||typeof r.done==='boolean')
     && (r.best===undefined||Number.isInteger(r.best)&&r.best>=0&&r.best<=7)
+    && (r.pending===undefined||Array.isArray(r.pending)&&r.pending.length===7&&r.pending.every(n=>n===null||Number.isInteger(n)&&n>=0&&n<3))
     && (r.last===undefined||Array.isArray(r.last)&&r.last.length===7&&r.last.every(n=>Number.isInteger(n)&&n>=0&&n<3))
     && (r.sentences===undefined||record(r.sentences)&&Object.entries(r.sentences).every(([k,v])=>/^[0-4]$/.test(k)&&typeof v==='string'&&v.length<=350)));
   if (kind === 'study') return ['saved','words','reviews','lessons','drafts','days'].every(k=>record(data[k]))
@@ -116,6 +119,31 @@ export async function handleApi(request, db, principal, env={}) {
     const {results} = await db.prepare('SELECT kind, revision, content FROM progress WHERE learner_id = ?').bind(id).all();
     for (const row of results) docs[row.kind] = {revision:row.revision, data:JSON.parse(row.content)};
     return json({signedIn:true, namespace:account.namespace, docs,...(configured(env)?{ai:true}:{})});
+  }
+if(url.pathname==='/api/reports'){
+    const account=await db.prepare('SELECT namespace FROM learners WHERE learner_id=?').bind(id).first();
+    if(!account||account.namespace!==request.headers.get('x-mochi-learner'))return fail('account_changed',403);
+    if(method==='GET'){
+      const {results}=await db.prepare('SELECT ticket,category,content,elapsed_ms,created_at FROM learner_reports WHERE learner_id=? ORDER BY created_at DESC LIMIT 10').bind(id).all();
+      return json({reports:results});
+    }
+    if(method!=='POST')return fail('method',405);
+    if(request.headers.get('origin')!==url.origin||request.headers.get('content-type')!=='application/json')return fail('origin',403);
+    const body=await parseBody(request,6000);
+    if(!record(body)||typeof body.ticket!=='string'||!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(body.ticket)
+       ||!['bug','lesson','idea'].includes(body.category)||typeof body.content!=='string'
+       ||body.content.trim().length<5||body.content.length>1000||body.content.includes('\0')
+       ||(body.elapsed_ms!=null&&(!Number.isInteger(body.elapsed_ms)||body.elapsed_ms<0||body.elapsed_ms>600000))
+       ||Object.keys(body).some(k=>!['ticket','category','content','elapsed_ms'].includes(k)))return fail('payload',400);
+    const {meta}=await db.prepare(`INSERT OR IGNORE INTO learner_reports(learner_id,ticket,category,content,elapsed_ms)
+        SELECT ?,?,?,?,? WHERE (SELECT COUNT(*) FROM learner_reports WHERE learner_id=? AND created_at>=unixepoch()-86400)<20`)
+      .bind(id,body.ticket,body.category,body.content.trim(),body.elapsed_ms??null,id).run();
+    if(!meta.changes){
+      const old=await db.prepare('SELECT category,content,elapsed_ms FROM learner_reports WHERE learner_id=? AND ticket=?').bind(id,body.ticket).first();
+      if(!old)return fail('too_many',429);
+      if(old.category!==body.category||old.content!==body.content.trim()||old.elapsed_ms!==(body.elapsed_ms??null))return fail('conflict',409);
+    }
+    return json({ticket:body.ticket},meta.changes?201:200);
   }
   if(url.pathname==='/api/grade/ai'){
     if(!configured(env))return fail('ai_disabled',503);

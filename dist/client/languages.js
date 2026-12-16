@@ -22,7 +22,7 @@ const levelName=(t,l)=>courses[t].levels.find(x=>x.id===l).name;
 export const currentTitle=(p,t=p.track)=> (t==='hsk'?'Tiếng Trung':courses[t].title)+' · '+levelName(t,levelOf(p,t));
 export function resumeLanguage(p){
  const all=group(p.track,levelOf(p)),now=all.find(u=>!completed(u));
- return {title:now?.title||'Đã xong cấp độ này',url:now?(row(now).done?'quiz/':'unit/')+now.id:'plan',done:all.filter(completed).length,total:all.length};
+ return {title:now?.title||'Đã học xong các bài hiện có',url:now?(row(now).done?'quiz/':'unit/')+now.id:'plan',done:all.filter(completed).length,total:all.length};
 }
 function plan(pathway,t,l,here){
  const track=courses[t],index=track.levels.findIndex(x=>x.id===l),next=track.levels[index+1];
@@ -74,7 +74,7 @@ function quiz(u,show){
  <form id="unit-quiz" data-id="${u.id}" class="stack">${u.questions.map(({label,choices,sound,why,answer},i)=>{
  const r=report?.checks?.[i],pass=state.last?.[i]===answer;
  return `${i===5?'<section class="panel">'+passage(u)+'</section>':''}<fieldset class="panel question-unit"><legend>Câu ${i+1}</legend><b>${esc(label)}</b>${sound?voice(u,sound,'Nghe từ'):''}
- ${choices.map((x,j)=>`<label class="${r&&j===answer?'right':r&&state.last[i]===j?'miss':''}"><input type="radio" name="q${i}" value="${j}" required ${r?'disabled':''} ${r&&state.last[i]===j?'checked':''}>${esc(x)}</label>`).join('')}
+ ${choices.map((x,j)=>`<label class="${r&&j===answer?'right':r&&state.last[i]===j?'miss':''}"><input type="radio" name="q${i}" value="${j}" required ${r?'disabled':''} ${(r?state.last:state.pending)?.[i]===j?'checked':''}>${esc(x)}</label>`).join('')}
  ${r?`<p><strong>${pass?'Đúng':'Chưa đúng'} · ${esc(choices[answer])}</strong> — ${esc(why)}</p>`:''}</fieldset>`;
  }).join('')}<div class="actions">${report?link('quiz/'+u.id,'Làm lại',true)+link('plan','Về lộ trình'):'<button type="submit" class="btn primary">Nộp bài</button>'}</div></form>`;
 }
@@ -115,6 +115,13 @@ export function languages([page,id,index,sub],pathway){
  return null;
 }
 export function setupLanguages({log,route}){
+ document.addEventListener('change',e=>{
+   const form=e.target.form;
+   if(form?.id!=='unit-quiz'||e.target.type!=='radio')return;
+   const data=new FormData(form);
+   const pending=Array.from({length:7},(_,i)=>data.has('q'+i)?Number(data.get('q'+i)):null);
+   update(byId.get(form.dataset.id),{pending});
+ });
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-level],[data-voice],[data-complete]');if(!b)return;
   if(b.dataset.level){
@@ -150,7 +157,7 @@ export function setupLanguages({log,route}){
   try{result=await gradeSubmission({kind:'unit',id:u.id,answers});}
   catch{result=gradeModule(u.id,answers);toast('Đã chấm bằng đáp án trên thiết bị.');}
   if(!result){b.disabled=false;return;}
-  update(u,{best:Math.max(row(u).best||0,result.correct),last:answers});log('quiz:'+u.id);
+  update(u,{pending:undefined,best:Math.max(row(u).best||0,result.correct),last:answers});log('quiz:'+u.id);
   if(form.isConnected)location.hash='quiz/'+u.id+'/result';
  });
 }

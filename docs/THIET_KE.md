@@ -1,5 +1,7 @@
 # Thiết kế web app Mew Languages
 
+[Bản Alpha](MEW-ALPHA.md) bổ sung luồng học nhanh và sơ đồ lưu tiến độ, góp ý theo tài khoản.
+
 ## Hành trình của học viên
 
 ```mermaid
@@ -22,6 +24,10 @@ flowchart TD
 | Màn hình | Đường dẫn | Tác vụ chính |
 | --- | --- | --- |
 | Tổng quan | `/#home` | Chọn mục tiêu, xem tuần học, học tiếp và chuyển ngôn ngữ |
+| Học nhanh | `/#quick`, `/#sprint/nuance` | Học theo từng câu, xem giải thích và ôn riêng câu sai |
+| Cờ vua | `/#chess` | Tập đi quân và bắt quân trong một nước |
+| Bài của tôi | `/#saved`, `/#activity` | Đánh dấu bài, mở lại bài gần đây |
+| Góp ý | `/#report` | Gửi phản hồi và xem lịch sử cá nhân |
 | Cài đặt | `/#settings` | Chọn sáng, tối hoặc theo thiết bị và sáu màu nhấn |
 | Đăng nhập | `/#login` | Dùng phương thức đăng nhập của bản triển khai |
 | Phòng học | `/#learn/en`, `/#learn/zh`, `/#learn/ja` | Thanh bên và lựa chọn theo đúng ngôn ngữ. Quay lại Trang chủ để đổi |

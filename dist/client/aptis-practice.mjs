@@ -14,7 +14,7 @@ export const groups={
  order:['Reading 2–3','Sắp xếp câu thành đoạn văn','reading_question2'],
  people:['Reading 4','Ghép ý với người viết','reading_question4'],
  headings:['Reading 5','Ghép ý với mã tiêu đề','reading_question5'],
- grammar:['Grammar','Ngữ pháp A1–B2','grammar_bode']
+ grammar:['Grammar','Ngữ pháp A1–C1','grammar_bode']
 };
 export const lengths=Object.fromEntries(Object.keys(groups).map(g=>[g,g==='grammar'?grammar.length:keyData[g].length]));
 const abc='ABCDEF';

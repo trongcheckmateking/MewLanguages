@@ -80,10 +80,10 @@ test('language drafts, key flags and plans remain private and bounded',async t=>
  assert.equal((await put('B',a.namespace,data,0,'languages')).status,403);
  assert.equal((await put('A',a.namespace,{'club-0':'Hello','short-30':true},0,'aptis')).status,200);
  assert.equal((await put('A',a.namespace,{'club-40':'invalid'},1,'aptis')).status,400);
- for(const bad of [{'result-short-210':true},{'result-grammar-22':false},{'result-pairs-0':3},{'result-club-1':true}]){
+ for(const bad of [{'result-short-210':true},{'result-grammar-28':false},{'result-pairs-0':3},{'result-club-1':true}]){
   assert.equal((await put('A',a.namespace,bad,1,'aptis')).status,400);
  }
- assert.equal((await put('A',a.namespace,{'club-0':'Hello','short-30':true,'result-short-209':false,'result-grammar-21':true},1,'aptis')).status,200);
+ assert.equal((await put('A',a.namespace,{'club-0':'Hello','short-30':true,'result-short-209':false,'result-grammar-27':true},1,'aptis')).status,200);
  assert.equal((await account('A')).docs.aptis.data['result-short-209'],false);
  assert.deepEqual((await account('B')).docs,{});
  assert.deepEqual((await account('A')).docs.languages.data,data);

@@ -8,6 +8,8 @@ Mọi đường dẫn đều tương đối với tên miền đang chạy. API 
 | --- | --- | --- | --- |
 | GET | `/api/me` | Cookie hiện tại | Khách nhận `signedIn=false`. Tài khoản nhận `namespace` và `docs`. Node trả thêm `provider`. `ai=true` khi đã đăng nhập và máy chủ có khóa |
 | PUT | `/api/progress/{kind}` | `revision` và `data` cùng header `X-Mochi-Learner` bằng namespace của phiên | Phiên bản mới hoặc HTTP 409 nếu có thay đổi khác |
+| GET | `/api/reports` | Phiên đăng nhập và `X-Mochi-Learner` | Tối đa 10 góp ý gần nhất của người gửi |
+| POST | `/api/reports` | Phiên đăng nhập, `X-Mochi-Learner` và nội dung góp ý | Mã góp ý hoặc lỗi giới hạn |
 | POST | `/api/grade` | Bài làm theo bảng bên dưới | Điểm và dữ liệu giải thích |
 | POST | `/api/grade/ai` | Bài làm, chấp thuận, cookie, `X-Mochi-Learner` | Nhận xét theo mục tiêu trên Worker hoặc Node đã cấu hình |
 
@@ -24,6 +26,7 @@ Lần lưu tiếp theo sử dụng `revision` nhận được từ lần trướ
 
 | kind | Giới hạn nội dung UTF-8 | Điều kiện |
 | --- | ---: | --- |
+| journey | 24.000 byte | 16 hoạt động gần nhất, mã bài đã lưu, tiến độ và điểm tốt nhất theo bài. Xem [mô hình dữ liệu](../dist/client/journey.mjs) |
 | plan | 12.000 byte | Tên tối đa 40 ký tự. `track` thuộc toeic, aptis, hsk, jlpt. `path` thuộc t0, t200, t400, t600, t800. Thời lượng 15, 30 hoặc 45 phút |
 | study | 500.000 byte | Ngày bắt đầu, nhật ký, từ, bài kỹ năng, bản nháp, lịch ôn |
 | exams | 1.200.000 byte | Bài hiện tại, danh sách lịch sử, sổ sai và ghi chú |
@@ -38,9 +41,27 @@ Lần lưu tiếp theo sử dụng `revision` nhận được từ lần trướ
 
 Trong `basics`, các chỉ số bắt đầu từ 0. Mỗi ô bảng âm có khóa dạng `ja-sound-0-45` (ô cuối bảng Hiragana), giá trị boolean. Số ô theo thứ tự nhóm của `ja` là 46, 46, 25, 33, 8. Tương ứng `zh` có 21, 36, 5, 8 và `en` có 26, 12, 8, 24. Các bước `mix`, `word`, `sentence` lưu boolean cho bài 0 đến 17, ví dụ `zh-mix-0`. Khóa `en-draft-0` lưu bản nháp của bài đầu, tối đa 350 đơn vị UTF-16. Tài liệu này dùng cùng quy tắc phân quyền và phiên bản với các mục tiến độ khác. Bản thu âm được lưu ở thiết bị.
 
-Trong `aptis`, chỉ số bắt đầu từ 0. Số mục tối đa theo nhóm là `short` 210, `pairs` 13, `speakers` 17, `long` 59, `gaps` 45, `order` 39, `people` 14, `headings` 11 và `grammar` 22. Tiền tố `recall-` ghi kết quả thẻ ghi nhớ cho tám nhóm Nghe và Đọc, ví dụ `recall-long-58`. Không nhận `recall-grammar-`. Xem đáp án trước không thay đổi trạng thái thẻ. Tiền tố `result-` ghi kết quả tự luyện, `false` biểu thị cần ôn, `true` biểu thị đúng toàn bộ. Bỏ trống khi chưa chấm. Điểm tự luyện tính trên thiết bị, không dùng cấp chứng chỉ.
+Trong `aptis`, chỉ số bắt đầu từ 0. Số mục tối đa theo nhóm là `short` 210, `pairs` 13, `speakers` 17, `long` 59, `gaps` 45, `order` 39, `people` 14, `headings` 11 và `grammar` 28. Tiền tố `recall-` ghi kết quả thẻ ghi nhớ cho tám nhóm Nghe và Đọc, ví dụ `recall-long-58`. Không nhận `recall-grammar-`. Xem đáp án trước không thay đổi trạng thái thẻ. Tiền tố `result-` ghi kết quả tự luyện, `false` biểu thị cần ôn, `true` biểu thị đúng toàn bộ. Bỏ trống khi chưa chấm. Điểm tự luyện tính trên thiết bị, không dùng cấp chứng chỉ.
 
-`levels` lưu từng cấp riêng. Aptis dùng `a1`, `a2`, `b1`, `b2`, HSK dùng chuỗi `1` đến `6` và `7-9`, JLPT dùng `n5` đến `n1`. API vẫn nhận các khóa lộ trình cũ và giữ tên header `X-Mochi-Learner` để tương thích với phiên bản trước.
+`levels` lưu từng cấp riêng. Aptis dùng `a1`, `a2`, `b1`, `b2`, `c1`, HSK dùng chuỗi `1` đến `6` và `7-9`, JLPT dùng `n5` đến `n1`. API vẫn nhận các khóa lộ trình cũ và giữ tên header `X-Mochi-Learner` để tương thích với phiên bản trước.
+
+## Góp ý trong Alpha
+
+Mỗi lần gửi mới, trình duyệt sinh một UUID cho `ticket`. Với `POST /api/reports`, gửi đúng các trường bên dưới. Bỏ `elapsed_ms` nếu người gửi không đồng ý đính kèm thời gian tải.
+
+```json
+{
+  "ticket": "e13d7f23-5191-4c96-b3b8-138ce22b0138",
+  "category": "lesson",
+  "content": "Mình muốn nghe lại câu mẫu ở tốc độ chậm hơn.",
+  "elapsed_ms": 820
+}
+```
+
+- `category` nhận `bug`, `lesson` hoặc `idea`. Nội dung từ 5 tới 1.000 ký tự. Thời gian là số nguyên từ 0 tới 600.000 mili giây.
+- Máy chủ xác định người gửi từ phiên và kiểm tra namespace. Không gửi ID tài khoản trong nội dung.
+- Bản ghi mới trả 201. Gửi lại cùng mã và cùng dữ liệu trả 200. Dùng lại mã với nội dung khác trả 409. Quá 20 mục mới trong 24 giờ gần nhất trả 429.
+- `GET /api/reports` trả về `reports` theo thứ tự mới nhất trước, chỉ gồm `ticket`, `category`, `content`, `elapsed_ms`, `created_at`. Thời gian tạo tính bằng giây Unix.
 
 ## Chấm bài theo đáp án và tiêu chí
 
@@ -106,7 +127,7 @@ Với phòng Luyện theo mục tiêu, dùng `unit` thay cho `index`. Ví dụ �
 - `kind=speaking` nhận `audio` là base64 của WAV PCM 16 bit mono 16 kHz trong 1–180 giây. Trình duyệt chuyển bản thu bằng Web Audio trước khi gửi. Máy chủ kiểm tra cấu trúc WAV, giới hạn toàn bộ yêu cầu 7.750.000 byte.
 - Máy chủ tự chọn đề theo ID, gọi mô hình và kiểm tra đủ bốn tiêu chí. Mỗi tiêu chí gồm `label`, `points` từ 0 đến 5, `evidence` và `advice`. Tổng điểm luyện tập là tổng bốn mục nhân 5. `revision` trong nhận xét AI là cách diễn đạt gợi ý, `next` là bài luyện tiếp theo.
 - Bài nói đánh giá đáp ứng đề, độ rõ khi phát âm, nhịp và ngữ điệu, từ vựng và ngữ pháp. Bài viết đánh giá đáp ứng đề, ngữ pháp, từ vựng và liên kết. Đặt câu đánh giá từ đích, ngữ pháp, tính tự nhiên và ngữ cảnh.
-- Tối đa một bài AI đang xử lý trên mỗi tài khoản, 5 bài cùng lúc trên mỗi tiến trình. Mặc định 10 lượt/người/ngày và 100 lượt toàn hệ thống/ngày UTC. Lượt gửi đến mô hình vẫn được tính nếu nhà cung cấp trả lỗi. Hạn mức là số yêu cầu, không bảo đảm một mức phí cố định.
+- Tối đa một bài AI đang xử lý trên mỗi tài khoản, 5 bài cùng lúc trên mỗi tiến trình. Mặc định 3 lượt/người/ngày và 100 lượt toàn hệ thống/ngày UTC. Lượt gửi đến mô hình vẫn được tính nếu nhà cung cấp trả lỗi. Hạn mức là số yêu cầu, không bảo đảm một mức phí cố định.
 
 ## Xác thực trên máy chủ Node
 
