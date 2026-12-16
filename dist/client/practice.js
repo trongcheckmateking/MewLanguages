@@ -72,7 +72,7 @@ export function coachPage(p,id,kind,sub){
  const saved=data()[key]||{},last=readDoc('feedback')?.['coach:'+key],title=focusSkills[k]+' · '+task.target;
  const levels=courses[t].levels.map(l=>nav('coach/'+forLevel(t,l.id)[0].id+'/'+k,l.name,level===l.id)).join('');
  const terms=u.words.map(([w,vi,r],i)=>`<div class="coach-word">${audio(u,w,'')}<div>${nav('coach/'+u.id+'/vocab/'+i,w,k==='vocab'&&n===i)}<small>${esc(r?r+' · '+vi:vi)}</small></div></div>`).join('');
- return `<div class="page-head"><div><h1>Luyện theo mục tiêu</h1><p>${courses[t].language} · ${t==='aptis'?'Chọn cấp độ tiếng Anh từ A1 đến B2.':'Chọn cấp độ và kỹ năng cần cải thiện.'}</p></div></div>
+ return `<div class="page-head"><div><h1>Luyện theo mục tiêu</h1><p>${courses[t].language} · ${t==='aptis'?'Chọn cấp độ tiếng Anh từ A1 đến C1.':'Chọn cấp độ và kỹ năng cần cải thiện.'}</p></div></div>
  <section class="goal-nav"><div class="modes" aria-label="Cấp độ">${levels}</div>
  <div class="modes" aria-label="Kỹ năng">${Object.entries(focusSkills).map(([a,name])=>nav('coach/'+u.id+'/'+a,name,k===a)).join('')}</div>
  ${choices.length>1?`<div class="modes" aria-label="Chủ đề">${choices.map(a=>nav('coach/'+a.id+'/'+k,a.title,a.id===u.id)).join('')}</div>`:''}</section>

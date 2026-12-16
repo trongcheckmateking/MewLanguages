@@ -1,12 +1,34 @@
+import {syncQueue} from './sync-queue.mjs';
+import {draftStore} from './return-point.js';
 import {planFor,courses} from './course.mjs';
 import {esc,icon,toast} from './ui.js';
 
 let session = {signedIn:false};
 const docs = new Map();
-const dirty = new Set();
 const revisions = new Map();
-const kinds = ['study','plan','exams','dictation','feedback','languages','aptis','practice','basics','hsk','hsklab'];
-let timer, saving, issue = '', conflict = false;
+const kinds = ['study','plan','exams','dictation','feedback','languages','aptis','practice','basics','hsk','hsklab','journey','mentor','chess','sentences','goals'];
+let timer, issue = '';
+const queue=syncQueue({revisions,snapshot:kind=>JSON.stringify(readDoc(kind)),
+  put:async(kind,revision,data)=>{
+    const response=await fetch('/api/progress/'+kind,{
+      method:'PUT',headers:{'Content-Type':'application/json','X-Mochi-Learner':session.namespace},
+      body:'{"revision":'+revision+',"data":'+data+'}',keepalive:new Blob([data]).size<55000,
+      signal:AbortSignal.timeout(12000)
+    });
+    return response.ok?{status:200,...await response.json()}:{status:response.status};
+  }});
+const {dirty,issues}=queue;
+const syncNames={exams:'bài thi',plan:'lộ trình',study:'tiến độ',goals:'mục tiêu',feedback:'nhận xét'};
+function syncIssue(){
+  if(queue.stopped)return 'Phiên đăng nhập đã thay đổi. Tải bản sao ở Hồ sơ rồi đăng nhập lại.';
+  if(!issues.size)return issue;
+  const names=[...issues.keys()].map(k=>syncNames[k]||'nhóm học tập');
+  const messages=['Chưa đồng bộ: '+[...new Set(names)].join(', ')+'. Các nhóm khác vẫn tiếp tục lưu.'];
+  if([...issues.values()].some(n=>[413,400].includes(n)))messages.push('Dữ liệu có thể vượt giới hạn hoặc không hợp lệ. Tải bản sao ở Hồ sơ để giữ các thay đổi.');
+  if([...issues.values()].includes(409))messages.push('Có bản mới từ thiết bị khác. Tải bản sao ở Hồ sơ trước khi tải lại.');
+  if([...issues.values()].some(n=>n!==409&&n!==413&&n!==400))messages.push('Giữ tab mở và thử lại.');
+  return messages.join(' ');
+}
 const guestKey = kind => 'mochi-guest-4:'+kind;
 const legacyKeys = {study:'mochi-toeic-study-v1', exams:'mochi-toeic-exams-v1'};
 const dictPrefix = 'mochi-dictation-v1:';
@@ -16,23 +38,36 @@ const read = (storage,key) => {
 export const aiEnabled=()=>Boolean(session.ai && session.signedIn);
 export const learnerHeader=()=>session.signedIn ? {'X-Mochi-Learner':session.namespace} : {};
 export const signedIn = () => session.signedIn;
+export function firstVisit(){
+  if(!signedIn()||docs.size)return false;
+  const key='mew-intro:'+session.namespace;
+  try{if(localStorage.getItem(key))return false;localStorage.setItem(key,'seen');return true}catch{return false}
+}
+export function tabStore(){
+ let storage;try{storage=sessionStorage}catch{}
+ return draftStore(storage,voiceDB());
+}
 export const readDoc = kind => docs.get(kind);
 export const profile = () => planFor(readDoc('plan'),readDoc('study'),readDoc('exams')?.history);
 export const voiceDB = () => 'mochi-voice-'+session.namespace;
 const isLocal = () => session.provider==='local';
 const isSupabase = () => session.provider==='supabase';
-const guestStorage = () => isLocal() ? localStorage : sessionStorage;
+const guestStorage = () => {
+  try {return isLocal() ? localStorage : sessionStorage;} catch {return null;}
+};
+const storageWarning='Trình duyệt không lưu được tiến độ. Bạn vẫn có thể học. Tải bản sao trong Hồ sơ trước khi tải lại hoặc đóng thẻ.';
 export const authLabel = () => signedIn() ? (profile().name || 'Tài khoản') : isLocal() ? 'Hồ sơ' : 'Đăng nhập';
-const status = () => issue || (signedIn() ? dirty.size ? 'Đang lưu…' : 'Đã đồng bộ' :
+const status = () => syncIssue() || (signedIn() ? dirty.size ? 'Đang lưu…' : 'Đã đồng bộ' :
   isLocal() ? 'Lưu trên thiết bị' : 'Học thử · Lưu trong tab này');
 
 function showStatus() {
   document.querySelectorAll('[data-sync-status]').forEach(label=>{label.textContent=status();});
   const message = document.querySelector('#sync-error');
   if (message) {
-    message.hidden=!issue;
-    message.querySelector('span').textContent=issue;
-    message.querySelector('button').hidden=conflict || !signedIn();
+    const warning=syncIssue();
+    message.hidden=!warning;
+    message.querySelector('span').textContent=warning;
+    message.querySelector('button').hidden=queue.stopped||!signedIn()||![...issues.values()].some(n=>n!==409);
   }
 }
 
@@ -46,8 +81,12 @@ export async function loadAccount() {
   }
   if (!signedIn()) {
     const storage=guestStorage();
-    session.namespace=storage.getItem('mochi-guest-audio') || crypto.randomUUID();
-    storage.setItem('mochi-guest-audio',session.namespace);
+    session.namespace=crypto.randomUUID();
+    try {
+      const saved=storage.getItem('mochi-guest-audio');
+      if(saved)session.namespace=saved;
+      else storage.setItem('mochi-guest-audio',session.namespace);
+    } catch {issue=storageWarning;}
   }
   for (const kind of kinds) {
     const value=signedIn() ? session.docs[kind]?.data : read(guestStorage(),guestKey(kind));
@@ -58,52 +97,27 @@ export async function loadAccount() {
   showStatus();
 }
 
+let learningListener;
+export function onLearningChange(fn){learningListener=fn;}
 export function saveDoc(kind,value) {
   docs.set(kind,value);
   if (!signedIn()) {
     try {guestStorage().setItem(guestKey(kind),JSON.stringify(value));}
-    catch {issue='Thiết bị đã đầy. Hãy tải bản sao trong Hồ sơ trước khi đóng tab.';}
+    catch {issue=storageWarning;}
   } else {
-    dirty.add(kind);
+    queue.mark(kind);
     clearTimeout(timer);
     timer=setTimeout(flush,450);
   }
   showStatus();
+  if(!['plan','journey','mentor','chess'].includes(kind)) learningListener?.(kind);
 }
 
-async function savePending() {
-  while (dirty.size && !conflict) {
-    const kind=dirty.values().next().value;
-    const snapshot=JSON.stringify(readDoc(kind));
-    try {
-      const response=await fetch('/api/progress/'+kind,{
-        method:'PUT',headers:{'Content-Type':'application/json','X-Mochi-Learner':session.namespace},
-        body:'{"revision":'+revisions.get(kind)+',"data":'+snapshot+'}',
-        keepalive:new Blob([snapshot]).size<55000
-      });
-      if ([409,401,403].includes(response.status)) {
-        conflict=true;
-        issue=response.status===409
-          ? 'Có thay đổi từ tab hoặc thiết bị khác. Tải bản sao ở Hồ sơ rồi tải lại trang để nhận bản mới.'
-          : 'Phiên đăng nhập đã thay đổi. Tải bản sao ở Hồ sơ rồi đăng nhập lại.';
-        break;
-      }
-      if(!response.ok) throw Error('save');
-      const {revision}=await response.json();
-      revisions.set(kind,revision);
-      if(snapshot===JSON.stringify(readDoc(kind))) dirty.delete(kind);
-      issue='';
-    } catch {
-      issue='Chưa lưu được lên tài khoản. Giữ tab này mở và thử lại.';
-      break;
-    }
-  }
-}
 export async function flush() {
   clearTimeout(timer);
-  if(!saving) saving=savePending().finally(()=>{saving=null;showStatus();});
-  await saving;
-  return !dirty.size;
+  const saved=await queue.flush();
+  showStatus();
+  return saved;
 }
 
 window.addEventListener('online',flush);
@@ -129,25 +143,36 @@ function oldDocs() {
   if(Object.keys(notes).length) result.dictation=notes;
   return result;
 }
-function transferable() {
+export function transferable() {
   if(!signedIn())return {};
-  const guest=Object.fromEntries(kinds.map(k=>[k,read(sessionStorage,guestKey(k))]).filter(([,v])=>v));
-  return {legacy:oldDocs(),guest};
+  let guest={};
+  try {guest=Object.fromEntries(kinds.map(k=>[k,read(sessionStorage,guestKey(k))]).filter(([,v])=>v));} catch {}
+  let legacy={};
+  try {legacy=oldDocs();} catch { /* Browser storage may be disabled. File imports remain available. */ }
+  return {legacy,guest};
 }
-const labels={hsklab:'Viết chữ Hán và kiểm tra nhanh',hsk:'Sổ từ, nghe và ngữ pháp HSK',basics:'Học từ đầu',practice:'Phòng luyện theo cấp độ',study:'Bài học và sổ từ',plan:'Lộ trình',dictation:'Chép chính tả',exams:'Bài thi',feedback:'Nhận xét',languages:'Bài ngoại ngữ',aptis:'Key và bài viết Aptis'};
-function importArea() {
-  return Object.entries(transferable()).map(([source,items])=>{
-    const empty=kinds.filter(k=>items[k]&&!readDoc(k));
-    if (!empty.length) return '';
-    return `<section class="panel"><h2 class="small-title">${source==='legacy'?'Dữ liệu bản cũ trên máy':'Buổi học thử trong tab'}</h2>
-      <p class="helper">Chỉ nhập dữ liệu của chính bạn vào các mục đang trống. Bản thu vẫn ở trên thiết bị.</p>
-      <p>${empty.map(key=>labels[key]).join(' · ')}</p>
-      <button class="btn" data-import="${source}">Nhập vào tài khoản</button></section>`;
-  }).join('');
+export const snapshot=()=>({
+  data:structuredClone(Object.fromEntries(docs)),
+  revisions:Object.fromEntries(revisions)
+});
+
+export function downloadProgress(data=Object.fromEntries(docs),filename='mew-languages.json'){
+  if(!Object.keys(data).length){toast('Bạn chưa có bài học nào để tải.');return;}
+  const a=document.createElement('a');
+  a.download=filename;
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+function importArea(){
+  const local=Object.values(transferable()).some(items=>Object.keys(items).length);
+  return `<section class="panel transfer-teaser"><h2 class="small-title">${icon('history')} Chuyển tiến độ</h2>
+    <p class="helper">${local?'Có bài học cũ trên thiết bị này. ':''}Nhập bản sao MEW, xem trước thay đổi và chọn cách xử lý từng nhóm bài.</p>
+    <a class="btn" href="#transfer">Mở công cụ chuyển tiến độ ${icon('arrow')}</a></section>`;
 }
 
 function loginBox() {
-  if (signedIn()) return `<p class="helper">Đã đăng nhập bằng ${isSupabase()?'Google hoặc email':'ChatGPT'}. Lộ trình, bài làm, ghi chú và bản nháp được lưu theo tài khoản. Bản thu được lưu trên thiết bị. Chỉ gửi bản thu khi bạn chủ động chọn chấm bằng AI.</p>
+  if (signedIn()) return `<p class="helper">Đã đăng nhập bằng ${isSupabase()?'Google hoặc email':'ChatGPT'}. Lộ trình, kết quả và ghi chú được lưu theo tài khoản. Bản nháp kiểm tra, hội thoại và viết theo chủ đề chỉ mở lại được trong cùng thẻ trong ngày. Bản thu được lưu trên thiết bị. Chỉ gửi bản thu khi bạn chủ động chọn chấm bằng AI.</p>
     <button class="btn" data-account="logout">Đăng xuất</button>`;
   if(isLocal()) return '<p class="helper">Chế độ trên máy lưu bài trong trình duyệt này. Cấu hình đăng nhập để dùng nhiều tài khoản.</p>';
   if(!isSupabase())return `<p class="helper">Đăng nhập để lưu bài, đồng bộ lộ trình và học tiếp trên thiết bị khác. Bạn có thể nhập buổi học thử sau khi đăng nhập.</p>
@@ -168,7 +193,7 @@ function loginBox() {
 
 export function authPage() {
   return `<section class="mew-signin"><img src="/assets/mew.svg" width="44" height="44" alt="">
-    <h1>${signedIn()?'Tài khoản của bạn':'Đăng nhập vào Mew Languages'}</h1>
+    <h1>${signedIn()?'Tài khoản của bạn':'Đăng nhập vào MEW'}</h1>
     ${loginBox()}
     <a class="btn" href="#home">Về trang học</a></section>`;
 }
@@ -177,13 +202,13 @@ export function accountPage() {
   const p=profile();
   return `<div class="page-head"><div><h1>Hồ sơ học tập</h1><p data-sync-status>${esc(status())}</p></div></div>
   <div class="learn-layout"><div class="stack"><section class="panel"><h2 class="small-title">${icon('target')} Mục tiêu cá nhân</h2>
-    <form id="profile-form" class="account-form"><label>Tên hiển thị<input name="name" value="${esc(p.name)}" maxlength="40" placeholder="Tên bạn muốn dùng"></label>
+    <a class="btn" href="#goals">Khảo sát và kiểm tra đầu vào</a><form id="profile-form" class="account-form"><label>Tên hiển thị<input name="name" value="${esc(p.name)}" maxlength="40" placeholder="Tên bạn muốn dùng"></label>
     <a href="#plan" class="subtle-link">${courses[p.track].title} · Đổi lộ trình</a>
     <label>Thời gian mỗi ngày<select name="minutes">${[15,30,45].map(m=>`<option value="${m}" ${m===p.minutes?'selected':''}>${m} phút</option>`).join('')}</select></label>
     <button class="btn primary">Lưu và xem lộ trình</button></form></section>${importArea()}</div>
-    <aside class="stack"><section class="panel account-box"><h2 class="small-title">Tài khoản</h2>${signedIn()?loginBox():'<a class="btn primary" href="#login">Đăng nhập</a>'}</section>
+    <aside class="stack"><section class="panel account-box"><h2 class="small-title">Tài khoản</h2><a href="#overview" class="textlink">${icon('chart')} Tổng quan tài khoản</a>${signedIn()?loginBox():'<a class="btn primary" href="#login">Đăng nhập</a>'}</section>
     <section class="panel account-box"><h2 class="small-title">Dữ liệu học tập</h2>
-    <p class="helper">Tải tệp JSON gồm kết quả, lộ trình và nội dung đã nhập. Hãy giữ tệp ở nơi riêng tư.</p>
+    <p class="helper">Tệp JSON gồm kết quả, lộ trình và ghi chú đã lưu. Tệp không chứa bản thu và bản nháp tạm trong thẻ. Hãy giữ tệp ở nơi riêng tư.</p>
     <button class="btn" data-account="export">Tải bản sao</button></section></aside></div>`;
 }
 
@@ -294,25 +319,16 @@ document.addEventListener('click',async e=>{
   }
   const mode=e.target.closest('[data-login]')?.dataset.login;
   if(mode){setMode(mode);return;}
-  const button=e.target.closest('[data-account],[data-import]');
+  const button=e.target.closest('[data-account]');
   if(!button)return;
   const action=button.dataset.account;
   try {
-    if(button.dataset.import){
-      const source=transferable()[button.dataset.import];
-      for(const kind of kinds) if(source[kind]&&!readDoc(kind)) saveDoc(kind,source[kind]);
-      if(await flush()) location.reload();
-    } else if(action==='retry')await flush();
+    if(action==='retry')await flush();
     else if(action==='google')location.assign((await authCall('google')).url);
     else if(action==='logout'){
       if(!await flush())return;
       if(isSupabase()){await authCall('logout');location.replace('/');}
       else window.top.location.href='/signout-with-chatgpt?return_to=%2F';
-    } else if(action==='export'){
-      const a=document.createElement('a');
-      a.download='mew-languages.json';
-      a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.fromEntries(docs),null,2)],{type:'application/json'}));
-      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-    }
+    } else if(action==='export')downloadProgress();
   }catch(error){toast(error.message);}
 });

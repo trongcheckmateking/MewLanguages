@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: https://raw.githubusercontent.com/no7z/hsk-sentences-audio/main/dist/audio/; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: https://raw.githubusercontent.com/no7z/hsk-sentences-audio/main/dist/audio/; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'">
 <meta name="referrer" content="same-origin">
-<meta name="theme-color" content="#ffffff">
-<meta name="description" content="Luyện TOEIC, Aptis, HSK và JLPT cùng Mew Languages.">
-<title>Mew Languages · Không gian học ngoại ngữ</title>
+<meta name="theme-color" content="#050606">
+<meta name="description" content="Học tiếng Anh, tiếng Trung, tiếng Nhật và cờ vua cùng Mew.">
+<title>MEW · Không gian học tập</title>
+<link rel="manifest" href="/mew.webmanifest">
+<link rel="stylesheet" href="/academy.css">
 <link rel="icon" href="/assets/mew.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/exam.css">
@@ -18,20 +20,34 @@
 <link rel="stylesheet" href="/intro.css">
 <link rel="stylesheet" href="/hsk.css">
 <link rel="stylesheet" href="/hsk-lab.css">
+<link rel="stylesheet" href="/alpha.css">
+<link rel="stylesheet" href="/transfer.css">
+<link rel="stylesheet" href="/studio.css">
+<link rel="stylesheet" href="/practice-room.css">
+<link rel="stylesheet" href="/room-nav.css">
 <script type="module" src="/app.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Đến nội dung</a>
 <button id="veil" data-menu aria-label="Đóng menu" tabindex="-1"></button>
 <aside id="sidebar" aria-label="Thanh chức năng">
-<div class="logo-row"><a class="logo" href="#home" aria-label="Mew Languages"><img src="/assets/mew.svg" alt="" width="32" height="32"><span>Mew Languages</span></a><button data-menu class="quiet" aria-label="Thu gọn thanh bên"></button></div>
+<div class="logo-row"><a class="logo" href="#home" aria-label="MEW"><img src="/assets/mew.svg" alt="" width="32" height="32"><span>MEW</span></a><button data-menu class="quiet" aria-label="Thu gọn thanh bên"></button></div>
 <nav id="nav" aria-label="Điều hướng chính"></nav>
 <div id="base"></div></aside>
 <div class="workspace">
 <header id="toolbar"><button data-menu class="quiet" aria-label="Mở thanh bên"></button>
 <div id="switcher"></div><div id="activity"></div></header>
 <div id="sync-error" role="alert" hidden><span></span> <button class="btn" data-account="retry">Thử lại</button> <a href="#account">Hồ sơ</a></div>
+<nav id="pocket" aria-label="Truy cập nhanh"></nav>
 <main id="main" tabindex="-1"><div class="loading">Đang mở góc học…</div></main>
-<footer><span>Mew Languages</span><a data-sync-status href="#account">Hồ sơ</a></footer></div>
+<footer><span>MEW</span><a data-sync-status href="#account">Hồ sơ</a></footer></div>
+<dialog id="room-finder" aria-label="Tìm chức năng">
+ <div class="find-body">
+ <div class="find-input"><label for="find-feature">Tìm chức năng</label><button type="button" data-dismiss>Đóng</button></div>
+ <input type="search" id="find-feature" placeholder="Nhập tên mục, có thể gõ không dấu" autocomplete="off" maxlength="80" autofocus>
+ <div class="find-info"><span>Trong menu hiện tại</span><small role="status"></small></div>
+ <div data-matches></div>
+ </div>
+</dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 </body></html>

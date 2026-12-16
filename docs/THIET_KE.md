@@ -1,5 +1,7 @@
 # Thiết kế web app Mew Languages
 
+[Bản Alpha](MEW-ALPHA.md) bổ sung luồng học nhanh và sơ đồ lưu tiến độ, góp ý theo tài khoản.
+
 ## Hành trình của học viên
 
 ```mermaid
@@ -22,6 +24,10 @@ flowchart TD
 | Màn hình | Đường dẫn | Tác vụ chính |
 | --- | --- | --- |
 | Tổng quan | `/#home` | Chọn mục tiêu, xem tuần học, học tiếp và chuyển ngôn ngữ |
+| Học nhanh | `/#quick`, `/#sprint/nuance` | Học theo từng câu, xem giải thích và ôn riêng câu sai |
+| Cờ vua | `/#chess` | Tập đi quân và bắt quân trong một nước |
+| Bài của tôi | `/#saved`, `/#activity` | Đánh dấu bài, mở lại bài gần đây |
+| Góp ý | `/#report` | Gửi phản hồi và xem lịch sử cá nhân |
 | Cài đặt | `/#settings` | Chọn sáng, tối hoặc theo thiết bị và sáu màu nhấn |
 | Đăng nhập | `/#login` | Dùng phương thức đăng nhập của bản triển khai |
 | Phòng học | `/#learn/en`, `/#learn/zh`, `/#learn/ja` | Thanh bên và lựa chọn theo đúng ngôn ngữ. Quay lại Trang chủ để đổi |
@@ -33,7 +39,13 @@ flowchart TD
 | Kiểm tra HSK | `/#hsk/check/1` | Làm bài theo cấp, lưu dở, xem lại và luyện câu sai |
 | Bài theo cấp | `/#unit/h1`, `/#quiz/h1` | Học năm từ theo đoạn văn, luyện phát âm và kiểm tra bảy câu |
 | Aptis | `/#keys`, `/#studio` | Tra cứu, đối chiếu, đánh dấu và luyện nói, viết theo chủ đề |
-| Hồ sơ | `/#account` | Đăng nhập, nhập phần học thử vào mục trống, tải dữ liệu JSON, đổi tên, mục tiêu và nhịp học |
+| Nghe và ghép câu | `/#sentences/a2` | Từ trong ngữ cảnh, nghe mẫu, ghép cụm, thu âm, kiểm tra, lịch ôn và gợi ý theo cấp |
+| Góp ý | `/#report`, `/#overview` | Học viên theo dõi trạng thái. Quản trị viên được chỉ định phân loại và cập nhật theo phiên bản |
+| Gia sư Mew | `/#mentor`, `/#mentor/aptis` | Chọn mục tiêu, xem lịch và mở lại câu sai. Hỏi AI khi máy chủ đã bật dịch vụ |
+| Bàn cờ | `/#board` | Chọn màu, tập với máy, hai người trên một thiết bị, xem lại biên bản và luyện sáu khai cuộc |
+| Tổng quan | `/#overview` | Tiến độ đã lưu, lượt AI và số liệu tổng hợp nếu có quyền |
+| Chuyển tiến độ | `/#transfer` | Xem trước trên máy, xác nhận theo nhóm, tải và khôi phục bản sao gần nhất. Xem [ERD Alpha](MEW-ALPHA.md) |
+| Hồ sơ | `/#account` | Đăng nhập, mở công cụ chuyển tiến độ, tải dữ liệu JSON, đổi tên, mục tiêu và nhịp học |
 | Lộ trình | `/#plan`, `/#plan/s01` | Xem chặng, ôn ngữ pháp, mở đúng chủ đề, học bốn kỹ năng và thi |
 | Sổ từ | `/#vocab`, `/#word/0` | Lọc, nghe câu, đặt câu, thu âm, kiểm tra, đặt lịch ôn |
 | Luyện tập | `/#skills`, `/#lesson/writing/0` | Trắc nghiệm, nhập bài viết, thu âm, tự đối chiếu hoặc nhận nhận xét |
@@ -257,10 +269,51 @@ sequenceDiagram
 
 ## Ranh giới dữ liệu
 
-- Khách trên web công khai lưu bài trong tab. Người đã đăng nhập được hỏi trước khi nhập các mục trống từ buổi học thử hoặc từ bản cá nhân trước đây.
+- Khách trên web công khai lưu bài trong tab. Trên Alpha, người dùng đã đăng nhập có thể xem và xác nhận nhập theo nhóm ở `/#transfer`.
 - Giao diện sáng tối, màu nhấn, bốn bài bổ sung cũ và bản thu gắn với tên miền. Đổi địa chỉ không tự chuyển các nội dung cục bộ này.
 - Trình duyệt lưu bản thu trong IndexedDB theo namespace. Khi chọn chấm Nói bằng AI, trình duyệt chuyển bản thu sang PCM 16 kHz, một kênh rồi gửi WAV cho máy chủ. API chấm không ghi bản WAV vào SQLite.
 - Chỉ cổng Sites cấp danh tính cho Worker. Khi tự triển khai, adapter Node bỏ qua danh tính do trình duyệt khai báo và tra phiên theo cookie HttpOnly. Chỉ chạy Worker sau cổng Sites.
 - Mỗi lần lưu kiểm tra người dùng, nguồn yêu cầu, namespace và phiên bản. Nếu có xung đột, xuất bản sao ở Hồ sơ trước khi tải lại bản mới. Dữ liệu được chia theo loại, hai thiết bị sửa cùng một loại có thể phải xử lý xung đột.
 - Đáp án phục vụ tự học có trong tài nguyên phía trình duyệt. Kết quả là số đo luyện tập do học viên quản lý. Thi có giám sát cần hệ thống phân phối đề, kiểm soát thời gian và lưu điểm độc lập.
 - SQLite cần ổ đĩa bền vững và một tiến trình Node khi chạy cấu hình này. Sao lưu cả tệp SQLite bằng cơ chế backup nhất quán và giữ bản sao ngoài thư mục công khai. Người quản trị cần bảo vệ bản sao như dữ liệu tài khoản.
+## Alpha 6 · Phòng riêng và kết quả cờ
+
+```mermaid
+erDiagram
+  LEARNERS ||--o{ PROGRESS : saves
+  LEARNERS ||--o{ STUDY_ROOMS : hosts
+  LEARNERS o|--o{ STUDY_ROOMS : joins
+  LEARNERS ||--o{ CHESS_RESULTS : white
+  LEARNERS ||--o{ CHESS_RESULTS : black
+  LEARNERS {
+    text learner_id PK
+    text namespace UK
+  }
+  PROGRESS {
+    text learner_id PK,FK
+    text kind PK
+    int revision
+    text content
+  }
+  STUDY_ROOMS {
+    text token PK
+    text host FK
+    text guest FK
+    text track
+    int revision
+    text state
+    int expires
+    text finish_key
+  }
+  CHESS_RESULTS {
+    text result_id PK
+    text white_id FK
+    text black_id FK
+    int delta
+    int finished_at
+  }
+```
+
+Mỗi phòng nhận một người thứ hai qua cập nhật có điều kiện. Trình duyệt gửi nước đi. Máy chủ dựng lại ván, kiểm tra kết quả, ghi phiên bản mới và bản ghi Elo trong cùng một giao dịch. Chỉ lần cập nhật giữ mã kết thúc vừa sinh được ghi điểm. Điểm Trắng thay đổi theo `delta`, Đen theo số đối của `delta`. Khi xóa phòng quá hạn, bảng kết quả vẫn giữ điểm. Không xuất mã phòng và lịch sử đối thủ trong bản sao tiến độ cá nhân.
+
+Mục tiêu từng môn nằm trong nhóm `goals` của `progress`. XP được tính lại từ ngày hoạt động cá nhân. Thẻ học ngoại tuyến tách khỏi dữ liệu đăng nhập và tiến độ. Xem [luồng học mới](MEW-ALPHA.md) và [giao thức phòng](API.md).

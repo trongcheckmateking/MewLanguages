@@ -20,6 +20,18 @@ export function openDatabase(file = ':memory:') {
   }
   // The same query handlers run on SQLite in development and D1 in production.
   const binding = {
+    // Match D1's atomic write batches, including rollback on a late failure.
+    batch(statements) {
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const results=statements.map(stmt=>stmt.run());
+        db.exec('COMMIT');
+        return results;
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+    },
     prepare(sql) {
       const statement = db.prepare(sql);
       return {

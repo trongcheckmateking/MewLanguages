@@ -1,0 +1,11 @@
+{
+ "name":"MEW Languages",
+ "short_name":"MEW",
+ "lang":"vi",
+ "start_url":"/",
+ "scope":"/",
+ "background_color":"#000000",
+ "theme_color":"#050606",
+ "display":"standalone",
+ "icons":[{"src":"/assets/mew.svg","type":"image/svg+xml","sizes":"any","purpose":"any"}]
+}

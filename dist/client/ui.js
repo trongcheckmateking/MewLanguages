@@ -1,4 +1,13 @@
 const glyphs = {
+ spark:'<path d="m10 4 2.6 7.4L20 14l-7.4 2.6L10 24l-2.6-7.4L0 14l7.4-2.6Z" transform="translate(1 -1)"/><path d="M19 1v6m-3-3h6"/>',
+ arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
+ upload:'<path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4M12 16V3m-5 5 5-5 5 5"/>',
+ download:'<path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4M12 3v13m-5-5 5 5 5-5"/>',
+ shield:'<path d="M12 2 3.5 5v6c0 5 4 9 8.5 11 4.5-2 8.5-6 8.5-11V5L12 2Z"/><path d="m8.5 12 2.5 2.5 4.8-5"/>',
+ zap:'<path d="M13.5 2 4 14h7l-.5 8L20 10h-7Z"/>',
+ history:'<path d="M4 11a8.5 8.5 0 1 1 1 6M4 5v6h6m2-4v5l3 2"/>',
+ chat:'<path d="M20 11.5a8.5 8.5 0 0 1-12 7.8L3 21l1.6-5.3A8.5 8.5 0 1 1 20 11.5Z"/><path d="M8 10h7m-7 4h4"/>',
+ chess:'<path d="M5 21h14l-1-4H6l-1 4Zm2-4c0-3 5-4 5-8l-5 3-3-2 5-6 1-2 3 2c6 1 6 7 4 13Z"/><path d="M10 7h.1"/>',
  sidebar:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',
  home:'<path d="M3 10 12 3l9 7v9a2 2 0 0 1-2 2h-5v-8h-4v8H5a2 2 0 0 1-2-2Z"/>',
  globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',

@@ -1,3 +1,8 @@
+import {bindFinder} from './room-nav.js';
+import {reminders} from './pocket.js';
+import {quickPage,bindQuick} from './quick.js';
+import {reportView,bindReports,loadReports,bootCompleted} from './report.js';
+import {journey,restore,trackLearning,chooseAnswer} from './journey.js';
 import {mountHsk,setupHsk} from './hsk.js';
 import {setupIntro} from './intro.js';
 import {setupPractice} from './practice.js';
@@ -6,7 +11,7 @@ import {syncTrack,languages,setupLanguages} from './languages.js';
 import {mewCourse,settingsPage,bindMew} from './mew.js';
 import {gradeBox,gradeSubmission,feedbackHistory} from './feedback.js';
 import {setupPaths} from './pathways.js';
-import {loadAccount,accountPage,authPage,readDoc,saveDoc,profile,signedIn} from './account.js';
+import {firstVisit,loadAccount,accountPage,authPage,readDoc,saveDoc,profile,signedIn} from './account.js';
 import {setupDictation,dictationPage,dictationPromo,mountDictation,leaveDictation} from './dictation.js';
 import {setupExams,examPage} from './exams.js';
 import {icon,esc,sprite,dayKey,fold,toast,skills} from './ui.js';
@@ -15,7 +20,7 @@ import {setAudioIndex,speak,leaveMedia,toggleRecord,recordBlock,mountRecorder,ha
 const $=s=>document.querySelector(s),main=$('#main');
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();main.focus();});
 bindMew();
-let pathway;
+let pathway,transferContext;
 let words=[], lessons={}, topicNames=[],activeRoute=[],selected=null,checked=false,shownModel=false,reviewShown=false;
 let filter={text:'',topic:'',tab:'all',page:1},staging={};
 const emptyState=()=>({saved:{},words:{},lessons:{},drafts:{},reviews:{},days:{},first:dayKey()});
@@ -29,7 +34,7 @@ const stats=(k)=>lessons[k].filter((_,i)=>state.lessons[k+'-'+i]).length;
 const percent=(a,b)=>Math.round(100*a/(b||1));
 const bar=(a,b)=>`<div class="bar" aria-hidden="true"><i style="width:${percent(a,b)}%"></i></div>`;
 function countStreak(){let n=0,offset=state.days[dayKey()]?0:-1;while(state.days[dayKey(offset)]){n++;offset--;}return n;}
-function header(){shell(activeRoute,countStreak());}
+function header(){return shell(activeRoute,countStreak())}
 const link=(route,text,g='',kind='btn')=>`<a class="${kind}" href="#${route}">${g?icon(g):''}${esc(text)}</a>`;
 const btn=(action,text,g='',cls='btn',extra='')=>`<button type="button" class="${cls}" data-do="${action}" ${extra}>${g?icon(g):''}${esc(text)}</button>`;
 const sound=(text,label='Nghe phát âm',round=false)=>`<button class="${round?'round':'btn'}" data-say="${esc(text)}" aria-label="${esc(label)}" title="${esc(label)}" aria-pressed="false">${icon('volume')}${round?'':esc(label)}</button>`;
@@ -39,7 +44,7 @@ function week(){
  const now=new Date(),weekday=(now.getDay()+6)%7;
  return `<div class="days">${['T2','T3','T4','T5','T6','T7','CN'].map((name,i)=>{const date=dayKey(i-weekday),done=!!state.days[date];return `<div class="day ${i===weekday?'today':''} ${done?'done':''}" title="${date} · ${done?'Đã học':'Chưa học'}"><span>${name}</span><i>${done?icon('check'):Number(date.slice(-2))}</i></div>`;}).join('')}</div>`;}
 function weeklyCard(){const d=new Date();const monday=(d.getDay()+6)%7;const weekCount=Array.from({length:7},(_,i)=>!!state.days[dayKey(i-monday)]).filter(Boolean).length;return `<section class="panel"><div class="widget-head"><h2>${icon('calendar')}Tuần học của bạn</h2><span class="date">Tháng ${d.getMonth()+1}</span></div>${week()}<p class="week-note">Đã học <b>${weekCount}/7 ngày</b> trong tuần này.</p></section>`;}
-function home(){return dashboard(pathway,weeklyCard);}
+function home(card){return dashboard(pathway,weeklyCard,card);}
 const pageHead=(title,desc,art='')=>`<div class="page-head">${art?sprite(art,58):''}<div><h1>${esc(title)}</h1><p>${esc(desc)}</p></div></div>`;
 function vocab(){
  return pageHead('Sổ từ vựng',`${words.length} từ và cụm từ · ${topicNames.length} chủ đề TOEIC`,'cards')+`<section class="panel vocab-panel"><div class="controls"><label class="search">${icon('search')}<input id="search" type="search" aria-label="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt" placeholder="Tìm từ hoặc nghĩa tiếng Việt…" value="${esc(filter.text)}"></label><select id="topics" aria-label="Lọc chủ đề"><option value="">Tất cả chủ đề</option>${topicNames.map(t=>`<option ${filter.topic===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div><div id="word-tabs"></div><div id="word-list"></div></section>`;
@@ -60,7 +65,7 @@ function wordPage(i,review){
  return (activeRoute[2]==='plan'?crumbs('plan','Lộ trình'):crumbs('vocab','Sổ từ vựng'))+`<div class="learn-layout"><section class="panel study-panel">${intro}<p class="large-meaning">${esc(w.vi)}</p>${contextBlock(w)}<div class="dc-word-link">${link('dictation/vocab/'+i,'Chép chính tả câu này','volume','subtle-link')}</div><label for="draft" class="field-name">Câu của bạn</label><p class="helper">Dùng “${esc(w.word)}” để viết một câu về việc cậu có thể gặp.</p><textarea id="draft" data-key="${esc('word:'+key)}" rows="3" placeholder="Viết câu tiếng Anh của cậu…" lang="en" maxlength="5000">${esc(saved)}</textarea><div class="actions">${btn('listen-draft','Nghe câu của mình','volume')}${btn('finish-word',learned?'Lưu câu và tiếp tục':'Hoàn thành từ này','check','btn primary')}</div><p class="field-message" role="status"></p>${gradeBox('vocab',i)}</section><aside class="stack"><section class="panel"><h2 class="small-title">${icon('mic')} Luyện nói</h2><p class="helper">Nghe câu mẫu, nhắc lại rồi thu câu của cậu để so sánh.</p>${recordBlock('word:'+key)}</section><section class="panel peach"><h2 class="small-title">${icon('repeat')} Lịch ôn từ</h2><p class="helper">Ôn lại sau 1, 3, 7, 14 và 30 ngày khi cậu nhớ đúng. Từ còn khó sẽ quay lại sau 1 ngày.</p>${state.reviews[key]?`<b>Lần ôn tới · ${esc(dateVi(state.reviews[key].due))}</b>`:''}</section></aside></div>`;
 }
 function dateVi(s){return s.split('-').reverse().join('/');}
-function skillHub(){return '<div class="actions"><a class="btn" href="#coach/a21/speaking">Luyện nói, viết và từ vựng A1–B2</a></div>'+pageHead('Phòng luyện tập','Chọn một kỹ năng để bắt đầu bài luyện theo tình huống.')+skillCards()+dictationPromo()+`<section class="section panel"><h2 class="small-title">Học bốn kỹ năng theo cặp</h2><p class="helper">Sau một bài nghe, hãy nói lại thông tin chính. Sau một bài đọc, hãy viết câu trả lời hoặc email ngắn. Cuối buổi, thêm các cụm từ còn lạ vào sổ từ đã lưu.</p>${link('plan','Mở lộ trình học','route','subtle-link')}</section>`;}
+function skillHub(){return '<div class="actions"><a class="btn" href="#coach/a21/speaking">Luyện nói, viết và từ vựng A1–C1</a></div>'+pageHead('Phòng luyện tập','Chọn một kỹ năng để bắt đầu bài luyện theo tình huống.')+skillCards()+dictationPromo()+`<section class="section panel"><h2 class="small-title">Học bốn kỹ năng theo cặp</h2><p class="helper">Sau một bài nghe, hãy nói lại thông tin chính. Sau một bài đọc, hãy viết câu trả lời hoặc email ngắn. Cuối buổi, thêm các cụm từ còn lạ vào sổ từ đã lưu.</p>${link('plan','Mở lộ trình học','route','subtle-link')}</section>`;}
 function skillPage(k){const sk=skills[k];return crumbs('skills','Phòng luyện tập')+pageHead(sk.en+' · Luyện '+sk.vi.toLowerCase(),sk.desc+' '+lessons[k].length+' bài theo tình huống.',k)+(k==='listening'?dictationPromo():'')+`<div class="lesson-grid">${lessons[k].map((l,i)=>`<a class="tile ${k}" href="#lesson/${k}/${i}"><div class="row-between"><span class="word-type">Bài ${String(i+1).padStart(2,'0')}</span>${state.lessons[k+'-'+i]?icon('check'):''}</div><h3>${esc(l.title)}</h3><p>${esc(l.type)}</p></a>`).join('')}</div>`;}
 function lessonPage(k,i){
  const l=lessons[k][i],key=k+'-'+i,quiz=Array.isArray(l.choices);
@@ -80,23 +85,46 @@ function progress(){
  return pageHead('Tiến độ học tập','Theo dõi những từ đã học, bài đã hoàn thành và lịch ôn của bạn.')+`<div class="metrics">${[[n+'/'+words.length,'Từ đã học','cards'],[done+'/'+total,'Bài hoàn thành','book'],[due,'Từ đến lịch ôn','repeat'],[countStreak(),'Ngày học liên tiếp','calendar']].map(([v,l,g])=>`<div class="panel metric">${icon(g)}<b>${v}</b><span>${l}</span></div>`).join('')}</div><div class="dashboard-bottom">${weeklyCard()}<section class="panel"><h2 class="small-title">${icon('route')} Buổi học tiếp theo</h2><p class="helper">${due?'Cậu có '+due+' từ đến lịch ôn.':'Tiếp tục với một từ mới rồi chọn một bài luyện.'}</p><div class="actions">${link(nextWord(),due?'Bắt đầu ôn':'Học từ tiếp theo','play','btn primary')}${link('plan','Xem lộ trình','route','subtle-link')}</div></section></div><section class="section"><div class="section-head"><h2>Tiến độ từng kỹ năng</h2></div>${skillCards()}</section>`;
 }
 function render(){
- header();const [page,k,num]=activeRoute;let html=languages(activeRoute,pathway);if(html===null){
+ const card=header();const [page,k,num]=activeRoute;const extra=['goals','checkup','pet','talk','arena','offline','endgame'].includes(page);let html=extra||['mentor','board','overview','sentences'].includes(page)?'<div id="studio-root" class="studio-root"><p role="status">Đang mở…</p></div>':page==='transfer'?'<div id="transfer" class="transfer"><p role="status">Đang mở dữ liệu…</p></div>':quickPage(page,k)??(page==='report'?reportView():languages(activeRoute,pathway));if(html===null){
  if(page==='learn')html=languageHome(pathway,weeklyCard);else if(page==='courses')html=mewCourse(k,num);else if(page==='settings')html=settingsPage();else if(page==='dictation')html=dictationPage(activeRoute);else if(page==='exams')html=examPage(activeRoute);else if(page==='vocab')html=vocab();else if(page==='skills')html=skillHub();else if(page==='plan')html=pathway.plan(k);else if(page==='account')html=accountPage();else if(page==='login')html=signedIn()?accountPage():authPage();else if(page==='progress')html=progress()+feedbackHistory(words,lessons);
  else if(['word','review'].includes(page)&&words[Number(k)]&&/^\d+$/.test(k))html=wordPage(Number(k),page==='review');
  else if(page==='skill'&&Object.hasOwn(skills,k))html=skillPage(k);
  else if(page==='lesson'&&Object.hasOwn(skills,k)&&/^\d+$/.test(num)&&lessons[k][Number(num)])html=lessonPage(k,Number(num));
- else html=home();
+ else html=home(card);
  }
- main.innerHTML='<div class="view">'+html+'</div>';if(page==='vocab'&&profile().track==='toeic')wordList();if(page==='dictation')mountDictation();mountRecorder();mountLab();mountHsk();
+ main.innerHTML='<div class="view">'+html+'</div>';if(page==='vocab'&&profile().track==='toeic')wordList();if(page==='dictation')mountDictation();mountRecorder();mountLab();mountHsk();if(page==='report')loadReports();
+ if(extra||['mentor','board','overview','sentences'].includes(page)){
+   const root=document.getElementById('studio-root'),entry=extra?import('./academy.js'):page==='sentences'?import('./sentences.js'):page==='board'?import('./chess-room.js'):import('./mentor.js');
+   entry.then(m=>{if(root.isConnected){if(extra)return m.mountAcademy(root,activeRoute,log,words);else if(page==='sentences')m.mountSentences(root,activeRoute,log);else if(page==='board')m.mountBoard(root,log);else if(page==='mentor')m.mountMentor(root,activeRoute);else m.mountOverview(root);}})
+     .catch(()=>{root.textContent='Chưa tải được trang. Kiểm tra kết nối rồi thử lại.';});
+ }
+ if(page==='transfer'){
+   const root=document.getElementById('transfer');
+   import('./transfer.js').then(m=>{if(root.isConnected)m.openTransfer(root,transferContext);})
+     .catch(()=>{root.textContent='Chưa mở được công cụ chuyển tiến độ. Hãy tải lại trang.';});
+ }
 }
 function route(){
  leaveDictation();leaveMedia();selected=null;checked=false;shownModel=false;reviewShown=false;
  activeRoute=(location.hash.slice(1)||'home').split('/');
+ if(activeRoute[0]==='resume'){
+   activeRoute=restore(Number(activeRoute[1]));
+   history.replaceState(null,'','#'+activeRoute.join('/'));
+ }
  if(activeRoute[0]==='courses'&&!['toeic','aptis','hsk','jlpt'].includes(activeRoute[1]))activeRoute=['home'];
  if(activeRoute[0]==='learn'&&!['en','zh','ja'].includes(activeRoute[1]))activeRoute=['home'];
  if(location.search.includes('auth=error')&&activeRoute[0]==='account'&&!signedIn())activeRoute=['login'];if(activeRoute[0]==='vocab-due'){filter={text:'',topic:'',tab:'due',page:1};location.replace('#vocab');return;}
  syncTrack(activeRoute);
- const [page,k,n]=activeRoute;staging=page==='lesson'?{...(state.lessons[k+'-'+n]?.criteria||{})}:{};
+ const [page,k,n]=activeRoute;
+ if(page==='lesson'&&['listening','reading'].includes(k)){
+   const step=journey().recent.find(item=>item.route===activeRoute.join('/'));
+   const result=state.lessons[k+'-'+n];
+   if(step?.choice!=null&&lessons[k]?.[Number(n)]?.choices?.[step.choice]){
+    selected=step.choice;
+    checked=!!step.checked&&result?.choice===selected;
+   }
+ }
+ staging=page==='lesson'?{...(state.lessons[k+'-'+n]?.criteria||{})}:{};
  render();window.scrollTo({top:0,behavior:'instant'});
 }
 function feedback(text){const el=$('.field-message');if(el)el.textContent=text;else toast(text);}
@@ -124,7 +152,7 @@ main.addEventListener('click',async e=>{
  case 'finish-word':handleWordFinish(i);break;
  case 'reveal':reviewShown=true;render();break;
  case 'review-again':case 'review-remember':finishReview(i,action==='review-remember');break;
- case 'choose':selected=Number(id);document.querySelectorAll('.choice').forEach((c,n)=>{c.classList.toggle('selected',n===selected);c.setAttribute('aria-pressed',String(n===selected));});$('[data-do="check-answer"]').disabled=false;break;
+ case 'choose':selected=Number(id);chooseAnswer(activeRoute,selected);document.querySelectorAll('.choice').forEach((c,n)=>{c.classList.toggle('selected',n===selected);c.setAttribute('aria-pressed',String(n===selected));});$('[data-do="check-answer"]').disabled=false;break;
  case 'slow':speak(lessons[k][j].stimulus,b,true);break;
  case 'check-answer':{
   if(selected===null)return;
@@ -136,11 +164,11 @@ main.addEventListener('click',async e=>{
    correct=report.score===100;
   }catch{toast('Đã chấm bằng đáp án có sẵn trên thiết bị.');}
   if(!b.isConnected||choice!==selected)return;
-  checked=true;
+  checked=true;chooseAnswer(activeRoute,choice,true);
   state.lessons[k+'-'+j]={...state.lessons[k+'-'+j],correct,choice};
   log('lesson:'+k+'-'+j);render();break;
  }
- case 'retry':checked=false;selected=null;render();break;
+ case 'retry':checked=false;selected=null;chooseAnswer(activeRoute,null);render();break;
  case 'model':shownModel=!shownModel;$('.model').hidden=!shownModel;b.innerHTML=icon('book')+(shownModel?'Ẩn bài mẫu':'Xem bài mẫu');break;
  case 'finish-open':{
   if(k==='writing'&&!$('#draft').value.trim()){feedback('Viết câu trả lời trước khi lưu bài.');$('#draft').focus();return;}
@@ -154,14 +182,17 @@ async function init(){
  const load=async name=>{const res=await fetch('/data/'+name+'.json');if(!res.ok)throw Error(name);return res.json();};
  const [work,commerce,life,exercises,catalog]=await Promise.all([...['work','commerce','life','lessons','pathways'].map(load),loadAccount()]);
  state={...emptyState(),...readDoc('study')};
- words=[...work,...commerce,...life];lessons=exercises;topicNames=[...new Set(words.map(w=>w.topic))];
+ bindFinder();reminders();words=[...work,...commerce,...life];lessons=exercises;topicNames=[...new Set(words.map(w=>w.topic))];
  const clips=await load('audio');setAudioIndex(clips);
  setupDictation({words,listening:lessons.listening,audio:clips,log});
  setupLanguages({log,route});setupIntro(log);setupHsk(log);
  setupPractice({log});
+ bindQuick({render,log});bindReports();trackLearning(()=>activeRoute);
  pathway=setupPaths({catalog,words,lessons,state,render});
+ transferContext={words,catalog,clips};
  setupExams({render,log,vocabulary:words,catalog,clips});
- window.addEventListener('hashchange',route);window.addEventListener('pagehide',leaveMedia);window.addEventListener('pagehide',leaveDictation);route();
+ if(!location.search&&['','#home','#account','#login'].includes(location.hash)&&firstVisit())history.replaceState(null,'','#goals');
+ bootCompleted();window.addEventListener('hashchange',route);window.addEventListener('pagehide',leaveMedia);window.addEventListener('pagehide',leaveDictation);route();
  }catch{main.innerHTML='<div class="panel empty"><h2>Chưa tải được bài học</h2><p>Kiểm tra kết nối rồi tải lại trang.</p><button class="btn" id="reload">Tải lại</button></div>';$('#reload').onclick=()=>location.reload();}
 }
 init();

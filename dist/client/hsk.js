@@ -55,7 +55,9 @@ export function hskContinuation(l){
   dueCount?[dueCount+' từ đến hạn ôn','hsk/study/'+l+'/due','Ôn ngay']:['','learn/zh','Vào học'];
  return {done,total,title:'Từ vựng · Đã nhớ '+nfmt(done)+'/'+nfmt(total)+' từ'+(next[0]?' · '+next[0]:''),url:next[1],action:next[2]};
 }
+import {packs} from './packs.mjs';
 export function hskHome(l){
+ const quick=Object.entries(packs).find(([,v])=>v.track==='hsk'&&v.level===l);
  const lab=labSummary(l);
  const t=totals(l),d=store(),now=today(),i=levelIndex(l),cursor=d.cursor?.[l]||0;
  return `<div class="hz">
@@ -66,7 +68,7 @@ export function hskHome(l){
  <div class="hz-banner"><span class="hz-kicker">${levelName(l)}　·　${size(l)/groupSize} nhóm từ</span>
  <h2>${t.due?'Ôn lại từ đã học':t.done===size(l)?'Củng cố vốn từ':t.done?'Tiếp tục học từ':'Học '+goal()+' từ đầu tiên'}</h2>
  ${levelData(l,t)}
- <div class="hz-actions">${jump(root('study',l,t.due?'due':'new'),t.due?'Bắt đầu ôn':t.done?'Học tiếp':'Bắt đầu học','play',true)}${jump(root('vocab',l,Math.floor(cursor/groupSize)),'Xem bộ từ','cards')}</div></div>
+ <div class="hz-actions">${jump(root('study',l,t.due?'due':'new'),t.due?'Bắt đầu ôn':t.done?'Học tiếp':'Bắt đầu học','play',true)}${jump(root('vocab',l,Math.floor(cursor/groupSize)),'Xem bộ từ','cards')}${jump('#sentences/'+l,'Ghép câu','headphone')}${quick?jump('#sprint/'+quick[0],'Luyện nhanh · '+levelName(l),'zap'):''}</div></div>
  </section>
  <div class="hz-daily"><div class="hz-ring" style="--pc:${Math.min(100,now/goal()*100)}%">${icon('target')}</div>
  <div><strong>Hôm nay · ${now}/${goal()} từ mới</strong><small>${now>=goal()?'Đã đạt mục tiêu trong ngày':'Còn '+(goal()-now)+' từ để đạt mục tiêu'}</small></div>

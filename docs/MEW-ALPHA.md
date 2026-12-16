@@ -1,0 +1,204 @@
+# MEW 1.0 · Alpha cho chủ dự án
+
+Bản ngày 16/12/2026 chạy trên môi trường riêng. Nhánh `development/mew-1.0` dùng cơ sở dữ liệu riêng với nhánh `main`. Quyền mở website do máy chủ quản lý. Chỉ chủ dự án được thử trong giai đoạn này. Chưa có lời mời thử nghiệm hay dữ liệu tài khoản từ website công khai.
+
+## Mở lại bài đang dở trên Alpha v8
+
+- Khi có nhiều bài chưa xong, mở **Bài đang dở** dưới thẻ chính ở trang chủ. Chọn đúng cấp độ và chủ đề, chẳng hạn **Gọi món tại quán · HSK 1 · Lượt 2/4**. Nếu chỉ còn một bài khác, bấm thẳng vào dòng đó. Nội dung câu trả lời không hiển thị trên trang chủ.
+- Bản nháp hội thoại, viết theo chủ đề và kiểm tra chỉ dùng trong cùng thẻ trình duyệt, cùng tài khoản và trong ngày. Đổi cấp độ giữ nháp riêng. Khi đã có lịch học, bài kiểm tra theo mốc đã đặt. Kiểm tra tuần phải khớp cả lượt và phương pháp học. Đề TOEIC tính giờ vẫn được ưu tiên, đồng hồ tiếp tục chạy khi rời bài.
+- Nút **Gia sư** ở trang chủ, thanh bên và thanh dưới trên điện thoại cùng mở môn của bài được ưu tiên.
+- Nếu trình duyệt chặn lưu trữ, khách vẫn có thể học. Khi có cảnh báo, hãy tải bản sao trong **Hồ sơ** trước khi tải lại hoặc đóng thẻ. Bản sao không chứa bản thu hoặc bản nháp tạm.
+
+## Điều hướng và học tiếp trên Alpha v7
+
+1. Vào `/#learn/zh`, bấm kính lúp hoặc Ctrl + K (⌘ + K trên Mac) rồi gõ `viet chu han`. Dùng phím mũi tên và Enter để chọn, Esc để đóng. Tìm kiếm dựa trên tên mục, nhóm và đường dẫn trong menu của phòng đang mở. Để chuyển ngôn ngữ, về trang chủ.
+2. Đã chơi cờ trước đó thì thử vào `/#goals/hsk` trên điện thoại và bấm **Gia sư**. Mew mở đúng gia sư tiếng Trung. Trang chủ ưu tiên mục tiêu có lịch hôm nay, nút **Mọi mục tiêu** mở danh sách đầy đủ.
+3. Trả lời một câu ở `/#checkup/hsk` hoặc nhập chữ ở `/#talk/hsk`, rồi tải lại trong cùng thẻ. Kiểm tra đầu vào, kiểm tra tuần và phần chữ của bài nói, viết có bản nháp riêng theo tài khoản trong ngày. Bản nháp dùng `sessionStorage`, không đồng bộ giữa các thiết bị. Nếu trình duyệt chặn lưu trữ, bạn vẫn có thể học. Bản thu và phản hồi AI không được đưa vào bản nháp.
+4. Mở một đề TOEIC có giờ rồi về trang chủ. Đồng hồ vẫn chạy kể cả khi chuyển qua môn khác. Thẻ ưu tiên trên trang chủ hiển thị thời gian và số câu đã trả lời. Bấm **Tiếp tục đề** để quay lại.
+
+## Thử học trong năm phút
+
+1. Mở `/#chess`, chọn **Cách đi của 6 quân cờ**. Chọn sai một nước để đọc giải thích và làm tiếp đến thế thứ hai.
+2. Về trang chủ, vào phòng tiếng Nhật xem lộ trình rồi tải lại trang. Trở về trang chủ và bấm **Học tiếp**. Bàn cờ mở đúng vị trí vừa làm. Chỉ xem một phòng khác sẽ không thay đổi bài đang học.
+3. Hoàn tất sáu thế và ôn riêng câu sai. Kết quả ôn một câu được tách khỏi điểm tốt nhất của lượt đủ sáu thế.
+4. Vào `/#quick`, đánh dấu **Đọc giữa những dòng chữ**. Mở `/#saved` để tìm lại bài và nghe ví dụ. Tiếng đọc phụ thuộc giọng có trên thiết bị.
+5. Mở `/#activity` xem tối đa 16 bài gần nhất. Dùng `/#report` nếu gặp lỗi. Có thể tự chọn gửi kèm thời gian mở ứng dụng. Tránh nhập thông tin cá nhân.
+
+## Thử Gia sư Mew
+
+1. Mở `/#mentor/aptis`. Chọn A2, ưu tiên **Nói** và đặt 15 phút mỗi ngày. Lịch gồm ba việc. Mở bài luyện nói, xem mục tiêu trước khi thu âm.
+2. Vào `/#quick/aptis`, làm một câu A2 rồi bấm **Hỏi Mew về câu này**. Mew hiển thị lựa chọn của bạn, đáp án và lời giải. Chọn **Quay lại bài luyện** để làm tiếp.
+3. Đánh dấu việc đã xong, ghi chú và mở lại trang. Các môn có ghi chú riêng, thời lượng hằng ngày dùng chung. Khi chuyển dữ liệu, chế độ hợp nhất giữ ưu tiên và ghi chú đã có, ghép các việc đã đánh dấu trong 31 ngày có dữ liệu gần nhất.
+4. Mở `/#overview` sau khi đăng nhập. Kiểm tra lần lưu gần nhất và dung lượng phần tiến độ. Con số này không bao gồm học liệu, bản thu, tệp sao lưu hay chi phí lưu trữ của hệ quản trị dữ liệu.
+
+Mew chọn bài từ kết quả gần đây, câu sai và lịch ôn theo quy tắc trên thiết bị. Hỏi AI bằng văn bản là tùy chọn có hạn mức khi tự triển khai. Xem [API và cách bật quyền quản trị](API.md#gia-sư-mew-và-hạn-mức).
+
+## Học liệu mới
+
+Học nhanh gồm 24 bài với 104 câu và thế cờ. Mở `/#quick` rồi lọc theo môn. Các bài dưới đây là điểm bắt đầu để thử từng dạng.
+
+| Nội dung | Đường dẫn | Mục tiêu |
+| --- | --- | --- |
+| TOEIC 0–200 | `/#sprint/office` | Hiểu hướng dẫn trong ngày đầu đi làm |
+| Aptis B1 | `/#sprint/club` | Hiểu một lời mời cuối tuần |
+| Aptis C1 | `/#sprint/nuance` | Nhận ra hàm ý trong văn bản |
+| HSK 1 | `/#sprint/cafe` | Hẹn bạn ở quán trà |
+| JLPT N5 | `/#sprint/tokyo` | Một buổi sáng tại Tokyo |
+| Cờ vua | `/#sprint/pieces` | Sáu bài về đường đi của quân |
+| Cờ vua | `/#sprint/capture` | Năm bài bắt quân trong một nước |
+
+Năm bài ngoại ngữ trên có năm câu mỗi bài. Mười bảy bài mới có bốn câu mỗi bài. Tổng cộng có 93 câu ngoại ngữ do MEW biên soạn, kèm lời giải. Đây là các bài tập ngắn để tự học.
+
+| Bộ lọc | Mốc có bài nhanh |
+| --- | --- |
+| `/#quick/toeic` | 0–200, 200–400, 400–600, 600–800, 800–990 |
+| `/#quick/aptis` | A1, A2, B1, B2, C1 |
+| `/#quick/hsk` | HSK 1 đến 6 và một nhóm nâng cao 7–9 |
+| `/#quick/jlpt` | N5, N4, N3, N2, N1 |
+| `/#quick/chess` | Cách di chuyển và bắt quân |
+
+Lộ trình `/#plan/aptis` có thêm ba bài C1 về đọc báo cáo, thương lượng và nhận biết lời phê bình kín đáo. Mỗi bài có năm từ trong ngữ cảnh, phần luyện kỹ năng và bảy câu kiểm tra. Điểm luyện tập chỉ dùng cho tự học.
+
+## Nghe và ghép câu
+
+Mở **Nghe và ghép câu** trong phòng học hoặc chọn một trong các địa chỉ sau. Mỗi mốc có bốn câu do MEW biên soạn. Bài kiểm tra cuối bài dùng lại bốn câu ấy để kiểm tra khả năng nhớ mẫu. Điểm chỉ phản ánh mức độ khớp với trật tự trong bản đọc. Có thể có cách diễn đạt khác vẫn đúng ngữ pháp.
+
+| Nhóm | Bài mẫu | Số câu |
+| --- | --- | --- |
+| TOEIC | `/#sentences/t0` · Ngày đầu nhận việc | 20 |
+| Aptis | `/#sentences/a2` · Hẹn lại buổi tập | 20 |
+| HSK | `/#sentences/1` · Một buổi sáng ở nhà | 28 |
+| JLPT | `/#sentences/n4` · Chuẩn bị đi du lịch | 20 |
+
+1. Nghe từ ở danh sách rồi mở một câu. Nghe ở tốc độ thường hoặc chậm. Nếu thiết bị thiếu giọng tương ứng, học theo bản chữ.
+2. Chạm các cụm theo thứ tự. Chạm cụm đã ghép để bỏ ra. Nút **Gợi ý** giúp ghép đến vị trí đầu tiên cần sửa.
+3. Kiểm tra và đối chiếu trước khi thu âm. Bản thu nằm trong trình duyệt. Nếu tính năng hỏi AI được bật, người học có thể chọn gửi mẫu và thứ tự vừa ghép để xin ví dụ khác.
+4. Câu sai hoặc có gợi ý cần ôn ngay. Ghép đúng độc lập sẽ hẹn lại sau 1, 3, 7 rồi 14 ngày. Làm đúng lần nữa trước ngày đến hạn không tăng bậc. Học viên có thể xem số câu đến hạn trong Gia sư Mew.
+5. Thử làm bài kiểm tra, nộp một câu rồi tải lại. Hệ thống giữ các câu đã nộp. Sau câu thứ tư, xem điểm và so sánh thứ tự đã ghép với mẫu. Luyện riêng từng câu sẽ giữ kết quả lượt kiểm tra gần nhất.
+
+Màn hình nhỏ có thanh truy cập nhanh chuyển giữa trang chủ, bài luyện theo môn, gia sư và hồ sơ. Lúc thi hoặc nhập bài dài, một số màn hình ẩn thanh này để dành diện tích cho nội dung.
+
+## Bàn cờ tập luyện
+
+Vào `/#board`, chọn **Máy · Dễ**, **Máy · Tập trung** hoặc **Hai người** trên cùng thiết bị. Chọn tốt e2 và chạm e4. Tải lại để kiểm tra biên bản, thử **Gợi ý**, **Đi lại** và **Xoay bàn**. Máy dùng thuật toán đơn giản chạy trên thiết bị. Chưa có đấu trực tuyến hoặc Stockfish.
+
+Chọn **Cầm Đen** để máy đi trước. Có thể quay lại một nước trong biên bản rồi bấm **Thử tìm nước khác**. Nút **Về ván đang chơi** giữ nguyên diễn biến gốc. Đổi màu hoặc chế độ sau khi có nước đi cần xác nhận bắt đầu ván mới.
+
+Trong **Học khai cuộc**, tập theo sáu mẫu gồm Ý, Tây Ban Nha, Sicilia, London, Gambit Hậu và Caro–Kann. Có 55 lượt đi được giải thích. **Ẩn chỉ dẫn** che các nước tiếp theo. Di chuyển một nước hợp lệ khác bài mẫu sẽ được nhắc thử lại. Các bài mẫu và thao tác xem lại không sửa ván thật.
+
+MEW tự lưu một ván. Hợp nhất tiến độ ưu tiên ván đã có vì không thể ghép hai chuỗi nước đi. Chọn **Dùng bản nhập** nếu muốn phục hồi ván từ tệp. Các luật luyện tập tự xử hòa khi lặp thế ba lần, đủ 50 nước mỗi bên không đi tốt hoặc bắt quân, hoặc không đủ quân chiếu hết. Mỗi ván giới hạn 500 lượt đơn.
+
+## Chuyển tiến độ
+
+Trong **Hồ sơ học tập** của bản cũ, chọn **Tải bản sao**. Giữ tệp `mew-languages.json` ở nơi riêng tư. Trên Alpha, mở **Cài đặt → Chuyển tiến độ** (`/#transfer`). Người dùng có thể thử với bộ dữ liệu minh họa của An mà không gửi bài lên máy chủ.
+
+1. Chọn tệp JSON tối đa 16 MB hoặc kéo thả một tệp. Khi có dữ liệu học thử trong tab hoặc dữ liệu cũ tương thích trên cùng thiết bị và tên miền, công cụ cũng cho chọn các nguồn này.
+2. So sánh ba cột **Hiện tại**, **Bản nhập**, **Sau khi nhập**. Chọn riêng cho mỗi nhóm. Có thể bỏ qua nhóm không hợp lệ. Nhóm trùng khớp không tạo lần ghi mới.
+3. **Hợp nhất** ưu tiên bản nháp và lịch ôn hiện có. Các bài theo cấp độ lấy điểm tốt nhất. Lịch sử đề thi được gộp theo mã lượt, máy chủ tính lại điểm TOEIC từ đáp án. HSK lấy số lần viết lớn hơn và số lỗi ít hơn. Cờ vua giữ lượt gần đây và điểm tốt nhất.
+4. **Giữ hiện tại** bỏ qua nhóm đã chọn. **Dùng bản nhập** thay toàn bộ nhóm, kể cả những mục chỉ có trên tài khoản. Đọc tóm tắt, xác nhận tệp của mình rồi bấm **Xác nhận nhập**.
+5. Muốn quay lại, mở `/#transfer` và chọn **Hoàn tác lần nhập**. Bản sao chỉ lưu các nhóm đã thay đổi, tối đa một lần nhập gần nhất. Khi có bài mới trong bất kỳ nhóm vừa nhập nào, MEW khóa hoàn tác để tránh mất bài. Có thể tải bản sao cũ nếu các nhóm trước đó có nội dung. Hãy tải trước khi nhập lần nữa vì bản sao mới sẽ thay bản trước.
+
+Tệp JSON chỉ mang tiến độ học. Công cụ này không liên kết danh tính, chuyển mật khẩu, chuyển góp ý, bản thu hoặc các bài lưu riêng theo trình duyệt. Người học kiểm soát tệp đầu vào. MEW không thể chứng minh tài khoản nguồn chỉ bằng tệp JSON. Tệp được kiểm tra tại máy, tài khoản đích phải đăng nhập và xác nhận mới ghi thay đổi.
+
+## Theo dõi góp ý
+
+Máy chủ áp dụng [migration 0004](../drizzle/0004_report_status.sql) để các góp ý cũ bắt đầu ở trạng thái tiếp nhận. Người học xem tối đa mười góp ý gần nhất của mình ở `/#report`. Máy chủ có thể cấp quyền đọc nội dung góp ý và cập nhật trạng thái cho một tài khoản bằng `MEW_ADMIN_NAMESPACE`. Hộp thư nằm trong `/#overview`, mỗi trang có tối đa 15 mục. Xem [API hộp thư](API.md#hộp-thư-góp-ý). Chưa gửi thông báo qua email hay mời người dùng Beta.
+
+## Dữ liệu và quyền riêng tư
+
+Bản Alpha dùng danh tính ChatGPT và D1. Bản ghi âm vẫn nằm trên thiết bị, gắn với trình duyệt và tên miền. Giữ nguyên dữ liệu của trang cũ nếu cần nghe lại. Chưa có đồng bộ Google Drive. Tính năng chấm bằng AI cần cấu hình khóa máy chủ và ngân sách riêng. Alpha chưa bật dịch vụ này.
+
+`progress` lưu `kind=sentences` cho bài ghép câu và lần kiểm tra gần nhất. Bản nhập ghép theo dấu thời gian mới hơn cho từng câu và từng lượt kiểm tra. `progress` lưu thêm `kind=mentor` cho ghi chú, ưu tiên và việc đã đánh dấu, cùng `kind=chess` cho ván cờ. Không cần tạo bảng mới. `ai_usage.owner` dùng mã người học do máy chủ tạo. Đây là liên kết logic theo ngày, không có khóa ngoại trong [mã SQL](../drizzle/0001_ai_usage.sql).
+
+`progress` lưu `kind=journey` với danh sách gần đây, bài đã lưu và lượt làm. Cập nhật theo `revision` như các loại tiến độ khác. Có thể xem quy tắc kiểm tra trong [journey.mjs](../dist/client/journey.mjs). Phần góp ý lưu riêng tại [migration 0002](../drizzle/0002_alpha_reports.sql).
+
+```mermaid
+erDiagram
+    learners ||--o{ progress : saves
+    learners ||--o{ learner_reports : writes
+    learners ||..o{ ai_usage : consumes
+    ai_usage {
+        TEXT day PK
+        TEXT owner PK
+        INTEGER calls
+    }
+    learners ||--o| progress_transfers : owns
+    progress_transfers ||--|{ progress_snapshots : contains
+    progress_transfers {
+        TEXT learner_id PK,FK
+        TEXT transfer_id UK
+        INTEGER created_at
+    }
+    progress_snapshots {
+        TEXT learner_id PK,FK
+        TEXT kind PK
+        INTEGER after_revision
+        TEXT previous_content
+    }
+    learners {
+        TEXT learner_id PK
+        TEXT namespace UK
+        INTEGER created_at
+    }
+    progress {
+        TEXT learner_id PK,FK
+        TEXT kind PK
+        INTEGER revision
+        TEXT content
+        INTEGER updated_at
+    }
+    learner_reports {
+        TEXT learner_id PK,FK
+        TEXT ticket PK
+        TEXT category
+        TEXT content
+        INTEGER elapsed_ms
+        TEXT status
+        INTEGER revision
+        INTEGER changed_at
+        INTEGER created_at
+    }
+```
+
+`GET /api/reports` chỉ lấy mười góp ý mới nhất của chính người gửi. `POST /api/reports` nhận tối đa 20 góp ý mới mỗi tài khoản trong 24 giờ liên tiếp. [Tài liệu API](API.md) mô tả dữ liệu, xác thực và trường hợp gửi lại.
+
+[Migration 0003](../drizzle/0003_progress_transfers.sql) bổ sung hai bảng khôi phục. Các kiểm thử dùng cơ sở dữ liệu SQLite tạm thời. Chúng bao gồm lỗi giữa chừng, thay đổi từ tab khác, quyền truy cập bản sao, nhập đồng thời, dữ liệu lỗi và hoàn tác.
+
+## Chạy và kiểm tra
+
+Dùng Node.js 22.13 trở lên. Chạy tại thư mục gốc.
+
+```sh
+npm ci
+npm run verify
+npm run dev
+```
+
+`npm run verify` khôi phục audio từ các ZIP được theo dõi, sau đó `npm test` tạo lại học liệu chữ Hán và gói Worker trước khi chạy kiểm thử. Bản chạy cục bộ dùng Node.js và SQLite. Khi tự triển khai có thể cấu hình Supabase Auth theo [README](../README.md). Cần đặt khóa bí mật ở máy chủ và giữ riêng từng môi trường.
+
+Trước khi mở cho nhiều người, kiểm tra lại việc lưu từ hai thiết bị, thử sao lưu và phục hồi, kiểm tra xung đột tiến độ và đánh giá quyền truy cập bằng các tài khoản thử riêng.
+
+## Các giai đoạn kế tiếp
+
+- **Development và Alpha** dành cho phát triển và kiểm tra của chủ dự án. Giữ bản công khai ổn định.
+- **Closed Beta** dự kiến dành cho 10–30 người sau khi chủ dự án duyệt việc mời. Cần bản sao lưu, phương án quay lại phiên bản trước và đầu mối tiếp nhận sự cố.
+- **Open Beta** mở rộng sau khi theo dõi lỗi, chi phí và khả năng phục hồi dữ liệu.
+- **Production** chỉ chuyển sau khi kiểm tra đăng nhập, đồng bộ, giới hạn dịch vụ và thử khôi phục thành công.
+
+Kế hoạch tự triển khai sau này gồm Next.js với TypeScript, FastAPI và PostgreSQL. Nếu liên kết trực tiếp các tài khoản trong tương lai, cần xác minh quyền truy cập cả hai tài khoản. Không tự động nối hai tài khoản chỉ vì trùng email. Đồng bộ bản thu lên Drive sẽ cần người học chủ động cho phép.
+## Alpha 6 · Học theo mục tiêu và luyện cùng bạn
+
+- Mở `/#goals` từ trang chủ hoặc hồ sơ. Tài khoản mới chưa có dữ liệu được mời chọn mục tiêu khi vào lần đầu trên trình duyệt. Có thể bỏ qua hoặc chuyển tiến độ cũ. Chọn trình độ trực tiếp hoặc làm kiểm tra đầu vào. Có 50 câu cho 25 mốc của năm môn. Mỗi mốc có hai câu. Mew gợi ý mốc đầu tiên chưa đúng trọn vẹn, tối đa là mốc cao nhất. Người học quyết định áp dụng.
+- Lịch theo từng môn có 15, 30 hoặc 45 phút mỗi buổi, các thứ trong tuần, hạn tùy chọn và trọng tâm. Nếu chưa có hạn, Mew tính số buổi cho bốn tuần tới. Mục tiêu TOEIC là điểm Nghe và Đọc. Bài kiểm tra tuần lấy từ và câu theo mốc, có thể gặp lại học liệu. Khi đạt từ 80% và còn mốc trong mục tiêu, người học có thể tự chọn lên mốc kế. Các bài này chỉ dùng định hướng.
+- `/#exams` có hai đề luyện 200 câu. Đề 02 gồm 46 câu mới ở Part 5 và 6, 66 câu từ các đề ngắn và 88 câu từ đề 01. Part 4 đề 02 dùng đoạn nghe ngắn kèm một câu hỏi. Ngân hàng TOEIC gồm 400 mã câu hỏi có đáp án và giải thích, bao gồm bộ 10 câu xếp lớp TOEIC cũ và 12 đề ngắn. 50 câu định hướng liên môn được tính riêng.
+- Thử `/#talk/aptis` hoặc `/#talk/jlpt`. Có hai tình huống bốn lượt mỗi ngôn ngữ và bài viết theo chương. Bản ghi nằm trên thiết bị. Chế độ đối chiếu chỉ so khớp câu mẫu. Nút gửi AI chỉ hiện khi đã đăng nhập và máy chủ được cấu hình. Gửi bài viết, ghi âm hoặc hội thoại là thao tác riêng của người học, dùng chung hạn mức AI.
+- `/#pet` tổng hợp tối đa 50 XP mỗi ngày từ các hoạt động khác nhau. XP, thành tích và cấp của Mew phản ánh việc học cá nhân, không dùng làm căn cứ xếp hạng thi.
+- `/#endgame/chess` gồm 12 vị trí chiếu hết trong một nước, phát triển từ 4 mẫu cơ bản qua đối xứng bàn cờ. Khi xem lại ván hoặc học khai cuộc, bấm **Phân tích Stockfish 19** để chạy bản Lite trong Web Worker của trình duyệt. Chỉ tải máy cờ khi người học chọn. Bản dựng lấy từ stockfish@19.0.2, kèm [mã nguồn tương ứng](https://github.com/nmrugg/stockfish.js/tree/v19.0.2) và giấy phép GPLv3 trong `/engine/GPL.txt`. Lệnh dựng tự sao chép hai tệp Lite một luồng.
+- `/#arena/chess` cho hai người chơi cờ. Bốn phòng theo môn ngoại ngữ dùng 6 câu từ ngân hàng đầu vào. Người được mời cần có sẵn quyền truy cập web và đăng nhập. Mã phòng không mở quyền truy cập trang Alpha. Không gửi mã vào kênh công khai. Phòng hết hạn sau 24 giờ, trạng thái đồng bộ theo lượt thăm dò. Elo nội bộ bắt đầu ở 1000 với hệ số K bằng 24, dùng cho ván đã kết thúc, không có giá trị xếp hạng chính thức.
+- Từ **Cài đặt → Học ngoại tuyến và nhắc giờ**, tải gói 88 thẻ câu. Khi mất mạng, mở lại địa chỉ gốc hoặc `/pocket.html` để ôn. Gói gồm trang thẻ, kiểu trình bày, mã bài tập và học liệu câu. Hồ sơ, API, bản thu và phiên đăng nhập không nằm trong gói. Âm thanh cần giọng ngoại tuyến cài trên thiết bị. Nhắc giờ chỉ hoạt động khi trang MEW đang mở và trình duyệt cho chạy. Người dùng có thể gỡ gói và tắt nhắc trên thiết bị.
+
+### Kiểm tra trước khi mở thử
+
+Chạy `npm ci`, `npm run verify` và `npm run check:alpha`. Bài kiểm tra đồng thời dùng SQLite trong bộ nhớ, 100 tài khoản tổng hợp chạy theo nhóm 20, 500 yêu cầu nội bộ, 100 xung đột ghi có chủ đích. Không gọi nhà cung cấp AI hoặc hệ thống đang triển khai. Kết quả không đo đường truyền, hạn mức D1, SMTP hay khả năng phục vụ thực tế.
+
+Áp dụng migration `drizzle/0005_study_rooms.sql` trước khi bật phòng. Nếu cần quay lại phiên bản trước, giữ nguyên các bảng bổ sung và bản sao dữ liệu. Dùng hai tài khoản thử riêng có quyền truy cập để kiểm tra thiết bị thật. Kiểm tra lại thư đặt mật khẩu và giới hạn chi phí trước khi cấu hình dịch vụ thật. Bản Alpha hiện chỉ dành cho chủ dự án.

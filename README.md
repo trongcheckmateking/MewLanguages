@@ -1,4 +1,24 @@
-# Mew Languages
+# MEW · Alpha 1.0
+
+Bản phát triển trên nhánh `development/mew-1.0` dành cho chủ dự án. Xem [hướng dẫn thử Alpha và sơ đồ dữ liệu](docs/MEW-ALPHA.md). Bản này có Gia sư Mew, 22 bài ngoại ngữ theo cấp, 11 thế cờ, bàn đấu, mục Học tiếp và tổng quan tài khoản. Xem [API gia sư và hạn mức](docs/API.md#gia-sư-mew-và-hạn-mức).
+
+**Alpha v8** · Tiếp tục đúng lượt khi đổi cấp độ hay chủ đề. Trang chủ hiển thị [bài đang dở](docs/MEW-ALPHA.md#mở-lại-bài-đang-dở-trên-alpha-v8) bên dưới bài ưu tiên. Mọi nút Gia sư ở trang chủ cùng mở một môn. Khi trình duyệt chặn lưu trữ, khách vẫn có thể học và tải bản sao tiến độ.
+
+**Alpha v7** · Trong [phòng tiếng Trung](https://mew-alpha.im-trong-0113.chatgpt.site/#learn/zh), mở kính lúp rồi gõ `viet chu han`. Trang chủ ưu tiên đề đang tính giờ và lịch hôm nay. Kiểm tra và hội thoại có thể mở lại từ bản nháp trong cùng thẻ trình duyệt. [Cách thử trên máy tính và điện thoại](docs/MEW-ALPHA.md#điều-hướng-và-học-tiếp-trên-alpha-v7).
+
+**Alpha v6** · [Đặt mục tiêu và kiểm tra](https://mew-alpha.im-trong-0113.chatgpt.site/#goals) · [Luyện hội thoại](https://mew-alpha.im-trong-0113.chatgpt.site/#talk/aptis) · [Cờ tàn](https://mew-alpha.im-trong-0113.chatgpt.site/#endgame/chess) · [Ôn ngoại tuyến](https://mew-alpha.im-trong-0113.chatgpt.site/#offline)
+
+Bản riêng bổ sung 50 câu đầu vào, ôn hằng tuần, bộ TOEIC 02 dùng 46 câu mới cùng học liệu có sẵn, hai tình huống đối thoại, XP, phòng hai người, Elo nội bộ và phân tích Stockfish khi xem lại ván. Chạy `npm run check:alpha` để mô phỏng ghi đồng thời vào SQLite tạm. Xem [hướng dẫn và giới hạn](docs/MEW-ALPHA.md), [API](docs/API.md) và [ERD](docs/THIET_KE.md).
+
+**Alpha v5** · Thử [ghép câu Aptis A2](https://mew-alpha.im-trong-0113.chatgpt.site/#sentences/a2), [luyện câu JLPT N4](https://mew-alpha.im-trong-0113.chatgpt.site/#sentences/n4), [cờ vua](https://mew-alpha.im-trong-0113.chatgpt.site/#board/italian) và [theo dõi góp ý](https://mew-alpha.im-trong-0113.chatgpt.site/#report). Có 88 câu mới, 22 bài kiểm tra cuối bài dùng lại các câu này và 6 khai cuộc có chú giải. [Hướng dẫn thử và giới hạn](docs/MEW-ALPHA.md#nghe-và-ghép-câu).
+
+Các liên kết học bên dưới dẫn đến bản công khai trên `main`. Để thử nội dung mới, dùng đường dẫn tương đối ghi trong hướng dẫn Alpha trên môi trường riêng hoặc máy cá nhân.
+
+### Chuyển tiến độ từ bản cũ
+
+Trên bản cũ, vào **Hồ sơ học tập → Tải bản sao**. Đăng nhập vào bản Alpha và mở **Cài đặt → Chuyển tiến độ** (`/#transfer`). Chọn tệp `mew-languages.json` để xem trước, điều chỉnh từng nhóm rồi mới xác nhận. Có thể chọn **Thử với dữ liệu mẫu** trước. Đọc [cách hợp nhất và hoàn tác](docs/MEW-ALPHA.md#chuyển-tiến-độ) trước khi nhập lại lần nữa.
+
+## Mew Languages
 
 Ứng dụng học tiếng Anh, Trung và Nhật cho người Việt. Học thử ngay, đăng nhập để lưu tiến độ theo tài khoản. Mỗi môn nhớ cấp độ đã chọn. Mở [Cài đặt](https://mew-languages.im-trong-0113.chatgpt.site/#settings) để chọn giao diện sáng, tối hoặc theo thiết bị và sáu màu nhấn. Thanh bên thu gọn được trên máy tính và mở từ nút menu trên điện thoại.
 
@@ -31,11 +51,11 @@ Tham khảo [Yangdexin](https://www.youtube.com/watch?v=RDb12NKX0wk), [SenMandar
 | Môn | Lộ trình | Học liệu |
 | --- | --- | --- |
 | [TOEIC](https://mew-languages.im-trong-0113.chatgpt.site/#plan/toeic) | 0 đến 990 | 600 từ, 48 bài bốn kỹ năng, 12 đề ngắn, một đề 200 câu, ba bài mở rộng |
-| [Aptis ESOL General](https://mew-languages.im-trong-0113.chatgpt.site/#plan/aptis) | A1, A2, B1, B2 | 11 bài, gồm bốn bài A2 và sáu bài B1/B2, hai bài bổ sung và 40 tình huống nói và viết |
+| [Aptis ESOL General](https://mew-languages.im-trong-0113.chatgpt.site/#plan/aptis) | A1, A2, B1, B2, C1 | 14 bài theo cấp độ gồm một bài A1, bốn bài A2, sáu bài B1/B2 và ba bài C1. Có thêm hai bài bổ sung và 40 tình huống nói và viết |
 | [HSK](https://mew-languages.im-trong-0113.chatgpt.site/#plan/hsk) | 1 đến 6 và nhóm 7–9 | 11.000 mục từ, 9.931 câu nghe chép, 56 bài ngữ pháp và tám bài tình huống |
 | [JLPT](https://mew-languages.im-trong-0113.chatgpt.site/#plan/jlpt) | N5, N4, N3, N2, N1 | Năm bài khởi đầu có cách đọc và một bài bổ sung N5 |
 
-Trong 26 bài theo cấp độ, người học học năm từ, đặt câu, nghe đoạn mẫu, nghe lại câu của mình, ghi âm và viết câu trả lời. Mỗi bài có bảy câu trắc nghiệm kèm giải thích. Hoàn thành phần thực hành và đạt ít nhất 5/7 để đánh dấu hoàn tất. Các bài mới dùng giọng đọc có trên thiết bị. Nói và viết của những bài này được tự đối chiếu. Đây là học liệu khởi đầu, đặc biệt ở cấp cao, chưa phải giáo trình đầy đủ cho từng kỳ thi.
+Trong 29 bài theo cấp độ, người học học năm từ, đặt câu, nghe đoạn mẫu, nghe lại câu của mình, ghi âm và viết câu trả lời. Mỗi bài có bảy câu trắc nghiệm kèm giải thích. Hoàn thành phần thực hành và đạt ít nhất 5/7 để đánh dấu hoàn tất. Các bài mới dùng giọng đọc có trên thiết bị. Nói và viết của những bài này được tự đối chiếu. Đây là học liệu khởi đầu, đặc biệt ở cấp cao, chưa phải giáo trình đầy đủ cho từng kỳ thi.
 
 ### Phòng tiếng Trung
 
@@ -87,7 +107,7 @@ Khi phát câu có bản ghi, trình duyệt tải MP3 của học liệu từ `
 
 - **Listening** có 210 câu ngắn, 13 bài ghép, 17 hội thoại với hai thứ tự người nói và 59 bài nghe hai câu hỏi. Mở lời thoại, đổi tốc độ hoặc giới hạn hai lượt nghe. 15 bộ luyện tập bao phủ toàn bộ câu ngắn. Các bài dài còn lại có trong mục học theo dạng câu.
 - **Reading** có 45 bài điền từ theo mẫu, 39 bài [xếp câu Reading 2–3](https://mew-languages.im-trong-0113.chatgpt.site/#keys/order/1), 14 bài ghép người và 11 bài nhớ mã tiêu đề. Có 11 bộ luyện kết hợp. Đọc câu mở đầu và kéo năm câu tiếp theo cho thành đoạn có nghĩa. Trên màn hình cảm ứng, kéo bằng tay nắm hoặc chạm hai câu để đổi chỗ. Dùng Alt + ↑/↓ khi tập bằng bàn phím. Sau khi chấm, xem điểm theo vị trí, lời giải tiếng Việt và key, nghe toàn đoạn, sửa thứ tự hoặc trộn lại. Các đoạn do Mew viết theo mã của từng câu.
-- **Ôn tập** có danh sách câu sai, câu đã lưu, 22 câu ngữ pháp ở mục Grammar và [bảng tra 408 key](https://mew-languages.im-trong-0113.chatgpt.site/#keys/bank). Khi làm đúng toàn bộ một mục, mục đó tự rời danh sách sai. Bảng tra vẫn cho nhập mã thủ công. Hẹn giờ tùy chọn có 35 phút cho Reading và 40 phút cho các nhóm còn lại. Tắt giờ hoặc chuyển nhóm để dừng hẹn giờ.
+- **Ôn tập** có danh sách câu sai, câu đã lưu, 28 câu ngữ pháp ở mục Grammar và [bảng tra 408 key](https://mew-languages.im-trong-0113.chatgpt.site/#keys/bank). Khi làm đúng toàn bộ một mục, mục đó tự rời danh sách sai. Bảng tra vẫn cho nhập mã thủ công. Hẹn giờ tùy chọn có 35 phút cho Reading và 40 phút cho các nhóm còn lại. Tắt giờ hoặc chuyển nhóm để dừng hẹn giờ.
 - **Nguồn học liệu** gồm mã tham khảo và gợi ý tiếng Việt đã tổng hợp từ [Aptis Free](https://aptis.aixstores.com/home.html). Mew soạn riêng bài tập, phương án, lời thoại và mẹo. Toàn bộ 316 MP3 mới là giọng tổng hợp từ lời thoại Mew. Nút **Bài gốc** dẫn sang trang nguồn, có thể cần đăng nhập. Đối chiếu phiên bản và thứ tự lựa chọn ở nguồn. Mã chỉ dùng tự luyện và không bảo đảm trùng đề thi.
 - [Luyện nói và viết](https://mew-languages.im-trong-0113.chatgpt.site/#studio) có 40 chủ đề do Mew biên soạn, kèm giọng đọc, ghi âm, đếm từ và lưu nháp.
 
@@ -108,7 +128,7 @@ Mốc điểm áp dụng cho tổng Nghe và Đọc. Nói và Viết có tiêu c
 - Phòng chép chính tả gồm 600 câu và 12 bài nghe, bốn tốc độ, phát lặp, lùi ba giây, gợi ý và đối chiếu từ nhầm, thiếu hoặc thừa.
 - 12 đề độc lập, mỗi đề 12 câu trong 15 phút. Các câu hỏi mới dùng một số bản đọc từ sổ từ. Đề tổng hợp 200 câu gồm 7 Part, 100 câu nghe trong 45 phút và 100 câu đọc trong 75 phút. Học viên chủ động phát âm thanh. Chế độ rút gọn và tự chọn Part lấy câu từ đề tổng hợp.
 - Tự lưu đáp án, đánh dấu, ghi chú, lịch sử, kết quả từng phần và sổ câu sai. Đồng hồ tiếp tục chạy khi đóng tab. Bài luyện tự biên soạn và điểm phản hồi chỉ dùng để học.
-- Mở **Hồ sơ** để nhập mục trống từ dữ liệu cũ trên cùng trình duyệt hoặc từ buổi học thử. Mở **Tiến độ** để xem các nhận xét gần nhất.
+- Trên Alpha, mở **Hồ sơ → Chuyển tiến độ** để xem trước và nhập theo nhóm từ tệp JSON, dữ liệu cũ trên cùng trình duyệt hoặc buổi học thử. Mở **Tiến độ** để xem các nhận xét gần nhất.
 
 ## Các cách chạy
 
@@ -120,12 +140,11 @@ Cài Node.js 22.13 trở lên (khuyến nghị Node 24), npm và Python 3.8 tr�
 
 ```bash
 npm ci
-python3 tools/prepare_media.py
-npm test
+npm run verify
 npm start
 ```
 
-Mở [localhost:8000](http://localhost:8000). Trên Windows có thể dùng `py` thay `python3`. Lệnh chuẩn bị học liệu khôi phục 1.604 MP3 từ các gói ZIP của repo. Để tạo lại riêng 316 bản nghe Aptis khi sửa lời thoại, chạy `python3 tools/render_aptis.py` trên Linux với FFmpeg có bộ lọc Flite và libmp3lame. Người học chỉ cần chạy bước chuẩn bị học liệu ở trên. `npm start` dựng Worker rồi chạy máy chủ Node. Khi chưa cấu hình đăng nhập, chế độ cục bộ lưu tiến độ trên trình duyệt.
+Mở [localhost:8000](http://localhost:8000). Nếu Windows chỉ có lệnh `py`, chạy `py tools/prepare_media.py` rồi `npm test` thay cho `npm run verify`. Lệnh chuẩn bị học liệu khôi phục 1.604 MP3 từ các gói ZIP của repo. Để tạo lại riêng 316 bản nghe Aptis khi sửa lời thoại, chạy `python3 tools/render_aptis.py` trên Linux với FFmpeg có bộ lọc Flite và libmp3lame. Người học chỉ cần chạy bước chuẩn bị học liệu ở trên. `npm start` dựng Worker rồi chạy máy chủ Node. Khi chưa cấu hình đăng nhập, chế độ cục bộ lưu tiến độ trên trình duyệt.
 
 Có thể chạy bản tĩnh cá nhân bằng `python3 run.py` hoặc `py run.py --port 8080`. Chế độ này dùng tài nguyên phía trình duyệt và thiếu các API phía máy chủ. Dùng Node để chạy đăng nhập và chấm bài trực tuyến.
 
@@ -142,8 +161,9 @@ HOST_BIND=127.0.0.1
 OPENAI_API_KEY=
 MEW_TEXT_MODEL=gpt-4.1-mini
 MEW_AUDIO_MODEL=gpt-audio-mini
-MEW_AI_PER_DAY=10
+MEW_AI_PER_DAY=3
 MEW_AI_TOTAL_PER_DAY=100
+MEW_ADMIN_NAMESPACE=
 ```
 
 ### Supabase Auth và SMTP

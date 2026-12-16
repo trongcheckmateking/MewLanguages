@@ -1,5 +1,6 @@
+import {dialogueTask} from '../dist/client/dialogue-model.mjs';
 import {targetFor} from '../dist/client/targets.mjs';
-import {paths} from '../dist/client/course.mjs';
+import {paths,stepOfWord} from '../dist/client/course.mjs';
 import lessons from '../dist/client/data/lessons.json' with {type:'json'};
 import work from '../dist/client/data/work.json' with {type:'json'};
 import commerce from '../dist/client/data/commerce.json' with {type:'json'};
@@ -44,10 +45,14 @@ function wavValid(data) {
 function resolveTask(input){
   if(!input||input.consent!==true)return null;
   const {unit,kind,word,index}=input;
+  if(input.scene!==undefined){
+    if(unit!==undefined||!['speaking','writing'].includes(kind))return null;
+    return dialogueTask(input.level,input.scene,input.step);
+  }
   if(unit!==undefined)return targetFor(unit,kind,word);
   const base=taskFor(kind,index);
   if(!base)return null;
-  const step=kind==='vocab'?Math.floor(index/50):index;
+  const step=kind==='vocab'?stepOfWord(index):index;
   const range=Object.values(paths).find(p=>p.start<=step&&step<p.end);
   return {...base,target:'TOEIC '+range.range,language:'Tiếng Anh',goal:'Luyện diễn đạt theo tình huống, chỉ dùng khoảng điểm Nghe và Đọc để điều chỉnh độ khó.'};
 }
@@ -115,16 +120,23 @@ export async function assess(input,env,db,owner){
   const task=resolveTask(input);
   if(!task||(input.kind==='speaking'?!wavValid(input.audio):
     typeof input.text!=='string'||!input.text.trim()||input.text.length>(input.unit?3000:12000)))return [400];
+  return withQuota(env,db,owner,config=>evaluate(input,task,config));
+}
+
+export function allowances(env){
+  return {personal:positive(env.MEW_AI_PER_DAY??env.MOCHI_AI_PER_DAY,3),
+    global:positive(env.MEW_AI_TOTAL_PER_DAY??env.MOCHI_AI_TOTAL_PER_DAY,100)};
+}
+export async function withQuota(env,db,owner,send){
   if(active.has(owner)||active.size>=5)return [429];
   active.add(owner);
   try{
     const config={key:env.OPENAI_API_KEY,textModel:env.MEW_TEXT_MODEL||env.MOCHI_TEXT_MODEL||'gpt-4.1-mini',
       audioModel:env.MEW_AUDIO_MODEL||env.MOCHI_AUDIO_MODEL||'gpt-audio-mini'};
-    const personal=positive(env.MEW_AI_PER_DAY??env.MOCHI_AI_PER_DAY,10);
-    const global=positive(env.MEW_AI_TOTAL_PER_DAY??env.MOCHI_AI_TOTAL_PER_DAY,100);
+    const {personal,global}=allowances(env);
     const result=await db.prepare(quotaSql).bind(owner,global,owner,personal).run();
     if(!result.meta.changes)return [429];
-    return [200,await evaluate(input,task,config)];
+    return [200,await send(config)];
   }catch{return [502];}
   finally{active.delete(owner);}
 }

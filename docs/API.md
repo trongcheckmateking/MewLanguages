@@ -8,7 +8,14 @@ Mọi đường dẫn đều tương đối với tên miền đang chạy. API 
 | --- | --- | --- | --- |
 | GET | `/api/me` | Cookie hiện tại | Khách nhận `signedIn=false`. Tài khoản nhận `namespace` và `docs`. Node trả thêm `provider`. `ai=true` khi đã đăng nhập và máy chủ có khóa |
 | PUT | `/api/progress/{kind}` | `revision` và `data` cùng header `X-Mochi-Learner` bằng namespace của phiên | Phiên bản mới hoặc HTTP 409 nếu có thay đổi khác |
+| GET | `/api/reports` | Phiên đăng nhập và `X-Mochi-Learner` | Tối đa 10 góp ý gần nhất của người gửi |
+| POST | `/api/reports` | Phiên đăng nhập, `X-Mochi-Learner` và nội dung góp ý | Mã góp ý hoặc lỗi giới hạn |
 | POST | `/api/grade` | Bài làm theo bảng bên dưới | Điểm và dữ liệu giải thích |
+| GET | `/api/account/overview` | Phiên và `X-Mochi-Learner` | Dung lượng tiến độ, lần cập nhật và lượt AI |
+| GET | `/api/admin/reports` | Quyền quản trị, bộ lọc trạng thái, con trỏ | Tối đa 15 góp ý |
+| POST | `/api/admin/reports` | Quyền quản trị, định danh góp ý, phiên bản, trạng thái | Trạng thái và phiên bản mới |
+| GET | `/api/admin/overview` | Phiên quản trị và `X-Mochi-Learner` | Thống kê tổng hợp trong môi trường hiện tại |
+| POST | `/api/mentor` | Câu hỏi, mục tiêu, chấp thuận, phiên và `X-Mochi-Learner` | Phản hồi bằng văn bản hoặc lỗi hạn mức |
 | POST | `/api/grade/ai` | Bài làm, chấp thuận, cookie, `X-Mochi-Learner` | Nhận xét theo mục tiêu trên Worker hoặc Node đã cấu hình |
 
 Ví dụ lần đầu lưu lộ trình qua `PUT /api/progress/plan`.
@@ -24,6 +31,10 @@ Lần lưu tiếp theo sử dụng `revision` nhận được từ lần trướ
 
 | kind | Giới hạn nội dung UTF-8 | Điều kiện |
 | --- | ---: | --- |
+| mentor | 110.000 byte | Theo từng môn, gồm `focus`, `note` tối đa 180 ký tự và `days` tối đa 31 ngày, mỗi ngày tối đa 12 mục |
+| sentences | 48.000 byte | Theo mã cấp độ, lưu thẻ ôn và thứ tự các cụm đã nộp trong lượt kiểm tra hiện tại |
+| chess | 8.000 byte | `seat` tùy chọn nhận white hoặc black. Bản cũ mặc định cầm Trắng. `mode` nhận easy, coach hoặc duo. `moves` chứa tối đa 500 nước theo tọa độ như e2e4, a7a8q. `updated` tính bằng mili giây. Máy chủ kiểm tra lại toàn bộ ván |
+| journey | 24.000 byte | 16 hoạt động gần nhất, mã bài đã lưu, tiến độ và điểm tốt nhất theo bài. Xem [mô hình dữ liệu](../dist/client/journey.mjs) |
 | plan | 12.000 byte | Tên tối đa 40 ký tự. `track` thuộc toeic, aptis, hsk, jlpt. `path` thuộc t0, t200, t400, t600, t800. Thời lượng 15, 30 hoặc 45 phút |
 | study | 500.000 byte | Ngày bắt đầu, nhật ký, từ, bài kỹ năng, bản nháp, lịch ôn |
 | exams | 1.200.000 byte | Bài hiện tại, danh sách lịch sử, sổ sai và ghi chú |
@@ -38,9 +49,54 @@ Lần lưu tiếp theo sử dụng `revision` nhận được từ lần trướ
 
 Trong `basics`, các chỉ số bắt đầu từ 0. Mỗi ô bảng âm có khóa dạng `ja-sound-0-45` (ô cuối bảng Hiragana), giá trị boolean. Số ô theo thứ tự nhóm của `ja` là 46, 46, 25, 33, 8. Tương ứng `zh` có 21, 36, 5, 8 và `en` có 26, 12, 8, 24. Các bước `mix`, `word`, `sentence` lưu boolean cho bài 0 đến 17, ví dụ `zh-mix-0`. Khóa `en-draft-0` lưu bản nháp của bài đầu, tối đa 350 đơn vị UTF-16. Tài liệu này dùng cùng quy tắc phân quyền và phiên bản với các mục tiến độ khác. Bản thu âm được lưu ở thiết bị.
 
-Trong `aptis`, chỉ số bắt đầu từ 0. Số mục tối đa theo nhóm là `short` 210, `pairs` 13, `speakers` 17, `long` 59, `gaps` 45, `order` 39, `people` 14, `headings` 11 và `grammar` 22. Tiền tố `recall-` ghi kết quả thẻ ghi nhớ cho tám nhóm Nghe và Đọc, ví dụ `recall-long-58`. Không nhận `recall-grammar-`. Xem đáp án trước không thay đổi trạng thái thẻ. Tiền tố `result-` ghi kết quả tự luyện, `false` biểu thị cần ôn, `true` biểu thị đúng toàn bộ. Bỏ trống khi chưa chấm. Điểm tự luyện tính trên thiết bị, không dùng cấp chứng chỉ.
+Trong `aptis`, chỉ số bắt đầu từ 0. Số mục tối đa theo nhóm là `short` 210, `pairs` 13, `speakers` 17, `long` 59, `gaps` 45, `order` 39, `people` 14, `headings` 11 và `grammar` 28. Tiền tố `recall-` ghi kết quả thẻ ghi nhớ cho tám nhóm Nghe và Đọc, ví dụ `recall-long-58`. Không nhận `recall-grammar-`. Xem đáp án trước không thay đổi trạng thái thẻ. Tiền tố `result-` ghi kết quả tự luyện, `false` biểu thị cần ôn, `true` biểu thị đúng toàn bộ. Bỏ trống khi chưa chấm. Điểm tự luyện tính trên thiết bị, không dùng cấp chứng chỉ.
 
-`levels` lưu từng cấp riêng. Aptis dùng `a1`, `a2`, `b1`, `b2`, HSK dùng chuỗi `1` đến `6` và `7-9`, JLPT dùng `n5` đến `n1`. API vẫn nhận các khóa lộ trình cũ và giữ tên header `X-Mochi-Learner` để tương thích với phiên bản trước.
+`levels` lưu từng cấp riêng. Aptis dùng `a1`, `a2`, `b1`, `b2`, `c1`, HSK dùng chuỗi `1` đến `6` và `7-9`, JLPT dùng `n5` đến `n1`. API vẫn nhận các khóa lộ trình cũ và giữ tên header `X-Mochi-Learner` để tương thích với phiên bản trước.
+
+## Nhập và khôi phục tiến độ
+
+Các thao tác dưới đây yêu cầu phiên đăng nhập và `X-Mochi-Learner` lấy từ `/api/me`. Máy chủ xác định chủ sở hữu từ phiên. Mỗi lần ghi yêu cầu `Origin` cùng nguồn và `Content-Type: application/json`. Tên tệp và thông tin tài khoản nguồn không thuộc dữ liệu nhập.
+
+| Phương thức | Đường dẫn | Kết quả |
+| --- | --- | --- |
+| GET | `/api/transfers` | `backup` bằng null hoặc gồm `id`, `created` (giây Unix), `kinds`, `hasData`, `canUndo` |
+| GET | `/api/transfers?backup={id}` | `docs` chứa dữ liệu cũ của các nhóm đã thay đổi và có nội dung trước khi nhập, sai mã trả 404 |
+| POST | `/api/transfers` | 201 và `id` cùng số nhóm `count` khi ghi thành công |
+| POST | `/api/transfers/undo` | Gửi `{"id":"<mã lần nhập>"}`. Trả `{"restored":true}` khi khôi phục thành công |
+
+Ví dụ yêu cầu nhập lần đầu sau khi đã xem trước trên thiết bị. Từng nhóm mang toàn bộ kết quả sau khi hợp nhất, kèm phiên bản hiện tại của tài khoản đích.
+
+```json
+{
+  "previous": null,
+  "changes": {
+    "languages": {"revision": 0, "data": {"c11":{"best":6,"draft":"The report suggests a link."}}},
+    "hsk": {"revision": 0, "data": {"pins":{"1":true,"2":true}}}
+  }
+}
+```
+
+Nếu đã có bản sao tự động, gửi mã `backup.id` vào `previous`. Mã mới được sinh trên máy chủ. Khi một nhóm sai cấu trúc, ứng dụng từ chối toàn bộ yêu cầu với HTTP 400. Khi mã bản sao hoặc phiên bản nhóm đã thay đổi, máy chủ trả 409. Tải lại tiến độ, kiểm tra bản sao và xem trước lại trước khi gửi tiếp.
+
+Máy chủ thực hiện cùng lúc việc kiểm tra phiên bản, lưu trạng thái cũ và ghi các nhóm được chọn trong một giao dịch. Mỗi lần nhập thành công thay thế bản sao tự động trước đó. Xem [cách dùng batch của D1](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch) và [mã xử lý](../server/transfers.mjs). Khi hoàn tác, hệ thống tăng phiên bản kể cả với nhóm trước đây chưa có dữ liệu. Trong trường hợp này `/api/me` trả `data: null` kèm `revision` mới. Khi ghi lần tiếp theo, phải dùng phiên bản này để tránh ghi đè từ tab cũ.
+
+## Góp ý trong Alpha
+
+Mỗi lần gửi mới, trình duyệt sinh một UUID cho `ticket`. Với `POST /api/reports`, gửi đúng các trường bên dưới. Bỏ `elapsed_ms` nếu người gửi không đồng ý đính kèm thời gian tải.
+
+```json
+{
+  "ticket": "e13d7f23-5191-4c96-b3b8-138ce22b0138",
+  "category": "lesson",
+  "content": "Mình muốn nghe lại câu mẫu ở tốc độ chậm hơn.",
+  "elapsed_ms": 820
+}
+```
+
+- `category` nhận `bug`, `lesson` hoặc `idea`. Nội dung từ 5 tới 1.000 ký tự. Thời gian là số nguyên từ 0 tới 600.000 mili giây.
+- Máy chủ xác định người gửi từ phiên và kiểm tra namespace. Không gửi ID tài khoản trong nội dung.
+- Bản ghi mới trả 201. Gửi lại cùng mã và cùng dữ liệu trả 200. Dùng lại mã với nội dung khác trả 409. Quá 20 mục mới trong 24 giờ gần nhất trả 429.
+- `GET /api/reports` trả về `reports` theo thứ tự mới nhất trước, chỉ gồm `ticket`, `category`, `content`, `elapsed_ms`, `created_at`. Thời gian tạo tính bằng giây Unix.
 
 ## Chấm bài theo đáp án và tiêu chí
 
@@ -106,7 +162,7 @@ Với phòng Luyện theo mục tiêu, dùng `unit` thay cho `index`. Ví dụ �
 - `kind=speaking` nhận `audio` là base64 của WAV PCM 16 bit mono 16 kHz trong 1–180 giây. Trình duyệt chuyển bản thu bằng Web Audio trước khi gửi. Máy chủ kiểm tra cấu trúc WAV, giới hạn toàn bộ yêu cầu 7.750.000 byte.
 - Máy chủ tự chọn đề theo ID, gọi mô hình và kiểm tra đủ bốn tiêu chí. Mỗi tiêu chí gồm `label`, `points` từ 0 đến 5, `evidence` và `advice`. Tổng điểm luyện tập là tổng bốn mục nhân 5. `revision` trong nhận xét AI là cách diễn đạt gợi ý, `next` là bài luyện tiếp theo.
 - Bài nói đánh giá đáp ứng đề, độ rõ khi phát âm, nhịp và ngữ điệu, từ vựng và ngữ pháp. Bài viết đánh giá đáp ứng đề, ngữ pháp, từ vựng và liên kết. Đặt câu đánh giá từ đích, ngữ pháp, tính tự nhiên và ngữ cảnh.
-- Tối đa một bài AI đang xử lý trên mỗi tài khoản, 5 bài cùng lúc trên mỗi tiến trình. Mặc định 10 lượt/người/ngày và 100 lượt toàn hệ thống/ngày UTC. Lượt gửi đến mô hình vẫn được tính nếu nhà cung cấp trả lỗi. Hạn mức là số yêu cầu, không bảo đảm một mức phí cố định.
+- Tối đa một bài AI đang xử lý trên mỗi tài khoản, 5 bài cùng lúc trên mỗi tiến trình. Mặc định 3 lượt/người/ngày và 100 lượt toàn hệ thống/ngày UTC. Lượt gửi đến mô hình vẫn được tính nếu nhà cung cấp trả lỗi. Hạn mức là số yêu cầu, không bảo đảm một mức phí cố định.
 
 ## Xác thực trên máy chủ Node
 
@@ -134,3 +190,61 @@ Mã gồm 6–10 chữ số. Mật khẩu dài 12–128 ký tự. Khi chạy Sit
 | 409 | Có phiên bản khác. Giữ bản sao trước khi tải lại |
 | 429 | Chờ lượt đang chạy kết thúc hoặc đợi hạn mức được làm mới |
 | 500, 502, 503 | Kiểm tra trạng thái ứng dụng, DB và cấu hình dịch vụ bên ngoài |
+## Gia sư Mew và hạn mức
+
+Gợi ý bài luyện và giải thích đáp án có sẵn trên thiết bị. Muốn dùng `POST /api/mentor` khi tự triển khai, cấu hình đăng nhập theo hướng dẫn ở trên, đặt `OPENAI_API_KEY` trong môi trường máy chủ rồi khởi động lại. Không đưa khóa vào Git hoặc gửi khóa qua giao diện học. Mẫu yêu cầu từ màn hình hỏi đáp sau khi người học đồng ý gửi.
+
+```json
+{
+  "consent": true,
+  "track": "aptis",
+  "level": "a2",
+  "focus": "speaking",
+  "question": "Cho mình một cách hẹn lại lịch bằng câu ngắn.",
+  "example": { "id": "meet", "index": 0 },
+  "stats": { "attempted": 2, "missed": 1 }
+}
+```
+
+- `question` bắt buộc và dài tối đa 600 ký tự. `level` thuộc một trong các mốc của [lộ trình](../dist/client/course.mjs). Cờ vua dùng `chess` và `basic`. `focus` có thể là `auto`, `review`, thêm `play` cho cờ hoặc `speaking`, `writing`, `vocab` cho ngoại ngữ.
+- `example`, `sentence` và `stats` là các trường tùy chọn. `sentence` thay cho `example` khi ghép câu và gồm chỉ số câu `index` từ 0 đến 3 và hoán vị `order` của bốn chỉ số 0 đến 3. Máy chủ dựng lại câu từ học liệu gốc. Máy chủ lấy câu và đáp án từ mã bài cùng chỉ số bắt đầu từ 0, kiểm tra đúng môn và mốc. Thống kê do người học chọn gửi chỉ gồm số đã thử và số sai. Máy chủ gửi câu hỏi và ngữ cảnh này đến OpenAI với `store=false`. Luồng này không tự đính kèm ghi chú, bản thu, tên, bản nháp hoặc mã người học.
+- Thành công trả về `{"answer":"…"}`. Yêu cầu sai trả 400, chưa đăng nhập trả 401, sai phiên hoặc nguồn trả 403. Không có cấu hình AI trả 503. Hết lượt hoặc đang bận trả 429. Nhà cung cấp lỗi trả 502. Khi không thể gọi AI, người học vẫn xem được lời giải có sẵn.
+- Hỏi đáp và chấm bài dùng chung bảng `ai_usage`, mặc định 3 lượt mỗi tài khoản và 100 lượt toàn hệ thống mỗi ngày UTC. Đặt `MEW_AI_PER_DAY` và `MEW_AI_TOTAL_PER_DAY` để đổi hạn mức. Máy chủ tính một lượt trước khi gửi đi, kể cả khi phía dịch vụ phản hồi lỗi. Hạn mức lượt không giới hạn được chính xác số tiền.
+
+`GET /api/account/overview` trả `groups`, `bytes`, `updated` (giây Unix hoặc null), `admin` và `ai` gồm `enabled`, `limit`, `used`, `remaining`. Số byte chỉ tính nội dung các nhóm tiến độ đang lưu. Số lượt khả dụng xét cả ngân sách chung. Đăng nhập một lần trên đúng máy chủ để tạo hồ sơ.
+
+`GET /api/admin/overview` mặc định trả 403. Để cấp quyền khi tự triển khai, chủ máy chủ xác minh đúng tài khoản rồi cấu hình biến máy chủ `MEW_ADMIN_NAMESPACE` bằng `learners.namespace` tương ứng. Máy chủ so sánh với bản ghi gắn với danh tính đã xác thực, không nhận vai trò từ trình duyệt. Phản hồi chỉ có số tài khoản, số người có cập nhật tiến độ và góp ý trong 7 ngày, lượt AI hôm nay, hạn mức chung, số bản nhập có thể tra cứu cùng trạng thái dịch vụ. Không trả nội dung bài, danh sách tài khoản hay ghi chú.
+
+Kiểm tra bằng `npm test`. [Bộ kiểm thử](../tests/studio.test.mjs) chạy với SQLite tạm thời và phản hồi AI mô phỏng. Khi vận hành thực tế, cần thử riêng với tài khoản và hạn mức của môi trường triển khai.
+## Hộp thư góp ý
+
+[Migration 0004](../drizzle/0004_report_status.sql) bổ sung `status`, `revision`, `changed_at` và chỉ mục cho hàng đợi. Ba trạng thái là `new` (đã tiếp nhận), `working` (đang xử lý) và `resolved` (đã xử lý). Các góp ý cũ giữ nguyên nội dung và bắt đầu ở `new`, phiên bản 0.
+
+- `GET /api/reports` trả thêm `status` và `changed_at` theo giây Unix, có thể là null. Người học chỉ tra được góp ý của chính họ.
+- `GET /api/admin/reports?status=new` trả `reports` và `next`. Tối đa 15 dòng mỗi lần, xếp theo mã dòng giảm dần. Nếu `next` khác null, truyền nó qua `before` để đọc trang kế tiếp với cùng bộ lọc. Mỗi dòng gồm `id`, `ticket`, `category`, `content`, `elapsed_ms`, `created_at`, `status`, `revision` và `changed_at`. Hộp thư không đính kèm định danh người học. Người gửi cần tránh nhập dữ liệu riêng tư vào nội dung tự do.
+- `POST /api/admin/reports` nhận bốn trường `id`, `ticket`, `revision` và `status`. Giữ ba trường đầu từ dòng vừa đọc và chọn trạng thái mới. Máy chủ đối chiếu đồng thời cả mã dòng, mã phiếu và phiên bản. Thành công trả `status` và `revision` mới. Khi nhận 409, tải lại để tránh ghi đè thay đổi của tab khác.
+
+Cả hai API quản trị cần phiên đăng nhập và `X-Mochi-Learner` như `/api/admin/overview`. Máy chủ kiểm tra quyền theo `MEW_ADMIN_NAMESPACE`. Yêu cầu ghi cần cùng nguồn và nội dung JSON. Để trống cấu hình quản trị sẽ chặn hộp thư. Thay đổi trạng thái không phát sinh email.
+
+[Kiểm thử phòng luyện và hộp thư](../tests/room.test.mjs) dùng cơ sở dữ liệu tạm, bao gồm hai phiên cập nhật cùng lúc, phân trang khi nhiều góp ý cùng thời điểm, kiểm tra quyền và tách dữ liệu giữa học viên.
+## Mục tiêu và phòng hai người
+
+`PUT /api/progress/goals` dùng cùng kiểm tra phiên, người học và số phiên bản như các nhóm tiến độ khác. Tối đa 24.000 byte. Dữ liệu theo khóa `toeic`, `aptis`, `hsk`, `jlpt`, `chess`. Mỗi môn có mốc, mục tiêu, thời lượng, phương pháp, trọng tâm, ngày học, hạn tùy chọn, số lượt và tối đa 24 kết quả gần nhất. Kết quả tự kiểm tra của cá nhân không quyết định Elo. Chuyển tiến độ hỗ trợ 16 nhóm, tệp cũ thiếu mục tiêu vẫn nhập được.
+
+`POST /api/rooms` nhận JSON cùng nguồn và `X-Mochi-Learner` khớp với phiên do máy chủ xác thực. Tất cả yêu cầu có `track` và `action`. Các thao tác sau khi tạo hoặc liệt kê dùng `token` phòng gồm 32 ký tự hex. Ứng dụng gửi mã trong nội dung yêu cầu. Mã không kèm tên, email hay định danh chủ phòng.
+
+| action | Dữ liệu bổ sung | Kết quả |
+| --- | --- | --- |
+| list | Không | Tối đa 12 phòng của chính người dùng trong môn |
+| create | Không | Phòng 24 giờ, tối đa 12 phòng do một người tạo trong ngày qua |
+| join | token | Đặt chỗ cho người thứ hai nếu còn trống |
+| poll | token | Trạng thái dành cho đúng thành viên |
+| answer | token, index, answer | Ghi lựa chọn tính từ 0. Sau khi cả hai hoàn thành mới trả điểm và lời giải |
+| move | token, revision, move | Kiểm tra lượt, dựng lại lịch sử, xác nhận nước đi dạng `e2e4` hoặc `a7a8q` |
+| resign | token, revision | Kết thúc ván, cập nhật kết quả một lần |
+
+Máy chủ trả 400 khi nội dung sai, 401 khi chưa đăng nhập, 403 khi phiên hoặc nguồn không hợp lệ, 404 khi không thể truy cập phòng, 409 khi trạng thái đã đổi và 429 khi quá giới hạn. Khi nhận 409, tải lại trạng thái trước khi hành động. Phòng hết hạn không thể truy cập. Mỗi lần tạo phòng dọn tối đa 50 bản ghi hết hạn. Kết quả Elo tách khỏi dữ liệu phòng.
+
+## Luyện hội thoại
+
+`POST /api/mentor` hỗ trợ `role` gồm `scene` (cafe hoặc meet) và `step` từ 0 đến 3. `POST /api/grade/ai` nhận `scene` (cafe, meet hoặc lesson), `step`, `level`, `kind` (speaking hoặc writing), `consent` bằng true và trường `audio` hoặc `text` tương ứng. Máy chủ tự lấy tình huống và tiêu chí theo mốc. Không truyền khóa nhà cung cấp cho trình duyệt. Các lượt chia sẻ hạn mức của tài khoản và toàn ứng dụng.

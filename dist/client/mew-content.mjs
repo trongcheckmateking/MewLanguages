@@ -6,10 +6,11 @@ export const toeicBands=[
  {range:'800 → 990',focus:'Đọc nhiều văn bản, bẫy ngữ nghĩa và tự kiểm bằng đề chưa gặp',links:[['exams','Ôn các Part yếu']],extension:true}
 ];
 export const tracks={
- aptis:{title:'Aptis ESOL General',language:'Tiếng Anh',color:'mint',intro:'Luyện hướng tới B1–B2 qua Nghe, Đọc, Nói, Viết và Ngữ pháp – Từ vựng.',source:'https://www.britishcouncil.org/exam/english/aptis/prepare-general',levels:[
+ aptis:{title:'Aptis ESOL General',language:'Tiếng Anh',color:'mint',intro:'Từ A1 đến C1, tập trung B1–B2 qua Nghe, Đọc, Nói, Viết và Ngữ pháp – Từ vựng.',source:'https://www.britishcouncil.org/exam/english/aptis/prepare-general',levels:[
   {id:'a1',name:'A1',goal:'Giới thiệu bản thân.'},{id:'a2',name:'A2',goal:'Hẹn gặp và trao đổi thông tin.'},
   {id:'b1',name:'B1',goal:'Trình bày hoạt động quen thuộc và giải thích lý do đơn giản.'},
-  {id:'b2',name:'B2',goal:'So sánh lựa chọn, nêu điều kiện và điều chỉnh cách viết theo người đọc.'}
+  {id:'b2',name:'B2',goal:'So sánh lựa chọn, nêu điều kiện và điều chỉnh cách viết theo người đọc.'},
+  {id:'c1',name:'C1',goal:'Suy luận hàm ý, phân tích bằng chứng, trình bày quan điểm có điều kiện.'}
  ]},
  hsk:{title:'HSK',language:'Tiếng Trung',color:'amber',intro:'Đi từ âm, chữ và câu ngắn đến đọc hiểu và diễn đạt dài hơn. Các mốc là lộ trình gợi ý, không phải cam kết nội dung đề.',source:'https://www.chinesetest.cn/',levels:[
   {id:'1',name:'HSK 1',goal:'Chào hỏi, số, lịch và các câu ngắn về bản thân.'},{id:'2',name:'HSK 2',goal:'Lịch hẹn, phương hướng và thông tin thường ngày.'},{id:'3',name:'HSK 3',goal:'Kể lại trải nghiệm và nêu ý chính trong đoạn.'},{id:'4',name:'HSK 4',goal:'Đọc đoạn dài hơn và giải thích ý kiến.'},{id:'5',name:'HSK 5',goal:'Tóm tắt và đối chiếu thông tin trong bài đọc.'},{id:'6',name:'HSK 6',goal:'Suy luận từ văn bản dài và diễn đạt mạch lạc.'},{id:'7-9',name:'HSK 7–9',goal:'Đọc và diễn đạt chuyên sâu trong các ngữ cảnh phức tạp.'}

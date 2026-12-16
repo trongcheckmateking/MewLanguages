@@ -7,6 +7,10 @@ export const paths = {
  t600:{range:'600 – 800',start:7,end:10,title:'Tăng tốc'},
  t800:{range:'800 – 990',start:10,end:12,title:'Nâng cao'}
 };
+// Topic positions in work, commerce and life. A test keeps these in sync with pathways.json.
+export const topicOrder=[0,18,20,17,10,1,16,7,3,6,2,11,13,19,21,23,22,8,9,5,4,12,14,15];
+export const wordAtStep=i=>topicOrder[Math.floor(i/25)]*25+i%25;
+export const stepOfWord=i=>Math.floor(topicOrder.indexOf(Math.floor(i/25))/2);
 export const courses={toeic:{title:'TOEIC',language:'Tiếng Anh',levels:Object.entries(paths).map(([id,p])=>({id,name:p.range,goal:p.title}))},...tracks};
 export const levelOf=(p,t=p.track)=>t==='toeic'?p.path:p.levels[t];
 export const canChoose=(t,id)=>Object.hasOwn(courses,t)&&courses[t].levels.some(x=>x.id===id);

@@ -16,6 +16,7 @@ const goals={
  a2:['Nói 20–30 giây. Nêu sự việc, giải thích ngắn rồi đề nghị một phương án.','Viết tin nhắn 25–40 từ. Ghi rõ lý do, nơi hẹn và thời gian mới.','Dùng từ mới trong một câu đơn giản, thêm chi tiết về sự việc hoặc nhu cầu của bạn.','I couldn’t … because … / Could we … instead?'],
  b1:['Nói 30–45 giây. Kể tình huống, nêu lý do và thêm một ví dụ.','Viết 35–50 từ. Nối các ý và giải thích lựa chọn.','Đặt câu có ngữ cảnh cụ thể và thêm nguyên nhân hoặc kết quả.','I decided to … because … / For example, …'],
  b2:['Trình bày 60–90 giây. Cân nhắc hai phía, dẫn chứng và bảo vệ quan điểm.','Viết 120–150 từ. Chia đoạn, phản hồi ý kiến khác và chốt đề xuất.','Chọn cụm từ tự nhiên, phân biệt sắc thái và diễn đạt có điều kiện.','Although … / A practical alternative would be …'],
+ c1:['Trong hai phút, trình bày quan điểm, cân nhắc phản biện và nêu giới hạn của bằng chứng.','Viết email trang trọng 120–150 từ. Thừa nhận ý kiến khác, giải thích hệ quả và kết bằng một đề xuất cụ thể.','Đặt câu có sắc thái dè dặt hoặc nhấn mạnh và chú ý kết hợp từ.','While I appreciate …, it would be premature to … / A more viable alternative would be …'],
  '1':['Nói chậm hai câu ngắn, chú ý thanh điệu của tên và từ mới.','Viết hai câu giới thiệu bản thân bằng chữ Hán.','Đặt câu ngắn theo thứ tự chủ ngữ, động từ và tân ngữ.','我叫… / 我在…学习…'],
  '2':['Nói rõ giờ, địa điểm và hoạt động hẹn gặp.','Viết lời mời và câu dặn ngắn, đặt thời gian trước hành động.','Kết hợp từ mới với nơi chốn hoặc thời gian cụ thể.','明天下午… / 我们一起…吧。'],
  '3':['Kể lý do và so sánh hai cách đi lại trong 30 giây.','Viết 3–4 câu. Dùng 比 để so sánh và nêu lý do.','Đặt câu có quan hệ nguyên nhân hoặc so sánh.','因为…所以… / A 比 B 快。'],
@@ -47,6 +48,9 @@ const situations={
  b21:'Câu lạc bộ tăng phí để mở cửa lâu hơn. Góp ý với ban tổ chức và đề xuất mức phí phù hợp cho sinh viên.',
  b22:'So sánh làm việc ở nhà và tại văn phòng. Hãy đề xuất lịch làm việc phù hợp với cả nhóm.',
  b23:'Nhận xét về một thay đổi giao thông trong khu phố. Cân nhắc lợi ích, vấn đề còn lại và giải pháp.',
+ c11:'Nhiều người đến thư viện hơn sau khi miễn phí và mở tuyến xe buýt. Hãy nhận xét mối liên hệ và đề nghị cách xác minh nguyên nhân.',
+ c12:'Thư viện muốn bỏ giờ mở cửa buổi tối. Hãy đề xuất một giải pháp tiết kiệm có lợi cho người làm theo ca và cách đánh giá kết quả.',
+ c13:'Một ứng dụng đặt chỗ đẹp nhưng buộc người dùng qua sáu bước để sửa lịch. Hãy phản hồi cho nhóm thiết kế và đề xuất cải tiến.',
  h1:'Chào một người bạn mới, giới thiệu tên và nơi học tiếng Trung của bạn.',
  h2:'Rủ bạn đi xem phim, nêu thời gian, địa điểm và nơi đợi nhau.',
  h3:'Hôm nay trời mưa. Bạn chọn phương tiện nào và vì sao?',
@@ -83,7 +87,7 @@ export function checklist(task,input){
    check('Có từ “'+term+'” đúng dạng trong bài',exact);
    check('Từ được dùng trong một cụm hoặc câu dài hơn',size>(en?term.split(' ').length+1:Array.from(term).length+1));
  }else if(en){
-   const limits={A1:6,A2:task.kind==='writing'?25:15,B1:task.kind==='writing'?35:30,B2:task.kind==='writing'?120:55};
+   const limits={A1:6,A2:task.kind==='writing'?25:15,B1:task.kind==='writing'?35:30,B2:task.kind==='writing'?120:55,C1:task.kind==='writing'?120:80};
    check('Mốc luyện tập gợi ý là '+limits[task.target]+' từ',size>=limits[task.target]);
    if(task.unit==='a21'){
      check('Có lý do lỡ hẹn',/\b(because|missed|late|delayed|delay|couldn['’]t|broke|stuck)\b/i.test(text));
@@ -100,6 +104,9 @@ export function checklist(task,input){
    }else if(task.unit==='a24'){
      check('Có nêu vấn đề',/\b(too|small|large|wrong|fit|big|tight)\b/i.test(text));
      check('Có đề nghị đổi hàng',/\b(change|exchange|replace|another|return)\b/i.test(text));
+   }else if(task.target==='C1'){
+     check('Có cân nhắc một góc nhìn khác',/\b(while|although|whereas|nevertheless|yet|however|admittedly|despite|even though|on the other hand)\b/i.test(text));
+     check('Có diễn đạt mức độ chắc chắn hoặc đề xuất',/\b(might|could|would|arguably|may|perhaps|likely|recommend|suggest|propose)\b/i.test(text));
    }else if(task.target!=='A1')check('Có từ nối để giải thích hoặc đối chiếu',/\b(while|because|but|so|although|since|however|whereas|yet|for example|therefore|when)\b/i.test(text));
  }else{
    check('Có chữ viết của ngôn ngữ đang học',task.locale==='ja-JP'?/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text):/\p{Script=Han}/u.test(text));

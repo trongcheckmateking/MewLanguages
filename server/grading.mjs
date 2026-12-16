@@ -1,3 +1,4 @@
+import {supplement} from '../dist/client/paper-two.mjs';
 import {checkDrill} from '../dist/client/drills.mjs';
 import {gradeModule} from '../dist/client/modules.mjs';
 import lessons from '../dist/client/data/lessons.json' with {type:'json'};
@@ -11,7 +12,7 @@ import {practiceBank} from '../dist/client/course.mjs';
 import {compareTranscript} from '../dist/client/dictation-score.mjs';
 
 const words=[...work,...commerce,...life];
-const bank=indexBank([...exam,...practiceBank(catalog,words,{}).groups]);
+export const bank=indexBank([...exam,...supplement,...practiceBank(catalog,words,{}).groups]);
 
 // These checks report visible language features, not semantic or pronunciation scores.
 const targets={
@@ -100,11 +101,14 @@ export function grade(input) {
   if(kind==='vocab'&&words[index]&&text) {
     const word=words[index].word.toLowerCase();
     const normalize=s=>' '+s.toLowerCase().replace(/[^\p{L}0-9]+/gu,' ').trim()+' ';
-    return checklist([
+    const tokens=normalize(text).trim().split(/\s+/).filter(Boolean);
+    const targetTokens=new Set(normalize(word).trim().split(/\s+/));
+    const context=new Set(tokens.filter(token=>!targetTokens.has(token)));
+    return {...checklist([
       {label:'Có cụm từ “'+word+'” ở dạng gốc',pass:normalize(text).includes(normalize(word))},
-      {label:'Ít nhất 3 từ',pass:text.split(/\s+/).length>=3},
+      {label:'Có ít nhất 2 từ khác nhau ngoài từ mục tiêu',pass:context.size>=2},
       {label:'Có chữ hoa đầu câu và dấu kết câu',pass:/^[A-Z]/.test(text)&&/[.!?]$/.test(text)}
-    ]);
+    ]),method:'vocab-checklist'};
   }
   if(!Object.hasOwn(lessons,kind))return null;
   const lesson=lessons[kind][index];
