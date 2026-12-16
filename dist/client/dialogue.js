@@ -6,14 +6,16 @@ import {audioData,feedbackMarkup,aiGrade} from './feedback.js';
 import {mountRecorder,recordBlock,leaveMedia} from './media.js';
 import {newestTalk,readyDialogue,talkKey} from './return-point.js';
 import {compareExample,scenes,dialogueTask} from './dialogue-model.mjs';
-export function dialogue(el,t,log){
+export function dialogue(el,t,log,requested){
  if(!el.isConnected)return;
  const level=levelOf(profile(),t),{locale}=chapters[level],topics=scenes(level);
  const store=tabStore(),recent=newestTalk(t,level,store);
- let scene=recent?.scene||'cafe',step=0,history=[],previous='';
+ let scene=topics.some(s=>s.id===requested)?requested:recent?.scene||'cafe',step=0,history=[],previous='';
  const draftId=()=>talkKey(t,level,scene);
  function loadTopic(id){
    scene=id;previous='';
+   const route='#talk/'+t+'/'+level+'/'+scene;
+   if(location.hash!==route)window.history.replaceState(null,'',route);
    const draft=store.get(draftId()),items=topics.find(s=>s.id===id).items;
    history=readyDialogue(draft)?draft.turns.map((turn,i)=>({text:turn.text,first:turn.first,last:'',q:items[i]})):[];
    step=history.length;draw(readyDialogue(draft)?draft:null);

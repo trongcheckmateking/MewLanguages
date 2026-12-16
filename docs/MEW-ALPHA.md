@@ -2,6 +2,13 @@
 
 Bản ngày 16/12/2026 chạy trên môi trường riêng. Nhánh `development/mew-1.0` dùng cơ sở dữ liệu riêng với nhánh `main`. Quyền mở website do máy chủ quản lý. Chỉ chủ dự án được thử trong giai đoạn này. Chưa có lời mời thử nghiệm hay dữ liệu tài khoản từ website công khai.
 
+## Mở lại bài đang dở trên Alpha v8
+
+- Khi có nhiều bài chưa xong, mở **Bài đang dở** dưới thẻ chính ở trang chủ. Chọn đúng cấp độ và chủ đề, chẳng hạn **Gọi món tại quán · HSK 1 · Lượt 2/4**. Nếu chỉ còn một bài khác, bấm thẳng vào dòng đó. Nội dung câu trả lời không hiển thị trên trang chủ.
+- Bản nháp hội thoại, viết theo chủ đề và kiểm tra chỉ dùng trong cùng thẻ trình duyệt, cùng tài khoản và trong ngày. Đổi cấp độ giữ nháp riêng. Khi đã có lịch học, bài kiểm tra theo mốc đã đặt. Kiểm tra tuần phải khớp cả lượt và phương pháp học. Đề TOEIC tính giờ vẫn được ưu tiên, đồng hồ tiếp tục chạy khi rời bài.
+- Nút **Gia sư** ở trang chủ, thanh bên và thanh dưới trên điện thoại cùng mở môn của bài được ưu tiên.
+- Nếu trình duyệt chặn lưu trữ, khách vẫn có thể học. Khi có cảnh báo, hãy tải bản sao trong **Hồ sơ** trước khi tải lại hoặc đóng thẻ. Bản sao không chứa bản thu hoặc bản nháp tạm.
+
 ## Điều hướng và học tiếp trên Alpha v7
 
 1. Vào `/#learn/zh`, bấm kính lúp hoặc Ctrl + K (⌘ + K trên Mac) rồi gõ `viet chu han`. Dùng phím mũi tên và Enter để chọn, Esc để đóng. Tìm kiếm dựa trên tên mục, nhóm và đường dẫn trong menu của phòng đang mở. Để chuyển ngôn ngữ, về trang chủ.

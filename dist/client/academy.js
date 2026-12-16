@@ -4,7 +4,7 @@ import {tracks,focusNames,options,emptyMemory,dailyPlan} from './mentor-model.mj
 import {choose,levelOf} from './course.mjs';
 import {placement,weekly,terms} from './placement.mjs';
 import {stages,stageIndex,validTrack,goalLevel,label,suggest,scoreSet,validGoals,schedule,growth} from './goals-model.mjs';
-import {checkKey,readyCheck} from './return-point.js';
+import {checkSlot,readyCheck} from './return-point.js';
 import {stopVoice} from './media.js';
 
 const week=['CN','T2','T3','T4','T5','T6','T7'];
@@ -83,13 +83,13 @@ function showPlan(el,t){
 async function checkup(el,t,isWeek,log,words){
  const g=goals()[t]||standard(t),l=g.start;
  const han=t==='hsk'&&isWeek?await (await fetch('/data/hsk/v'+(l==='7-9'?7:l)+'.json')).json():[];
- const store=tabStore(),key=checkKey(t,isWeek),v=store.get(key),valid=readyCheck(v,g,isWeek);
+ const slot=checkSlot(tabStore(),t,isWeek,l),v=slot.read(),valid=readyCheck(v,g,isWeek);
  const seed=valid?v.seed:Math.floor(Math.random()*3);
  const qs=isWeek?weekly(t,l,g.round,terms(t,l,words,han),g.method):placement(t,seed);
  const resume=valid&&v.votes.length<qs.length&&v.votes.every((choice,i)=>choice<qs[i].answers.length);
  const votes=resume?v.votes:[],title=isWeek?'Kiểm tra tuần':'Kiểm tra đầu vào',locale=t==='jlpt'?'ja-JP':t==='hsk'?'zh-CN':'en-US';
  let saved=resume;
- if(v&&!resume)store.remove(key);
+ if(v&&!resume)slot.remove();
  const draw=()=>{
    const i=votes.length,q=qs[i];
    if(!q)return finish();
@@ -101,18 +101,18 @@ async function checkup(el,t,isWeek,log,words){
    if(i){
      el.querySelector('[data-restart]').onclick=()=>{
        if(!confirm('Xóa lựa chọn của lượt này để làm lại?'))return;
-       stopVoice();store.remove(key);votes.length=0;saved=false;draw();
+       stopVoice();slot.remove();votes.length=0;saved=false;draw();
      };
      el.querySelector('[data-ask]').focus({preventScroll:true});
    }
    for(const b of el.querySelectorAll('[data-pick]'))b.onclick=()=>{
      stopVoice();votes.push(Number(b.dataset.pick));
-     if(votes.length<qs.length)saved=store.put(key,{level:l,round:g.round,method:g.method,seed,votes});
+     if(votes.length<qs.length)saved=slot.put({level:l,round:g.round,method:g.method,seed,votes});
      draw();
    };
  };
  function finish(){
-   store.remove(key);
+   slot.remove();
    const report={...scoreSet(qs,votes),day:dayKey(),stage:l,kind:isWeek?'weekly':'check'};
    const proposal=isWeek?l:suggest(t,qs,votes);
    const updated={...g,round:g.round+Number(isWeek),reports:[report,...g.reports].slice(0,24)};
@@ -138,7 +138,7 @@ function pet(el){
  <p>Hoàn tất một hoạt động mới nhận 10 XP. Mỗi ngày tối đa 50 XP, làm lại cùng hoạt động không tăng điểm.</p>${link('quick','Học cùng Mew',true)}</section>
  <section class="panel"><h2>${streak} ngày liên tiếp</h2><p>${total} ngày đã học</p>${[[xp>=10,'Bước đầu tiên'],[streak>=3,'Ba ngày liền'],[total>=7,'Bảy ngày học'],[xp>=300,'300 XP']].map(([ok,n])=>`<div class="ac-task">${ok?'✓':'○'} ${n}</div>`).join('')}${link('goals','Mục tiêu của bạn')}</section></div>`;
 }
-export async function mountAcademy(root,[page,id,mode],log,words){
+export async function mountAcademy(root,[page,id,mode,topic],log,words){
  root.innerHTML='<div class="academy"></div>';
  const el=root.firstElementChild,t=validTrack(id)?id:profile().track;
  if(page==='goals'&&!validTrack(id)){
@@ -147,7 +147,7 @@ export async function mountAcademy(root,[page,id,mode],log,words){
    if(goals()[t]&&mode!=='edit')showPlan(el,t);else goalForm(el,t,goals()[t]||standard(t));
  }else if(page==='checkup')return checkup(el,t,mode==='weekly',log,words);
  else if(page==='pet')pet(el);
- else if(page==='talk'&&t!=='chess')return (await import('./dialogue.js')).dialogue(el,t,log);
+ else if(page==='talk'&&t!=='chess')return (await import('./dialogue.js')).dialogue(el,t,log,topic);
  else if(page==='offline')return (await import('./pocket.js')).pocket(el);
  else return (await import('./arena.js')).arena(el,page==='endgame'?'chess':t,log,page==='endgame');
 }

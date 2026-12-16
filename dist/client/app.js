@@ -34,7 +34,7 @@ const stats=(k)=>lessons[k].filter((_,i)=>state.lessons[k+'-'+i]).length;
 const percent=(a,b)=>Math.round(100*a/(b||1));
 const bar=(a,b)=>`<div class="bar" aria-hidden="true"><i style="width:${percent(a,b)}%"></i></div>`;
 function countStreak(){let n=0,offset=state.days[dayKey()]?0:-1;while(state.days[dayKey(offset)]){n++;offset--;}return n;}
-function header(){shell(activeRoute,countStreak());}
+function header(){return shell(activeRoute,countStreak())}
 const link=(route,text,g='',kind='btn')=>`<a class="${kind}" href="#${route}">${g?icon(g):''}${esc(text)}</a>`;
 const btn=(action,text,g='',cls='btn',extra='')=>`<button type="button" class="${cls}" data-do="${action}" ${extra}>${g?icon(g):''}${esc(text)}</button>`;
 const sound=(text,label='Nghe phát âm',round=false)=>`<button class="${round?'round':'btn'}" data-say="${esc(text)}" aria-label="${esc(label)}" title="${esc(label)}" aria-pressed="false">${icon('volume')}${round?'':esc(label)}</button>`;
@@ -44,7 +44,7 @@ function week(){
  const now=new Date(),weekday=(now.getDay()+6)%7;
  return `<div class="days">${['T2','T3','T4','T5','T6','T7','CN'].map((name,i)=>{const date=dayKey(i-weekday),done=!!state.days[date];return `<div class="day ${i===weekday?'today':''} ${done?'done':''}" title="${date} · ${done?'Đã học':'Chưa học'}"><span>${name}</span><i>${done?icon('check'):Number(date.slice(-2))}</i></div>`;}).join('')}</div>`;}
 function weeklyCard(){const d=new Date();const monday=(d.getDay()+6)%7;const weekCount=Array.from({length:7},(_,i)=>!!state.days[dayKey(i-monday)]).filter(Boolean).length;return `<section class="panel"><div class="widget-head"><h2>${icon('calendar')}Tuần học của bạn</h2><span class="date">Tháng ${d.getMonth()+1}</span></div>${week()}<p class="week-note">Đã học <b>${weekCount}/7 ngày</b> trong tuần này.</p></section>`;}
-function home(){return dashboard(pathway,weeklyCard);}
+function home(card){return dashboard(pathway,weeklyCard,card);}
 const pageHead=(title,desc,art='')=>`<div class="page-head">${art?sprite(art,58):''}<div><h1>${esc(title)}</h1><p>${esc(desc)}</p></div></div>`;
 function vocab(){
  return pageHead('Sổ từ vựng',`${words.length} từ và cụm từ · ${topicNames.length} chủ đề TOEIC`,'cards')+`<section class="panel vocab-panel"><div class="controls"><label class="search">${icon('search')}<input id="search" type="search" aria-label="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt" placeholder="Tìm từ hoặc nghĩa tiếng Việt…" value="${esc(filter.text)}"></label><select id="topics" aria-label="Lọc chủ đề"><option value="">Tất cả chủ đề</option>${topicNames.map(t=>`<option ${filter.topic===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div><div id="word-tabs"></div><div id="word-list"></div></section>`;
@@ -85,12 +85,12 @@ function progress(){
  return pageHead('Tiến độ học tập','Theo dõi những từ đã học, bài đã hoàn thành và lịch ôn của bạn.')+`<div class="metrics">${[[n+'/'+words.length,'Từ đã học','cards'],[done+'/'+total,'Bài hoàn thành','book'],[due,'Từ đến lịch ôn','repeat'],[countStreak(),'Ngày học liên tiếp','calendar']].map(([v,l,g])=>`<div class="panel metric">${icon(g)}<b>${v}</b><span>${l}</span></div>`).join('')}</div><div class="dashboard-bottom">${weeklyCard()}<section class="panel"><h2 class="small-title">${icon('route')} Buổi học tiếp theo</h2><p class="helper">${due?'Cậu có '+due+' từ đến lịch ôn.':'Tiếp tục với một từ mới rồi chọn một bài luyện.'}</p><div class="actions">${link(nextWord(),due?'Bắt đầu ôn':'Học từ tiếp theo','play','btn primary')}${link('plan','Xem lộ trình','route','subtle-link')}</div></section></div><section class="section"><div class="section-head"><h2>Tiến độ từng kỹ năng</h2></div>${skillCards()}</section>`;
 }
 function render(){
- header();const [page,k,num]=activeRoute;const extra=['goals','checkup','pet','talk','arena','offline','endgame'].includes(page);let html=extra||['mentor','board','overview','sentences'].includes(page)?'<div id="studio-root" class="studio-root"><p role="status">Đang mở…</p></div>':page==='transfer'?'<div id="transfer" class="transfer"><p role="status">Đang mở dữ liệu…</p></div>':quickPage(page,k)??(page==='report'?reportView():languages(activeRoute,pathway));if(html===null){
+ const card=header();const [page,k,num]=activeRoute;const extra=['goals','checkup','pet','talk','arena','offline','endgame'].includes(page);let html=extra||['mentor','board','overview','sentences'].includes(page)?'<div id="studio-root" class="studio-root"><p role="status">Đang mở…</p></div>':page==='transfer'?'<div id="transfer" class="transfer"><p role="status">Đang mở dữ liệu…</p></div>':quickPage(page,k)??(page==='report'?reportView():languages(activeRoute,pathway));if(html===null){
  if(page==='learn')html=languageHome(pathway,weeklyCard);else if(page==='courses')html=mewCourse(k,num);else if(page==='settings')html=settingsPage();else if(page==='dictation')html=dictationPage(activeRoute);else if(page==='exams')html=examPage(activeRoute);else if(page==='vocab')html=vocab();else if(page==='skills')html=skillHub();else if(page==='plan')html=pathway.plan(k);else if(page==='account')html=accountPage();else if(page==='login')html=signedIn()?accountPage():authPage();else if(page==='progress')html=progress()+feedbackHistory(words,lessons);
  else if(['word','review'].includes(page)&&words[Number(k)]&&/^\d+$/.test(k))html=wordPage(Number(k),page==='review');
  else if(page==='skill'&&Object.hasOwn(skills,k))html=skillPage(k);
  else if(page==='lesson'&&Object.hasOwn(skills,k)&&/^\d+$/.test(num)&&lessons[k][Number(num)])html=lessonPage(k,Number(num));
- else html=home();
+ else html=home(card);
  }
  main.innerHTML='<div class="view">'+html+'</div>';if(page==='vocab'&&profile().track==='toeic')wordList();if(page==='dictation')mountDictation();mountRecorder();mountLab();mountHsk();if(page==='report')loadReports();
  if(extra||['mentor','board','overview','sentences'].includes(page)){

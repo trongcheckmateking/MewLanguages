@@ -2,6 +2,8 @@
 
 Bản phát triển trên nhánh `development/mew-1.0` dành cho chủ dự án. Xem [hướng dẫn thử Alpha và sơ đồ dữ liệu](docs/MEW-ALPHA.md). Bản này có Gia sư Mew, 22 bài ngoại ngữ theo cấp, 11 thế cờ, bàn đấu, mục Học tiếp và tổng quan tài khoản. Xem [API gia sư và hạn mức](docs/API.md#gia-sư-mew-và-hạn-mức).
 
+**Alpha v8** · Tiếp tục đúng lượt khi đổi cấp độ hay chủ đề. Trang chủ hiển thị [bài đang dở](docs/MEW-ALPHA.md#mở-lại-bài-đang-dở-trên-alpha-v8) bên dưới bài ưu tiên. Mọi nút Gia sư ở trang chủ cùng mở một môn. Khi trình duyệt chặn lưu trữ, khách vẫn có thể học và tải bản sao tiến độ.
+
 **Alpha v7** · Trong [phòng tiếng Trung](https://mew-alpha.im-trong-0113.chatgpt.site/#learn/zh), mở kính lúp rồi gõ `viet chu han`. Trang chủ ưu tiên đề đang tính giờ và lịch hôm nay. Kiểm tra và hội thoại có thể mở lại từ bản nháp trong cùng thẻ trình duyệt. [Cách thử trên máy tính và điện thoại](docs/MEW-ALPHA.md#điều-hướng-và-học-tiếp-trên-alpha-v7).
 
 **Alpha v6** · [Đặt mục tiêu và kiểm tra](https://mew-alpha.im-trong-0113.chatgpt.site/#goals) · [Luyện hội thoại](https://mew-alpha.im-trong-0113.chatgpt.site/#talk/aptis) · [Cờ tàn](https://mew-alpha.im-trong-0113.chatgpt.site/#endgame/chess) · [Ôn ngoại tuyến](https://mew-alpha.im-trong-0113.chatgpt.site/#offline)

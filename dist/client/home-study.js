@@ -1,14 +1,25 @@
 import {esc,icon,dayKey} from './ui.js';
-import {latestDraft,examSummary,goalSummary,timeLeft} from './return-point.js';
+import {pendingDrafts,examSummary,goalSummary,timeLeft} from './return-point.js';
 import {focusNames} from './mentor-model.mjs';
+function otherWork(rows){
+ if(!rows.length)return '';
+ const links=rows.map(row=>`<a class="pending-link" href="#${esc(row.href)}">
+    <span>${icon(row.href.startsWith('talk/')?'chat':row.href.startsWith('exams/')?'flag':'target')}</span>
+    <div><b>${esc(row.title)}</b><small>${esc(row.detail)}</small></div>${icon('arrow')}</a>`).join('');
+ if(rows.length===1)return `<section class="pending-study" aria-label="Bài đang dở">${links}</section>`;
+ return `<details class="pending-study"><summary>${icon('history')}Bài đang dở <span>${rows.length}</span></summary><div>${links}</div></details>`;
+}
 export function studyCard(p,goals,active,step,last,legacy,chinese,level,now=Date.now(),store){
- const exam=examSummary(active,now),draft=store?latestDraft(p,goals,store):null;
+ const exam=examSummary(active,now),rows=store?pendingDrafts(p,goals,store):[];
+ const draft=rows.find(row=>row.selected);
  const scheduled=goalSummary(goals,step?.track||p.track,dayKey());
- const examFirst=!!exam&&(!!exam.until||!last||last.done||step?.route==='exams/run');
  const draftFirst=draft&&(!step||draft.at>=step.time||last?.done);
+ const examFirst=!!exam&&(!!exam.until||!draftFirst&&(!last||last.done||step?.route==='exams/run'));
  const hero=examFirst?exam:draftFirst?draft:last?{...last,href:'resume/0',t:step.track}:legacy?{title:'Ôn tập từ vựng',detail:level,href:chinese.url,t:'hsk'}:null;
  const greeting=p.name?'Chào '+p.name+'!':'Hôm nay học gì?';
  const current=hero===exam&&!!exam;
+ const others=rows.filter(row=>row!==hero);
+ if(exam&&!current)others.unshift({...exam,detail:exam.detail+' · '+exam.progress+'/'+exam.count+' câu'});
  const caption=current?exam.expired?'Đã hết thời gian làm bài.':('Đã trả lời '+exam.progress+'/'+exam.count+' câu'+(exam.until?' · Đồng hồ vẫn chạy.':'')):
    hero===draft&&draft?'Tiếp tục từ bản nháp trong thẻ này.':hero?.done?'Xem lại cách giải hoặc luyện lại câu sai.':
    hero?legacy?chinese.title:'Quay lại bài gần nhất của bạn.':'Khởi động với một bài học ngắn theo chủ đề.';
@@ -24,5 +35,5 @@ export function studyCard(p,goals,active,step,last,legacy,chinese,level,now=Date
    <small>${scheduled.minutes} phút mỗi buổi${goals[scheduled.t].focus==='auto'?'':' · '+focusNames[goals[scheduled.t].focus]} · Xem lịch</small></span></a>
    <a class="btn" href="#goals">Mọi mục tiêu</a></section>`:
    `<a class="ac-banner" href="#goals"><span>${icon('target')}<strong>Bắt đầu từ đâu?</strong></span><span>Chọn trình độ hoặc kiểm tra nhanh</span></a>`;
- return {copy,strip,hero};
+ return {copy,strip,hero,paused:otherWork(others),focus:hero?.t||p.track};
 }

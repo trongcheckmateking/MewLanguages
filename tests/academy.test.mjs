@@ -93,3 +93,18 @@ test('paper 02 contains 200 unique answers across 7 parts with complete groups a
  const answers=Object.fromEntries(ids.map(id=>[id,bank.get(id).q.answer]));
  assert.equal(grade({kind:'exam',ids,answers}).correct,200);
 });
+test('each TOEIC word, example and listening set has a nonempty local media file',()=>{
+ const files=new Set(Object.values(clips));
+ for(const {word,example} of words)for(const prompt of [word,example]){
+   assert.ok(clips[prompt],prompt);
+ }
+ const groups=[...read('exam'),...practiceBank(catalog,words,clips).groups,...supplement];
+ for(const g of groups){
+   if(g.part<=4)files.add(g.audio||'/audio-exam/'+g.id+'.mp3');
+   if(g.part===1)files.add(g.image);
+ }
+ for(const path of files){
+   assert.ok(path?.startsWith('/'),String(path));
+   assert.ok(readFileSync(new URL('../dist/client'+path,import.meta.url)).length>0,path);
+ }
+});

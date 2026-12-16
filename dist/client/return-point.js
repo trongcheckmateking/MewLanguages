@@ -1,26 +1,51 @@
 import {dayKey} from './ui.js';
 import {levelOf} from './course.mjs';
+import {scenes} from './dialogue-model.mjs';
 import {stages} from './goals-model.mjs';
 import {tracks} from './mentor-model.mjs';
 
 // Only the current tab retains short exercise drafts. Never save AI replies or recordings here.
-export function draftStore(storage,scope,day=dayKey()){
+export function draftStore(storage,scope,day){
  const key=mode=>'mew-tab-v1:'+scope+':'+mode;
  function remove(mode){try{storage.removeItem(key(mode))}catch{}}
  function get(mode){
    try{
      const v=JSON.parse(storage.getItem(key(mode)));
      if(!v)return null;
-     if(v.day!==day||!Number.isSafeInteger(v.at)){remove(mode);return null}
+     if(v.day!==(day??dayKey())||!Number.isSafeInteger(v.at)){remove(mode);return null}
      return v;
    }catch{return null}
  }
  function put(mode,v){
-   try{storage.setItem(key(mode),JSON.stringify({...v,day,at:Date.now()}));return true}catch{return false}
+   try{storage.setItem(key(mode),JSON.stringify({...v,day:day??dayKey(),at:Date.now()}));return true}catch{return false}
  }
- return {get,put,remove};
+ // Avoid reading every possible level/scene from storage on each visit home.
+ function snapshot(){
+   if(!storage)return {get:()=>null};
+   const prefix=key(''),modes=new Set();
+   try{
+     if(typeof storage.key!=='function'||storage.length>180)return {get};
+     for(let i=0;i<storage.length;i++){
+       const k=storage.key(i);
+       if(k?.startsWith(prefix))modes.add(k.slice(prefix.length));
+     }
+   }catch{return {get}}
+   return {get:mode=>modes.has(mode)?get(mode):null};
+ }
+ return {get,put,remove,snapshot};
 }
-export const checkKey=(track,isWeek)=>track+(isWeek?'-week':'-entry');
+export const checkKey=(track,isWeek,level='')=>track+(isWeek?'-week':'-entry')+(level?'-'+level:'');
+// Older drafts shared a slot across levels. Read them only for their original level.
+export function checkSlot(store,t,week,level){
+ const key=checkKey(t,week,level),old=checkKey(t,week);
+ const legacy=()=>{const v=store.get(old);return v?.level===level?v:null};
+ const clean=()=>{if(legacy())store.remove(old)};
+ return {
+   read:()=>store.get(key)||legacy(),
+   put:value=>{const saved=store.put(key,value);if(saved)clean();return saved},
+   remove:()=>{store.remove(key);clean()}
+ };
+}
 export const talkKey=(t,l,scene)=>'talk-'+t+'-'+l+'-'+scene;
 export function readyCheck(v,g,isWeek){
  return !!v&&v.level===g.start&&(!isWeek||v.round===g.round&&v.method===g.method)&&Number.isInteger(v.seed)&&v.seed>=0&&v.seed<=2&&
@@ -31,24 +56,41 @@ export function readyDialogue(v){
  return !!v&&text(v.current)&&text(v.first)&&Array.isArray(v.turns)&&v.turns.length<4&&
  v.turns.every(h=>h&&text(h.text)&&text(h.first));
 }
-export function newestTalk(t,l,store){
+function talkDrafts(t,l,store){
  return ['cafe','meet','lesson'].map(scene=>({scene,value:store.get(talkKey(t,l,scene))}))
-   .filter(x=>readyDialogue(x.value)).sort((a,b)=>b.value.at-a.value.at)[0];
+   .filter(x=>readyDialogue(x.value)).sort((a,b)=>b.value.at-a.value.at);
 }
-export function latestDraft(p,goals,store){
- const rows=[];
+export function newestTalk(t,l,store){
+ return talkDrafts(t,l,store)[0];
+}
+// List metadata only. A direct link identifies both the level and the exact conversation.
+export function pendingDrafts(p,goals,source){
+ const store=source.snapshot?.()||source,rows=[];
  for(const t of Object.keys(tracks)){
-   const l=t==='chess'?'ch0':levelOf(p,t);
-   const talk=t!=='chess'&&newestTalk(t,l,store);
-   if(talk)rows.push({at:talk.value.at,t,href:'talk/'+t,title:talk.scene==='lesson'?'Viết theo chủ đề':'Luyện hội thoại',detail:tracks[t]+' · Lượt '+(1+talk.value.turns.length)+'/4'});
-   for(const week of [true,false]){
-     const v=store.get(checkKey(t,week));
-     if(!readyCheck(v,goals[t]||{start:l,round:0,method:'mixed'},week))continue;
-     if((!week||t==='chess')&&v.votes.length>=2*stages(t).length)continue;
-     rows.push({t,at:v.at,href:'checkup/'+t+(week?'/weekly':''),title:week?'Kiểm tra tuần':'Kiểm tra đầu vào',detail:tracks[t]+' · Câu '+(v.votes.length+1)});
+   const levels=stages(t),selected=t==='chess'?'ch0':levelOf(p,t);
+   for(const {id:l,name} of levels){
+     const label=t==='hsk'?name:tracks[t]+' '+name;
+     if(t!=='chess')for(const {scene,value} of talkDrafts(t,l,store)){
+       const title=scenes(l).find(x=>x.id===scene).title;
+       rows.push({t,level:l,at:value.at,selected:l===selected,href:'talk/'+t+'/'+l+'/'+scene,
+         title:scene==='lesson'?'Viết theo chủ đề':title,detail:label+' · Lượt '+(1+value.turns.length)+'/4'});
+     }
+     if(goals[t]?goals[t].start!==l:t==='chess'&&l!==selected)continue;
+     for(const week of [true,false]){
+       const v=checkSlot(store,t,week,l).read();
+       if(!readyCheck(v,goals[t]||{start:l,round:0,method:'mixed'},week))continue;
+       if((!week||t==='chess')&&v.votes.length>=2*levels.length)continue;
+       const current=!!goals[t]||l===selected;
+       const suffix=current?(week?'/weekly':''):(week?'/weekly/':'/entry/')+l;
+       rows.push({t,level:l,at:v.at,selected:current,href:'checkup/'+t+suffix,
+         title:week?'Kiểm tra tuần':'Kiểm tra đầu vào',detail:label+' · Câu '+(v.votes.length+1)});
+     }
    }
  }
- return rows.sort((a,b)=>b.at-a.at)[0];
+ return rows.sort((a,b)=>b.at-a.at);
+}
+export function latestDraft(p,goals,store){
+ return pendingDrafts(p,goals,store).find(row=>row.selected);
 }
 
 export function timeLeft(ms){

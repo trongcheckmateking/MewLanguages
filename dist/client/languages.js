@@ -80,7 +80,7 @@ function quiz(u,show){
 }
 import {chapters} from './phrases.mjs';
 import {packs} from './packs.mjs';
-export function syncTrack([page,id,num]){
+export function syncTrack([page,id,num,part]){
  const p=profile(),u=['unit','quiz','drill','coach'].includes(page)?byId.get(id):null;
  if(page==='sentences'&&Object.hasOwn(chapters,id)){
    const {track}=chapters[id];
@@ -94,7 +94,10 @@ export function syncTrack([page,id,num]){
    return;
  }
  if(['mentor','goals','checkup','talk','arena'].includes(page)&&Object.hasOwn(courses,id)){
-   if(p.track!==id)saveDoc('plan',choose(p,id));
+   let requested=page==='talk'?num:null;
+   if(page==='checkup')requested=readDoc('goals')?.[id]?.start||(['entry','weekly'].includes(num)?part:null);
+   const level=canChoose(id,requested)?requested:levelOf(p,id);
+   if(p.track!==id||level!==levelOf(p,id))saveDoc('plan',choose(p,id,level));
    return;
  }
  if((page==='learn'||page==='start')&&Object.hasOwn(languageInfo,id)){

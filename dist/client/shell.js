@@ -38,12 +38,14 @@ document.addEventListener('click',e=>{
  if(e.target.closest('a'))drawer(false);
  if(!e.target.closest('#switcher')||e.target.closest('a'))$('#switcher details')?.removeAttribute('open');
 });
-export function navigation(page,tab){
- return buildNavigation(page,tab,profile());
+export function navigation(page,tab,focus){
+ return buildNavigation(page,tab,profile(),focus);
 }
 const railContent=new WeakMap();
 export function shell([page,tab],streak){
- const {side,top,nav,subject}=navigation(page,tab);
+ const card=page==='home'?homeCard():undefined;
+ const focus=card?.focus||journey().recent[0]?.track||profile().track;
+ const {side,top,nav,subject}=navigation(page,tab,focus);
  document.body.dataset.page=page;
  const rail=$('#nav'),openGroups=Array.from(rail.querySelectorAll?.('details[open]')||[],d=>d.dataset.menuGroup);
  if(railContent.get(rail)!==side){
@@ -58,7 +60,7 @@ export function shell([page,tab],streak){
  }
  const pocket=$('#pocket');
  if(pocket){
-   const routes=pocketItems(page,tab,profile(),journey().recent[0]?.track);
+   const routes=pocketItems(page,tab,profile(),focus);
    pocket.innerHTML=routes.map(([url,g,title])=>`<a href="#${url}" ${url.split('/')[0]===page?'aria-current="page"':''}>${icon(g)}<span>${title}</span></a>`).join('');
    pocket.hidden=['exams','dictation','lesson','drill','quiz','transfer','login','checkup','arena','endgame'].includes(page);
  }
@@ -70,6 +72,7 @@ export function shell([page,tab],streak){
  $('#activity').innerHTML=`${search}<a href="#${progressUrl}"  class="streak-count" title="Chuỗi ngày học">${icon('fire')} ${streak} ngày</a><a href="#settings" aria-label="Tùy chỉnh giao diện" class="quiet">${icon('sliders')}</a><a href="#account" class="hub-profile" aria-label="Tài khoản của bạn">${profile().name?esc(Array.from(profile().name.trim())[0]?.toUpperCase()):icon('user')}</a>`;
  document.body.classList.toggle('auth-screen',page==='login'&&!signedIn());
  drawer(false);
+ return card;
 }
 function continuation(pathway,weeklyCard,home){
  const p=profile(),t=p.track,lang=languageOf(t);
@@ -80,23 +83,27 @@ function continuation(pathway,weeklyCard,home){
  <div class="actions"><a href="#${home&&t!=='hsk'?'learn/'+lang:info.url}" class="btn primary">${icon('play')}${info.action||(home?'Vào học':pc===100?'Xem lại':info.done?'Học tiếp':'Bắt đầu học')}</a>
  ${!home&&t==='toeic'?'<a href="#exams/set/placement" class="btn">Kiểm tra đầu vào</a>':''}</div></section>${weeklyCard()}</div>`;
 }
-export function dashboard(pathway,weeklyCard){
+function homeCard(){
  const p=profile(),d=journey(),step=d.recent[0],last=step?recentInfo(step,d):null;
  const level=currentTitle(p);
  const chinese=p.track==='hsk'?hskContinuation(p.levels.hsk):null;
  const legacy=!last&&chinese&&(chinese.done||readDoc('hsklab')?.pending?.[p.levels.hsk]);
  const active=readDoc('exams')?.active;
  const goals=readDoc('goals')||{};
- const {copy,strip,hero}=studyCard(p,goals,active,step,last,legacy,chinese,level,Date.now(),tabStore());
- const focus=hero?.t||p.track;
- const practiceLevel=step?.track===focus&&isLevel(step?.level)?step.level:levelOf(p,focus==='chess'?p.track:focus);
+ return studyCard(p,goals,active,step,last,legacy,chinese,level,Date.now(),tabStore());
+}
+export function dashboard(pathway,weeklyCard,card=homeCard()){
+ const {copy,strip,hero,focus,paused}=card,p=profile(),goals=readDoc('goals')||{};
+ const d=journey(),step=d.recent[0],level=currentTitle(p);
+ const preferred=hero?.level||(hero?.href==='resume/0'&&step?.track===focus?step.level:null);
+ const practiceLevel=isLevel(preferred)?preferred:levelOf(p,focus==='chess'?p.track:focus);
  const studyInfo=sessionInfo(practiceLevel,readDoc('sentences')?.[practiceLevel],dayKey());
  const activity=focus==='chess'?['board/italian','chess','Học khai cuộc','6 bài mẫu · Tự đi hoặc xem từng nước']:
-   ['sentences/'+practiceLevel,'headphone','Nghe và ghép câu',courses[focus].title+' · '+courses[focus].levels.find(v=>v.id===practiceLevel)?.name+' · '+(studyInfo.due.length?studyInfo.due.length+' câu cần ôn':studyInfo.count+'/4 câu đã học')];
+   ['sentences/'+practiceLevel,'headphone','Nghe và ghép câu',(focus==='hsk'?'':courses[focus].title+' · ')+courses[focus].levels.find(v=>v.id===practiceLevel)?.name+' · '+(studyInfo.due.length?studyInfo.due.length+' câu cần ôn':studyInfo.count+'/4 câu đã học')];
  const tiles=[['learn/en','Tiếng Anh','TOEIC · Aptis'],['learn/zh','Tiếng Trung','HSK 1–9'],['learn/ja','Tiếng Nhật','JLPT N5–N1'],['chess','Cờ vua','Luyện thế · Đấu máy']];
  return `<div class="mew-hub">
  <section class="journey-hero">${mascot()}${copy}</section>
- ${strip}
+ ${paused}${strip}
  <div class="hub-section"><h2>Chọn môn học</h2></div>
  <div class="subject-grid">${tiles.map(([url,title,label],i)=>`<a class="subject-tile landscape-${i}" href="#${url}" aria-label="${title} · ${label}">
  <div class="tile-art">${i===3?chessScape():print(i)}</div>

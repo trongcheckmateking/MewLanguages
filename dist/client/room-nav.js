@@ -58,7 +58,7 @@ function sections(t,p){
  if(t==='toeic')review.push(['exams/mistakes','repeat','Sổ câu sai TOEIC']);
  return [['Kiến thức','book',content],['Kỹ năng','headphone',skills],['Thi và ôn tập','flag',review],['Học nhanh','zap',fast]];
 }
-export function buildNavigation(page,tab,p){
+export function buildNavigation(page,tab,p,focus=p.track){
  const t=subjectOf(page,tab,p),chess=t==='chess';
  const active=page==='exams'&&tab==='mistakes'?'exams/mistakes':selected(page,tab,p);
  const entries=[];
@@ -68,7 +68,7 @@ export function buildNavigation(page,tab,p){
  const primary=basics.slice();
  let title;
  if(!t){
-   primary.push(...personal);
+   primary.push(...personal.map(v=>v[0]==='mentor'?['mentor/'+focus,v[1],v[2]]:v));
    title=primary.find(([k])=>k===page)?.[2]||other[page]||'MEW';
  }else{
    title=chess?'Cờ vua':languageInfo[languageOf(t)].title;

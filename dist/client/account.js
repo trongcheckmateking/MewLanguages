@@ -31,7 +31,10 @@ export const profile = () => planFor(readDoc('plan'),readDoc('study'),readDoc('e
 export const voiceDB = () => 'mochi-voice-'+session.namespace;
 const isLocal = () => session.provider==='local';
 const isSupabase = () => session.provider==='supabase';
-const guestStorage = () => isLocal() ? localStorage : sessionStorage;
+const guestStorage = () => {
+  try {return isLocal() ? localStorage : sessionStorage;} catch {return null;}
+};
+const storageWarning='Trình duyệt không lưu được tiến độ. Bạn vẫn có thể học. Tải bản sao trong Hồ sơ trước khi tải lại hoặc đóng thẻ.';
 export const authLabel = () => signedIn() ? (profile().name || 'Tài khoản') : isLocal() ? 'Hồ sơ' : 'Đăng nhập';
 const status = () => issue || (signedIn() ? dirty.size ? 'Đang lưu…' : 'Đã đồng bộ' :
   isLocal() ? 'Lưu trên thiết bị' : 'Học thử · Lưu trong tab này');
@@ -56,8 +59,12 @@ export async function loadAccount() {
   }
   if (!signedIn()) {
     const storage=guestStorage();
-    session.namespace=storage.getItem('mochi-guest-audio') || crypto.randomUUID();
-    storage.setItem('mochi-guest-audio',session.namespace);
+    session.namespace=crypto.randomUUID();
+    try {
+      const saved=storage.getItem('mochi-guest-audio');
+      if(saved)session.namespace=saved;
+      else storage.setItem('mochi-guest-audio',session.namespace);
+    } catch {issue=storageWarning;}
   }
   for (const kind of kinds) {
     const value=signedIn() ? session.docs[kind]?.data : read(guestStorage(),guestKey(kind));
@@ -74,7 +81,7 @@ export function saveDoc(kind,value) {
   docs.set(kind,value);
   if (!signedIn()) {
     try {guestStorage().setItem(guestKey(kind),JSON.stringify(value));}
-    catch {issue='Thiết bị đã đầy. Hãy tải bản sao trong Hồ sơ trước khi đóng tab.';}
+    catch {issue=storageWarning;}
   } else {
     dirty.add(kind);
     clearTimeout(timer);
@@ -171,7 +178,7 @@ function importArea(){
 }
 
 function loginBox() {
-  if (signedIn()) return `<p class="helper">Đã đăng nhập bằng ${isSupabase()?'Google hoặc email':'ChatGPT'}. Lộ trình, bài làm, ghi chú và bản nháp được lưu theo tài khoản. Bản thu được lưu trên thiết bị. Chỉ gửi bản thu khi bạn chủ động chọn chấm bằng AI.</p>
+  if (signedIn()) return `<p class="helper">Đã đăng nhập bằng ${isSupabase()?'Google hoặc email':'ChatGPT'}. Lộ trình, kết quả và ghi chú được lưu theo tài khoản. Bản nháp kiểm tra, hội thoại và viết theo chủ đề chỉ mở lại được trong cùng thẻ trong ngày. Bản thu được lưu trên thiết bị. Chỉ gửi bản thu khi bạn chủ động chọn chấm bằng AI.</p>
     <button class="btn" data-account="logout">Đăng xuất</button>`;
   if(isLocal()) return '<p class="helper">Chế độ trên máy lưu bài trong trình duyệt này. Cấu hình đăng nhập để dùng nhiều tài khoản.</p>';
   if(!isSupabase())return `<p class="helper">Đăng nhập để lưu bài, đồng bộ lộ trình và học tiếp trên thiết bị khác. Bạn có thể nhập buổi học thử sau khi đăng nhập.</p>
@@ -207,7 +214,7 @@ export function accountPage() {
     <button class="btn primary">Lưu và xem lộ trình</button></form></section>${importArea()}</div>
     <aside class="stack"><section class="panel account-box"><h2 class="small-title">Tài khoản</h2><a href="#overview" class="textlink">${icon('chart')} Tổng quan tài khoản</a>${signedIn()?loginBox():'<a class="btn primary" href="#login">Đăng nhập</a>'}</section>
     <section class="panel account-box"><h2 class="small-title">Dữ liệu học tập</h2>
-    <p class="helper">Tải tệp JSON gồm kết quả, lộ trình và nội dung đã nhập. Hãy giữ tệp ở nơi riêng tư.</p>
+    <p class="helper">Tệp JSON gồm kết quả, lộ trình và ghi chú đã lưu. Tệp không chứa bản thu và bản nháp tạm trong thẻ. Hãy giữ tệp ở nơi riêng tư.</p>
     <button class="btn" data-account="export">Tải bản sao</button></section></aside></div>`;
 }
 
