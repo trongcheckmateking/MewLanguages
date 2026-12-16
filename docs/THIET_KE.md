@@ -276,3 +276,44 @@ sequenceDiagram
 - Mỗi lần lưu kiểm tra người dùng, nguồn yêu cầu, namespace và phiên bản. Nếu có xung đột, xuất bản sao ở Hồ sơ trước khi tải lại bản mới. Dữ liệu được chia theo loại, hai thiết bị sửa cùng một loại có thể phải xử lý xung đột.
 - Đáp án phục vụ tự học có trong tài nguyên phía trình duyệt. Kết quả là số đo luyện tập do học viên quản lý. Thi có giám sát cần hệ thống phân phối đề, kiểm soát thời gian và lưu điểm độc lập.
 - SQLite cần ổ đĩa bền vững và một tiến trình Node khi chạy cấu hình này. Sao lưu cả tệp SQLite bằng cơ chế backup nhất quán và giữ bản sao ngoài thư mục công khai. Người quản trị cần bảo vệ bản sao như dữ liệu tài khoản.
+## Alpha 6 · Phòng riêng và kết quả cờ
+
+```mermaid
+erDiagram
+  LEARNERS ||--o{ PROGRESS : saves
+  LEARNERS ||--o{ STUDY_ROOMS : hosts
+  LEARNERS o|--o{ STUDY_ROOMS : joins
+  LEARNERS ||--o{ CHESS_RESULTS : white
+  LEARNERS ||--o{ CHESS_RESULTS : black
+  LEARNERS {
+    text learner_id PK
+    text namespace UK
+  }
+  PROGRESS {
+    text learner_id PK,FK
+    text kind PK
+    int revision
+    text content
+  }
+  STUDY_ROOMS {
+    text token PK
+    text host FK
+    text guest FK
+    text track
+    int revision
+    text state
+    int expires
+    text finish_key
+  }
+  CHESS_RESULTS {
+    text result_id PK
+    text white_id FK
+    text black_id FK
+    int delta
+    int finished_at
+  }
+```
+
+Mỗi phòng nhận một người thứ hai qua cập nhật có điều kiện. Trình duyệt gửi nước đi. Máy chủ dựng lại ván, kiểm tra kết quả, ghi phiên bản mới và bản ghi Elo trong cùng một giao dịch. Chỉ lần cập nhật giữ mã kết thúc vừa sinh được ghi điểm. Điểm Trắng thay đổi theo `delta`, Đen theo số đối của `delta`. Khi xóa phòng quá hạn, bảng kết quả vẫn giữ điểm. Không xuất mã phòng và lịch sử đối thủ trong bản sao tiến độ cá nhân.
+
+Mục tiêu từng môn nằm trong nhóm `goals` của `progress`. XP được tính lại từ ngày hoạt động cá nhân. Thẻ học ngoại tuyến tách khỏi dữ liệu đăng nhập và tiến độ. Xem [luồng học mới](MEW-ALPHA.md) và [giao thức phòng](API.md).

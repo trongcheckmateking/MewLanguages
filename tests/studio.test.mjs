@@ -125,7 +125,7 @@ test('overview and progress are scoped to a learner, and only a server-designate
  assert.equal(mine.groups,2);
  assert.equal((await overview('B',b)).bytes,0);
  const admin=await (await request('A','admin/overview',a,undefined,env)).json();
- assert.deepEqual(admin,{learners:2,active:1,reports:0,calls:0,backups:0,global:100,ai:false});
+ assert.deepEqual(admin,{learners:2,active:1,reports:0,calls:0,backups:0,rooms:0,plans:0,games:0,global:100,ai:false});
 });
 test('AI requires account, origin, consent, valid lesson and narrow optional context',async t=>{
  const {request,a,b}=await fixture(t),env={OPENAI_API_KEY:'mock'};

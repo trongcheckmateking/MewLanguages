@@ -227,3 +227,24 @@ Kiểm tra bằng `npm test`. [Bộ kiểm thử](../tests/studio.test.mjs) ch�
 Cả hai API quản trị cần phiên đăng nhập và `X-Mochi-Learner` như `/api/admin/overview`. Máy chủ kiểm tra quyền theo `MEW_ADMIN_NAMESPACE`. Yêu cầu ghi cần cùng nguồn và nội dung JSON. Để trống cấu hình quản trị sẽ chặn hộp thư. Thay đổi trạng thái không phát sinh email.
 
 [Kiểm thử phòng luyện và hộp thư](../tests/room.test.mjs) dùng cơ sở dữ liệu tạm, bao gồm hai phiên cập nhật cùng lúc, phân trang khi nhiều góp ý cùng thời điểm, kiểm tra quyền và tách dữ liệu giữa học viên.
+## Mục tiêu và phòng hai người
+
+`PUT /api/progress/goals` dùng cùng kiểm tra phiên, người học và số phiên bản như các nhóm tiến độ khác. Tối đa 24.000 byte. Dữ liệu theo khóa `toeic`, `aptis`, `hsk`, `jlpt`, `chess`. Mỗi môn có mốc, mục tiêu, thời lượng, phương pháp, trọng tâm, ngày học, hạn tùy chọn, số lượt và tối đa 24 kết quả gần nhất. Kết quả tự kiểm tra của cá nhân không quyết định Elo. Chuyển tiến độ hỗ trợ 16 nhóm, tệp cũ thiếu mục tiêu vẫn nhập được.
+
+`POST /api/rooms` nhận JSON cùng nguồn và `X-Mochi-Learner` khớp với phiên do máy chủ xác thực. Tất cả yêu cầu có `track` và `action`. Các thao tác sau khi tạo hoặc liệt kê dùng `token` phòng gồm 32 ký tự hex. Ứng dụng gửi mã trong nội dung yêu cầu. Mã không kèm tên, email hay định danh chủ phòng.
+
+| action | Dữ liệu bổ sung | Kết quả |
+| --- | --- | --- |
+| list | Không | Tối đa 12 phòng của chính người dùng trong môn |
+| create | Không | Phòng 24 giờ, tối đa 12 phòng do một người tạo trong ngày qua |
+| join | token | Đặt chỗ cho người thứ hai nếu còn trống |
+| poll | token | Trạng thái dành cho đúng thành viên |
+| answer | token, index, answer | Ghi lựa chọn tính từ 0. Sau khi cả hai hoàn thành mới trả điểm và lời giải |
+| move | token, revision, move | Kiểm tra lượt, dựng lại lịch sử, xác nhận nước đi dạng `e2e4` hoặc `a7a8q` |
+| resign | token, revision | Kết thúc ván, cập nhật kết quả một lần |
+
+Máy chủ trả 400 khi nội dung sai, 401 khi chưa đăng nhập, 403 khi phiên hoặc nguồn không hợp lệ, 404 khi không thể truy cập phòng, 409 khi trạng thái đã đổi và 429 khi quá giới hạn. Khi nhận 409, tải lại trạng thái trước khi hành động. Phòng hết hạn không thể truy cập. Mỗi lần tạo phòng dọn tối đa 50 bản ghi hết hạn. Kết quả Elo tách khỏi dữ liệu phòng.
+
+## Luyện hội thoại
+
+`POST /api/mentor` hỗ trợ `role` gồm `scene` (cafe hoặc meet) và `step` từ 0 đến 3. `POST /api/grade/ai` nhận `scene` (cafe, meet hoặc lesson), `step`, `level`, `kind` (speaking hoặc writing), `consent` bằng true và trường `audio` hoặc `text` tương ứng. Máy chủ tự lấy tình huống và tiêu chí theo mốc. Không truyền khóa nhà cung cấp cho trình duyệt. Các lượt chia sẻ hạn mức của tài khoản và toàn ứng dụng.

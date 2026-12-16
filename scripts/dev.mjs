@@ -14,7 +14,7 @@ const host = option('--host') || process.env.HOST_BIND || '127.0.0.1';
 const root = fileURLToPath(new URL('../dist/client', import.meta.url));
 const publicOrigin = process.env.PUBLIC_ORIGIN;
 const origin = new URL(publicOrigin || 'http://localhost:' + port).origin;
-const types = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript',
+const types = {'.wasm':'application/wasm','.webmanifest':'application/manifest+json','.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript',
   '.svg':'image/svg+xml','.mjs':'text/javascript','.json':'application/json','.mp3':'audio/mpeg','.png':'image/png',
   '.webp':'image/webp','.woff':'font/woff','.txt':'text/plain'};
 mkdirSync('.local', {recursive:true, mode:0o700});

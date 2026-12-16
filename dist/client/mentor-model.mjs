@@ -1,6 +1,6 @@
 import {sessionInfo} from './sentence-model.mjs';
 import {packs} from './packs.mjs';
-import {courses,levelOf,paths} from './course.mjs';
+import {courses,levelOf,paths,wordAtStep} from './course.mjs';
 import {forLevel,targetFor} from './targets.mjs';
 import {wordLevel} from './hsk-model.mjs';
 export const tracks={toeic:'TOEIC',aptis:'Aptis',hsk:'HSK',jlpt:'JLPT',chess:'Cờ vua'};
@@ -76,7 +76,7 @@ export function dailyPlan(t,p,d,day,now=Date.now()){
    if(focus==='play')tasks.unshift(tasks.pop());
    advice='Trước mỗi nước, tự hỏi vua mình có đang bị chiếu không, quân nào đang bị đe dọa và đối thủ sẽ đáp thế nào.';
  }else if(part){
-   const firstWord=part.start*50+dayIndex%((part.end-part.start)*50);
+   const firstWord=wordAtStep(part.start*50+dayIndex%((part.end-part.start)*50));
    const middle=seq.length?push('Sửa câu đã làm sai','lesson/'+seq[0][0].replace('-','/'),'Đọc lời giải rồi thử lại mà không nhìn đáp án.'):
      examErrors?push('Chữa đề TOEIC','exams/mistakes','Tìm cụm từ khiến bạn chọn nhầm.'):
      due?push('Ôn từ đến hạn','vocab-due','Tự đặt lại một câu trước khi xem nghĩa.'):

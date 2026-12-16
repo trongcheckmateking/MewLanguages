@@ -1,3 +1,4 @@
+import {supplement,paperTwo} from './paper-two.mjs';
 import {gradeSubmission} from './feedback.js';
 import {esc,icon,sprite,toast} from './ui.js';
 import {parts,minute,indexBank,newAttempt,sectionIds,moveToReading,advanceClock,outcome,summarize,miniIds} from './exam-engine.mjs';
@@ -22,7 +23,7 @@ const nums=a=>Object.keys(a.answers).length;
 const groupAudio=g=>`<audio controls preload="none" aria-label="Nghe tình huống Part ${g.part}" src="${esc(g.audio||'/audio-exam/'+g.id+'.mp3')}"></audio>`;
 const prevNav=()=>a('exams','Phòng luyện đề','subtle-link','list');
 function loadBank(){
- if(!loadTask&&!loadError)loadTask=fetch('/data/exam.json').then(async r=>{if(!r.ok)throw Error();groups=await r.json();baseBank=indexBank(groups);bank=indexBank([...groups,...collection.groups]);}).catch(()=>{loadError='Chưa tải được ngân hàng câu hỏi. Kiểm tra kết nối và thử lại.';}).finally(()=>{loadTask=null;if(isExam())redraw();});
+ if(!loadTask&&!loadError)loadTask=fetch('/data/exam.json').then(async r=>{if(!r.ok)throw Error();groups=await r.json();baseBank=indexBank(groups);bank=indexBank([...groups,...collection.groups,...supplement]);}).catch(()=>{loadError='Chưa tải được ngân hàng câu hỏi. Kiểm tra kết nối và thử lại.';}).finally(()=>{loadTask=null;if(isExam())redraw();});
 }
 export function setupExams({render,log,vocabulary,catalog,clips}){
  redraw=render;logStudy=log;words=vocabulary;data={...fresh(),...readDoc('exams')};
@@ -81,6 +82,7 @@ function hub(){
  <article class="mode-card mini"><div class="mode-icon">${glyph('clock')}</div><span class="word-type">20 phút · ${m.length} câu</span><h2>Đề rút gọn</h2><p>Thử đủ 7 Part trong một buổi. Các lượt luyện luân phiên nhóm câu trong ngân hàng.</p>${b('mini','Làm đề rút gọn','btn primary','','play',data.active?'disabled':'')}</article>
  <article class="mode-card custom"><div class="mode-icon">${glyph('list')}</div><span class="word-type">Tự chọn thời gian</span><h2>Luyện theo Part</h2><p>Chọn một hoặc nhiều Part, nghe lại theo nhu cầu và đặt giới hạn thời gian riêng.</p>${a('exams/parts','Chọn Part','btn','grid')}</article>
  <article class="mode-card full"><div class="mode-icon">${glyph('flag')}</div><span class="word-type">120 phút · 200 câu</span><h2>Đề tổng hợp 01</h2><p>100 câu Listening trong 45 phút, sau đó 100 câu Reading trong 75 phút. Cậu chủ động phát audio.</p>${b('full','Làm đề 200 câu','btn','','flag',data.active?'disabled':'')}</article></div>
+ <section class="panel section"><h2>Đề tổng hợp 02 · 200 câu</h2><p class="helper">45 phút Nghe và 75 phút Đọc. Có 46 câu mới ở Part 5–6, 66 câu từ đề ngắn và 88 câu dùng lại từ đề 01. Part 4 dùng đoạn nghe một câu hỏi.</p>${b('second','Làm đề 02','btn','','flag',data.active?'disabled':'')}</section>
  ${setGrid(stages,data)}<div class="dashboard-bottom"><section class="panel"><div class="widget-head"><h2>${glyph('repeat')}Sổ câu sai</h2>${a('exams/mistakes','Mở sổ','','')}</div><p class="helper">${n?n+' câu đang cần ôn. Làm đúng lại để đưa câu ra khỏi sổ.':'Câu trả lời sai sẽ được lưu ở đây cùng đáp án và lời giải.'}</p></section><section class="panel"><div class="widget-head"><h2>${glyph('chart')}Lịch sử làm đề</h2>${a('exams/history','Xem lịch sử','subtle-link')}</div>${data.history.length?historyRow(data.history[0]):'<p class="helper">Kết quả từng lần luyện sẽ xuất hiện sau khi cậu nộp bài.</p>'}</section></div>`;
 }
 function selectedIds(){return [...baseBank.values()].filter(x=>partChoice.has(x.g.part)).map(x=>x.id);}
@@ -150,6 +152,7 @@ document.addEventListener('click',e=>{
   if(set)return start(set.ids,set.title,set.id,v==='placement'?12:15);
  }
  if(cmd==='mini')return start(miniIds(groups,baseBank,data.mini),'Đề rút gọn '+(data.mini+1),'mini',20);
+ if(cmd==='second')return start(paperTwo(groups,collection.groups),'Đề tổng hợp 02','full',45);
  if(cmd==='full')return start([...baseBank.keys()],'Đề tổng hợp 01','full',45);
  if(cmd==='custom')return start(selectedIds(),'Luyện Part '+[...partChoice].sort().join(', '),'custom',timeChoice);
  if(cmd==='retry-wrong')return start(Object.keys(data.mistakes).filter(id=>bank.has(id)).sort((a,b)=>data.mistakes[b].last-data.mistakes[a].last).slice(0,20),'Ôn lại câu sai','retry',0);

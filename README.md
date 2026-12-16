@@ -2,7 +2,11 @@
 
 Bản phát triển trên nhánh `development/mew-1.0` dành cho chủ dự án. Xem [hướng dẫn thử Alpha và sơ đồ dữ liệu](docs/MEW-ALPHA.md). Bản này có Gia sư Mew, 22 bài ngoại ngữ theo cấp, 11 thế cờ, bàn đấu, mục Học tiếp và tổng quan tài khoản. Xem [API gia sư và hạn mức](docs/API.md#gia-sư-mew-và-hạn-mức).
 
-**Mới trên Alpha v5** · Thử [ghép câu Aptis A2](https://mew-alpha.im-trong-0113.chatgpt.site/#sentences/a2), [luyện câu JLPT N4](https://mew-alpha.im-trong-0113.chatgpt.site/#sentences/n4), [cờ vua](https://mew-alpha.im-trong-0113.chatgpt.site/#board/italian) và [theo dõi góp ý](https://mew-alpha.im-trong-0113.chatgpt.site/#report). Có 88 câu mới, 22 bài kiểm tra cuối bài dùng lại các câu này và 6 khai cuộc có chú giải. [Hướng dẫn thử và giới hạn](docs/MEW-ALPHA.md#nghe-và-ghép-câu).
+**Alpha v6** · [Đặt mục tiêu và kiểm tra](https://mew-alpha.im-trong-0113.chatgpt.site/#goals) · [Luyện hội thoại](https://mew-alpha.im-trong-0113.chatgpt.site/#talk/aptis) · [Cờ tàn](https://mew-alpha.im-trong-0113.chatgpt.site/#endgame/chess) · [Ôn ngoại tuyến](https://mew-alpha.im-trong-0113.chatgpt.site/#offline)
+
+Bản riêng bổ sung 50 câu đầu vào, ôn hằng tuần, bộ TOEIC 02 dùng 46 câu mới cùng học liệu có sẵn, hai tình huống đối thoại, XP, phòng hai người, Elo nội bộ và phân tích Stockfish khi xem lại ván. Chạy `npm run check:alpha` để mô phỏng ghi đồng thời vào SQLite tạm. Xem [hướng dẫn và giới hạn](docs/MEW-ALPHA.md), [API](docs/API.md) và [ERD](docs/THIET_KE.md).
+
+**Alpha v5** · Thử [ghép câu Aptis A2](https://mew-alpha.im-trong-0113.chatgpt.site/#sentences/a2), [luyện câu JLPT N4](https://mew-alpha.im-trong-0113.chatgpt.site/#sentences/n4), [cờ vua](https://mew-alpha.im-trong-0113.chatgpt.site/#board/italian) và [theo dõi góp ý](https://mew-alpha.im-trong-0113.chatgpt.site/#report). Có 88 câu mới, 22 bài kiểm tra cuối bài dùng lại các câu này và 6 khai cuộc có chú giải. [Hướng dẫn thử và giới hạn](docs/MEW-ALPHA.md#nghe-và-ghép-câu).
 
 Các liên kết học bên dưới dẫn đến bản công khai trên `main`. Để thử nội dung mới, dùng đường dẫn tương đối ghi trong hướng dẫn Alpha trên môi trường riêng hoặc máy cá nhân.
 

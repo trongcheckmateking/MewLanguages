@@ -5,7 +5,7 @@ let session = {signedIn:false};
 const docs = new Map();
 const dirty = new Set();
 const revisions = new Map();
-const kinds = ['study','plan','exams','dictation','feedback','languages','aptis','practice','basics','hsk','hsklab','journey','mentor','chess','sentences'];
+const kinds = ['study','plan','exams','dictation','feedback','languages','aptis','practice','basics','hsk','hsklab','journey','mentor','chess','sentences','goals'];
 let timer, saving, issue = '', conflict = false;
 const guestKey = kind => 'mochi-guest-4:'+kind;
 const legacyKeys = {study:'mochi-toeic-study-v1', exams:'mochi-toeic-exams-v1'};
@@ -16,6 +16,11 @@ const read = (storage,key) => {
 export const aiEnabled=()=>Boolean(session.ai && session.signedIn);
 export const learnerHeader=()=>session.signedIn ? {'X-Mochi-Learner':session.namespace} : {};
 export const signedIn = () => session.signedIn;
+export function firstVisit(){
+  if(!signedIn()||docs.size)return false;
+  const key='mew-intro:'+session.namespace;
+  try{if(localStorage.getItem(key))return false;localStorage.setItem(key,'seen');return true}catch{return false}
+}
 export const readDoc = kind => docs.get(kind);
 export const profile = () => planFor(readDoc('plan'),readDoc('study'),readDoc('exams')?.history);
 export const voiceDB = () => 'mochi-voice-'+session.namespace;
@@ -191,7 +196,7 @@ export function accountPage() {
   const p=profile();
   return `<div class="page-head"><div><h1>Hồ sơ học tập</h1><p data-sync-status>${esc(status())}</p></div></div>
   <div class="learn-layout"><div class="stack"><section class="panel"><h2 class="small-title">${icon('target')} Mục tiêu cá nhân</h2>
-    <form id="profile-form" class="account-form"><label>Tên hiển thị<input name="name" value="${esc(p.name)}" maxlength="40" placeholder="Tên bạn muốn dùng"></label>
+    <a class="btn" href="#goals">Khảo sát và kiểm tra đầu vào</a><form id="profile-form" class="account-form"><label>Tên hiển thị<input name="name" value="${esc(p.name)}" maxlength="40" placeholder="Tên bạn muốn dùng"></label>
     <a href="#plan" class="subtle-link">${courses[p.track].title} · Đổi lộ trình</a>
     <label>Thời gian mỗi ngày<select name="minutes">${[15,30,45].map(m=>`<option value="${m}" ${m===p.minutes?'selected':''}>${m} phút</option>`).join('')}</select></label>
     <button class="btn primary">Lưu và xem lộ trình</button></form></section>${importArea()}</div>

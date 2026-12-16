@@ -93,7 +93,7 @@ export function syncTrack([page,id,num]){
    if(p.track!==pack.track||pack.level!==levelOf(p))saveDoc('plan',choose(p,pack.track,pack.level));
    return;
  }
- if(page==='mentor'&&Object.hasOwn(courses,id)){
+ if(['mentor','goals','checkup','talk','arena'].includes(page)&&Object.hasOwn(courses,id)){
    if(p.track!==id)saveDoc('plan',choose(p,id));
    return;
  }

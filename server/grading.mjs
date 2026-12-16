@@ -1,3 +1,4 @@
+import {supplement} from '../dist/client/paper-two.mjs';
 import {checkDrill} from '../dist/client/drills.mjs';
 import {gradeModule} from '../dist/client/modules.mjs';
 import lessons from '../dist/client/data/lessons.json' with {type:'json'};
@@ -11,7 +12,7 @@ import {practiceBank} from '../dist/client/course.mjs';
 import {compareTranscript} from '../dist/client/dictation-score.mjs';
 
 const words=[...work,...commerce,...life];
-export const bank=indexBank([...exam,...practiceBank(catalog,words,{}).groups]);
+export const bank=indexBank([...exam,...supplement,...practiceBank(catalog,words,{}).groups]);
 
 // These checks report visible language features, not semantic or pronunciation scores.
 const targets={

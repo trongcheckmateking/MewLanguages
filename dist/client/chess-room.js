@@ -1,5 +1,6 @@
 import {openings,findOpening,botTurn,undoGame} from './openings.mjs';
 import {readDoc,saveDoc} from './account.js';
+import {analyse} from './analysis.js';
 import {square,side,legal,play,code,replay,check,ending,names,recommend} from './chess-engine.mjs';
 import {chessIcon} from './quick.js';
 import {checkpoint} from './journey.mjs';
@@ -68,6 +69,7 @@ export function mountBoard(root,log){
      <button class="textlink" data-board="guide">${guide?'Ẩn chỉ dẫn':'Hiện chỉ dẫn'}</button>`:'<b>Đã hết bài.</b><button class="textlink" data-board="practice">Tập lại không chỉ dẫn</button>'}`:
      `<p>${last?piece(last.piece)+' · '+square(last.from)+' đến '+square(last.to):'Vị trí xuất phát'}</p>
      ${end?`<b>${end}</b>`:hint?`<b>Gợi ý cho ${color(s.turn)} · ${square(hint.from)} đến ${square(hint.to)}</b><p>${describe(s,hint)}</p>`:'<button class="btn" data-board="hint">Thử tìm nước khác</button>'}`}
+    ${!end&&(!line||guide)?'<button class="btn" data-board="analyse">Phân tích Stockfish 19</button><p aria-live="polite"></p><small><a href="/engine/SOURCE.txt" target="_blank" rel="noopener">Mã nguồn</a> · <a href="/engine/GPL.txt" target="_blank" rel="noopener">GPLv3</a></small>':''}
     </div>`:'';
    const label=game.seat==='black'?'Đen':'Trắng';
    const prompts=promote?`<div class="promotions"><b>Phong tốt thành</b>${promote.map(m=>`<button class="btn" data-promote="${m.promo}">${names[m.promo]}</button>`).join('')}<button class="textlink" data-board="cancel">Hủy</button></div>`:
@@ -122,6 +124,7 @@ export function mountBoard(root,log){
    if(!el||el.disabled)return;
    const {cell,modeBoard,board,promote:promotion,seat,seek}=el.dataset;
    if(seek!==undefined){clear();cursor=Math.max(0,Math.min(Number(seek),(line?.moves||game.moves).length));return draw();}
+   if(board==='analyse')return analyse(el,(line?.moves||game.moves).slice(0,cursor));
    if(board==='live'){clear();cursor=null;return draw();}
    if(board==='guide'){guide=!guide;return draw();}
    if(board==='practice'&&line){cursor=0;guide=false;clear();return draw();}

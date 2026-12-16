@@ -2,6 +2,7 @@ import {snapshot,signedIn,flush,learnerHeader,downloadProgress,transferable} fro
 import {esc,icon} from './ui.js';
 import {packs} from './packs.mjs';
 import {byId} from './modules.mjs';
+import {supplement} from './paper-two.mjs';
 import {practiceBank,paths} from './course.mjs';
 import {indexBank} from './exam-engine.mjs';
 import {labels,parseExport,previewChanges,chosen,toImport,fileLimit,equal} from './transfer-model.mjs';
@@ -35,6 +36,7 @@ const n=obj=>Object.keys(obj||{}).length;
 const total=a=>Object.values(a||{}).filter(x=>x===true).length;
 const modeName={keep:'Giữ hiện tại',merge:'Hợp nhất',replace:'Dùng bản nhập'};
 const hints={
+ goals:'Giữ thiết lập mới nhất và các lần kiểm tra đi kèm cho từng môn.',
  sentences:'Giữ lần học mới hơn của từng câu và lượt kiểm tra gần nhất theo từng cấp.',
  chess:'Giữ ván hiện tại. Chọn Dùng bản nhập nếu bạn muốn chuyển sang ván trong tệp.',
  mentor:'Gộp các việc đã đánh dấu trong 31 ngày học gần nhất. Giữ ghi chú hiện tại.',
@@ -54,6 +56,7 @@ const hints={
 export function describe(kind,d){
  if(!d)return 'Chưa có';
  switch(kind){
+  case 'goals':return Object.keys(d).length+' mục tiêu';
   case 'sentences':return Object.values(d).reduce((n,g)=>n+Object.keys(g.cards).length,0)+' câu đã học';
   case 'chess':return d.moves.length+' lượt đi · '+({duo:'Hai người',easy:'Máy dễ',coach:'Máy tập trung'})[d.mode];
   case 'mentor':return n(d)+' mục tiêu · '+Object.values(d).filter(x=>x.note).length+' ghi chú';
@@ -148,7 +151,7 @@ async function contextFor(source,{catalog,words,clips}){
  };
  const ctx={};
  if(source.hsklab)ctx.hanzi=new Set(await load('hanzi/chars'));
- if(source.exams)ctx.bank=indexBank([...(await load('exam')),...practiceBank(catalog,words,clips).groups]);
+ if(source.exams)ctx.bank=indexBank([...supplement,...(await load('exam')),...practiceBank(catalog,words,clips).groups]);
  return ctx;
 }
 export function openTransfer(root,context){

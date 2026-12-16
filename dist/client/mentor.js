@@ -212,6 +212,6 @@ export async function mountOverview(root){
    const a=await loadInfo('admin').catch(()=>null);
    if(!a){slot.querySelector('[data-admin]').textContent='Chưa tải được thống kê quản trị.';return;}
    slot.querySelector('[data-admin]').innerHTML=`<section class="panel"><h2>Tổng quan quản trị</h2><p class="helper">Số liệu tổng hợp của môi trường hiện tại</p><div class="stat-grid">
-    ${numberOf(a.learners,'Tài khoản')+numberOf(a.active,'Có lưu bài · 7 ngày')+numberOf(a.reports,'Góp ý · 7 ngày')+numberOf(a.calls+'/'+a.global,'Lượt AI hôm nay')+numberOf(a.backups,'Bản sao gần nhất')}</div></section>`;
+    ${numberOf(a.learners,'Tài khoản')+numberOf(a.active,'Có lưu bài · 7 ngày')+numberOf(a.reports,'Góp ý · 7 ngày')+numberOf(a.calls+'/'+a.global,'Lượt AI hôm nay')+numberOf(a.backups,'Bản sao gần nhất')+numberOf(a.plans,'Có mục tiêu')+numberOf(a.rooms,'Phòng chưa kết thúc')+numberOf(a.games,'Ván tính Elo')}</div></section>`;
  }catch{slot.textContent='Chưa tải được thống kê. Kiểm tra đồng bộ và tải lại trang.';}
 }

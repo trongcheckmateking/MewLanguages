@@ -13,3 +13,5 @@ dist/audio/
 dist/audio-exam/
 dist/client/audio-aptis/
 dist/client/data/hanzi/
+
+dist/client/engine/
