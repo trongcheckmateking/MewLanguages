@@ -3,9 +3,11 @@ import {profile,readDoc,saveDoc,learnerHeader,signedIn,aiEnabled,flush} from './
 import {dayKey,esc,icon,toast} from './ui.js';
 import {packs} from './packs.mjs';
 import {choose,courses} from './course.mjs';
-import {tracks,dailyPlan,options,focusNames,markDay} from './mentor-model.mjs';
+import {tracks,options,focusNames,markDay} from './mentor-model.mjs';
+import {personalPlan,planContext} from './mentor-practice.mjs';
+import {mountPractice} from './mentor-drill.js';
 
-const learningDocs=()=>Object.fromEntries(['study','languages','feedback','mentor','journey','hsk','exams','chess','sentences'].map(k=>[k,readDoc(k)]));
+const learningDocs=()=>Object.fromEntries(['study','languages','feedback','mentor','journey','hsk','exams','chess','sentences','goals','diagnostics','aptis','curriculum'].map(k=>[k,readDoc(k)]));
 const stamp=value=>new Date(value*1000).toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'});
 async function loadInfo(path){
  const res=await fetch('/api/'+path+'/overview',{cache:'no-store',headers:learnerHeader()});
@@ -44,7 +46,7 @@ function guideView(plan,example,question){
  let msg=plan.remedial,action=plan.tasks.find(x=>!x.checked)||plan.tasks[0];
  if(question==='apply'){
    msg=plan.advice;
-   action=plan.tasks.find(v=>v.title.startsWith('Áp dụng')||v.url==='board')||action;
+   action=plan.practice||action;
  }
  if(question==='why'&&answered){
    const {p,id,index,q,answer}=example;
@@ -66,10 +68,12 @@ export function mentorView(plan,example,topic){
  const questions=[['focus','Nên ôn gì?'],['apply',t==='chess'?'Cách chọn nước':'Cách luyện'],['next','Bài tiếp theo']];
  if(example?.answer!=null)questions.unshift(['why','Giải thích câu này']);
  return `<header class="mentor-title"><div>${face}<div><h1>Gia sư Mew</h1><p>${tracks[t]} · ${esc(label)} · ${minutes} phút hôm nay</p></div></div><a href="#home" class="textlink">Đổi môn</a></header>
- <section class="mentor-band">
-    <div><span>${icon('spark')} Gợi ý cho bạn</span><h2>${esc(plan.remedial)}</h2>
-    <a class="btn primary" href="#${esc((plan.tasks.find(x=>!x.checked)||plan.tasks[0]).url)}">${icon('play')} ${plan.tasks.every(x=>x.checked)?'Luyện thêm':'Vào bài học'}</a>
-    ${t==='chess'?'':`<a class="btn" href="#talk/${t}">${icon('chat')} Đối thoại và phát âm</a>`}</div>
+ <section class="mentor-band mentor-suggestion">
+    <div><span class="eyebrow">${icon('spark')} ${plan.next?'Việc tiếp theo · '+plan.next.minutes+' phút':'Đã xong lịch hôm nay'}</span>
+    <h2>${esc((plan.next||plan.tasks[0]).title)}</h2>
+    <div class="actions"><a class="btn primary" href="#${esc((plan.next||plan.tasks[0]).url)}">${icon('play')} ${plan.next?'Vào bài học':'Luyện thêm'}</a>
+    <button class="mentor-jump" data-to-practice>Thử nhanh 2 câu ${icon('arrow')}</button></div>
+    <p>${esc(plan.remedial)}</p></div>
     <div class="mentor-stat"><strong>${plan.attempted?plan.attempted-plan.missed+'/'+plan.attempted:'—'}</strong><small>Câu đúng · Học nhanh</small></div>
  </section>
  <div class="mentor-grid"><div class="mentor-col">
@@ -77,17 +81,27 @@ export function mentorView(plan,example,topic){
    ${levels.length?`<label>Trình độ<select data-pref="level">${goalOptions(levels.map(l=>l.id),plan.level,Object.fromEntries(levels.map(l=>[l.id,l.name])))}</select></label>`:''}
    <label>Ưu tiên<select data-pref="focus">${goalOptions(options(t),current.focus,focusNames)}</select></label>
    <label>Mỗi ngày<select data-pref="minutes">${goalOptions([15,30,45],minutes,{15:'15 phút',30:'30 phút',45:'45 phút'})}</select></label>
+   </div>
+   <div class="mentor-evidence">
+    ${plan.facts?.length?`<dl>${plan.facts.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:'<p class="mentor-helper">Bạn có thể bắt đầu ngay hoặc làm bài xếp lớp để nhận gợi ý sát hơn.</p>'}
+    <div class="actions"><a class="textlink" href="#goals/${t}">${plan.target?'Xem lịch học':'Đặt mục tiêu'}</a>
+    <a class="textlink" href="#checkup/${t}">${plan.hasPlacement?'Xếp lớp lại':'Thử xếp lớp'}</a>
+    <a class="textlink" href="#curriculum/${t}/${esc(plan.band)}">Học theo mốc</a></div>
    </div></section>
    <section class="panel agenda">${taskSection(plan)}</section>
    ${t==='chess'?'':`<a class="panel practice-link" href="#sentences/${plan.level}">${icon('headphone')}<span><b>Nghe và ghép câu</b><small>${plan.sentenceInfo.count}/4 câu đã học · ${plan.sentenceInfo.due.length} cần ôn</small></span></a>`}
+   ${t==='chess'?'':`<a class="panel practice-link" href="#talk/${t}/${plan.level}">${icon('chat')}<span><b>Đối thoại và phát âm</b><small>Nghe mẫu, thu câu trả lời và nghe lại</small></span></a>`}
  </div><div class="mentor-col">
+   <section class="panel mentor-recall" data-practice aria-label="Thử nhanh 2 câu"></section>
    <section class="panel mentor-ask"><h2>${icon('chat')} Hỏi Mew</h2>
     <div class="mentor-prompts">${questions.map(([id,name])=>`<button data-tip="${id}" aria-pressed="${id===topic}">${name}</button>`).join('')}</div>
     <div class="mentor-reply" aria-live="polite">${guideView(plan,example,topic)}</div>
     ${aiEnabled()?`<form class="ai-chat">
       <label>Đặt câu hỏi cho AI<textarea name="question" rows="3" maxlength="600" required placeholder="Bạn muốn hiểu rõ điểm nào?"></textarea></label>
       <label class="ai-opt"><input type="checkbox" name="stats"> Chia sẻ số câu đã làm và số câu sai ở mốc này</label>
-      <p class="mentor-helper">Khi gửi, OpenAI nhận câu hỏi, môn, trình độ, ưu tiên${example?.answer!=null?' và nội dung câu đang xem':''}. Không nhập thông tin riêng tư. Dùng chung lượt với chấm bài.</p>
+      <label class="ai-opt"><input type="checkbox" name="plan"> Gửi thời lượng ${minutes} phút, mốc và dạng luyện tiếp theo để AI gợi ý bài tập</label>
+      ${example?.answer!=null?'<label class="ai-opt"><input type="checkbox" name="example"> Kèm câu học nhanh đang xem và lời giải mẫu</label>':''}
+      <p class="mentor-helper">Khi gửi, OpenAI nhận câu hỏi, môn, trình độ, ưu tiên và các mục bạn chọn. Không nhập thông tin riêng tư. Dùng chung lượt với chấm bài.</p>
       <button type="submit" class="btn primary">Gửi cho AI</button>
       <small data-budget></small>
      </form><div class="ai-answer" role="status"></div>`:
@@ -100,9 +114,9 @@ export function mentorView(plan,example,topic){
  </div></div>`;
 }
 
-export function mountMentor(root,route){
+export function mountMentor(root,route,log=()=>{}){
  const t=Object.hasOwn(tracks,route[1])?route[1]:profile().track;
- let plan,example,topic,aiResult='',draft='',share=false;
+ let plan,example,topic,aiResult='',draft='',practiceState;
  const get=s=>root.querySelector(s);
  const save=memory=>saveDoc('mentor',{...readDoc('mentor'),[t]:memory});
  async function budget(){
@@ -124,13 +138,15 @@ export function mountMentor(root,route){
      const trackLevel=t==='toeic'?p.path:p.levels[t];
      selected=choose(p,t,level||trackLevel);
    }
-   plan=dailyPlan(t,selected,docs,dayKey());
+   const fresh=personalPlan(t,selected,docs,dayKey());
+   const previous=plan?.band===fresh.band&&plan.day===fresh.day&&JSON.stringify(plan.cards)===JSON.stringify(fresh.cards)?practiceState?.():null;
+   plan=fresh;
    example=exampleOf(route,plan,docs);
    if(!topic||topic==='why'&&example?.answer==null)topic=example?.answer!=null?'why':'focus';
    root.innerHTML=mentorView(plan,example,topic);
+   practiceState=mountPractice(get('[data-practice]'),plan,previous,log);
    if(aiEnabled()){
      get('.ai-chat textarea').value=draft;
-     get('[name="stats"]').checked=share;
      get('.ai-answer').textContent=aiResult;
      budget();
    }
@@ -139,24 +155,31 @@ export function mountMentor(root,route){
    const el=e.target;
    if(el.hasAttribute('data-note'))save({...readDoc('mentor')?.[t]||plan.current,note:el.value});
    if(el.name==='question')draft=el.value;
-   if(el.name==='stats')share=el.checked;
  });
  root.addEventListener('change',e=>{
    const {pref}=e.target.dataset,value=e.target.value;
    if(!pref)return;
    if(pref==='minutes')saveDoc('plan',{...profile(),minutes:Number(value)});
    if(pref==='focus')save({...readDoc('mentor')?.[t]||plan.current,focus:value});
+   const goals=readDoc('goals');
+   if(goals?.[t]&&['minutes','focus'].includes(pref)){
+     saveDoc('goals',{...goals,[t]:{...goals[t],[pref]:pref==='minutes'?Number(value):value,at:Date.now()}});
+   }
    if(pref==='level'){
      saveDoc('plan',choose(profile(),t,value));
      if(route.length>2){location.hash='mentor/'+t;return;}
    }
-   aiResult='';topic=null;render();
+   aiResult='';topic=null;render();get('[data-pref="'+pref+'"]')?.focus({preventScroll:true});
  });
  root.addEventListener('click',e=>{
    const button=e.target.closest('button');
    if(!button)return;
    const {dayItem,tip}=button.dataset;
-   if(tip){
+   if(button.hasAttribute('data-to-practice')){
+     const panel=get('[data-practice]');
+     panel.querySelector('.mentor-question,.mentor-finish')?.focus({preventScroll:true});
+     panel.scrollIntoView({block:'start'});
+   }else if(tip){
      topic=tip;get('.mentor-reply').innerHTML=guideView(plan,example,tip);
      root.querySelectorAll('[data-tip]').forEach(b=>b.setAttribute('aria-pressed',b===button));
    }else if(dayItem!==undefined){
@@ -171,8 +194,9 @@ export function mountMentor(root,route){
    const form=e.target,btn=form.querySelector('button'),output=get('.ai-answer');
    if(btn.disabled||!draft.trim())return;
    const data={consent:true,track:t,level:plan.level,focus:plan.current.focus,question:draft.trim()};
-   if(share)data.stats={attempted:plan.attempted,missed:plan.missed};
-   if(example?.answer!=null)data.example={id:example.id,index:example.index};
+   if(form.elements.stats.checked)data.stats={attempted:plan.attempted,missed:plan.missed};
+   if(form.elements.plan.checked)data.plan=planContext(plan);
+   if(form.elements.example?.checked&&example?.answer!=null)data.example={id:example.id,index:example.index};
    btn.disabled=true;output.textContent='Mew đang soạn câu trả lời…';
    try{
      const resp=await fetch('/api/mentor',{method:'POST',headers:{...learnerHeader(),'Content-Type':'application/json'},body:JSON.stringify(data)});
@@ -206,6 +230,7 @@ export async function mountOverview(root){
     <div class="actions"><button class="btn" data-account="export">${icon('download')} Tải bản sao</button><a class="btn" href="#transfer">Chuyển tiến độ</a></div>
    </section><div data-admin></div>`;
    if(!info.admin)return;
+   slot.querySelector('[data-admin]').insertAdjacentHTML('beforebegin','<div class="actions"><a href="#admin" class="btn">Quản trị học liệu</a></div>');
    const inbox=document.createElement('section');
    inbox.className='panel report-inbox';
    slot.append(inbox);

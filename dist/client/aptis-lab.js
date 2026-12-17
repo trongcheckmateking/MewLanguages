@@ -354,6 +354,7 @@ document.addEventListener('click',e=>{
   }
   x.checked=true;remember(x);
   save('result-'+idOf([x.group,x.i]),gradeExercise(q,x.picks).perfect);
+  document.querySelector('#ak-quiz').dispatchEvent(new CustomEvent('mew-aptis-graded',{bubbles:true,detail:idOf([x.group,x.i])}));
   redrawWork(x);
   document.querySelector('#ak-feedback').focus();
  }else if('again' in d||'mix' in d||'fixOrder' in d){

@@ -25,7 +25,7 @@ function touch(step){
 export function trackLearning(getRoute){
  onLearningChange(kind=>{
    const route=getRoute(),[page]=route;
-   if(!page||page==='sprint'||page==='stories'||kind==='feedback')return;
+   if(!page||['sprint','stories','curriculum','workshop','community','pet','admin'].includes(page)||['feedback','rewards'].includes(kind))return;
    if(kind==='study'&&page==='lesson'&&['listening','reading'].includes(route[1]))return;
    if(kind==='exams'){
      const active=readDoc('exams')?.active;

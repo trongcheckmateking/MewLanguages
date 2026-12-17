@@ -1,9 +1,10 @@
 import {tabStore,profile,signedIn,readDoc,saveDoc,localMode,keptOnDevice,keepPlacement} from './account.js';
 import {icon,esc,dayKey,toast} from './ui.js';
-import {tracks,focusNames,options,emptyMemory,dailyPlan} from './mentor-model.mjs';
+import {tracks,focusNames,options,emptyMemory} from './mentor-model.mjs';
+import {personalPlan as dailyPlan} from './mentor-practice.mjs';
 import {choose,levelOf} from './course.mjs';
 import {placement,weekly,terms} from './placement.mjs';
-import {stages,stageIndex,validTrack,goalLevel,label,diagnosticAdvice,scoreSet,validGoals,validDiagnostics,schedule,growth} from './goals-model.mjs';
+import {stages,stageIndex,validTrack,goalLevel,label,diagnosticAdvice,scoreSet,validGoals,validDiagnostics,schedule} from './goals-model.mjs';
 import {checkSlot,readyCheck} from './return-point.js';
 import {stopVoice} from './media.js';
 
@@ -12,7 +13,7 @@ const methods={mixed:'Kết hợp',listen:'Nghe trước',read:'Đọc trước'
 const weakLabel={vocab:'Từ vựng',listen:'Nghe hiểu',context:'Hiểu ngữ cảnh',chess:'Tư duy cờ'};
 const link=(url,title,strong=false)=>`<a class="btn ${strong?'primary':''}" href="#${url}">${title}</a>`;
 const list=(pairs,value)=>pairs.map(([k,n])=>`<option value="${k}" ${k===value?'selected':''}>${n}</option>`).join('');
-const docs=()=>Object.fromEntries(['study','languages','feedback','mentor','journey','hsk','exams','chess','sentences'].map(k=>[k,readDoc(k)]));
+const docs=()=>Object.fromEntries(['study','languages','feedback','mentor','journey','hsk','exams','chess','sentences','goals','diagnostics','curriculum','aptis'].map(k=>[k,readDoc(k)]));
 const resultFor=t=>{
  const r=readDoc('diagnostics')?.[t];return r&&validDiagnostics({[t]:r})?r:null;
 };
@@ -207,14 +208,6 @@ async function checkup(el,t,isWeek,log,words,restart=false){
  }
  if(el.isConnected)draw();
 }
-function pet(el){
- const today=dayKey(),{xp,streak,total,level}=growth(readDoc('study')?.days,today);
- const badge=level>=5?'Mew thông thái':level>=3?'Mew thám hiểm':level>=2?'Mew chăm chỉ':'Mew bé nhỏ';
- el.innerHTML=header('Bạn đồng hành','MEW · Cấp '+level)+`<div class="ac-split"><section class="panel ac-tint ac-cat"><img src="/assets/mew.svg" alt="Mew"><h2>${badge}</h2>
- <p>${xp} XP · Còn ${100-xp%100} XP để lên cấp</p><progress value="${xp%100}" max="100"></progress>
- <p>Hoàn tất một hoạt động mới nhận 10 XP. Mỗi ngày tối đa 50 XP, làm lại cùng hoạt động không tăng điểm.</p>${link('quick','Học cùng Mew',true)}</section>
- <section class="panel"><h2>${streak} ngày liên tiếp</h2><p>${total} ngày đã học</p>${[[xp>=10,'Bước đầu tiên'],[streak>=3,'Ba ngày liền'],[total>=7,'Bảy ngày học'],[xp>=300,'300 XP']].map(([ok,n])=>`<div class="ac-task">${ok?'✓':'○'} ${n}</div>`).join('')}${link('goals','Mục tiêu của bạn')}</section></div>`;
-}
 export async function mountAcademy(root,[page,id,mode,topic],log,words){
  root.innerHTML='<div class="academy"></div>';
  const el=root.firstElementChild,t=validTrack(id)?id:profile().track;
@@ -224,7 +217,6 @@ export async function mountAcademy(root,[page,id,mode,topic],log,words){
  }else if(page==='goals'){
    if(goals()[t]&&mode!=='edit')showPlan(el,t);else goalForm(el,t,goals()[t]||standard(t));
  }else if(page==='checkup')return checkup(el,t,mode==='weekly',log,words);
- else if(page==='pet')pet(el);
  else if(page==='talk'&&t!=='chess')return (await import('./dialogue.js')).dialogue(el,t,log,topic);
  else if(page==='offline')return (await import('./pocket.js')).pocket(el);
  else return (await import('./arena.js')).arena(el,page==='endgame'?'chess':t,log,page==='endgame');

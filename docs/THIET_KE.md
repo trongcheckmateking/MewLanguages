@@ -320,3 +320,65 @@ Mục tiêu từng môn nằm trong nhóm `goals` của `progress`. XP được 
 ### Lưu kết quả đầu vào trên Alpha v10
 
 Nhóm `diagnostics` trong bảng `progress` giữ lựa chọn của lượt hoàn thành gần nhất cho từng môn. Khóa dữ liệu vẫn gồm mã người học và tên nhóm. Nháp trong ngày được tách khỏi kết quả này. Điểm được tính lại theo đề và lựa chọn. `goals` giữ mục tiêu và báo cáo theo lịch. Người học quyết định khi nào áp dụng gợi ý. Hệ thống dùng chung cơ chế kiểm tra phiên bản, xuất, nhập và khôi phục nên không cần đổi cấu trúc bảng.
+## Dữ liệu của Alpha v13
+
+```mermaid
+erDiagram
+    learners ||--o{ progress : "lưu theo nhóm dữ liệu"
+    learners ||--o{ study_clubs : "làm chủ nhóm"
+    learners ||--o{ study_club_members : "tham gia"
+    learners ||--o| study_club_limits : "có hạn mức"
+    study_clubs ||--|{ study_club_members : "bao gồm"
+    study_club_members ||--o{ study_club_cheers : "gửi"
+    study_club_members ||--o{ study_club_cheers : "nhận"
+    admin_questions ||--|{ admin_question_versions : "có phiên bản"
+    progress {
+      text learner_id PK, FK
+      text kind PK
+      integer revision
+      text content
+    }
+    study_clubs {
+      text club PK
+      text owner FK
+      text track
+      integer goal
+      integer capacity
+      text invitation UK
+      integer valid_until
+    }
+    study_club_members {
+      text club PK, FK
+      text learner PK, FK
+      text member UK
+      text nick
+      integer joined
+    }
+    study_club_cheers {
+      text club PK, FK
+      text sender PK, FK
+      text recipient PK, FK
+      text day
+    }
+    admin_questions {
+      text id PK
+      text track
+      text level
+      integer version
+      integer live_version
+      text status
+    }
+    admin_question_versions {
+      text item_id PK, FK
+      integer version PK
+      text content
+      text action
+      text actor_key
+    }
+```
+
+Sơ đồ nêu các cột chính. [Nhóm học](../drizzle/0006_community.sql) gắn người gửi và nhận lời cổ vũ với cùng một nhóm. Mã mời ngẫu nhiên chỉ lưu dưới dạng băm. Máy chủ đếm các ngày có hoạt động từ `progress.study` kể từ ngày gia nhập, theo tuần ở Việt Nam. Chỉ trả số ngày, trạng thái hôm nay, biệt danh, mã thành viên trong nhóm, vai trò và thông tin cổ vũ cho thành viên. Điểm tự học và xu chưa có xác minh độc lập để dùng làm chứng chỉ hoặc thanh toán.
+
+[Biên tập](../drizzle/0007_admin_content.sql) lưu nội dung từng phiên bản và dùng `live_version` để đọc đúng bản đang phát hành. Mã người sửa trong lịch sử là mã nội bộ. Phiên bản công khai không trả mã này, ghi chú nguồn hoặc bản nháp. Câu tự luyện có đáp án công khai nên cần tách riêng kho thi khi triển khai kiểm tra chính thức.
+
+Ba loại `curriculum`, `workshop` và `rewards` dùng chung cơ chế phiên bản của `progress`. Không sao chép thành viên nhóm, mã mời, quyền quản trị hay lịch sử xuất bản qua tệp chuyển tiến độ. Tệp cá nhân chỉ chứa kết quả bài bổ sung theo mã câu, không có bản sao nội dung do giáo viên soạn.

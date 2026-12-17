@@ -96,7 +96,7 @@ export function syncTrack([page,id,num,part]){
    if(p.track!==pack.track||pack.level!==levelOf(p))saveDoc('plan',choose(p,pack.track,pack.level));
    return;
  }
- if(['mentor','goals','checkup','talk','arena','stories'].includes(page)&&Object.hasOwn(courses,id)){
+ if(['mentor','goals','checkup','talk','arena','stories','curriculum','workshop'].includes(page)&&Object.hasOwn(courses,id)){
    let requested=page==='talk'?num:null;
    if(page==='checkup')requested=readDoc('goals')?.[id]?.start||(['entry','weekly'].includes(num)?part:null);
    const level=canChoose(id,requested)?requested:levelOf(p,id);

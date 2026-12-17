@@ -36,6 +36,9 @@ const n=obj=>Object.keys(obj||{}).length;
 const total=a=>Object.values(a||{}).filter(x=>x===true).length;
 const modeName={keep:'Giữ hiện tại',merge:'Hợp nhất',replace:'Dùng bản nhập'};
 const hints={
+ curriculum:'Giữ điểm cao nhất và lượt học gần nhất ở từng mốc.',
+ workshop:'Giữ lần trả lời gần nhất ở phiên bản mới nhất của từng câu. Lưu tối đa 1.000 câu.',
+ rewards:'Gộp nhiệm vụ cùng ngày. Giữ trang phục đang sở hữu trước rồi thêm món đủ xu, ưu tiên tùy chọn mới hơn.',
  diagnostics:'Giữ bài đầu vào hoàn tất gần nhất của từng môn, gồm các lựa chọn để xem lại.',
  goals:'Giữ thiết lập mới nhất và các lần kiểm tra đi kèm cho từng môn.',
  sentences:'Giữ lần học mới hơn của từng câu và lượt kiểm tra gần nhất theo từng cấp.',
@@ -57,6 +60,9 @@ const hints={
 export function describe(kind,d){
  if(!d)return 'Chưa có';
  switch(kind){
+  case 'curriculum':return Object.keys(d).length+' mốc';
+  case 'workshop':return Object.keys(d).length+' câu';
+  case 'rewards':return Object.keys(d.claims).length+' ngày nhận xu · '+d.owned.length+' món';
   case 'diagnostics':return Object.keys(d).length+' kết quả';
   case 'goals':return Object.keys(d).length+' mục tiêu';
   case 'sentences':return Object.values(d).reduce((n,g)=>n+Object.keys(g.cards).length,0)+' câu đã học';

@@ -1,0 +1,64 @@
+.cms-stack{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px;min-width:0}
+.cms-root{max-width:1050px;margin:0 auto;line-height:1.55;overflow-wrap:anywhere}
+.cms-root :is(.panel,.btn,select,label,.cms-entry>span){min-width:0}
+.cms-root .btn{white-space:normal;text-align:center}
+.cms-root h1{font-size:clamp(1.55rem,3vw,2.2rem);letter-spacing:-.04em;margin:3px 0}
+.cms-root h2{font-size:1.22rem;margin:0}
+.cms-root h3{font-size:1rem}
+.cms-root small{font-size:.83rem;color:var(--muted)}
+.cms-root summary{font-weight:650;cursor:pointer;padding:6px 0}
+.cms-root details[open]>summary{margin-bottom:16px}
+.cms-root label,.cms-root legend{font-size:.92rem;font-weight:650}
+.cms-root legend{padding:0 0 10px}
+.cms-root fieldset{margin:0;padding:0;border:none;gap:10px}
+.cms-root :is(select,textarea,input:not([type])){display:block;width:100%;font-size:1rem;font-weight:400;padding:11px 12px;margin-top:6px;border:1px solid var(--border);border-radius:12px;background:var(--main-bg);resize:vertical;min-width:0}
+.cms-root :is(input[type=radio],input[type=checkbox]){width:19px;height:19px;margin:0;accent-color:var(--accent);flex:none;cursor:pointer}
+.cms-row,.cms-option,.cms-option label,.cms-check{display:flex;align-items:center;gap:10px}
+.cms-check,.cms-option label{cursor:pointer}
+.cms-option label{min-height:44px}
+.cms-root .cms-option input{margin-top:0}
+.cms-row{flex-wrap:wrap}
+.cms-spread{justify-content:space-between}
+.cms-metrics,.cms-fields,.cms-editor,.cms-coverage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cms-metrics>div{border-radius:16px;border:1px solid var(--border);background:var(--surface);padding:15px 18px;display:grid;gap:5px}
+.cms-metrics b{font-size:1.7rem;line-height:1.1;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.cms-metrics span{font-size:.88rem;color:var(--muted)}
+.cms-metrics>div:last-child{background:var(--tint);color:var(--accent)}
+.cms-coverage{grid-template-columns:minmax(0,1fr)}
+.cms-coverage>div{display:grid;grid-template-columns:6rem 1fr;align-items:baseline;border-top:1px solid var(--border);padding-top:12px}
+.cms-coverage .btn{padding:8px 12px;font-size:.85rem}
+.cms-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cms-fields.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cms-list{display:grid}
+.cms-entry{display:grid;grid-template-columns:minmax(0,1fr) auto auto;width:100%;align-items:center;gap:12px;padding:16px 8px;border-top:1px solid var(--border);text-align:left}
+.cms-entry:hover{background:var(--soft)}
+.cms-entry strong,.cms-entry small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.cms-entry strong{margin:4px 0}
+.cms-entry .icon{color:var(--muted)}
+.cms-status{border-radius:99px;background:var(--soft);padding:6px 11px;font-size:.82rem;font-weight:650}
+.cms-status[data-stage=review]{background:color-mix(in srgb,#db990d 13%,var(--surface))}
+.cms-status[data-stage=published]{background:var(--tint);color:var(--accent)}
+.cms-editor{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:16px}
+.cms-editor aside{position:sticky;top:24px}
+.cms-rev{padding-top:10px;border-top:1px solid var(--border)}
+.cms-guide,.cms-notice{padding:14px;border-radius:12px;background:var(--tint)}
+.cms-notice{display:grid;justify-items:start;gap:10px}
+.cms-notice:empty{display:none}
+.cms-prompt{font-size:1.14rem}
+.cms-choices{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.cms-choices li{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--main-bg)}
+.cms-choices .is-answer{border-color:var(--accent);background:var(--tint)}
+.cms-choices small{margin-left:auto;white-space:nowrap;color:var(--accent);font-weight:700}
+@media(max-width:850px){
+ .cms-editor{grid-template-columns:minmax(0,1fr)}
+ .cms-editor aside{position:static}
+ .cms-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:590px){
+ .cms-coverage>div,.cms-fields,.cms-fields.two{grid-template-columns:minmax(0,1fr);gap:10px}
+ .cms-root .panel,.cms-metrics>div{padding:16px}
+ .cms-entry{grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:16px 0}
+ .cms-entry>span:first-child{grid-column:1/-1}
+ .cms-entry strong,.cms-entry small{white-space:normal}
+ .cms-status{justify-self:start}
+}

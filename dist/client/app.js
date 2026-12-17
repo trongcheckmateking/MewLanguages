@@ -45,6 +45,8 @@ let filter={text:'',topic:'',tab:'all',page:1},staging={};
 const emptyState=()=>({saved:{},words:{},lessons:{},drafts:{},reviews:{},days:{},first:dayKey()});
 let state=emptyState();
 function save(){saveDoc('study',state);}
+main.addEventListener('mew-aptis-graded',e=>log('aptis:result:'+e.detail));
+main.addEventListener('mew-aptis-round',()=>log('aptis:recall-8'));
 function log(event){const key=dayKey();state.days[key]??={};state.days[key][event]=true;save();header();}
 const wordKey=w=>w.word.toLowerCase();
 const isLearned=w=>!!state.words[wordKey(w)];
@@ -103,6 +105,17 @@ function progress(){
  const n=words.filter(isLearned).length,done=Object.keys(skills).reduce((v,k)=>v+stats(k),0),total=Object.values(lessons).reduce((v,l)=>v+l.length,0),due=words.filter(isDue).length;
  return pageHead('Tiến độ học tập','Theo dõi những từ đã học, bài đã hoàn thành và lịch ôn của bạn.')+`<div class="metrics">${[[n+'/'+words.length,'Từ đã học','cards'],[done+'/'+total,'Bài hoàn thành','book'],[due,'Từ đến lịch ôn','repeat'],[countStreak(),'Ngày học liên tiếp','calendar']].map(([v,l,g])=>`<div class="panel metric">${icon(g)}<b>${v}</b><span>${l}</span></div>`).join('')}</div><div class="dashboard-bottom">${weeklyCard()}<section class="panel"><h2 class="small-title">${icon('route')} Buổi học tiếp theo</h2><p class="helper">${due?'Cậu có '+due+' từ đến lịch ôn.':'Tiếp tục với một từ mới rồi chọn một bài luyện.'}</p><div class="actions">${link(nextWord(),due?'Bắt đầu ôn':'Học từ tiếp theo','play','btn primary')}${link('plan','Xem lộ trình','route','subtle-link')}</div></section></div><section class="section"><div class="section-head"><h2>Tiến độ từng kỹ năng</h2></div>${skillCards()}</section>`;
 }
+const studios={
+ curriculum:()=>import('./curriculum.js').then(m=>m.mountCurriculum),
+ pet:()=>import('./rewards.js').then(m=>m.mountRewards),
+ workshop:()=>import('./workshop.js').then(m=>m.mountWorkshop),
+ community:()=>import('./community.js').then(m=>m.mountCommunity),
+ admin:()=>import('./admin.js').then(m=>m.mountAdmin),
+ mentor:()=>import('./mentor.js').then(m=>m.mountMentor),
+ overview:()=>import('./mentor.js').then(m=>m.mountOverview),
+ board:()=>import('./chess-room.js').then(m=>root=>m.mountBoard(root,log)),
+ sentences:()=>import('./sentences.js').then(m=>m.mountSentences)
+};
 function render(){
  const needKeys=['keys','studio'].includes(activeRoute[0])&&!aptisReady();
  if(needKeys||!transferContext&&needsToeic(activeRoute)){
@@ -116,7 +129,7 @@ function render(){
    });
    return;
  }
- const card=header();const [page,k,num]=activeRoute;const extra=['stories','goals','checkup','pet','talk','arena','offline','endgame'].includes(page);let html=extra||['mentor','board','overview','sentences'].includes(page)?'<div id="studio-root" class="studio-root"><p role="status">Đang mở…</p></div>':page==='transfer'?'<div id="transfer" class="transfer"><p role="status">Đang mở dữ liệu…</p></div>':quickPage(page,k)??(page==='report'?reportView():languages(activeRoute,pathway));if(html===null){
+ const card=header();const [page,k,num]=activeRoute;const extra=['stories','goals','checkup','talk','arena','offline','endgame'].includes(page);const studio=extra||Object.hasOwn(studios,page);let html=studio?'<div id="studio-root" class="studio-root"><p role="status">Đang mở…</p></div>':page==='transfer'?'<div id="transfer" class="transfer"><p role="status">Đang mở dữ liệu…</p></div>':quickPage(page,k)??(page==='report'?reportView():languages(activeRoute,pathway));if(html===null){
  if(page==='learn')html=languageHome(pathway,weeklyCard);else if(page==='courses')html=mewCourse(k,num);else if(page==='settings')html=settingsPage();else if(page==='dictation')html=dictationPage(activeRoute);else if(page==='exams')html=examPage(activeRoute);else if(page==='vocab')html=vocab();else if(page==='skills')html=skillHub();else if(page==='plan')html=pathway.plan(k);else if(page==='account')html=accountPage();else if(page==='login')html=signedIn()?accountPage():authPage();else if(page==='progress')html=progress()+feedbackHistory(words,lessons);
  else if(['word','review'].includes(page)&&words[Number(k)]&&/^\d+$/.test(k))html=wordPage(Number(k),page==='review');
  else if(page==='skill'&&Object.hasOwn(skills,k))html=skillPage(k);
@@ -124,10 +137,15 @@ function render(){
  else html=home(card);
  }
  main.innerHTML='<div class="view">'+html+'</div>';if(page==='vocab'&&profile().track==='toeic')wordList();if(page==='dictation')mountDictation();mountRecorder();mountLab();mountHsk();if(page==='report')loadReports();
- if(extra||['mentor','board','overview','sentences'].includes(page)){
-   const root=document.getElementById('studio-root'),entry=extra?import('./academy.js'):page==='sentences'?import('./sentences.js'):page==='board'?import('./chess-room.js'):import('./mentor.js');
-   entry.then(m=>{if(root.isConnected){if(extra)return m.mountAcademy(root,activeRoute,log,words);else if(page==='sentences')m.mountSentences(root,activeRoute,log);else if(page==='board')m.mountBoard(root,log);else if(page==='mentor')m.mountMentor(root,activeRoute);else m.mountOverview(root);}})
-     .catch(()=>{root.textContent='Chưa tải được trang. Kiểm tra kết nối rồi thử lại.';});
+ if(studio){
+   const root=document.getElementById('studio-root'),opened=activeRoute;
+   const entry=extra?import('./academy.js').then(m=>m.mountAcademy):studios[page]();
+   entry.then(mount=>{if(root.isConnected)return mount(root,opened,log,words);})
+     .catch(()=>{
+       if(!root.isConnected)return;
+       root.innerHTML='<p role="alert">Chưa mở được trang. Kiểm tra kết nối rồi thử lại.</p><button class="btn" type="button">Thử lại</button> <a class="btn" href="#home">Trang chủ</a>';
+       root.querySelector('button').onclick=route;
+     });
  }
  if(page==='transfer'){
    const root=document.getElementById('transfer');

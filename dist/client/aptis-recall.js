@@ -106,6 +106,8 @@ document.addEventListener('click',e=>{
  box.innerHTML=answer(c,peek?'peek':right?'check':'miss');
  if(circuit){
    run.results.push(right&&!peek);
+   if(peek)run.peeked=true;
+   if(!run.peeked&&run.results.length===run.list.length)root.dispatchEvent(new Event('mew-aptis-round',{bubbles:true}));
    box.querySelector('[data-try-card]').outerHTML=`<button class="btn primary" data-next-round>${run.pos===run.list.length-1?'Xem kết quả':'Key tiếp theo'}</button>`;
  }
  box.firstElementChild.focus({preventScroll:true});box.scrollIntoView({block:'nearest'});
@@ -122,12 +124,12 @@ export function keyCircuit(book,day){
 }
 let run=null;
 export function keyRound(restart=true){
- if(restart||!run)run={list:keyCircuit(notes(),dayKey()),pos:0,results:[]};
+ if(restart||!run)run={list:keyCircuit(notes(),dayKey()),pos:0,results:[],peeked:false};
  const {list,pos,results}=run;
  if(pos===list.length)return `<section id="aptis-card" class="panel"><h1>Đã nhớ ${results.filter(Boolean).length}/${list.length} key</h1>
  <p>Câu xem trước đáp án chưa được tính đúng. Thử dùng từng key trong bài của Mew.</p>
  ${list.map(([g,i],k)=>`<a class="ak-route" href="#keys/${g}/${i+1}">${results[k]?'✓':'Ôn lại'} · ${names[g]} · ${i+1} ${icon('arrow')}</a>`).join('')}
- <div class="actions"><button class="btn primary" data-new-round>Ôn vòng mới</button><a class="btn" href="#keys">Kho key</a></div></section>`;
+ <div class="actions"><button class="btn primary" data-new-round>Ôn vòng mới</button><a class="btn" href="#keys">Kho key</a><a class="btn" href="#pet">Xem nhiệm vụ</a></div></section>`;
  const [g,i]=list[pos],c=cue(g,i,false);
  male=false;
  return `<section class="panel mem-card" id="aptis-card" data-circuit data-kind="${g}" data-index="${i}">

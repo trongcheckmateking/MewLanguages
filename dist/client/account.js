@@ -7,7 +7,7 @@ import {esc,icon,toast} from './ui.js';
 let session = {signedIn:false};
 const docs = new Map();
 const revisions = new Map();
-const kinds = ['diagnostics','study','plan','exams','dictation','feedback','languages','aptis','practice','basics','hsk','hsklab','journey','mentor','chess','sentences','goals'];
+const kinds = ['diagnostics','study','plan','exams','dictation','feedback','languages','aptis','practice','basics','hsk','hsklab','journey','mentor','chess','sentences','goals','curriculum','workshop','rewards'];
 let timer, issue = '';
 const queue=syncQueue({revisions,snapshot:kind=>JSON.stringify(readDoc(kind)),
   put:async(kind,revision,data)=>{
@@ -19,7 +19,7 @@ const queue=syncQueue({revisions,snapshot:kind=>JSON.stringify(readDoc(kind)),
     return response.ok?{status:200,...await response.json()}:{status:response.status};
   }});
 const {dirty,issues}=queue;
-const syncNames={diagnostics:'bài đầu vào',exams:'bài thi',plan:'lộ trình',study:'tiến độ',goals:'mục tiêu',feedback:'nhận xét'};
+const syncNames={curriculum:'bài theo mốc',workshop:'bài từ giáo viên',rewards:'nhiệm vụ Mew',diagnostics:'bài đầu vào',exams:'bài thi',plan:'lộ trình',study:'tiến độ',goals:'mục tiêu',feedback:'nhận xét'};
 function syncIssue(){
   if(queue.stopped)return 'Phiên đăng nhập đã thay đổi. Tải bản sao ở Hồ sơ rồi đăng nhập lại.';
   if(!issues.size)return issue;
@@ -142,7 +142,7 @@ export function saveDoc(kind,value) {
     timer=setTimeout(flush,450);
   }
   showStatus();
-  if(!['plan','journey','mentor','chess'].includes(kind)) learningListener?.(kind);
+  if(!['plan','journey','mentor','chess','rewards'].includes(kind)) learningListener?.(kind);
   return signedIn()||issue!==storageWarning;
 }
 

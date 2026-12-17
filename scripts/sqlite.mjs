@@ -18,8 +18,12 @@ export function openDatabase(file = ':memory:') {
       throw error;
     }
   }
+  return {db,binding:sqliteBinding(db)};
+}
+
+export function sqliteBinding(db) {
   // The same query handlers run on SQLite in development and D1 in production.
-  const binding = {
+  return {
     // Match D1's atomic write batches, including rollback on a late failure.
     batch(statements) {
       db.exec('BEGIN IMMEDIATE');
@@ -45,5 +49,4 @@ export function openDatabase(file = ':memory:') {
       };
     }
   };
-  return {db,binding};
 }

@@ -1,6 +1,17 @@
-# MEW · Kiểm tra Alpha v12
+# MEW · Kiểm tra Alpha v13
 
 Chạy `npm ci`, `npm run verify` và `npm start` trên nhánh `main`. Mở [bản chạy cục bộ](http://localhost:8000). Mã trên Git và phiên bản triển khai có thể khác nhau.
+
+## Kiểm tra sáu phần của Alpha v13
+
+1. Mở `/#curriculum/toeic/t0`. Bấm **Bắt đầu 6 câu**, nghe chậm, chọn đáp án rồi tải lại. Mở trang chủ và chọn **Tiếp tục bài học**. Đi hết lượt, ôn câu sai, kiểm tra điểm lần đầu và trạng thái đã sửa. Đổi mốc để xem thử và kiểm tra mục tiêu cũ vẫn được giữ.
+2. Mở **Bài từ giáo viên**. Ở `/#workshop/toeic/t0`, thử chọn *Two* rồi *The box*. Kết quả lần đầu là 1/2. Chọn **Ôn câu sai**, trả lời *Six* để kết thúc. Khi máy chủ chưa có bài bổ sung, vẫn có bộ MEW. Với `/#workshop/chess/ch1`, xem bàn cờ và thử đòn chĩa đôi. Mỗi mốc có hai câu liên kết. Giọng đọc đoạn văn ở các môn ngoại ngữ phụ thuộc trình duyệt và giọng đã cài.
+3. Mở `/#pet`, nhận xu, thử một phụ kiện trong ngân sách và tải lại. Kiểm tra không thể nhận cùng nhiệm vụ hai lần trong ngày. Thử vòng ôn 8 key Aptis. Chỉ vòng đã trả lời đủ không dùng xem trước mới ghi nhận hoạt động này. Bài Aptis đã chấm cũng đóng góp hoạt động.
+4. Mở `/#mentor/toeic` theo mốc đang học. Đối chiếu gợi ý với bài làm dở, lỗi còn lại và quỹ thời gian. Không tự động chuyển mốc sau khi đạt 5/6. Thử gia sư khi tắt AI. Khi cấu hình AI, thử chỉ gửi sau khi đồng ý. Lỗi nhà cung cấp trả lại lượt cá nhân nhưng vẫn tính vào trần chung.
+5. Dùng tài khoản quản trị đã xác minh theo [hướng dẫn](ADMIN.md). Mở `/#admin`, soạn một câu mới, gửi duyệt và xuất bản. Tài khoản thường chỉ thấy phiên bản đã đăng trong **Bài từ giáo viên**. Lưu nháp mới, xác nhận phiên bản cũ còn trên lớp. Đăng phiên bản mới để câu hỏi được tính lại. Gỡ và kiểm tra bằng cách mở lại trang. Bản hiện tại dùng một tài khoản quản trị và cho phép tự duyệt.
+6. Dùng hai tài khoản thử ở hai trình duyệt. Tạo nhóm, đồng ý chia sẻ, nhập mã mời và kiểm tra bảng tuần sau khi đồng bộ. Đổi mã và thử lại mã cũ. Thử rời nhóm. Tài khoản ngoài nhóm không được xem thành viên. `/#community/focus` có thể dùng khi học thử. Thời gian tuần tính theo giờ Việt Nam.
+
+Trước khi đưa vào sử dụng, kiểm tra trên điện thoại thật, rà soát học liệu với giáo viên và chạy thử cơ sở dữ liệu, đăng nhập, email khôi phục và dịch vụ AI trong môi trường riêng. `npm run verify` dùng API nội bộ và SQLite, trong đó [kiểm tra tích hợp](../tests/platform.test.mjs) mô phỏng giáo viên, học viên và bạn cùng nhóm. `npm run check:alpha` kiểm tra ghi xung đột trong cùng tiến trình, không ước lượng số người máy chủ thực tế có thể phục vụ.
 
 ## Hội thoại, sửa bài và đề luyện thêm
 

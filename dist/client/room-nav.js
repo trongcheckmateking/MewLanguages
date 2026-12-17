@@ -3,8 +3,8 @@ import {languageInfo,languageOf} from './targets.mjs';
 import {packs} from './packs.mjs';
 import {esc,icon,fold} from './ui.js';
 
-const campus=['home','quick','pet','offline','saved','activity','account','login','settings','transfer','overview','report'];
-const scoped=['goals','checkup','talk','arena','mentor','stories'];
+const campus=['home','community','admin','quick','pet','offline','saved','activity','account','login','settings','transfer','overview','report'];
+const scoped=['curriculum','workshop','goals','checkup','talk','arena','mentor','stories'];
 export function subjectOf(page,tab,p){
  if(campus.includes(page)||page==='goals'&&!tab)return null;
  if(['chess','board','endgame'].includes(page))return 'chess';
@@ -14,11 +14,12 @@ export function subjectOf(page,tab,p){
 }
 export function pocketItems(page,tab,p,recent){
  const course=subjectOf(page,tab,p),t=course||recent||p.track;
- const secondary=!course?['quick','zap','Học nhanh']:course==='chess'?['board','chess','Bàn cờ']:
-   ['goals/'+course,'target','Mục tiêu'];
+ const secondary=!course?['quick','zap','Học nhanh']:['curriculum/'+course,'book','Bài học'];
  return [['home','home','Trang chủ'],secondary,['mentor/'+t,'chat','Gia sư'],['account','user','Hồ sơ']];
 }
 function selected(page,tab,p){
+ if(page==='workshop')return 'curriculum/'+subjectOf(page,tab,p);
+ if(page==='keys'&&tab==='round')return 'keys/round';
  if(page==='board'&&tab)return 'board/italian';
  if(page==='hsk'){
    const sub={home:'home',study:'vocab',quiz:'vocab',ear:'vocab',pinyin:'vocab',listen:'listen',sentence:'listen',pattern:'grammar',saved:'review'};
@@ -36,18 +37,19 @@ function selected(page,tab,p){
 }
 const nameFor={en:'ABC và ghép âm',zh:'Pinyin và ghép chữ',ja:'Kana và ghép chữ'};
 const basics=[['home','home','Trang chủ']];
-const personal=[['goals','target','Mục tiêu'],['quick','zap','Học nhanh'],['mentor','chat','Gia sư Mew'],['saved','bookmark','Bài đã lưu'],['activity','history','Lịch sử học'],['pet','fire','Mew và XP'],['offline','download','Học ngoại tuyến']];
-const other={settings:'Cài đặt',account:'Hồ sơ',transfer:'Chuyển tiến độ',login:'Đăng nhập',report:'Góp ý',overview:'Tổng quan tài khoản'};
+const personal=[['goals','target','Mục tiêu'],['quick','zap','Học nhanh'],['mentor','chat','Gia sư Mew'],['saved','bookmark','Bài đã lưu'],['activity','history','Lịch sử học'],['pet','fire','Mew và XP'],['community','people','Cộng đồng'],['offline','download','Học ngoại tuyến']];
+const other={admin:'Quản trị',settings:'Cài đặt',account:'Hồ sơ',transfer:'Chuyển tiến độ',login:'Đăng nhập',report:'Góp ý',overview:'Tổng quan tài khoản'};
+const navIcon=g=>g==='people'?'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 6 0 0 1 14 0M16 5a3 3 0 0 1 0 6m2 3a6 6 0 0 1 4 6"/></svg>':icon(g);
 const homeOf=t=>t==='chess'?'chess':'learn/'+languageOf(t);
 function sections(t,p){
  const chess=t==='chess',lang=languageOf(t),chinese=t==='hsk',aptis=t==='aptis';
  const fast=Object.entries(packs).filter(([,v])=>v.track===t).map(([id,v])=>['sprint/'+id,'zap',(chess?'':v.label.split(' · ').at(-1)+' · ')+v.title]);
  if(chess)return [
-  ['Bài học','book',[['board/italian','book','Học khai cuộc'],['endgame/chess','chess','Luyện tàn cuộc'],...fast]],
+  ['Bài học','book',[['goals/'+t,'target','Mục tiêu'],['board/italian','book','Học khai cuộc'],['endgame/chess','chess','Luyện tàn cuộc'],...fast]],
   ['Thi đấu','flag',[['arena/chess','user','Đấu trực tuyến'],['checkup/chess','target','Kiểm tra đầu vào']]]
  ];
  fast.unshift(['stories/'+t,'spark','Giải cứu Mew']);
- const content=[['start/'+lang,'grid',nameFor[lang]],['plan','route','Lộ trình'],chinese?['hsk/vocab','cards','Từ vựng HSK']:['vocab','cards','Từ vựng']];
+ const content=[['start/'+lang,'grid',nameFor[lang]],['plan','route','Lộ trình'],['goals/'+t,'target','Mục tiêu'],chinese?['hsk/vocab','cards','Từ vựng HSK']:['vocab','cards','Từ vựng']];
  if(chinese)content.push(['hsk/roots','grid','Bộ thủ'],['hsk/grammar','book','Ngữ pháp']);
  const skills=[['skills','book','Luyện kỹ năng'],['sentences/'+levelOf(p,t),'headphone','Nghe và ghép câu'],['talk/'+t,'mic','Đối thoại và phát âm'],['coach','target','Luyện theo mục tiêu']];
  if(chinese)skills.push(['hsk/write','edit','Viết chữ Hán'],['hsk/listen','headphone','Nghe chép']);
@@ -57,13 +59,13 @@ function sections(t,p){
  if(chinese)review.push(['hsk/check','target','Kiểm tra nhanh'],['hsk/review','repeat','Ôn tập và từ đã lưu']);
  if(aptis)content.unshift(['keys','list','Key Aptis'],['keys/round','repeat','Ôn 8 key']);
  if(t==='toeic')review.push(['exams/mistakes','repeat','Sổ câu sai TOEIC']);
- return [['Kiến thức','book',content],['Kỹ năng','headphone',skills],['Thi và ôn tập','flag',review],['Học nhanh','zap',fast]];
+ return [['Kiến thức','grid',content],['Kỹ năng','headphone',skills],['Thi và ôn tập','flag',review],['Học nhanh','zap',fast]];
 }
 export function buildNavigation(page,tab,p,focus=p.track){
  const t=subjectOf(page,tab,p),chess=t==='chess';
  const active=page==='exams'&&tab==='mistakes'?'exams/mistakes':selected(page,tab,p);
  const entries=[];
- const nav=([key,g,name])=>`<a href="#${key}" data-glyph="${g}" aria-label="${esc(name)}" title="${esc(name)}" ${active===key?'class="on" aria-current="page"':''}>${icon(g)}<span>${esc(name)}</span></a>`;
+ const nav=([key,g,name])=>`<a href="#${key}" data-glyph="${g}" aria-label="${esc(name)}" title="${esc(name)}" ${active===key?'class="on" aria-current="page"':''}>${navIcon(g)}<span>${esc(name)}</span></a>`;
  const row=(v,group='')=>{entries.push([...v,group]);return nav(v)};
  const section=([name,g,items],i)=>items.length?`<details class="room-nav-group" data-menu-group="${t}-${i}" ${items.some(v=>v[0]===active)?'open':''}><summary aria-label="${name}" title="${name}">${icon(g)}<span>${name}</span><i aria-hidden="true"></i></summary><div>${items.map(v=>row(v,name)).join('')}</div></details>`:'';
  const primary=basics.slice();
@@ -73,7 +75,7 @@ export function buildNavigation(page,tab,p,focus=p.track){
    title=primary.find(([k])=>k===page)?.[2]||other[page]||'MEW';
  }else{
    title=chess?'Cờ vua':languageInfo[languageOf(t)].title;
-   primary.push([homeOf(t),chess?'chess':'globe',title],['goals/'+t,'target','Mục tiêu'],['mentor/'+t,'chat','Gia sư Mew']);
+   primary.push([homeOf(t),chess?'chess':'globe',title],['curriculum/'+t,'book','Chương trình học'],['mentor/'+t,'chat','Gia sư Mew']);
    primary.push(chess?['board','chess','Bàn cờ tập luyện']:['progress','chart','Tiến độ']);
  }
  let side=primary.map(v=>row(v)).join('');
@@ -113,7 +115,7 @@ export function bindFinder(){
  let items=[];
  function refresh(){
    const list=findLinks(items,input.value);
-   results.innerHTML=list.map(([id,g,name,group])=>`<a href="#${id}">${icon(g)}<span>${esc(name)}</span><small>${esc(group)}</small></a>`).join('')||'<p>Không thấy mục phù hợp. Thử một từ ngắn hơn.</p>';
+   results.innerHTML=list.map(([id,g,name,group])=>`<a href="#${id}">${navIcon(g)}<span>${esc(name)}</span><small>${esc(group)}</small></a>`).join('')||'<p>Không thấy mục phù hợp. Thử một từ ngắn hơn.</p>';
    modal.querySelector('[role=status]').textContent=list.length+' mục';
  }
  function open(){

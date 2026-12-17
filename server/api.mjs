@@ -1,3 +1,5 @@
+import {handleAdmin,handlePublished} from './admin.mjs';
+import {handleCommunity} from './community.mjs';
 import {rooms} from './rooms.mjs';
 import {mentorApi} from './mentor.mjs';
 import {readStored,examWireLimit} from '../dist/client/exam-storage.mjs';
@@ -72,6 +74,7 @@ export async function handleApi(request, db, principal, env={}) {
     const result=grade(await parseBody(request,50000));
     return result ? json(result) : fail('invalid_submission',400);
   }
+  if (url.pathname === '/api/content') return handlePublished({request,db,url,json,fail});
   if (method === 'GET' && url.pathname === '/api/me' && !principal) return json({signedIn:false});
   if (!principal) return fail('sign_in', 401);
   const id = await identityKey(principal);
@@ -85,9 +88,11 @@ export async function handleApi(request, db, principal, env={}) {
   if(url.pathname==='/api/transfers'||url.pathname==='/api/transfers/undo'){
     return handleTransfers({request,db,id,url,json,fail,parseBody,hanzi,bank});
   }
-  if(['/api/rooms','/api/dialogue','/api/mentor','/api/account/overview','/api/admin/overview','/api/admin/reports'].includes(url.pathname)){
+  if(['/api/admin/content','/api/community','/api/rooms','/api/dialogue','/api/mentor','/api/account/overview','/api/admin/overview','/api/admin/reports'].includes(url.pathname)){
     const account=await db.prepare('SELECT namespace FROM learners WHERE learner_id=?').bind(id).first();
     if(!account||account.namespace!==request.headers.get('x-mochi-learner'))return fail('account_changed',403);
+    if(url.pathname==='/api/admin/content')return handleAdmin({request,db,id,url,account,json,fail,parseBody,env});
+    if(url.pathname==='/api/community')return handleCommunity({request,db,id,url,account,json,fail,parseBody,env});
     if(url.pathname==='/api/rooms')return rooms({db,id,request,url,json,fail,parseBody});
     return mentorApi({db,id,env,request,url,account,json,fail,parseBody});
   }

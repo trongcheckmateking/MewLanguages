@@ -1,0 +1,48 @@
+.community-club{width:min(100%,960px);margin:8px auto 32px;overflow-wrap:anywhere;--club-tint:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.community-club h1{font-size:clamp(2rem,4vw,2.7rem);margin-top:8px;letter-spacing:-.035em}
+.community-club h2{font-size:clamp(1.28rem,3vw,1.6rem);letter-spacing:-.025em}
+.community-club :is(small,p){color:var(--muted);line-height:1.55}
+.community-club small{font-size:.9rem;display:block}
+.community-club .btn{white-space:normal;min-height:42px}
+.community-club :is(.club-actions,.club-line,.club-groups){display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.community-club .club-line{justify-content:space-between}
+.community-club .club-tag{font-weight:700;color:var(--accent);font-size:.92rem}
+.community-club :is(.club-stack,.club-form),.community-club.club-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+.community-club.club-stack{gap:20px}
+.community-club [data-content][aria-busy=true]{opacity:.7;cursor:progress}
+.community-club [data-message]{background:var(--club-tint);padding:12px 16px;color:var(--ink);border-radius:12px}
+.community-club [data-message]:empty{display:none}
+.community-club :is(.club-intro,.club-clock){display:grid;grid-template-columns:minmax(0,1fr) minmax(156px,29%);align-items:center;gap:28px;background:linear-gradient(110deg,var(--surface) 35%,var(--club-tint));padding:clamp(18px,4vw,34px);overflow:hidden}
+.community-club .club-cats svg{display:block;width:100%;max-width:255px;margin-inline:auto}
+.community-club .club-count{display:grid;gap:8px;text-align:center;font-size:.95rem}
+.community-club .club-count strong{font-size:clamp(2.3rem,6vw,3rem);color:var(--accent);line-height:1.15}
+.community-club progress{width:100%;accent-color:var(--accent)}
+.community-club .club-groups [aria-pressed=true]{background:var(--club-tint);border-color:var(--accent)}
+.community-club .club-members{padding:0;margin:0;display:grid;gap:6px;list-style:none}
+.community-club .club-person{display:grid;grid-template-columns:36px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:14px 8px;border-bottom:1px solid var(--border)}
+.community-club .club-person[data-self]{border-radius:12px;background:var(--club-tint);border-color:transparent}
+.community-club .club-rank{display:grid;place-items:center;width:32px;aspect-ratio:1;background:var(--surface);border:1px solid var(--border);border-radius:50%;font-weight:700}
+.community-club .club-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.community-club .club-form label{display:grid;gap:8px;font-weight:650}
+.community-club :is(input:not([type=checkbox]),select){min-width:0;width:100%;border:1px solid var(--border);background:var(--surface);padding:12px;border-radius:10px;font-size:1rem;color:var(--ink)}
+.community-club .club-form .club-agree{grid-template-columns:auto minmax(0,1fr);align-items:start;padding:12px;background:var(--club-tint);border-radius:10px;font-weight:400;line-height:1.55}
+.community-club .club-agree input{margin:3px 0;accent-color:var(--accent);width:19px;height:19px}
+.community-club [data-invite]{font-family:monospace;max-width:310px;letter-spacing:.045em}
+.community-club .club-clock{grid-template-columns:minmax(0,38%) minmax(0,1fr)}
+.community-club .club-dial{margin:auto;aspect-ratio:1;width:min(100%,295px);border-radius:50%;padding:11px;background:conic-gradient(var(--accent) var(--sweep,0deg),var(--border) 0);font-variant-numeric:tabular-nums}
+.community-club .club-dial>div{border-radius:50%;height:100%;background:var(--surface);display:grid;align-content:center;text-align:center;gap:6px;box-shadow:inset 0 0 0 5px var(--club-tint)}
+.community-club .club-dial strong{font-size:clamp(2.25rem,5vw,3.5rem);letter-spacing:-.045em;line-height:1.08}
+@media(max-width:880px){
+ .community-club .club-person{grid-template-columns:34px minmax(0,1fr) auto}
+ .community-club .club-person .club-actions{grid-column:2/-1}
+}
+@media(max-width:690px){
+ .community-club :is(.club-fields,.club-intro,.club-clock){grid-template-columns:minmax(0,1fr);gap:16px}
+ .community-club .panel{padding:16px}
+ .community-club .club-cats svg{max-width:155px}
+ .community-club .club-dial{max-width:215px}
+ .community-club .club-person{gap:8px;grid-template-columns:32px minmax(0,1fr)}
+ .community-club .club-person>b{grid-column:2/-1}
+ .community-club .club-actions .btn{flex:1 1 auto}
+ .community-club .club-person .btn{padding-inline:9px}
+}

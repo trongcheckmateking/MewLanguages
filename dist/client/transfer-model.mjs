@@ -1,8 +1,12 @@
+import {mergeCurriculum} from './curriculum-model.mjs';
+import {mergeWorkshop} from './workshop-model.mjs';
+import {mergeRewards} from './rewards-model.mjs';
 import {examWireLimit,packHistory} from './exam-storage.mjs';
 import {mergeSentences} from './sentence-model.mjs';
 import {valid,limits} from './progress-schema.mjs';
 
 export const labels={
+ curriculum:'Bài theo mốc',workshop:'Bài từ giáo viên',rewards:'Mew, nhiệm vụ và tủ đồ',
  diagnostics:'Kết quả đầu vào',goals:'Mục tiêu và kiểm tra',
   plan:'Lộ trình cá nhân',study:'Bài học và sổ từ TOEIC',exams:'Đề thi TOEIC',languages:'Bài ngoại ngữ',
   practice:'Luyện theo cấp độ',basics:'Học từ đầu',aptis:'Key và bài viết Aptis',hsk:'Từ vựng và nghe HSK',
@@ -135,6 +139,9 @@ function mergeExam(a,b){
 export function mergeDocs(kind,a,b){
  if(!a)return b;
  switch(kind){
+  case 'curriculum':return mergeCurriculum(a,b);
+  case 'workshop':return mergeWorkshop(a,b);
+  case 'rewards':return mergeRewards(a,b);
   case 'diagnostics':
   case 'goals':return union(a,b,(x,y)=>x.at>=y.at?x:y);
   case 'sentences':return mergeSentences(a,b);

@@ -1,3 +1,4 @@
+import {courseTools} from './design.js';
 import {storyRibbon} from './story-link.js';
 import {beginnerPath} from './intro.js';
 import {readDoc,saveDoc} from './account.js';
@@ -65,6 +66,7 @@ export function hskHome(l){
  <div class="hz-welcome"><div><h1>Tiếng Trung</h1><p>${t.due?'Bạn có '+t.due+' từ đến lịch ôn ở cấp này.':'Chọn cấp độ và bắt đầu buổi học hôm nay.'}</p></div>
  <a href="#home" class="textlink">Đổi ngôn ngữ</a></div>
  ${levelTabs(l,'home')}
+ ${courseTools('hsk')}
  <section class="hz-hero">
  <div class="hz-banner"><span class="hz-kicker">${levelName(l)}　·　${size(l)/groupSize} nhóm từ</span>
  <h2>${t.due?'Ôn lại từ đã học':t.done===size(l)?'Củng cố vốn từ':t.done?'Tiếp tục học từ':'Học '+goal()+' từ đầu tiên'}</h2>

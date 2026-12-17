@@ -50,8 +50,10 @@ test('AI checks identity, consent, WAV input, per-account budget and handles bot
   const principal='student';
   const account=await (await handleApi(new Request(origin+'/api/me'),binding,principal)).json();
   const requested=[];
+  let unavailable=true;
   t.mock.method(globalThis,'fetch',async(_,options)=>{
     const body=JSON.parse(options.body);
+    if(unavailable){unavailable=false;throw new Error('provider unavailable');}
     requested.push(body);
     return Response.json({choices:[{message:{content:JSON.stringify(example)}}]});
   });
@@ -70,6 +72,7 @@ test('AI checks identity, consent, WAV input, per-account budget and handles bot
   assert.equal((await call(text,'other')).status,403);
   assert.equal((await call({...text,consent:false})).status,400);
   assert.equal((await call({...text,kind:'speaking',audio:'no'})).status,400);
+  assert.equal((await call(text)).status,502); // Refund the learner while preserving the system-wide cap.
   assert.equal((await call(text)).body.score,80);
   const wav=Buffer.alloc(32044);
   wav.write('RIFF');wav.write('WAVEfmt ',8);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);

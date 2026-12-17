@@ -1,3 +1,6 @@
+import {validCurriculum} from './curriculum-model.mjs';
+import {validWorkshop} from './workshop-model.mjs';
+import {validRewards} from './rewards-model.mjs';
 import {validGoals,validDiagnostics} from './goals-model.mjs';
 import {validSentences} from './sentence-model.mjs';
 import {validGame} from './chess-engine.mjs';
@@ -15,11 +18,14 @@ function validAptisKey(k){
  const match=/^(?:(?:result|recall)-)?([a-z]+)-(0|[1-9][0-9]{0,2})$/.exec(k);
  return !!match&&!k.startsWith('recall-grammar-')&&Object.hasOwn(aptisCounts,match[1])&&Number(match[2])<aptisCounts[match[1]];
 }
-export const limits = { diagnostics:5000, goals:24000, sentences:48000, chess:8000, mentor:110000, journey:24000, hsklab:120000, hsk:1400000, basics:100000, practice:1200000, languages:460000, aptis:460000, study: 500000, exams: 1200000, plan: 12000, dictation: 1200000, feedback: 1400000 };
+export const limits = { curriculum:26000, workshop:140000, rewards:64000, diagnostics:5000, goals:24000, sentences:48000, chess:8000, mentor:110000, journey:24000, hsklab:120000, hsk:1400000, basics:100000, practice:1200000, languages:460000, aptis:460000, study: 500000, exams: 1200000, plan: 12000, dictation: 1200000, feedback: 1400000 };
 
 export function valid(kind, data, hanzi) {
   if(!Object.hasOwn(limits,kind))return false;
   if (!record(data)) return false;
+  if(kind==='curriculum')return validCurriculum(data);
+  if(kind==='workshop')return validWorkshop(data);
+  if(kind==='rewards')return validRewards(data);
   if(kind==='diagnostics')return validDiagnostics(data);
   if(kind==='goals')return validGoals(data);
   if(kind==='sentences')return validSentences(data);

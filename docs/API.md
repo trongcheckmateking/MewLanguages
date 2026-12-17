@@ -11,6 +11,9 @@ Mọi đường dẫn đều tương đối với tên miền đang chạy. API 
 | GET | `/api/reports` | Phiên đăng nhập và `X-Mochi-Learner` | Tối đa 10 góp ý gần nhất của người gửi |
 | POST | `/api/reports` | Phiên đăng nhập, `X-Mochi-Learner` và nội dung góp ý | Mã góp ý hoặc lỗi giới hạn |
 | POST | `/api/grade` | Bài làm theo bảng bên dưới | Điểm và dữ liệu giải thích |
+| GET | `/api/content?track=toeic&level=t0&offset=0` | Môn, mốc hợp lệ, vị trí bắt đầu tùy chọn | Đến 20 câu đã đăng, gồm đáp án và giải thích dùng để tự luyện, cùng `nextOffset` |
+| GET, POST | `/api/admin/content` | Phiên quản trị, `X-Mochi-Learner`. Ghi có thao tác, phiên bản khi sửa và xác nhận khi gửi duyệt | [Nội dung, phiên bản và trạng thái biên tập](ADMIN.md) |
+| GET, POST | `/api/community` | Phiên, `X-Mochi-Learner`. Tạo hoặc vào nhóm cần đồng ý và biệt danh | [Nhóm, ngày học, lời cổ vũ và quản lý mã mời](COMMUNITY.md) |
 | GET | `/api/account/overview` | Phiên và `X-Mochi-Learner` | Dung lượng tiến độ, lần cập nhật và lượt AI |
 | GET | `/api/admin/reports` | Quyền quản trị, bộ lọc trạng thái, con trỏ | Tối đa 15 góp ý |
 | POST | `/api/admin/reports` | Quyền quản trị, định danh góp ý, phiên bản, trạng thái | Trạng thái và phiên bản mới |
@@ -31,6 +34,11 @@ Lần lưu tiếp theo sử dụng `revision` nhận được từ lần trướ
 
 | kind | Giới hạn nội dung UTF-8 | Điều kiện |
 | --- | ---: | --- |
+| curriculum | 26.000 byte | Điểm, số lượt, danh sách lỗi và lượt đang làm theo mốc. [Quy tắc chấm](CURRICULUM.md) |
+| workshop | 140.000 byte | Tối đa 1.000 mã câu. Mỗi mã lưu `at` theo mili giây, `v` là phiên bản và `ok` là đúng hay sai. Khi gộp ưu tiên bản mới hơn rồi đến lần trả lời gần nhất. |
+| rewards | 64.000 byte | Nhiệm vụ đã nhận theo ngày, tủ đồ, phụ kiện được chọn, ngày chơi, chăm Mew và tùy chọn lời thoại. [Cách tính xu](REWARDS.md) |
+| goals | 24.000 byte | Mục tiêu, ngày học, thời lượng và kiểm tra tuần |
+| diagnostics | 5.000 byte | Mã mốc, lượt chọn và dữ liệu tạo bài đầu vào theo từng môn |
 | mentor | 110.000 byte | Theo từng môn, gồm `focus`, `note` tối đa 180 ký tự và `days` tối đa 31 ngày, mỗi ngày tối đa 12 mục |
 | sentences | 48.000 byte | Theo mã cấp độ, lưu thẻ ôn và thứ tự các cụm đã nộp trong lượt kiểm tra hiện tại |
 | chess | 8.000 byte | `seat` tùy chọn nhận white hoặc black. Bản cũ mặc định cầm Trắng. `mode` nhận easy, coach hoặc duo. `moves` chứa tối đa 500 nước theo tọa độ như e2e4, a7a8q. `updated` tính bằng mili giây. Máy chủ kiểm tra lại toàn bộ ván |
@@ -272,7 +280,7 @@ Các API AI dùng chung hạn mức tài khoản và toàn ứng dụng. Lượt
 
 `PUT /api/progress/diagnostics` dùng cùng phiên đăng nhập, mã người học và `revision` như các nhóm tiến độ khác. Giới hạn 5.000 byte. Mỗi môn lưu lượt hoàn thành gần nhất với `version` bằng 1, `level`, `day`, `at`, `seed` và `votes`. Với phiên bản 1, mỗi mốc có hai câu, mỗi câu nhận -1 nếu bỏ qua hoặc một trong các chỉ số 0, 1, 2. Ứng dụng dựng lại lựa chọn, điểm và gợi ý theo thứ tự câu đã lưu. Khi thay nội dung đề đầu vào phải giữ phiên bản cũ để đọc lại lịch sử.
 
-Lấy lại bằng `GET /api/me` sau đồng bộ. Bản xuất có tối đa 17 nhóm. Nhập dữ liệu cũ vẫn hoạt động khi thiếu nhóm này. Hợp nhất riêng từng môn theo `at`. Bản nhập hỗ trợ hoàn tác. Dữ liệu dùng để học cá nhân, không dùng làm chứng nhận.
+Lấy lại bằng `GET /api/me` sau đồng bộ. Từ v13, bản xuất có tối đa 20 nhóm. Nhập dữ liệu cũ vẫn hoạt động khi thiếu nhóm này. Hợp nhất riêng từng môn theo `at`. Bản nhập hỗ trợ hoàn tác. Dữ liệu dùng để học cá nhân, không dùng làm chứng nhận.
 
 ## Dữ liệu học v12
 
