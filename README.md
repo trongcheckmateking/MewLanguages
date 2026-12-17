@@ -1,6 +1,13 @@
 # MEW · Alpha 1.0
 
-Bản phát triển trên nhánh `development/mew-1.0` dành cho chủ dự án. Xem [hướng dẫn thử Alpha và sơ đồ dữ liệu](docs/MEW-ALPHA.md). Bản này có Gia sư Mew, 22 bài ngoại ngữ theo cấp, 11 thế cờ, bàn đấu, mục Học tiếp và tổng quan tài khoản. Xem [API gia sư và hạn mức](docs/API.md#gia-sư-mew-và-hạn-mức).
+**Alpha v10 · Mã nguồn trên `main`** — [Thử các thay đổi](docs/MEW-ALPHA.md) · [Thiết kế](docs/THIET_KE.md) · [API](docs/API.md) · [Phạm vi kiểm thử](docs/MEW-STABILITY.md).
+
+- Kết quả đầu vào cho biết số câu đúng và mốc đề xuất. Người học có thể mở lại đáp án trước khi lưu lịch.
+- Sổ từ kiểm tra sự có mặt của từ mục tiêu và ngữ cảnh trước khi cộng tiến độ. Phản hồi cơ bản vẫn có thể bỏ sót lỗi ngữ nghĩa.
+- Hai đề TOEIC có 200 câu mỗi đề, tách riêng mã câu hỏi. Đề 02 dùng lại 6 ảnh với lựa chọn mới và giữ 46 câu từ phiên bản cũ. Bảng điểm tách câu gặp lần đầu theo lịch sử đã nộp.
+- Lộ trình tiếng Nhật có 15 bài từ N5 đến N1. Mỗi bài gồm 5 từ trong tình huống, cách đọc, ngữ pháp, luyện kỹ năng và bài kiểm tra 7 câu.
+
+Các phiên bản dưới đây mô tả lịch sử phát triển. Các liên kết web phụ thuộc vào phiên bản được triển khai riêng.
 
 **Alpha v8** · Tiếp tục đúng lượt khi đổi cấp độ hay chủ đề. Trang chủ hiển thị [bài đang dở](docs/MEW-ALPHA.md#mở-lại-bài-đang-dở-trên-alpha-v8) bên dưới bài ưu tiên. Mọi nút Gia sư ở trang chủ cùng mở một môn. Khi trình duyệt chặn lưu trữ, khách vẫn có thể học và tải bản sao tiến độ.
 
@@ -144,7 +151,7 @@ npm run verify
 npm start
 ```
 
-Mở [localhost:8000](http://localhost:8000). Nếu Windows chỉ có lệnh `py`, chạy `py tools/prepare_media.py` rồi `npm test` thay cho `npm run verify`. Lệnh chuẩn bị học liệu khôi phục 1.604 MP3 từ các gói ZIP của repo. Để tạo lại riêng 316 bản nghe Aptis khi sửa lời thoại, chạy `python3 tools/render_aptis.py` trên Linux với FFmpeg có bộ lọc Flite và libmp3lame. Người học chỉ cần chạy bước chuẩn bị học liệu ở trên. `npm start` dựng Worker rồi chạy máy chủ Node. Khi chưa cấu hình đăng nhập, chế độ cục bộ lưu tiến độ trên trình duyệt.
+Mở [localhost:8000](http://localhost:8000). Quy trình dựng, chạy và kiểm thử tự khôi phục 1.658 MP3 từ các gói ZIP trong repo. Lệnh `python3 tools/build_listening.py` chỉ cần khi biên soạn lại âm thanh đề 02 và yêu cầu FFmpeg hỗ trợ flite. Để tạo lại riêng 316 bản nghe Aptis khi sửa lời thoại, chạy `python3 tools/render_aptis.py` trên Linux với FFmpeg có bộ lọc Flite và libmp3lame. Người học chỉ cần chạy bước chuẩn bị học liệu ở trên. `npm start` dựng Worker rồi chạy máy chủ Node. Khi chưa cấu hình đăng nhập, chế độ cục bộ lưu tiến độ trên trình duyệt.
 
 Có thể chạy bản tĩnh cá nhân bằng `python3 run.py` hoặc `py run.py --port 8080`. Chế độ này dùng tài nguyên phía trình duyệt và thiếu các API phía máy chủ. Dùng Node để chạy đăng nhập và chấm bài trực tuyến.
 

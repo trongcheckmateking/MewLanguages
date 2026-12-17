@@ -1,7 +1,8 @@
 import {dayKey} from './ui.js';
 import {levelOf} from './course.mjs';
 import {scenes} from './dialogue-model.mjs';
-import {stages} from './goals-model.mjs';
+import {stages,scoreSet,suggest,validDiagnostics,label as stageLabel} from './goals-model.mjs';
+import {placement} from './placement.mjs';
 import {tracks} from './mentor-model.mjs';
 
 // Only the current tab retains short exercise drafts. Never save AI replies or recordings here.
@@ -64,9 +65,17 @@ export function newestTalk(t,l,store){
  return talkDrafts(t,l,store)[0];
 }
 // List metadata only. A direct link identifies both the level and the exact conversation.
-export function pendingDrafts(p,goals,source){
+export function resultRow(t,v){
+ const qs=placement(t,v.seed),{score,count}=scoreSet(qs,v.votes);
+ const target=stageLabel(t,suggest(t,qs,v.votes));
+ return {t,level:v.level,at:v.at,selected:false,done:true,href:'checkup/'+t,
+  title:'Xem lại kết quả đầu vào',detail:tracks[t]+' · '+score+'/'+count+' đúng · Gợi ý '+target};
+}
+export function pendingDrafts(p,goals,source,diagnostics={}){
  const store=source.snapshot?.()||source,rows=[];
  for(const t of Object.keys(tracks)){
+   const completedTest=diagnostics?.[t];
+   const entry=completedTest&&validDiagnostics({[t]:completedTest})?completedTest:null;
    const levels=stages(t),selected=t==='chess'?'ch0':levelOf(p,t);
    for(const {id:l,name} of levels){
      const label=t==='hsk'?name:tracks[t]+' '+name;
@@ -81,13 +90,16 @@ export function pendingDrafts(p,goals,source){
        if(!readyCheck(v,goals[t]||{start:l,round:0,method:'mixed'},week))continue;
        const total=2*levels.length,completed=!week&&v.votes.length===total;
        if((!week&&v.votes.length>total)||(week&&t==='chess'&&v.votes.length>=total))continue;
+       if(!week&&entry&&entry.at>=v.at)continue;
+       if(completed){rows.push(resultRow(t,v));continue}
        const current=!!goals[t]||l===selected;
        const suffix=current?(week?'/weekly':''):(week?'/weekly/':'/entry/')+l;
        rows.push({t,level:l,at:v.at,selected:current,href:'checkup/'+t+suffix,
-         title:completed?'Xem lại kết quả đầu vào':week?'Kiểm tra tuần':'Kiểm tra đầu vào',
-         detail:label+' · '+(completed?'Đã hoàn thành':'Câu '+(v.votes.length+1))});
+         title:week?'Kiểm tra tuần':t==='toeic'?'Đọc và ngữ pháp':'Kiểm tra đầu vào',
+         detail:label+' · Câu '+(v.votes.length+1)});
      }
    }
+   if(entry&&!rows.some(row=>row.href==='checkup/'+t))rows.push(resultRow(t,entry));
  }
  return rows.sort((a,b)=>b.at-a.at);
 }

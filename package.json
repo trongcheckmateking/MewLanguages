@@ -11,11 +11,11 @@
     "check:alpha": "npm run build && node scripts/alpha-check.mjs",
     "test": "node --test tests/*.mjs",
     "start": "node --env-file-if-exists=.env scripts/dev.mjs",
-    "build": "node scripts/engine.mjs && node scripts/prepare-hanzi.mjs && esbuild server/api.mjs --format=esm --bundle --platform=browser --target=es2022 --outfile=dist/server/index.js",
+    "build": "node scripts/prepare-media.mjs && node scripts/engine.mjs && node scripts/prepare-hanzi.mjs && esbuild server/api.mjs --format=esm --bundle --platform=browser --target=es2022 --outfile=dist/server/index.js",
     "pretest": "npm run build",
     "prestart": "npm run build",
     "predev": "npm run build",
-    "verify": "python3 tools/prepare_media.py && npm test"
+    "verify": "npm test"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",

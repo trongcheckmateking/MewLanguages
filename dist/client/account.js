@@ -1,3 +1,4 @@
+import {validDiagnostics} from './goals-model.mjs';
 import {syncQueue} from './sync-queue.mjs';
 import {draftStore} from './return-point.js';
 import {planFor,courses} from './course.mjs';
@@ -6,7 +7,7 @@ import {esc,icon,toast} from './ui.js';
 let session = {signedIn:false};
 const docs = new Map();
 const revisions = new Map();
-const kinds = ['study','plan','exams','dictation','feedback','languages','aptis','practice','basics','hsk','hsklab','journey','mentor','chess','sentences','goals'];
+const kinds = ['diagnostics','study','plan','exams','dictation','feedback','languages','aptis','practice','basics','hsk','hsklab','journey','mentor','chess','sentences','goals'];
 let timer, issue = '';
 const queue=syncQueue({revisions,snapshot:kind=>JSON.stringify(readDoc(kind)),
   put:async(kind,revision,data)=>{
@@ -18,7 +19,7 @@ const queue=syncQueue({revisions,snapshot:kind=>JSON.stringify(readDoc(kind)),
     return response.ok?{status:200,...await response.json()}:{status:response.status};
   }});
 const {dirty,issues}=queue;
-const syncNames={exams:'bài thi',plan:'lộ trình',study:'tiến độ',goals:'mục tiêu',feedback:'nhận xét'};
+const syncNames={diagnostics:'bài đầu vào',exams:'bài thi',plan:'lộ trình',study:'tiến độ',goals:'mục tiêu',feedback:'nhận xét'};
 function syncIssue(){
   if(queue.stopped)return 'Phiên đăng nhập đã thay đổi. Tải bản sao ở Hồ sơ rồi đăng nhập lại.';
   if(!issues.size)return issue;
@@ -55,6 +56,29 @@ const isSupabase = () => session.provider==='supabase';
 const guestStorage = () => {
   try {return isLocal() ? localStorage : sessionStorage;} catch {return null;}
 };
+// A hosted guest explicitly chooses whether to keep placement results on a shared device.
+export const localMode=()=>isLocal();
+const placementKey=guestKey('diagnostics');
+export function keptOnDevice(){
+ try{return localStorage.getItem(placementKey)!==null}catch{return false}
+}
+function mergeDeviceResults(value){
+ const current=validDiagnostics(value)?{...value}:{};
+ let other;
+ try{other=read(localStorage,placementKey)}catch{return current}
+ if(validDiagnostics(other))for(const [t,v] of Object.entries(other)){
+   if(v.at>(current[t]?.at??-1))current[t]=v;
+ }
+ return current;
+}
+export function keepPlacement(keep){
+ if(signedIn()||isLocal())return false;
+ try{
+   if(keep)localStorage.setItem(placementKey,JSON.stringify(mergeDeviceResults(readDoc('diagnostics'))));
+   else localStorage.removeItem(placementKey);
+   return true;
+ }catch{return false}
+}
 const storageWarning='Trình duyệt không lưu được tiến độ. Bạn vẫn có thể học. Tải bản sao trong Hồ sơ trước khi tải lại hoặc đóng thẻ.';
 export const authLabel = () => signedIn() ? (profile().name || 'Tài khoản') : isLocal() ? 'Hồ sơ' : 'Đăng nhập';
 const status = () => syncIssue() || (signedIn() ? dirty.size ? 'Đang lưu…' : 'Đã đồng bộ' :
@@ -89,7 +113,11 @@ export async function loadAccount() {
     } catch {issue=storageWarning;}
   }
   for (const kind of kinds) {
-    const value=signedIn() ? session.docs[kind]?.data : read(guestStorage(),guestKey(kind));
+    let value=signedIn() ? session.docs[kind]?.data : read(guestStorage(),guestKey(kind));
+    if(kind==='diagnostics'){
+      if(!validDiagnostics(value))value=null;
+      if(!signedIn()&&(isLocal()||keptOnDevice()))value=mergeDeviceResults(value);
+    }
     if(value) docs.set(kind,value);
     revisions.set(kind,session.docs?.[kind]?.revision || 0);
   }
@@ -100,9 +128,13 @@ export async function loadAccount() {
 let learningListener;
 export function onLearningChange(fn){learningListener=fn;}
 export function saveDoc(kind,value) {
+  if(kind==='diagnostics'&&!signedIn()&&(isLocal()||keptOnDevice()))value=mergeDeviceResults(value);
   docs.set(kind,value);
   if (!signedIn()) {
-    try {guestStorage().setItem(guestKey(kind),JSON.stringify(value));}
+    try {
+      guestStorage().setItem(guestKey(kind),JSON.stringify(value));
+      if(kind==='diagnostics'&&!isLocal()&&keptOnDevice())localStorage.setItem(placementKey,JSON.stringify(value));
+    }
     catch {issue=storageWarning;}
   } else {
     queue.mark(kind);
@@ -111,6 +143,7 @@ export function saveDoc(kind,value) {
   }
   showStatus();
   if(!['plan','journey','mentor','chess'].includes(kind)) learningListener?.(kind);
+  return signedIn()||issue!==storageWarning;
 }
 
 export async function flush() {

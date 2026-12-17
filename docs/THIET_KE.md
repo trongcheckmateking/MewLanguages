@@ -317,3 +317,6 @@ erDiagram
 Mỗi phòng nhận một người thứ hai qua cập nhật có điều kiện. Trình duyệt gửi nước đi. Máy chủ dựng lại ván, kiểm tra kết quả, ghi phiên bản mới và bản ghi Elo trong cùng một giao dịch. Chỉ lần cập nhật giữ mã kết thúc vừa sinh được ghi điểm. Điểm Trắng thay đổi theo `delta`, Đen theo số đối của `delta`. Khi xóa phòng quá hạn, bảng kết quả vẫn giữ điểm. Không xuất mã phòng và lịch sử đối thủ trong bản sao tiến độ cá nhân.
 
 Mục tiêu từng môn nằm trong nhóm `goals` của `progress`. XP được tính lại từ ngày hoạt động cá nhân. Thẻ học ngoại tuyến tách khỏi dữ liệu đăng nhập và tiến độ. Xem [luồng học mới](MEW-ALPHA.md) và [giao thức phòng](API.md).
+### Lưu kết quả đầu vào trên Alpha v10
+
+Nhóm `diagnostics` trong bảng `progress` giữ lựa chọn của lượt hoàn thành gần nhất cho từng môn. Khóa dữ liệu vẫn gồm mã người học và tên nhóm. Nháp trong ngày được tách khỏi kết quả này. Điểm được tính lại theo đề và lựa chọn. `goals` giữ mục tiêu và báo cáo theo lịch. Người học quyết định khi nào áp dụng gợi ý. Hệ thống dùng chung cơ chế kiểm tra phiên bản, xuất, nhập và khôi phục nên không cần đổi cấu trúc bảng.

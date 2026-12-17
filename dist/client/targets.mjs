@@ -72,7 +72,7 @@ export function targetFor(id,kind,word=0){
  const [speech,writing,frame]=specificGoals[id]||[baseSpeech,baseWriting,baseFrame];
  const target=levelName(u),lang=courses[u.track].language;
  return {unit:id,language:lang,locale:u.locale,target,goal:{speaking:speech,writing,vocab}[kind],frame,
-  prompt:kind==='vocab'?'Đặt một câu với “'+term[0]+'” ('+term[1]+') trong tình huống “'+u.title+'”.':situations[id],
+  prompt:kind==='vocab'?'Đặt một câu với “'+term[0]+'” ('+term[1]+') trong tình huống “'+u.title+'”.':situations[id]||u.task,
   terms:(kind==='vocab'?[term]:u.words).map(([t,meaning])=>t+' · '+meaning),
   sample:u.source,skill:focusSkills[kind],kind,word,key:id+'.'+kind+(kind==='vocab'?'.'+word:'')};
 }

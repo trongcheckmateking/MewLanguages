@@ -81,7 +81,7 @@ function continuation(pathway,weeklyCard,home){
  return `<div class="today-grid"><section class="panel resume"><div class="row-between"><h2>${icon('route')} ${home?'Học tiếp':'Tiến độ bài học'}</h2><a href="#${home?'learn/'+lang:'plan'}" class="textlink">${home?languageInfo[lang].title:'Lộ trình'}</a></div>
  <h3>${currentTitle(p)}</h3><p>${esc(info.title)}</p><div class="progress-line"><progress value="${info.done}" max="${info.total}" aria-label="Tiến độ"></progress>${t==='jlpt'||t==='aptis'?info.done+'/'+info.total+' bài':pc+'%'}</div>
  <div class="actions"><a href="#${home&&t!=='hsk'?'learn/'+lang:info.url}" class="btn primary">${icon('play')}${info.action||(home?'Vào học':pc===100?'Xem lại':info.done?'Học tiếp':'Bắt đầu học')}</a>
- ${!home&&t==='toeic'?'<a href="#exams/set/placement" class="btn">Kiểm tra đầu vào</a>':''}</div></section>${weeklyCard()}</div>`;
+ ${!home&&t==='toeic'?'<a href="#exams/set/placement" class="btn">Nghe và Đọc · 12 phút</a>':''}</div></section>${weeklyCard()}</div>`;
 }
 function homeCard(){
  const p=profile(),d=journey(),step=d.recent[0],last=step?recentInfo(step,d):null;
@@ -90,7 +90,7 @@ function homeCard(){
  const legacy=!last&&chinese&&(chinese.done||readDoc('hsklab')?.pending?.[p.levels.hsk]);
  const active=readDoc('exams')?.active;
  const goals=readDoc('goals')||{};
- return studyCard(p,goals,active,step,last,legacy,chinese,level,Date.now(),tabStore());
+ return studyCard(p,goals,active,step,last,legacy,chinese,level,Date.now(),tabStore(),readDoc('diagnostics'));
 }
 export function dashboard(pathway,weeklyCard,card=homeCard()){
  const {copy,strip,hero,focus,paused}=card,p=profile(),goals=readDoc('goals')||{};

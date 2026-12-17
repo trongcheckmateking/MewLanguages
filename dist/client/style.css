@@ -319,3 +319,7 @@ main{padding-top:18px}
 .hero-copy{width:95%}
 .milestones{grid-template-columns:1fr}
 }
+.context-meter:not(:empty){display:block;margin-top:12px;color:var(--muted);white-space:pre-wrap}
+#draft[aria-invalid=true]{border-color:var(--accent)}
+#sentence-note:not(:empty){font-weight:600;line-height:1.55;overflow-wrap:anywhere}
+@media (max-width:540px){.practice-shelf .section-head{align-items:flex-start;flex-direction:column;gap:8px}.practice-shelf .subtle-link{white-space:normal;line-height:1.4}}

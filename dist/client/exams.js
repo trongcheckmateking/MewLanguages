@@ -1,3 +1,4 @@
+import {firstEncounter} from './exam-engine.mjs';
 import {examSummary,timeLeft} from './return-point.js';
 import {supplement,paperTwo} from './paper-two.mjs';
 import {gradeSubmission} from './feedback.js';
@@ -89,7 +90,7 @@ function hub(){
  <article class="mode-card mini"><div class="mode-icon">${glyph('clock')}</div><span class="word-type">20 phút · ${m.length} câu</span><h2>Đề rút gọn</h2><p>Thử đủ 7 Part trong một buổi. Các lượt luyện luân phiên nhóm câu trong ngân hàng.</p>${b('mini','Làm đề rút gọn','btn primary','','play',data.active?'disabled':'')}</article>
  <article class="mode-card custom"><div class="mode-icon">${glyph('list')}</div><span class="word-type">Tự chọn thời gian</span><h2>Luyện theo Part</h2><p>Chọn một hoặc nhiều Part, nghe lại theo nhu cầu và đặt giới hạn thời gian riêng.</p>${a('exams/parts','Chọn Part','btn','grid')}</article>
  <article class="mode-card full"><div class="mode-icon">${glyph('flag')}</div><span class="word-type">120 phút · 200 câu</span><h2>Đề tổng hợp 01</h2><p>100 câu Listening trong 45 phút, sau đó 100 câu Reading trong 75 phút. Cậu chủ động phát audio.</p>${b('full','Làm đề 200 câu','btn','','flag',data.active?'disabled':'')}</article></div>
- <section class="panel section"><h2>Đề tổng hợp 02 · 200 câu</h2><p class="helper">45 phút Nghe và 75 phút Đọc. Có 46 câu mới ở Part 5–6, 66 câu từ đề ngắn và 88 câu dùng lại từ đề 01. Part 4 dùng đoạn nghe một câu hỏi.</p>${b('second','Làm đề 02','btn','','flag',data.active?'disabled':'')}</section>
+ <section class="panel section"><h2>Đề luyện 02 · 200 câu</h2><p class="helper">45 phút Nghe · 75 phút Đọc. Bộ câu hỏi riêng, dùng lại 6 ảnh từ đề 01 và 46 câu Part 5–6 từ đề 02 cũ. Giọng đọc tổng hợp. Part 4 có 10 bài nói, mỗi bài 3 câu hỏi.</p><p class="helper">${firstEncounter(paperTwo(),data.history).length}/200 câu chưa có trong lịch sử làm bài.</p>${b('second','Làm đề 02','btn','','flag',data.active?'disabled':'')}</section>
  ${setGrid(stages,data)}<div class="dashboard-bottom"><section class="panel"><div class="widget-head"><h2>${glyph('repeat')}Sổ câu sai</h2>${a('exams/mistakes','Mở sổ','','')}</div><p class="helper">${n?n+' câu đang cần ôn. Làm đúng lại để đưa câu ra khỏi sổ.':'Câu trả lời sai sẽ được lưu ở đây cùng đáp án và lời giải.'}</p></section><section class="panel"><div class="widget-head"><h2>${glyph('chart')}Lịch sử làm đề</h2>${a('exams/history','Xem lịch sử','subtle-link')}</div>${data.history.length?historyRow(data.history[0]):'<p class="helper">Kết quả từng lần luyện sẽ xuất hiện sau khi cậu nộp bài.</p>'}</section></div>`;
 }
 function selectedIds(){return [...baseBank.values()].filter(x=>partChoice.has(x.g.part)).map(x=>x.id);}
@@ -123,8 +124,13 @@ function reviewList(ids,renderItem){
 }
 function result(id){
  const a0=data.history.find(x=>x.id===id);if(!a0)return history();
+ const fresh=firstEncounter(a0.ids,data.history,a0);
+ const freshCorrect=fresh.filter(id=>a0.answers[id]===bank.get(id).q.answer).length;
+ const breakdown=a0.mode==='full'?`<section class="panel section"><h2 class="small-title">Câu gặp lần đầu</h2>
+   <p>${fresh.length?`Đúng <b>${freshCorrect}/${fresh.length}</b> câu mới · ${a0.ids.length-fresh.length} câu đã gặp.`:'Bạn đã gặp toàn bộ câu hỏi trong các lượt trước.'}</p>
+   <small>Dựa trên các bài đã nộp trước lượt này trong lịch sử hiện có. Câu bỏ trống cũng được tính là đã gặp.</small></section>`:'';
  const s=summarize(a0,bank);const filtered=a0.ids.filter(id=>tab==='all'||(tab==='flag'?a0.flags[id]:outcome(a0,bank.get(id))===tab));
- return top('Kết quả làm bài',a0.title+' · '+date(a0.end))+`<div class="result-metrics">${[[s.correct+'/'+a0.ids.length,'Số câu đúng'],[s.wrong,'Trả lời sai'],[s.blank,'Bỏ trống'],[clock(a0.end-a0.start),'Thời gian làm']].map(([v,l])=>`<div class="panel metric"><b>${v}</b><span>${l}</span></div>`).join('')}</div>${collection.exams.has(a0.mode)?nextStep(a0,s):''}<section class="panel section"><h2 class="small-title">Kết quả từng phần</h2><div class="part-scores">${Object.entries(s.byPart).map(([p,d])=>{const n=d.correct+d.wrong+d.blank;return `<div><span>${p==="4"&&collection.exams.has(a0.mode)?"Nghe chi tiết":"Part "+p+" · "+parts[p]}</span><progress max="${n}" value="${d.correct}" aria-label="Tỷ lệ đúng Part ${p}"></progress><b>${d.correct}/${n}</b></div>`;}).join('')}</div><small data-exam-status="${esc(a0.id)}">${a0.verified?'Đã đối chiếu với đáp án trên máy chủ.':'Đã chấm theo đáp án của đề luyện trên thiết bị.'}</small></section><section class="panel section"><div class="widget-head"><h2>Chữa từng câu</h2>${a('exams/mistakes','Sổ câu sai','subtle-link','repeat')}</div><div class="tabs">${Object.entries(labels).map(([key,label])=>b('filter',label,'tab '+(tab===key?'chosen':''),key)).join('')}</div>${reviewList(filtered,id=>reviewCard(bank.get(id),a0.answers[id],a0.flags[id]))}</section>`;
+ return top('Kết quả làm bài',a0.title+' · '+date(a0.end))+`<div class="result-metrics">${[[s.correct+'/'+a0.ids.length,'Số câu đúng'],[s.wrong,'Trả lời sai'],[s.blank,'Bỏ trống'],[clock(a0.end-a0.start),'Thời gian làm']].map(([v,l])=>`<div class="panel metric"><b>${v}</b><span>${l}</span></div>`).join('')}</div>${breakdown}${collection.exams.has(a0.mode)?nextStep(a0,s):''}<section class="panel section"><h2 class="small-title">Kết quả từng phần</h2><div class="part-scores">${Object.entries(s.byPart).map(([p,d])=>{const n=d.correct+d.wrong+d.blank;return `<div><span>${p==="4"&&collection.exams.has(a0.mode)?"Nghe chi tiết":"Part "+p+" · "+parts[p]}</span><progress max="${n}" value="${d.correct}" aria-label="Tỷ lệ đúng Part ${p}"></progress><b>${d.correct}/${n}</b></div>`;}).join('')}</div><small data-exam-status="${esc(a0.id)}">${a0.verified?'Đã đối chiếu với đáp án trên máy chủ.':'Đã chấm theo đáp án của đề luyện trên thiết bị.'}</small></section><section class="panel section"><div class="widget-head"><h2>Chữa từng câu</h2>${a('exams/mistakes','Sổ câu sai','subtle-link','repeat')}</div><div class="tabs">${Object.entries(labels).map(([key,label])=>b('filter',label,'tab '+(tab===key?'chosen':''),key)).join('')}</div>${reviewList(filtered,id=>reviewCard(bank.get(id),a0.answers[id],a0.flags[id]))}</section>`;
 }
 function mistakes(){
  const ids=Object.keys(data.mistakes).filter(id=>bank.has(id)).sort((a,b)=>data.mistakes[b].last-data.mistakes[a].last);
@@ -159,7 +165,7 @@ document.addEventListener('click',e=>{
   if(set)return start(set.ids,set.title,set.id,v==='placement'?12:15);
  }
  if(cmd==='mini')return start(miniIds(groups,baseBank,data.mini),'Đề rút gọn '+(data.mini+1),'mini',20);
- if(cmd==='second')return start(paperTwo(groups,collection.groups),'Đề tổng hợp 02','full',45);
+ if(cmd==='second')return start(paperTwo(),'Đề luyện 02','full',45);
  if(cmd==='full')return start([...baseBank.keys()],'Đề tổng hợp 01','full',45);
  if(cmd==='custom')return start(selectedIds(),'Luyện Part '+[...partChoice].sort().join(', '),'custom',timeChoice);
  if(cmd==='retry-wrong')return start(Object.keys(data.mistakes).filter(id=>bank.has(id)).sort((a,b)=>data.mistakes[b].last-data.mistakes[a].last).slice(0,20),'Ôn lại câu sai','retry',0);

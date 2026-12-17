@@ -1,3 +1,4 @@
+import {sentenceHint,usageAdvice,vocabChecks} from './vocab-check.mjs';
 import {bindFinder} from './room-nav.js';
 import {reminders} from './pocket.js';
 import {quickPage,bindQuick} from './quick.js';
@@ -62,7 +63,7 @@ function wordPage(i,review){
  const w=words[i],key=wordKey(w);const saved=state.drafts['word:'+key]||'',learned=isLearned(w);
  const intro=`<div class="row-between"><span class="word-type">${esc(w.topic)} · ${esc(w.pos)}</span>${saveButton(i)}</div><div class="word-feature big"><h1 lang="en">${esc(w.word)}</h1>${sound(w.word,'Nghe từ',true)}</div>`;
  if(review){return crumbs('vocab','Sổ từ vựng')+`<div class="narrow"><section class="panel study-panel">${intro}<p class="helper">Nhớ lại nghĩa của từ và nói một câu có dùng từ này.</p>${reviewShown?`<p class="large-meaning">${esc(w.vi)}</p>${contextBlock(w)}<div class="actions">${btn('review-again','Chưa nhớ','repeat')}${btn('review-remember','Đã nhớ','check','btn primary')}</div>`:btn('reveal','Xem nghĩa và câu mẫu','book','btn primary')}</section></div>`;}
- return (activeRoute[2]==='plan'?crumbs('plan','Lộ trình'):crumbs('vocab','Sổ từ vựng'))+`<div class="learn-layout"><section class="panel study-panel">${intro}<p class="large-meaning">${esc(w.vi)}</p>${contextBlock(w)}<div class="dc-word-link">${link('dictation/vocab/'+i,'Chép chính tả câu này','volume','subtle-link')}</div><label for="draft" class="field-name">Câu của bạn</label><p class="helper">Dùng “${esc(w.word)}” để viết một câu về việc cậu có thể gặp.</p><textarea id="draft" data-key="${esc('word:'+key)}" rows="3" placeholder="Viết câu tiếng Anh của cậu…" lang="en" maxlength="5000">${esc(saved)}</textarea><div class="actions">${btn('listen-draft','Nghe câu của mình','volume')}${btn('finish-word',learned?'Lưu câu và tiếp tục':'Hoàn thành từ này','check','btn primary')}</div><p class="field-message" role="status"></p>${gradeBox('vocab',i)}</section><aside class="stack"><section class="panel"><h2 class="small-title">${icon('mic')} Luyện nói</h2><p class="helper">Nghe câu mẫu, nhắc lại rồi thu câu của cậu để so sánh.</p>${recordBlock('word:'+key)}</section><section class="panel peach"><h2 class="small-title">${icon('repeat')} Lịch ôn từ</h2><p class="helper">Ôn lại sau 1, 3, 7, 14 và 30 ngày khi cậu nhớ đúng. Từ còn khó sẽ quay lại sau 1 ngày.</p>${state.reviews[key]?`<b>Lần ôn tới · ${esc(dateVi(state.reviews[key].due))}</b>`:''}</section></aside></div>`;
+ return (activeRoute[2]==='plan'?crumbs('plan','Lộ trình'):crumbs('vocab','Sổ từ vựng'))+`<div class="learn-layout"><section class="panel study-panel">${intro}<p class="large-meaning">${esc(w.vi)}</p>${contextBlock(w)}<div class="dc-word-link">${link('dictation/vocab/'+i,'Chép chính tả câu này','volume','subtle-link')}</div><label for="draft" class="field-name">Câu của bạn</label><p class="helper">Dùng “${esc(w.word)}” trong một câu có ngữ cảnh. ${w.word.includes(" ")?"Thêm ít nhất một từ ngoài cụm này.":"Thêm ít nhất hai từ khác nhau ngoài từ này."}</p><textarea id="draft" aria-describedby="sentence-note" data-key="${esc('word:'+key)}" rows="3" placeholder="Viết câu tiếng Anh của cậu…" lang="en" maxlength="5000">${esc(saved)}</textarea><div class="actions">${btn('listen-draft','Nghe câu của mình','volume')}${btn('finish-word',learned?'Lưu câu và tiếp tục':'Hoàn thành từ này','check','btn primary')}</div><small class="context-meter" id="context-meter"></small><p class="field-message" id="sentence-note" role="status"></p>${gradeBox('vocab',i)}</section><aside class="stack"><section class="panel"><h2 class="small-title">${icon('mic')} Luyện nói</h2><p class="helper">Nghe câu mẫu, nhắc lại rồi thu câu của cậu để so sánh.</p>${recordBlock('word:'+key)}</section><section class="panel peach"><h2 class="small-title">${icon('repeat')} Lịch ôn từ</h2><p class="helper">Ôn lại sau 1, 3, 7, 14 và 30 ngày khi cậu nhớ đúng. Từ còn khó sẽ quay lại sau 1 ngày.</p>${state.reviews[key]?`<b>Lần ôn tới · ${esc(dateVi(state.reviews[key].due))}</b>`:''}</section></aside></div>`;
 }
 function dateVi(s){return s.split('-').reverse().join('/');}
 function skillHub(){return '<div class="actions"><a class="btn" href="#coach/a21/speaking">Luyện nói, viết và từ vựng A1–C1</a></div>'+pageHead('Phòng luyện tập','Chọn một kỹ năng để bắt đầu bài luyện theo tình huống.')+skillCards()+dictationPromo()+`<section class="section panel"><h2 class="small-title">Học bốn kỹ năng theo cặp</h2><p class="helper">Sau một bài nghe, hãy nói lại thông tin chính. Sau một bài đọc, hãy viết câu trả lời hoặc email ngắn. Cuối buổi, thêm các cụm từ còn lạ vào sổ từ đã lưu.</p>${link('plan','Mở lộ trình học','route','subtle-link')}</section>`;}
@@ -128,9 +129,24 @@ function route(){
  render();window.scrollTo({top:0,behavior:'instant'});
 }
 function feedback(text){const el=$('.field-message');if(el)el.textContent=text;else toast(text);}
+function previewWord(w,draft){
+ const meter=$('#context-meter');
+ if(!meter||!w)return;
+ const [target,context]=vocabChecks(w.word,draft);
+ meter.textContent=!draft?'':(target.pass?'✓ Có từ mục tiêu':'○ Thiếu từ mục tiêu')+'  ·  '+(context.pass?'✓ Có ngữ cảnh':'○ Thêm ngữ cảnh');
+}
 function handleWordFinish(i){
  const w=words[i],key=wordKey(w),draft=$('#draft').value.trim();
- if(draft.split(/\s+/).length<3){feedback('Hãy viết một câu tiếng Anh với từ đang học trước khi hoàn thành.');$('#draft').focus();return;}
+ const reason=sentenceHint(w.word,draft);
+ const advice=usageAdvice(w.word,draft);
+ if(!reason&&advice&&$('#draft').dataset.confirmed!==draft){
+   feedback(advice+' Sửa câu hoặc bấm lại để lưu nếu bạn muốn giữ cách viết này.');
+   $('#draft').dataset.confirmed=draft;return;
+ }
+ if(reason){
+   state.drafts['word:'+key]=draft;save();
+   feedback(reason+' Câu của bạn vẫn ở đây để sửa.');$('#draft').setAttribute('aria-invalid','true');$('#draft').focus();return;
+ }
  state.words[key]=true;state.drafts['word:'+key]=draft;state.reviews[key]??={stage:0,due:dayKey(1)};log('word:'+key);
  toast('Đã lưu câu và lịch ôn của “'+w.word+'”.');if(activeRoute[2]==='plan'){location.hash=pathway.nextInPath(i);return;}let next=words.findIndex((x,j)=>j>i&&x.topic===w.topic&&!isLearned(x));if(next<0)next=words.findIndex(x=>!isLearned(x));location.hash=next>=0?'word/'+next:'progress';
 }
@@ -138,7 +154,14 @@ function finishReview(i,remember){
  const key=wordKey(words[i]),intervals=[1,3,7,14,30];const stage=remember?Math.min((state.reviews[key]?.stage??0)+1,4):0;
  state.reviews[key]={stage,due:dayKey(intervals[stage])};log('review:'+key);toast('Ôn lại “'+words[i].word+'” sau '+intervals[stage]+' ngày.');const next=words.findIndex(isDue);location.hash=next>=0?'review/'+next:'progress';
 }
-main.addEventListener('input',e=>{const el=e.target;if(el.id==='search'){filter.text=el.value;filter.page=1;wordList();}if(el.id==='draft'){state.drafts[el.dataset.key]=el.value;save();if($('#word-count'))$('#word-count').textContent=(el.value.trim()?el.value.trim().split(/\s+/).length:0)+' từ';}});
+main.addEventListener('input',e=>{const el=e.target;if(el.id==='search'){filter.text=el.value;filter.page=1;wordList();}if(el.id==='draft'){
+ if(activeRoute[0]==='word'){
+   el.removeAttribute('aria-invalid');delete el.dataset.confirmed;feedback('');
+   previewWord(words[Number(activeRoute[1])],el.value);
+   const msg=$('.grade-message');if(msg)msg.textContent='';
+   const view=$('.grade-view');if(view)view.replaceChildren();
+ }
+ state.drafts[el.dataset.key]=el.value;save();if($('#word-count'))$('#word-count').textContent=(el.value.trim()?el.value.trim().split(/\s+/).length:0)+' từ';}});
 main.addEventListener('change',e=>{if(e.target.id==='topics'){filter.topic=e.target.value;filter.page=1;wordList();}if(e.target.hasAttribute('data-criterion'))staging[e.target.dataset.criterion]=e.target.checked;});
 main.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;

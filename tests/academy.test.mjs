@@ -81,12 +81,20 @@ test('12 legal endgames have at least one mate in one, never starting in check',
 test('paper 02 contains 200 unique answers across 7 parts with complete groups and both timers',()=>{
  const base=read('exam'),{groups}=practiceBank(catalog,words,clips),ids=paperTwo(base,groups);
  const extra=indexBank(supplement);
- assert.equal(ids.length,200);assert.equal(new Set(ids).size,200);assert.equal(bank.size,400);
- assert.equal(ids.filter(id=>extra.has(id)).length,46);
- const original=indexBank(base);assert.equal(ids.filter(id=>original.has(id)).length,88);
- for(const {q} of extra.values()){assert.equal(new Set(q.choices).size,4);assert.ok(q.explanation&&q.choices[q.answer])}
+ assert.equal(ids.length,200);assert.equal(new Set(ids).size,200);assert.equal(bank.size,554);
+ assert.equal(ids.filter(id=>extra.has(id)).length,200);
+ const original=indexBank(base);assert.equal(ids.filter(id=>original.has(id)).length,0);
+ for(const {g,q} of extra.values()){assert.equal(new Set(q.choices).size,g.part===2?3:4);assert.ok(q.explanation&&q.choices[q.answer])}
  assert.deepEqual([1,2,3,4,5,6,7].map(p=>ids.filter(id=>bank.get(id).g.part===p).length),[6,25,39,30,30,16,54]);
- for(const g of groups.filter(g=>g.part===4&&ids.includes(g.id+'_1')))assert.ok(g.audio);
+ const short=indexBank(groups);
+ assert.ok(ids.every(id=>!short.has(id)));
+ assert.equal(supplement.filter(g=>g.part===4).length,10);
+ assert.equal(supplement.filter(g=>g.part===3).length,13);
+ assert.ok(supplement.filter(g=>[3,4].includes(g.part)).every(g=>g.questions.length===3));
+ assert.equal(new Set(supplement.filter(g=>g.part<=4).map(g=>g.stimulus)).size,54);
+ assert.ok(supplement.every(g=>g.questions.every(q=>q.choices.every(Boolean))));
+ const oldContent=new Set([...base,...groups].filter(g=>g.stimulus).map(g=>g.stimulus));
+ assert.ok(supplement.filter(g=>g.stimulus).every(g=>!oldContent.has(g.stimulus)));
  const attempt=newAttempt(ids,'test','full',45,0);
  assert.equal(sectionIds(attempt,bank).length,100);advanceClock(attempt,bank,45*60000);
  assert.equal(attempt.section,'reading');assert.equal(attempt.deadline,120*60000);

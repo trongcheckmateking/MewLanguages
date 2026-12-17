@@ -55,20 +55,21 @@ export function feedbackMarkup(result, kind) {
     content=`<ul>${(result.checks||[]).map(c=>`<li>${c.pass?'Đạt':'Xem lại'} · ${esc(c.label)}</li>`).join('')}</ul>
       <small>Hệ thống kiểm tra từ khóa và hình thức. Cách diễn đạt khác vẫn có thể đúng.</small>`;
   }
-  if(vocab)return `<div class="grade-result"><h3>Kiểm tra hình thức câu</h3>${content}<small>Không đánh giá nghĩa, ngữ pháp hay độ tự nhiên của câu.</small></div>`;
+  if(vocab)return `<div class="grade-result"><h3>Kiểm tra hình thức câu</h3>${content}<small>Chỉ nhận biết một số lỗi phổ biến. Kết quả chưa xác nhận câu đúng nghĩa hoặc tự nhiên.</small></div>`;
   return `<div class="grade-result"><h3>${title} · ${Number(result.score)}/100</h3>${content}<small>Điểm tham khảo cho lần chấm gần nhất.</small></div>`;
 }
 
 export function gradeBox(kind,index) {
   const speaking=kind==='speaking',key=kind+'-'+index;
   const ai=aiEnabled();
+  const previous=feedbackMarkup(readDoc('feedback')?.[key],kind);
   return `<section class="grade-box" data-kind="${kind}" data-index="${index}">
     <h3>${icon('target')} Nhận xét bài làm</h3>
     ${ai?`<p class="helper">Khi bấm chấm bằng AI, bạn đồng ý gửi ${speaking?'bản thu âm':'nội dung bài viết'} và đề bài tới OpenAI để nhận góp ý. Mỗi lần gửi sử dụng một lượt.</p>
     <button class="btn primary" data-grade="ai">Chấm bằng AI</button>`:''}
     ${speaking?`<label class="field-name" for="spoken-text">Lời bạn đã nói</label><textarea id="spoken-text" rows="3" lang="en" maxlength="3000" placeholder="Gõ lại lời đã nói để đối chiếu nội dung…"></textarea>`:''}
     <button class="btn" data-grade="rules">${speaking?'Đối chiếu lời nói':'Kiểm tra nhanh'}</button>
-    <p class="grade-message" role="status"></p><div class="grade-view">${feedbackMarkup(readDoc('feedback')?.[key],kind)}</div>
+    <p class="grade-message" role="status"></p><div class="grade-view">${kind==='vocab'&&previous?`<details><summary>Nhận xét của lần kiểm tra trước</summary>${previous}</details>`:previous}</div>
   </section>`;
 }
 
@@ -120,6 +121,9 @@ document.addEventListener('click',async event=>{
       if(!input.text)throw Error(kind==='speaking'?'Hãy nhập lời bạn đã nói.':'Hãy viết câu trả lời trước khi chấm.');
     }
     const result=useAI?await aiGrade(input):await gradeSubmission(input);
+    if(kind==='vocab'&&box.isConnected&&input.text!==document.querySelector('#draft')?.value.trim()){
+      msg.textContent='Câu đã thay đổi. Bấm kiểm tra lại để nhận xét câu mới.';return;
+    }
     const entry={...result,at:Date.now()};
     const stored=storeFeedback(key,entry);
     if(box.isConnected)box.querySelector('.grade-view').innerHTML=feedbackMarkup(entry,kind);

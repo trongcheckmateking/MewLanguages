@@ -298,8 +298,12 @@ test('choosing an answer persists the return point while browsing a different ro
 test('a completed N5 lesson is not labelled as a finished certificate level',()=>{
  saveDoc('plan',choose(profile(),'jlpt','n5'));
  saveDoc('languages',{j5:{done:true,best:5}});
+ const partial=languageHome(pathway,()=>'');
+ assert.match(partial,/1\/3 bài/);
+ assert.match(partial,/Mua trái cây/);
+ saveDoc('languages',{j5:{done:true,best:5},j5b:{done:true,best:5},j5c:{done:true,best:5}});
  const room=languageHome(pathway,()=>'');
  assert.match(room,/Đã học xong các bài hiện có/);
- assert.match(room,/1\/1 bài/);
+ assert.match(room,/3\/3 bài/);
  assert.doesNotMatch(room,/Đã xong cấp độ này/);
 });

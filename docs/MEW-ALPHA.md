@@ -1,7 +1,15 @@
-# MEW 1.0 · Alpha cho chủ dự án
+# MEW · Kiểm tra Alpha v10
 
-Bản ngày 16/12/2026 chạy trên môi trường riêng. Nhánh `development/mew-1.0` dùng cơ sở dữ liệu riêng với nhánh `main`. Quyền mở website do máy chủ quản lý. Chỉ chủ dự án được thử trong giai đoạn này. Chưa có lời mời thử nghiệm hay dữ liệu tài khoản từ website công khai.
+Chạy `npm ci`, `npm run verify` và `npm start` trên nhánh `main`. Mở [bản chạy cục bộ](http://localhost:8000). Mã trên Git và phiên bản triển khai có thể khác nhau.
 
+1. Trong Sổ từ, mở **stationery**. Viết “I like music.” rồi thử hoàn thành. Câu phải được giữ lại, lượt học và lịch ôn giữ nguyên. Thử tiếp “We need more stationery.”. Chỉ tính một từ đã học khi lưu thành công.
+2. Làm `/#checkup/hsk`, trả lời đúng hai câu đầu rồi chọn **Chưa biết** cho phần còn lại. Trang chủ phải hiển thị 2/14 và gợi ý HSK 2. Mở thẻ mới sau khi lưu hoặc đồng bộ. Kiểm tra các đáp án đã chọn. Chỉ khi lưu lịch mới thay mốc đang học.
+3. Khách chạy cục bộ lưu trên trình duyệt. Với bản có dịch vụ đăng nhập, khách cần chủ động bật giữ kết quả trên thiết bị cá nhân ở màn hình kết quả. Bỏ chọn để xóa bản lưu dài hạn của khách trên máy. Nháp chưa nộp chỉ giữ trong thẻ trong ngày.
+4. So sánh `/#checkup/toeic` với `/#exams/set/placement`. Bài đầu gồm 10 câu đọc và ngữ pháp tự luyện. Bài sau có 4 câu nghe và 6 câu đọc trong 12 phút.
+5. Mở `/#exams` trong môn TOEIC. Đề 02 có 13 hội thoại, 10 bài nói, mỗi đoạn 3 câu. 54 tệp MP3 dùng giọng tổng hợp. Đề có chung 6 ảnh với đề 01 nhưng dùng bộ lựa chọn khác. Đề đã làm trước khi nâng cấp giữ nguyên mã câu và đáp án. Thống kê câu mới xét lịch sử nộp trước lượt đang xem, kể cả câu bỏ trống.
+6. Mở `/#plan/jlpt`. Thử ba bài mỗi cấp, làm bài 7 câu và kiểm tra gợi ý học tiếp sau khi hoàn tất một bài. Bộ này dùng để luyện tập và cần thêm học liệu nếu muốn ôn toàn bộ kỳ thi.
+
+## Lịch sử thử nghiệm
 ## Mở lại bài đang dở trên Alpha v8
 
 - Khi có nhiều bài chưa xong, mở **Bài đang dở** dưới thẻ chính ở trang chủ. Chọn đúng cấp độ và chủ đề, chẳng hạn **Gọi món tại quán · HSK 1 · Lượt 2/4**. Nếu chỉ còn một bài khác, bấm thẳng vào dòng đó. Nội dung câu trả lời không hiển thị trên trang chủ.
@@ -190,7 +198,7 @@ Kế hoạch tự triển khai sau này gồm Next.js với TypeScript, FastAPI 
 
 - Mở `/#goals` từ trang chủ hoặc hồ sơ. Tài khoản mới chưa có dữ liệu được mời chọn mục tiêu khi vào lần đầu trên trình duyệt. Có thể bỏ qua hoặc chuyển tiến độ cũ. Chọn trình độ trực tiếp hoặc làm kiểm tra đầu vào. Có 50 câu cho 25 mốc của năm môn. Mỗi mốc có hai câu. Mew gợi ý mốc đầu tiên chưa đúng trọn vẹn, tối đa là mốc cao nhất. Người học quyết định áp dụng.
 - Lịch theo từng môn có 15, 30 hoặc 45 phút mỗi buổi, các thứ trong tuần, hạn tùy chọn và trọng tâm. Nếu chưa có hạn, Mew tính số buổi cho bốn tuần tới. Mục tiêu TOEIC là điểm Nghe và Đọc. Bài kiểm tra tuần lấy từ và câu theo mốc, có thể gặp lại học liệu. Khi đạt từ 80% và còn mốc trong mục tiêu, người học có thể tự chọn lên mốc kế. Các bài này chỉ dùng định hướng.
-- `/#exams` có hai đề luyện 200 câu. Đề 02 gồm 46 câu mới ở Part 5 và 6, 66 câu từ các đề ngắn và 88 câu từ đề 01. Part 4 đề 02 dùng đoạn nghe ngắn kèm một câu hỏi. Ngân hàng TOEIC gồm 400 mã câu hỏi có đáp án và giải thích, bao gồm bộ 10 câu xếp lớp TOEIC cũ và 12 đề ngắn. 50 câu định hướng liên môn được tính riêng.
+- Ngân hàng hiện có 554 mã câu hỏi TOEIC gồm hai đề 200 câu, 12 đề ngắn và một bài 10 câu Nghe và Đọc. Bộ định hướng liên môn được tính riêng.
 - Thử `/#talk/aptis` hoặc `/#talk/jlpt`. Có hai tình huống bốn lượt mỗi ngôn ngữ và bài viết theo chương. Bản ghi nằm trên thiết bị. Chế độ đối chiếu chỉ so khớp câu mẫu. Nút gửi AI chỉ hiện khi đã đăng nhập và máy chủ được cấu hình. Gửi bài viết, ghi âm hoặc hội thoại là thao tác riêng của người học, dùng chung hạn mức AI.
 - `/#pet` tổng hợp tối đa 50 XP mỗi ngày từ các hoạt động khác nhau. XP, thành tích và cấp của Mew phản ánh việc học cá nhân, không dùng làm căn cứ xếp hạng thi.
 - `/#endgame/chess` gồm 12 vị trí chiếu hết trong một nước, phát triển từ 4 mẫu cơ bản qua đối xứng bàn cờ. Khi xem lại ván hoặc học khai cuộc, bấm **Phân tích Stockfish 19** để chạy bản Lite trong Web Worker của trình duyệt. Chỉ tải máy cờ khi người học chọn. Bản dựng lấy từ stockfish@19.0.2, kèm [mã nguồn tương ứng](https://github.com/nmrugg/stockfish.js/tree/v19.0.2) và giấy phép GPLv3 trong `/engine/GPL.txt`. Lệnh dựng tự sao chép hai tệp Lite một luồng.

@@ -248,3 +248,8 @@ Máy chủ trả 400 khi nội dung sai, 401 khi chưa đăng nhập, 403 khi ph
 ## Luyện hội thoại
 
 `POST /api/mentor` hỗ trợ `role` gồm `scene` (cafe hoặc meet) và `step` từ 0 đến 3. `POST /api/grade/ai` nhận `scene` (cafe, meet hoặc lesson), `step`, `level`, `kind` (speaking hoặc writing), `consent` bằng true và trường `audio` hoặc `text` tương ứng. Máy chủ tự lấy tình huống và tiêu chí theo mốc. Không truyền khóa nhà cung cấp cho trình duyệt. Các lượt chia sẻ hạn mức của tài khoản và toàn ứng dụng.
+### Kết quả xếp trình độ
+
+`PUT /api/progress/diagnostics` dùng cùng phiên đăng nhập, mã người học và `revision` như các nhóm tiến độ khác. Giới hạn 5.000 byte. Mỗi môn lưu lượt hoàn thành gần nhất với `version` bằng 1, `level`, `day`, `at`, `seed` và `votes`. Với phiên bản 1, mỗi mốc có hai câu, mỗi câu nhận -1 nếu bỏ qua hoặc một trong các chỉ số 0, 1, 2. Ứng dụng dựng lại lựa chọn, điểm và gợi ý theo thứ tự câu đã lưu. Khi thay nội dung đề đầu vào phải giữ phiên bản cũ để đọc lại lịch sử.
+
+Lấy lại bằng `GET /api/me` sau đồng bộ. Bản xuất có tối đa 17 nhóm. Nhập dữ liệu cũ vẫn hoạt động khi thiếu nhóm này. Hợp nhất riêng từng môn theo `at`. Bản nhập hỗ trợ hoàn tác. Dữ liệu dùng để học cá nhân, không dùng làm chứng nhận.

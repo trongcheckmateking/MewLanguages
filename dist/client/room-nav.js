@@ -52,7 +52,7 @@ function sections(t,p){
  if(chinese)skills.push(['hsk/write','edit','Viết chữ Hán'],['hsk/listen','headphone','Nghe chép']);
  if(t==='toeic')skills.push(['dictation','headphone','Chép chính tả']);
  if(aptis)skills.push(['studio','mic','Nói và viết Aptis']);
- const review=[['checkup/'+t,'target','Kiểm tra đầu vào'],['exams','flag','Luyện đề'],['arena/'+t,'user','Phòng hai người']];
+ const review=[['checkup/'+t,'target',t==='toeic'?'Đọc và ngữ pháp · 10 câu':'Kiểm tra đầu vào'],['exams','flag','Luyện đề'],['arena/'+t,'user','Phòng hai người']];
  if(chinese)review.push(['hsk/check','target','Kiểm tra nhanh'],['hsk/review','repeat','Ôn tập và từ đã lưu']);
  if(aptis)review.push(['keys','list','Key Aptis']);
  if(t==='toeic')review.push(['exams/mistakes','repeat','Sổ câu sai TOEIC']);

@@ -40,3 +40,12 @@ export function miniIds(groups,bank,iteration=0){
  }
  return [...bank].filter(([,item])=>picks.has(item.g.id)).map(([id])=>id);
 }
+// Use submission time, not array order, so imported results remain comparable.
+export function firstEncounter(ids,history,current=null){
+ const seen=new Set();
+ for(const prev of history){
+   if(current&&(prev.id===current.id||prev.end>=current.end))continue;
+   for(const id of prev.ids)seen.add(id);
+ }
+ return ids.filter(id=>!seen.has(id));
+}

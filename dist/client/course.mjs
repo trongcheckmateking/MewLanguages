@@ -53,7 +53,7 @@ export function practiceBank(catalog,words,clips) {
     });
     exams.set(id,{id,title,ids});
   }
-  register('placement','Kiểm tra đầu vào',catalog.placement);
+  register('placement','Xếp trình độ Nghe và Đọc',catalog.placement);
   for (const stage of catalog.stages) register(stage.id,stage.title,stage.groups);
   return {exams,groups};
 }

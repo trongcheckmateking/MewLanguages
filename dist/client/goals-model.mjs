@@ -53,3 +53,9 @@ export function growth(days={},today){
  while(active.has(new Date(Date.parse(today)-i*86400000).toISOString().slice(0,10))){streak++;i++}
  return {xp,streak,total:rows.length,level:1+Math.floor(xp/100)};
 }
+export function validDiagnostics(d){
+ return only(d,[...Object.keys(courses),'chess'])&&Object.entries(d).every(([t,r])=>
+  only(r,['at','day','level','seed','votes','version'])&&r.version===1&&int(r.at,0,Number.MAX_SAFE_INTEGER)&&day(r.day)&&
+  stageIndex(t,r.level)>=0&&int(r.seed,0,2)&&Array.isArray(r.votes)&&
+  r.votes.length===2*stages(t).length&&r.votes.every(v=>int(v,-1,2)));
+}

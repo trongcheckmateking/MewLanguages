@@ -23,6 +23,16 @@ h4|Nhóm có kịp hạn không?|Có|Không|Chưa biết|按时完成 nghĩa là
 h5|Theo tác giả, cần hiểu điều gì để tóm tắt chính xác?|Logic của bài|Tốc độ đọc|Độ dài bài|文章的逻辑 là logic của văn bản.|与其追求速度，___停下来思考。|不如|尽管|除非|与其…不如… đưa ra giải pháp ưu tiên.
 h6|Hai yếu tố cần cân bằng là gì?|Hiệu quả và công bằng|Tốc độ và chi phí|Thiết kế và quy mô|兼顾 là quan tâm đồng thời cả hai.|关键并非外观，___居民的实际需求。|而是|不仅|以便|并非…而是… điều chỉnh nhận định.
 h79|Mẫu có hạn chế nào?|Bỏ sót khác biệt vùng miền|Quá ít người|Thiếu ngày phỏng vấn|忽略了地区差异 nêu sai sót của quy trình lấy mẫu.|样本固然可观，结果___可能有偏差。|却|以便|从而|固然…却… nhượng bộ rồi nêu giới hạn.
+j5b|Người nói mua hàng ở đâu?|Cửa hàng|Trường học|Sân ga|店で chỉ nơi mua hàng.|赤いりんごを___。|ください|です|でした|ください dùng để yêu cầu một món đồ.
+j5c|Khi nào tàu khởi hành?|Bốn giờ|Hai giờ|Ba giờ|四時 là bốn giờ.|二時___三時まで待ちます。|から|を|で|から nêu điểm đầu của khoảng thời gian.
+j4b|Ai tìm thấy chiếc ví?|Tài xế|Hành khách|Người gọi điện|運転手が chỉ người tìm thấy ví.|運転手が私の財布を見つけて___。|くれました|あげました|もらいました|くれる thể hiện việc người khác làm giúp tôi.
+j4c|Điện thoại có thể không hoạt động ở đâu?|Trên núi|Trong thư viện|Ở nhà|山では là ở trên núi.|地図を印刷して___。|おきました|なりました|しそうです|ておく diễn tả việc chuẩn bị trước.
+j3b|Thay đổi có hiệu lực từ khi nào?|Tháng sau|Hôm nay|Tuần tới|来月から cho biết từ tháng tới.|貸し出しは四時まで___限られる。|に|を|で|に限られる biểu thị giới hạn.
+j3c|Người nói cảm thấy thế nào khi trình bày thật?|Vẫn hơi hồi hộp|Hoàn toàn bình tĩnh|Rất tức giận|少し緊張した là hơi căng thẳng.|原稿を見なくても話せる___なった。|ように|ために|ことが|ようになる diễn tả thay đổi khả năng.
+j2b|Điều gì dự kiến tăng?|Chi phí bảo trì|Thời gian làm việc|Diện tích văn phòng|維持費の増加 là tăng chi phí duy trì.|両者を比較の___、判断します。|上で|せいで|最中で|比較の上で nghĩa là sau khi so sánh.
+j2c|Người chưa có kinh nghiệm có thể ứng tuyển không?|Có|Chỉ khi nộp phí|Không|経験の有無にかかわらず nghĩa là bất kể kinh nghiệm.|通訳の担当者に___研修が必須だ。|限り|ついての|わたる|に限り giới hạn phạm vi áp dụng.
+j1b|Điều tác giả thừa nhận ở phần đầu là gì?|Số phản hồi lớn|Mẫu đại diện tốt|Dữ liệu đã đủ|数こそ多いものの thừa nhận số lượng trước khi nêu hạn chế.|判断に___資料を集める。|足る|おけると|すぎたら|に足る nghĩa là đủ làm căn cứ.
+j1c|Điều gì có thể chịu tổn hại khi phố cổ mất đi?|Sức hút du lịch|Tốc độ xây dựng|Nguồn cung hàng hóa|観光の魅力 là sức hấp dẫn du lịch.|利便性と___街並みを失う。|引き換えに|いえども|しての|と引き換えに nêu sự đánh đổi.
 j5|Người nói dậy lúc mấy giờ?|7 giờ|6 giờ|8 giờ|七時 là 7 giờ.|友達___勉強します。|と|の|を|と chỉ người cùng thực hiện hành động.
 j4|Ai sẽ phụ giúp?|Em gái|Bạn học|Anh trai|妹 là em gái của người nói.|雨が降りそう___、家にいます。|なので|を|だとき|Với そう chỉ dấu hiệu, dùng そうなので để nối lý do.
 j3|Người nói đi bộ đến đâu?|Nhà ga|Bệnh viện|Công viên|駅まで đánh dấu điểm đến.|健康の___、毎日歩きます。|ために|うちで|ほうが|Danh từ + のために nêu mục đích.

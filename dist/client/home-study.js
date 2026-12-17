@@ -6,11 +6,12 @@ function otherWork(rows){
  const links=rows.map(row=>`<a class="pending-link" href="#${esc(row.href)}">
     <span>${icon(row.href.startsWith('talk/')?'chat':row.href.startsWith('exams/')?'flag':'target')}</span>
     <div><b>${esc(row.title)}</b><small>${esc(row.detail)}</small></div>${icon('arrow')}</a>`).join('');
- if(rows.length===1)return `<section class="pending-study" aria-label="Bài đang dở">${links}</section>`;
- return `<details class="pending-study"><summary>${icon('history')}Bài đang dở <span>${rows.length}</span></summary><div>${links}</div></details>`;
+ const label=rows.some(r=>r.done)?rows.every(r=>r.done)?'Kết quả đầu vào':'Bài đang dở và kết quả':'Bài đang dở';
+ if(rows.length===1)return `<section class="pending-study" aria-label="${label}">${links}</section>`;
+ return `<details class="pending-study"><summary>${icon('history')}${label} <span>${rows.length}</span></summary><div>${links}</div></details>`;
 }
-export function studyCard(p,goals,active,step,last,legacy,chinese,level,now=Date.now(),store){
- const exam=examSummary(active,now),rows=store?pendingDrafts(p,goals,store):[];
+export function studyCard(p,goals,active,step,last,legacy,chinese,level,now=Date.now(),store,diagnostics){
+ const exam=examSummary(active,now),rows=store?pendingDrafts(p,goals,store,diagnostics):[];
  const draft=rows.find(row=>row.selected);
  const scheduled=goalSummary(goals,step?.track||p.track,dayKey());
  const draftFirst=draft&&(!step||draft.at>=step.time||last?.done);

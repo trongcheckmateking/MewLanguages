@@ -5,7 +5,8 @@ import {paths,recommendation} from './course.mjs';
 const link=(href,label,cls='btn')=>`<a href="#${href}" class="${cls}">${esc(label)}</a>`;
 export function setGrid(stages,data) {
   const order=[profile().path,...Object.keys(paths).filter(k=>k!==profile().path)];
-  return `<section class="section practice-shelf"><div class="section-head"><h2>Đề theo trình độ</h2>${link('exams/set/placement','Kiểm tra đầu vào','subtle-link')}</div>
+  return `<section class="section practice-shelf"><div class="section-head"><h2>Đề theo trình độ</h2>${link('exams/set/placement','Xếp trình độ Nghe và Đọc · 12 phút','subtle-link')}</div>
+  <p class="helper">Chọn lộ trình bằng 4 câu nghe và 6 câu đọc có bấm giờ. Muốn thử nhanh? ${link('checkup/toeic','Đọc và ngữ pháp · 10 câu, không tính giờ','subtle-link')}</p>
   <p class="helper">Mỗi đề gồm 4 câu nghe ngắn, 3 câu ngữ pháp, 2 câu điền vào văn bản và 3 câu đọc hiểu.</p>
   ${order.map(k=>`<h3>${paths[k].title} · ${paths[k].range}</h3>
   <div class="test-shelf">${stages.slice(paths[k].start,paths[k].end).map(s=>{

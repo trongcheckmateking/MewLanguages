@@ -1,9 +1,9 @@
-import {tabStore,profile,signedIn,readDoc,saveDoc} from './account.js';
+import {tabStore,profile,signedIn,readDoc,saveDoc,localMode,keptOnDevice,keepPlacement} from './account.js';
 import {icon,esc,dayKey,toast} from './ui.js';
 import {tracks,focusNames,options,emptyMemory,dailyPlan} from './mentor-model.mjs';
 import {choose,levelOf} from './course.mjs';
 import {placement,weekly,terms} from './placement.mjs';
-import {stages,stageIndex,validTrack,goalLevel,label,suggest,scoreSet,validGoals,schedule,growth} from './goals-model.mjs';
+import {stages,stageIndex,validTrack,goalLevel,label,suggest,scoreSet,validGoals,validDiagnostics,schedule,growth} from './goals-model.mjs';
 import {checkSlot,readyCheck} from './return-point.js';
 import {stopVoice} from './media.js';
 
@@ -13,6 +13,10 @@ const weakLabel={vocab:'Từ vựng',listen:'Nghe hiểu',context:'Hiểu ngữ 
 const link=(url,title,strong=false)=>`<a class="btn ${strong?'primary':''}" href="#${url}">${title}</a>`;
 const list=(pairs,value)=>pairs.map(([k,n])=>`<option value="${k}" ${k===value?'selected':''}>${n}</option>`).join('');
 const docs=()=>Object.fromEntries(['study','languages','feedback','mentor','journey','hsk','exams','chess','sentences'].map(k=>[k,readDoc(k)]));
+const resultFor=t=>{
+ const r=readDoc('diagnostics')?.[t];return r&&validDiagnostics({[t]:r})?r:null;
+};
+const entryName=t=>t==='toeic'?'Đọc và ngữ pháp · 10 câu, không tính giờ':'Kiểm tra đầu vào';
 const goals=()=>readDoc('goals')||{};
 const header=(title,sub='MEW')=>`<header><small>${sub}</small><h1>${title}</h1></header>`;
 const routeHome=t=>t==='chess'?'chess':'learn/'+(t==='hsk'?'zh':t==='jlpt'?'ja':'en');
@@ -49,7 +53,7 @@ function goalForm(el,t,g){
  <label>Thích học theo cách<select name="method">${list(Object.entries(methods).filter(([k])=>!chess||['mixed','apply'].includes(k)),g.method)}</select></label>
  <fieldset><legend>Ngày học trong tuần</legend><div class="ac-week">${[1,2,3,4,5,6,0].map(n=>`<label><input name="days" type="checkbox" value="${n}" ${g.days.includes(n)?'checked':''}><span>${week[n]}</span></label>`).join('')}</div></fieldset>
  <div class="actions"><button class="btn primary">Lưu lịch học</button>${link(goals()[t]?'goals/'+t:routeHome(t),'Bỏ qua')}</div></form>
- <aside class="panel ac-tint">${icon('chart')}<h2>Chưa rõ trình độ?</h2><p>Thử ${stages(t).length*2} câu trước khi điền. Mew gợi ý điểm bắt đầu, bạn quyết định có áp dụng hay không.</p>${link('checkup/'+t,'Kiểm tra đầu vào')}
+ <aside class="panel ac-tint">${icon('chart')}<h2>Chưa rõ trình độ?</h2><p>Thử ${stages(t).length*2} câu trước khi điền. Mew gợi ý điểm bắt đầu, bạn quyết định có áp dụng hay không.</p>${link('checkup/'+t,resultFor(t)?'Xem lại · '+entryName(t):entryName(t))}
  <p>${signedIn()?'Lưu theo tài khoản của bạn.':'Đăng nhập để đồng bộ giữa các thiết bị.'} Bạn vẫn có thể học ngay khi bỏ qua khảo sát.</p></aside></div>`;
  el.querySelector('form').onsubmit=e=>{
    e.preventDefault();const form=new FormData(e.target),v={...g,...Object.fromEntries(form)};
@@ -75,20 +79,22 @@ function showPlan(el,t){
  <div class="ac-split"><section class="panel"><h2>Ba việc cho buổi này</h2>${tasks.map(q=>`<a class="ac-task" href="#${q.url}"><b>${q.checked?'✓ ':''}${esc(q.title)} · ${q.minutes} phút</b><small>${esc(q.detail)}</small></a>`).join('')}
  <div class="actions">${link(chess?'endgame/chess':'talk/'+t,chess?'Tàn cuộc':'Nói và viết')}${link('arena/'+t,'Phòng hai người')}</div></section>
  <section class="panel"><h2>Kiểm tra gần đây</h2>${g.reports.length?g.reports.slice(0,5).map(r=>`<p>${r.day.slice(5)} · ${r.kind==='check'?'Đầu vào':label(t,r.stage)} <b>${r.score}/${r.count}</b>${r.weak?'<small>Ôn thêm · '+weakLabel[r.weak]+'</small>':''}</p>`).join(''):'<p>Hãy làm bài đầu tiên để biết phần cần ôn.</p>'}
- ${promote?`<button class="btn primary" data-next>Thử mốc ${next.name}</button>`:''} ${link('checkup/'+t,'Đánh giá lại')}</section></div>`;
+ ${promote?`<button class="btn primary" data-next>Thử mốc ${next.name}</button>`:''} ${link('checkup/'+t,resultFor(t)?'Xem lại · '+entryName(t):entryName(t))}</section></div>`;
  const activate=()=>persist(t,g,true);
  el.querySelectorAll('a:not([href^="#goals/"]):not([href^="#checkup/"])').forEach(a=>a.addEventListener('click',activate));
  const up=el.querySelector('[data-next]');if(up)up.onclick=()=>{if(persist(t,{...g,start:next.id},true))showPlan(el,t)};
 }
-async function checkup(el,t,isWeek,log,words){
+async function checkup(el,t,isWeek,log,words,restart=false){
  const g=goals()[t]||standard(t),l=g.start;
  const han=t==='hsk'&&isWeek?await (await fetch('/data/hsk/v'+(l==='7-9'?7:l)+'.json')).json():[];
  const slot=checkSlot(tabStore(),t,isWeek,l),v=slot.read(),valid=readyCheck(v,g,isWeek);
- const seed=valid?v.seed:Math.floor(Math.random()*3);
+ const last=!isWeek&&!restart&&resultFor(t);
+ const draft=valid&&(!last||v.at>last.at);
+ const seed=draft?v.seed:last?.seed??Math.floor(Math.random()*3);
  const qs=isWeek?weekly(t,l,g.round,terms(t,l,words,han),g.method):placement(t,seed);
- const resume=valid&&v.votes.length<=qs.length&&v.votes.every((choice,i)=>choice<qs[i].answers.length);
- const votes=resume?v.votes:[],title=isWeek?'Kiểm tra tuần':'Kiểm tra đầu vào',locale=t==='jlpt'?'ja-JP':t==='hsk'?'zh-CN':'en-US';
- let saved=resume;
+ const resume=draft&&v.votes.length<=qs.length&&v.votes.every((choice,i)=>choice<qs[i].answers.length);
+ const votes=resume?v.votes:last?[...last.votes]:[],title=isWeek?'Kiểm tra tuần':entryName(t),locale=t==='jlpt'?'ja-JP':t==='hsk'?'zh-CN':'en-US';
+ let saved=resume||!!last;
  const writeResult=()=>slot.put({level:l,round:g.round,method:g.method,seed,votes});
  if(v&&!resume)slot.remove();
  const draw=()=>{
@@ -108,31 +114,56 @@ async function checkup(el,t,isWeek,log,words){
    }
    for(const b of el.querySelectorAll('[data-pick]'))b.onclick=()=>{
      stopVoice();votes.push(Number(b.dataset.pick));
-     if(votes.length<qs.length||!isWeek)saved=writeResult();
+     if(votes.length<qs.length)saved=writeResult();
      if(votes.length===qs.length)return finish(true);
      draw();
    };
  };
  function finish(first){
    if(isWeek)slot.remove();
-   const report={...scoreSet(qs,votes),day:dayKey(),stage:l,kind:isWeek?'weekly':'check'};
+   const previous=!first&&!resume&&last;
+   if(!isWeek&&!previous){
+     const entry={version:1,at:Date.now(),day:v?.votes.length===qs.length&&!first?v.day:dayKey(),level:l,seed,votes:[...votes]};
+     saved=saveDoc('diagnostics',{...readDoc('diagnostics'),[t]:entry});
+     if(saved)slot.remove();
+     else writeResult();
+   }
+   const report={...scoreSet(qs,votes),day:previous?previous.day:dayKey(),stage:previous?previous.level:l,kind:isWeek?'weekly':'check'};
    const proposal=isWeek?l:suggest(t,qs,votes);
    const updated={...g,round:g.round+Number(isWeek),reports:[report,...g.reports].slice(0,24)};
    if(first&&(isWeek||goals()[t]))persist(t,updated);
    if(first)log((isWeek?'weekly-':'check-')+t);
+   const deviceOption=!signedIn()&&!localMode();
+   const info=signedIn()?'Mở lại trong tài khoản sau khi đồng bộ.':!saved?'Trình duyệt chặn lưu. Hãy tải bản sao trong Hồ sơ.':localMode()?'Đã lưu trên trình duyệt này.':'Kết quả của khách được giữ trong thẻ này.';
    const miss=qs.find((q,i)=>q.level===proposal&&votes[i]!==q.right);
    el.innerHTML=header(report.score+' / '+report.count+' câu đúng',tracks[t]+' · '+title)+`<section class="panel ac-tint">
     <h2>${isWeek?report.weak?'Ôn thêm · '+weakLabel[report.weak]:'Bạn đã làm đúng cả lượt':'Nên bắt đầu ở '+label(t,proposal)}</h2>
+    ${!isWeek?`<div class="placement-meter" aria-label="Kết quả theo từng mốc">${stages(t).map(s=>{
+      const batch=qs.map((q,i)=>({q,i})).filter(x=>x.q.level===s.id);
+      const right=batch.filter(x=>x.q.right===votes[x.i]).length;
+      return `<button type="button" class="placement-level" aria-controls="answer-${batch[0].i}" data-jump="${batch[0].i}" data-mastered="${right===batch.length}"><span>${esc(s.name)}</span><strong>${right}/${batch.length}</strong></button>`;
+    }).join('')}</div><small>Chọn một mốc để xem lại đáp án. Mỗi mốc chỉ có hai câu để tham khảo.</small>`:''}
     <p>Kết quả luyện tập chỉ để định hướng, không quy đổi thành điểm thi.${t==='toeic'&&!isWeek?' Bài gồm 10 câu đọc và ngữ pháp, chưa kiểm tra kỹ năng nghe.':''}</p>
-    ${!isWeek&&miss?`<p>Gợi ý ôn mốc này vì câu sau chưa đúng: <span>${esc(miss.ask)}</span></p>`:''}
-    ${!isWeek?`<p>${saved?'Có thể mở lại kết quả trong cùng thẻ hôm nay.':'Trình duyệt không lưu tạm được kết quả này.'}</p>`:''}
+    ${!isWeek&&miss?`<p>Bạn có thể bắt đầu bằng câu <span>${esc(miss.ask)}</span></p>`:''}
+    ${!isWeek?`<p>${esc(report.day)} · ${info}</p>
+    ${deviceOption?`<label class="keep-placement"><input type="checkbox" data-keep ${keptOnDevice()?'checked':''}> Giữ kết quả đầu vào trên thiết bị này để mở lại ở thẻ khác</label><small>Chỉ bật trên thiết bị cá nhân. Bỏ chọn để xóa bản lưu trên máy của khách.</small>`:''}
+    <p>Mức đang học · ${esc(label(t,l))}. Chỉ đổi sau khi bạn lưu lịch.</p>`:''}
     <div class="actions">${isWeek?link('goals/'+t,'Xem lịch học',true):'<button class="btn primary" data-apply>Dùng gợi ý để lập lịch</button>'}${!isWeek?link('goals/'+t+'/edit','Tự chọn mốc')+'<button class="btn" data-new-check>Làm lượt mới</button>':''}${link(routeHome(t),'Về môn học')}</div></section>
-    <h2>Xem lại đáp án</h2>${qs.map((q,i)=>`<details class="panel"><summary>${votes[i]===q.right?'✓':'✗'} ${esc(q.sound||q.ask)}</summary><p>Bạn chọn · ${esc(q.answers[votes[i]]||'Chưa biết')}</p><b>${esc(q.answers[q.right])}</b><p>${esc(q.why)}</p></details>`).join('')}`;
+    <h2>Xem lại đáp án</h2>${qs.map((q,i)=>`<details class="panel" id="answer-${i}"><summary>${votes[i]===q.right?'✓':'✗'} ${esc(q.sound||q.ask)}</summary><p>Bạn chọn · ${esc(q.answers[votes[i]]||'Chưa biết')}</p><b>${esc(q.answers[q.right])}</b><p>${esc(q.why)}</p></details>`).join('')}`;
    if(!isWeek){
+     for(const jump of el.querySelectorAll('[data-jump]'))jump.onclick=e=>{
+       e.preventDefault();
+       const item=el.querySelector('#answer-'+jump.dataset.jump);
+       item.open=true;item.querySelector('summary').focus();item.scrollIntoView({block:'center'});
+     };
+     if(deviceOption)el.querySelector('[data-keep]').onchange=e=>{
+       const input=e.target;
+       if(!keepPlacement(input.checked)){input.checked=!input.checked;toast('Trình duyệt không cho thay đổi lưu trữ.')}
+       else toast(input.checked?'Đã giữ kết quả trên thiết bị này.':'Chỉ giữ kết quả trong thẻ này.');
+     };
      el.querySelector('[data-new-check]').onclick=()=>{
-       if(!confirm('Bắt đầu lượt mới và thay kết quả tạm trong thẻ?'))return;
        slot.remove();
-       checkup(el,t,false,log,words);
+       checkup(el,t,false,log,words,true);
      };
      el.querySelector('[data-apply]').onclick=()=>{
        if(stageIndex(t,proposal)>stageIndex(t,goalLevel(t,g.target))){

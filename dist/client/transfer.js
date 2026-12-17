@@ -36,6 +36,7 @@ const n=obj=>Object.keys(obj||{}).length;
 const total=a=>Object.values(a||{}).filter(x=>x===true).length;
 const modeName={keep:'Giữ hiện tại',merge:'Hợp nhất',replace:'Dùng bản nhập'};
 const hints={
+ diagnostics:'Giữ bài đầu vào hoàn tất gần nhất của từng môn, gồm các lựa chọn để xem lại.',
  goals:'Giữ thiết lập mới nhất và các lần kiểm tra đi kèm cho từng môn.',
  sentences:'Giữ lần học mới hơn của từng câu và lượt kiểm tra gần nhất theo từng cấp.',
  chess:'Giữ ván hiện tại. Chọn Dùng bản nhập nếu bạn muốn chuyển sang ván trong tệp.',
@@ -56,6 +57,7 @@ const hints={
 export function describe(kind,d){
  if(!d)return 'Chưa có';
  switch(kind){
+  case 'diagnostics':return Object.keys(d).length+' kết quả';
   case 'goals':return Object.keys(d).length+' mục tiêu';
   case 'sentences':return Object.values(d).reduce((n,g)=>n+Object.keys(g.cards).length,0)+' câu đã học';
   case 'chess':return d.moves.length+' lượt đi · '+({duo:'Hai người',easy:'Máy dễ',coach:'Máy tập trung'})[d.mode];

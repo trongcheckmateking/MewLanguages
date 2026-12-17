@@ -60,7 +60,7 @@ export function setupPaths({catalog,words,lessons,state,render}) {
     if(stage)return stageDetail(progress(stage));
     const placement=history().find(e=>e.mode==='placement');
     return `<div class="page-head"><div><h1>TOEIC · ${paths[profile().path].range}</h1><p>Mục tiêu điểm dành cho Nghe và Đọc. Luyện Nói và Viết song song trong từng chặng.</p></div>
-    ${button(placement?'exams/result/'+encodeURIComponent(placement.id):'exams/set/placement',placement?'Xem kết quả đầu vào':'Kiểm tra đầu vào')}</div>
+    ${button(placement?'exams/result/'+encodeURIComponent(placement.id):'exams/set/placement',placement?'Kết quả Nghe và Đọc':'Nghe và Đọc · 12 phút')}</div>
 
     <div class="pace"><strong>Thời gian mỗi ngày</strong><div>${[15,30,45].map(n=>`<button class="tab ${n===profile().minutes?'chosen':''}" data-pace="${n}" aria-pressed="${n===profile().minutes}">${n} phút</button>`).join('')}</div></div>
     ${summary()}

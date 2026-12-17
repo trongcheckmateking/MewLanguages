@@ -1,3 +1,5 @@
+import {listening} from './paper-listening.mjs';
+import {reading} from './paper-reading.mjs';
 import {indexBank} from './exam-engine.mjs';
 // Original reading material. Keep IDs and option order stable for saved answers.
 const lines=`
@@ -60,18 +62,13 @@ function make(prompt,line,i){
  choices.splice(answer,0,a);
  return {prompt,choices,answer,explanation,tag:'Ngữ pháp và từ vựng'};
 }
-export const supplement=lines.map((row,i)=>{
+const grammar=lines.map((row,i)=>{
  const [prompt,...rest]=row.split('|');
  return {id:'r2-5-'+i,part:5,title:'Công việc và dịch vụ',stimulus:'',questions:[make(prompt,rest.join('|'),i)]};
 }).concat(passages.map((text,i)=>{
  const [intro,...qs]=text.split('\n'),[title,stimulus]=intro.split('|');
  return {id:'r2-6-'+i,part:6,title,stimulus,questions:qs.map((line,j)=>make('Chọn đáp án cho ô ('+(j+1)+').',line,i*5+j))};
 }));
-export function paperTwo(base,groups){
- const short=groups.filter(g=>/^s\d\d-/.test(g.id));
- // Keep whole stimuli intact. The 18 final questions use three texts of 5 and one of 3.
- const read=base.filter(g=>g.part===7);
- return [...indexBank([...base.filter(g=>g.part<=3),
-  ...short.filter(g=>g.part===4).slice(0,30),...supplement,...short.filter(g=>g.part===7),
-  read.find(g=>g.questions.length===3),...read.slice(-3)]).keys()];
-}
+// Existing attempt records store their own IDs. Only future starts use the new sequence.
+export const supplement=[...listening,...grammar,...reading];
+export function paperTwo(){return [...indexBank(supplement).keys()]}
