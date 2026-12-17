@@ -6,7 +6,9 @@ export function openDatabase(file = ':memory:') {
   db.exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=4000;');
   db.exec('CREATE TABLE IF NOT EXISTS migrations (name TEXT PRIMARY KEY)');
   const folder = new URL('../drizzle/', import.meta.url);
-  for (const file of readdirSync(folder).filter(n => n.endsWith('.sql')).sort()) {
+  for (const file of readdirSync(folder)
+    .filter((n) => n.endsWith('.sql'))
+    .sort()) {
     if (db.prepare('SELECT name FROM migrations WHERE name=?').get(file)) continue;
     db.exec('BEGIN IMMEDIATE');
     try {
@@ -18,7 +20,7 @@ export function openDatabase(file = ':memory:') {
       throw error;
     }
   }
-  return {db,binding:sqliteBinding(db)};
+  return { db, binding: sqliteBinding(db) };
 }
 
 export function sqliteBinding(db) {
@@ -28,7 +30,7 @@ export function sqliteBinding(db) {
     batch(statements) {
       db.exec('BEGIN IMMEDIATE');
       try {
-        const results=statements.map(stmt=>stmt.run());
+        const results = statements.map((stmt) => stmt.run());
         db.exec('COMMIT');
         return results;
       } catch (error) {
@@ -42,11 +44,11 @@ export function sqliteBinding(db) {
         bind(...values) {
           return {
             first: () => statement.get(...values),
-            all: () => ({results:statement.all(...values)}),
-            run: () => ({meta:statement.run(...values)})
+            all: () => ({ results: statement.all(...values) }),
+            run: () => ({ meta: statement.run(...values) }),
           };
-        }
+        },
       };
-    }
+    },
   };
 }

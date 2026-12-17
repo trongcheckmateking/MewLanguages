@@ -1,6 +1,7 @@
 // Original vector art. All motion respects the system's reduced-motion preference.
-const times=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
-export const mascot=()=>`<svg class="moon-cove" aria-hidden="true" viewBox="0 0 600 270" preserveAspectRatio="xMaxYMid slice">
+const times = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join('');
+export const mascot =
+  () => `<svg class="moon-cove" aria-hidden="true" viewBox="0 0 600 270" preserveAspectRatio="xMaxYMid slice">
 <defs>
  <linearGradient id="cove" x1=".4" y1="0" x2=".5" y2=".9"><stop stop-color="#102b34"/><stop offset=".53" stop-color="#195557"/><stop offset="1" stop-color="#38a08d"/></linearGradient>
  <linearGradient id="ears" x1=".1" x2=".8" y2="1"><stop stop-color="#fffef6"/><stop offset=".66" stop-color="#fff5dd"/><stop offset="1" stop-color="#cfdfcb"/></linearGradient>
@@ -19,17 +20,17 @@ export const mascot=()=>`<svg class="moon-cove" aria-hidden="true" viewBox="0 0 
 <circle cx="492" cy="75" r="124" fill="url(#halo)"/>
 <circle cx="492" cy="75" r="39" fill="#fff2bb"/>
 <path d="M439 77h59m-70 7h25m43-16h70m-40-7h55" fill="none" stroke="#ffe3a3" stroke-width="1.5" opacity=".75" stroke-linecap="round"/>
-<g fill="#edffe9">${times(68,i=>`<circle class="spark-${i%4}" cx="${(i*167+9)%592}" cy="${(i*i*67+29*i)%129}" r="${(.48+(i*7)%12*.08).toFixed(2)}" opacity="${.45+(i%5)*.1}"/>`)}</g>
+<g fill="#edffe9">${times(68, (i) => `<circle class="spark-${i % 4}" cx="${(i * 167 + 9) % 592}" cy="${(i * i * 67 + 29 * i) % 129}" r="${(0.48 + ((i * 7) % 12) * 0.08).toFixed(2)}" opacity="${0.45 + (i % 5) * 0.1}"/>`)}</g>
 <path d="M125 78Q174 48 235 36M340 27l37-12" stroke="#beffe4" stroke-linecap="round" opacity=".46" fill="none"/>
 <path d="M0 163L66 118 104 138 147 97 209 148 265 107 320 152 368 113 409 130 448 100 475 119 523 80 550 99 580 74 600 92V270H0Z" fill="#347873"/>
 <path d="M475 119l48-39 27 19-34-8-6 10-8 1zM147 97l62 51-53-28-9-10-21 8z" fill="#7db4a0" opacity=".7"/>
 <path d="M0 136Q90 195 145 152T304 160Q415 203 534 115L600 87V231H0Z" fill="#185354"/>
-<g fill="#185354">${times(32,i=>`<use href="#pine" transform="translate(${440+i*6},${158-i*2-(i*i*4)%22}) scale(${.34+(i%5)*.12})"/>`)}</g>
+<g fill="#185354">${times(32, (i) => `<use href="#pine" transform="translate(${440 + i * 6},${158 - i * 2 - ((i * i * 4) % 22)}) scale(${0.34 + (i % 5) * 0.12})"/>`)}</g>
 <path fill="#389080" d="M163 170H580L600 247H140Z"/>
 <path d="M445 175h84m-42 5h70m-115 6h30m-44 4h84m-28 8h47m-96 7h56m-325-15h72m-21 5h42" stroke="#aadbb0" stroke-width="2.5" opacity=".64" stroke-linecap="round"/>
 <path d="M0 152Q124 160 255 225L420 232Q522 194 600 177V270H0Z" fill="#0b3738"/>
-<g fill="#0b3738">${times(18,i=>`<use href="#pine" transform="translate(${93+i*10},${117+3*i-(i*41)%34}) scale(${1.25+(i%4)*.28})"/>`)}
-${times(12,i=>`<use href="#pine" transform="translate(${484+i*12},${170-5*i-(i*i*35)%42}) scale(${1.12+(i%5)*.275})"/>`)}</g>
+<g fill="#0b3738">${times(18, (i) => `<use href="#pine" transform="translate(${93 + i * 10},${117 + 3 * i - ((i * 41) % 34)}) scale(${1.25 + (i % 4) * 0.28})"/>`)}
+${times(12, (i) => `<use href="#pine" transform="translate(${484 + i * 12},${170 - 5 * i - ((i * i * 35) % 42)}) scale(${1.12 + (i % 5) * 0.275})"/>`)}</g>
 <path d="M130 262Q220 213 346 223T600 214V270H130" fill="#0b272a"/>
 <path d="M223 240Q350 216 509 242Q396 276 223 240" fill="#061e20" opacity=".85"/>
 <g transform="translate(345 133)" stroke="#132e30" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
@@ -65,18 +66,27 @@ ${times(12,i=>`<use href="#pine" transform="translate(${484+i*12},${170-5*i-(i*i
 <path d="M-10 10v16" stroke="#ffd59b" stroke-linecap="round"/>
 <path class="steam" d="M-6-6q7-7 1-14t2-14M6-7q8-7 2-14" fill="none" stroke="#eaffde" opacity=".55" stroke-width="2" stroke-linecap="round"/>
 </g>
-<g fill="#1e6257">${times(8,i=>`<ellipse rx="7" ry="25" cx="0" cy="-20" transform="translate(${170+i*7} 255) rotate(${-65+i*17})"/>`)}${times(7,i=>`<ellipse rx="7" ry="30" cx="0" cy="-23" transform="translate(${565+i*6} 259) rotate(${-61+i*19})"/>`)}</g>
+<g fill="#1e6257">${times(8, (i) => `<ellipse rx="7" ry="25" cx="0" cy="-20" transform="translate(${170 + i * 7} 255) rotate(${-65 + i * 17})"/>`)}${times(7, (i) => `<ellipse rx="7" ry="30" cx="0" cy="-23" transform="translate(${565 + i * 6} 259) rotate(${-61 + i * 19})"/>`)}</g>
 </svg>`;
 
-export function chessScape(){
- return `<svg class="print" viewBox="0 0 300 160" aria-hidden="true">
+export function chessScape() {
+  return `<svg class="print" viewBox="0 0 300 160" aria-hidden="true">
  <defs><linearGradient id="ivory" x2=".83" y2=".23"><stop stop-color="#bc95cc"/><stop offset=".46" stop-color="#ebd6e7"/><stop offset="1" stop-color="#fff5dd"/></linearGradient>
  <g id="pawn"><path d="M-6-42Q-4-24-18-12H18Q4-24 6-42Q15-43 14-47H-14Q-15-43-6-42Z"/><circle cy="-57" r="12"/><path d="M-16-14H16L22-5V0H-22V-5Z"/></g></defs>
  <circle cx="108" cy="65" r="48" fill="#f9d7ac" opacity=".9"/>
  <path d="M0 69L41 50 72 85 102 78 144 97 200 57 246 75 300 34V130H0Z" fill="#8570b7"/>
  <path d="M0 82L45 94 83 80 164 114 234 94 300 59V157H0Z" fill="#63549b"/>
  <path d="M0 120H300V160H0Z" fill="#3e3466"/>
- ${times(4,i=>times(14,j=>{const x=(j-7)*24,t=i/4;const y=[120,126,134,145,160];return (j+i)%2?'':`<path d="M${150+x*(.76+t)} ${y[i]}h${24*(.76+t)}L${150+(x+24)*(1.01+t)} ${y[i+1]}H${150+x*(1.01+t)}Z" fill="#ab9bd4"/>`}))}
+ ${times(4, (i) =>
+   times(14, (j) => {
+     const x = (j - 7) * 24,
+       t = i / 4;
+     const y = [120, 126, 134, 145, 160];
+     return (j + i) % 2
+       ? ''
+       : `<path d="M${150 + x * (0.76 + t)} ${y[i]}h${24 * (0.76 + t)}L${150 + (x + 24) * (1.01 + t)} ${y[i + 1]}H${150 + x * (1.01 + t)}Z" fill="#ab9bd4"/>`;
+   }),
+ )}
  <g fill="#433858"><use href="#pawn" transform="translate(48 124) scale(.66)"/><use href="#pawn" transform="translate(250 124) scale(.77)"/></g>
  <use href="#pawn" fill="url(#ivory)" transform="translate(202 131) scale(1.08)"/>
  <g transform="translate(132 136)"><ellipse cy="2" rx="52" ry="6" opacity=".27"/>

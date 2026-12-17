@@ -1,0 +1,105 @@
+.guided-room {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 760px);
+  margin-inline: auto;
+}
+
+.guided-room .talk-head h1 {
+  font-size: clamp(1.55rem, 4vw, 2.1rem);
+}
+
+.guided-room .guided-notice {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.guided-room .guided-scene,
+.guided-room .guided-composer {
+  display: grid;
+  gap: 8px;
+}
+
+.guided-room select,
+.guided-room textarea,
+.guided-room input[type='text'] {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+
+.guided-room .guided-turn {
+  border-inline-start: 3px solid var(--accent);
+  padding-inline-start: 14px;
+  overflow-wrap: anywhere;
+}
+
+.guided-room .guided-turn h2 {
+  margin-block: 6px 10px;
+  line-height: 1.4;
+}
+
+.guided-room .guided-reply {
+  display: grid;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.guided-room .guided-reply p,
+.guided-room .guided-hint p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.guided-room .guided-help {
+  border-block-start: 1px solid var(--border);
+  margin-block-start: 10px;
+  padding-block-start: 12px;
+}
+
+.guided-room form.guided-help {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+
+.guided-room form.guided-help label {
+  display: grid;
+  gap: 6px;
+}
+
+.guided-room .guided-hint:not(:empty) {
+  padding: 12px;
+  background: var(--wash);
+  border-radius: 10px;
+}
+
+.guided-room audio {
+  display: block;
+  width: 100%;
+}
+
+.guided-room audio[hidden] {
+  display: none;
+}
+
+.guided-room button,
+.guided-room select {
+  min-height: 44px;
+}
+
+.guided-room summary {
+  cursor: pointer;
+  padding-block: 9px;
+}
+
+@media (max-width: 540px) {
+  .guided-room .actions > .btn {
+    flex: 1 1 118px;
+  }
+
+  .guided-room .talk-head {
+    align-items: flex-start;
+  }
+}

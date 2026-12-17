@@ -1,5 +1,5 @@
 // The level and row index identify a sentence in saved progress. Append only.
-const source=`
+const source = `
 @t0|Ngày đầu nhận việc
 My / desk / is / near the door.|Bàn làm việc của tôi ở gần cửa.|near · gần|Dùng near trước địa điểm. Thử đổi the door thành the window.
 The team / meets / at / nine.|Nhóm họp lúc chín giờ.|meet · gặp, họp|Ở đây team là một nhóm nên động từ meet thêm s. Dùng at trước giờ.
@@ -111,14 +111,28 @@ The evidence / falls short of / establishing / a causal link.|Bằng chứng ch�
 事情を/知っている/だけに、/黙ってはいられない。|Chính vì biết rõ sự tình nên tôi không thể im lặng.|事情 · sự tình|だけに nhấn mạnh lý do khiến phản ứng phía sau càng mạnh.|じじょうを しっている だけに、だまっては いられない。
 歴史を/顧みる/までもなく、/その危険性は明らかだ。|Không cần nhìn lại lịch sử cũng thấy rõ mối nguy đó.|顧みる · nhìn lại|までもなく cho biết không cần làm việc đó vẫn có thể kết luận.|れきしを かえりみる までもなく、その きけんせいは あきらかだ。
 `;
-export const chapters=Object.fromEntries(source.trim().slice(1).split('\n@').map(block=>{
- const [header,...rows]=block.split('\n'),[level,title]=header.split('|');
- const track=/^t/.test(level)?'toeic':/^[abc]/.test(level)?'aptis':/^n/.test(level)?'jlpt':'hsk';
- const locale={toeic:'en-US',aptis:'en-GB',hsk:'zh-CN',jlpt:'ja-JP'}[track];
- const gap=locale.startsWith('en')?' ':'';
- const items=rows.map(row=>{
-   const [raw,vi,word,why,reading]=row.split('|'),parts=raw.split('/').map(s=>s.trim());
-   return {parts,text:parts.join(gap),vi,word,why,reading};
- });
- return [level,{level,track,title,items,locale,gap}];
-}));
+export const chapters = Object.fromEntries(
+  source
+    .trim()
+    .slice(1)
+    .split('\n@')
+    .map((block) => {
+      const [header, ...rows] = block.split('\n'),
+        [level, title] = header.split('|');
+      const track = /^t/.test(level)
+        ? 'toeic'
+        : /^[abc]/.test(level)
+          ? 'aptis'
+          : /^n/.test(level)
+            ? 'jlpt'
+            : 'hsk';
+      const locale = { toeic: 'en-US', aptis: 'en-GB', hsk: 'zh-CN', jlpt: 'ja-JP' }[track];
+      const gap = locale.startsWith('en') ? ' ' : '';
+      const items = rows.map((row) => {
+        const [raw, vi, word, why, reading] = row.split('|'),
+          parts = raw.split('/').map((s) => s.trim());
+        return { parts, text: parts.join(gap), vi, word, why, reading };
+      });
+      return [level, { level, track, title, items, locale, gap }];
+    }),
+);

@@ -1,0 +1,11 @@
+**/node_modules/
+**/.local/
+**/.wrangler/
+dist/server/
+dist/client/data/
+dist/client/engine/
+dist/client/audio/
+dist/client/audio-exam/
+dist/client/audio-aptis/
+dist/client/assets/
+media/

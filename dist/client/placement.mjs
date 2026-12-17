@@ -1,9 +1,9 @@
-import {stages} from './goals-model.mjs';
-import {paths,wordAtStep} from './course.mjs';
-import {chapters} from './phrases.mjs';
-import {modules} from './modules.mjs';
+import { stages } from './goals-model.mjs';
+import { paths, wordAtStep } from './course.mjs';
+import { chapters } from './phrases.mjs';
+import { modules } from './modules.mjs';
 
-const entries=`
+const entries = `
 t0|The office ___ at nine.|opens|open|opening|Chủ ngữ số ít dùng opens ở hiện tại đơn.
 t0|Lunch is from noon to one. When does it end?|1 pm|12 pm|11 am|Noon là 12 giờ trưa. To one là đến 1 giờ chiều.
 t200|Please send the invoice ___ email.|by|at|over to|By email chỉ phương thức gửi.
@@ -54,37 +54,97 @@ ch1|Thế chĩa đôi là gì?|Một quân tấn công hai mục tiêu|Hai quân
 ch1|Quân nào có thể nhảy qua các quân khác?|Mã|Xe|Tượng|Mã có thể tạo đòn chĩa dù đường đi bị chắn.
 ch2|Đen hết nước đi hợp lệ và vua không bị chiếu. Kết quả?|Hòa|Trắng thắng|Đen thắng|Đây là thế hết nước đi, còn gọi là stalemate.
 ch2|Vua và quân nào có thể ép chiếu hết một vua trơ?|Xe|Một tượng|Một mã|Xe cắt hàng hoặc cột để ép vua đối phương ra biên.
-`.trim().split('\n').map(x=>x.split('|'));
+`
+  .trim()
+  .split('\n')
+  .map((x) => x.split('|'));
 
-function question(level,ask,choices,why,tag,seed,sound=''){
- const right=Math.abs(seed)%choices.length;
- return {level,ask,answers:choices.slice(choices.length-right).concat(choices.slice(0,choices.length-right)),right,why,tag,sound};
+function question(level, ask, choices, why, tag, seed, sound = '') {
+  const right = Math.abs(seed) % choices.length;
+  return {
+    level,
+    ask,
+    answers: choices.slice(choices.length - right).concat(choices.slice(0, choices.length - right)),
+    right,
+    why,
+    tag,
+    sound,
+  };
 }
-export function placement(t,seed=0){
- const allowed=stages(t).map(s=>s.id);
- return entries.filter(([id])=>allowed.includes(id)).map(([id,q,a,b,c,why],i)=>question(id,q,[a,b,c],why,t==='chess'?'chess':'context',seed+i*i+Math.floor(i/2)));
+export function placement(t, seed = 0) {
+  const allowed = stages(t).map((s) => s.id);
+  return entries
+    .filter(([id]) => allowed.includes(id))
+    .map(([id, q, a, b, c, why], i) =>
+      question(
+        id,
+        q,
+        [a, b, c],
+        why,
+        t === 'chess' ? 'chess' : 'context',
+        seed + i * i + Math.floor(i / 2),
+      ),
+    );
 }
-export function terms(t,l,words=[],han=[]){
- let rows;
- if(t==='toeic') rows=Array.from({length:(paths[l].end-paths[l].start)*50},(_,i)=>words[wordAtStep(paths[l].start*50+i)]).filter(Boolean).map(w=>[w.word,w.vi,w.example]);
- else if(t==='hsk') rows=han.map(([,w,r,v,,sample])=>[w,v,r+(Array.isArray(sample)?' · '+sample[0]:'')]);
- else rows=modules.filter(u=>u.track===t&&u.level===l).flatMap(u=>u.words.map(([w,v,p])=>[w,v,p||u.source]));
- const seen=new Set();
- return rows.filter(([w,v])=>w&&v&&!seen.has(w)&&!seen.has(v)&&seen.add(w)&&seen.add(v));
+export function terms(t, l, words = [], han = []) {
+  let rows;
+  if (t === 'toeic')
+    rows = Array.from(
+      { length: (paths[l].end - paths[l].start) * 50 },
+      (_, i) => words[wordAtStep(paths[l].start * 50 + i)],
+    )
+      .filter(Boolean)
+      .map((w) => [w.word, w.vi, w.example]);
+  else if (t === 'hsk')
+    rows = han.map(([, w, r, v, , sample]) => [
+      w,
+      v,
+      r + (Array.isArray(sample) ? ' · ' + sample[0] : ''),
+    ]);
+  else
+    rows = modules
+      .filter((u) => u.track === t && u.level === l)
+      .flatMap((u) => u.words.map(([w, v, p]) => [w, v, p || u.source]));
+  const seen = new Set();
+  return rows.filter(
+    ([w, v]) => w && v && !seen.has(w) && !seen.has(v) && seen.add(w) && seen.add(v),
+  );
 }
-export function weekly(t,l,round,rows,method='mixed'){
- if(t==='chess')return placement(t,round);
- const n=rows.length,qs=[];
- for(let k=0;k<Math.min(n,8);k++){
-   const i=(round*8+k)%n,[w,v,ex]=rows[i];
-   const listen=method==='listen'||(method==='mixed'&&k%2===1);
-   const opts=[0,1,2,3].map(j=>rows[(i+j)%n][1]);
-   qs.push(question(l,listen?'Nghe và chọn nghĩa phù hợp':w,opts,w+' · '+v+' · '+ex,listen?'listen':'vocab',round*7+i*3+Math.floor(i/3),listen?w:''));
- }
- const chapter=chapters[l].items;
- for(let k=0;k<2;k++){
-   const i=(round*2+k)%chapter.length,a=chapter[i];
-   qs.push(question(l,a.text,[0,1,2].map(j=>chapter[(i+j)%chapter.length].vi),a.why,'context',i+round+k));
- }
- return qs;
+export function weekly(t, l, round, rows, method = 'mixed') {
+  if (t === 'chess') return placement(t, round);
+  const n = rows.length,
+    qs = [];
+  for (let k = 0; k < Math.min(n, 8); k++) {
+    const i = (round * 8 + k) % n,
+      [w, v, ex] = rows[i];
+    const listen = method === 'listen' || (method === 'mixed' && k % 2 === 1);
+    const opts = [0, 1, 2, 3].map((j) => rows[(i + j) % n][1]);
+    qs.push(
+      question(
+        l,
+        listen ? 'Nghe và chọn nghĩa phù hợp' : w,
+        opts,
+        w + ' · ' + v + ' · ' + ex,
+        listen ? 'listen' : 'vocab',
+        round * 7 + i * 3 + Math.floor(i / 3),
+        listen ? w : '',
+      ),
+    );
+  }
+  const chapter = chapters[l].items;
+  for (let k = 0; k < 2; k++) {
+    const i = (round * 2 + k) % chapter.length,
+      a = chapter[i];
+    qs.push(
+      question(
+        l,
+        a.text,
+        [0, 1, 2].map((j) => chapter[(i + j) % chapter.length].vi),
+        a.why,
+        'context',
+        i + round + k,
+      ),
+    );
+  }
+  return qs;
 }

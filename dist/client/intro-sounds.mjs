@@ -1,9 +1,20 @@
 // Pronunciation examples are read as real words in the target language.
 // Reading IPA or bare Pinyin as prose produces the wrong sound on many devices.
-const unpack=rows=>rows.trim().split('\n').map(row=>row.split('|'));
-const section=(title,tip,tiles)=>({title,tip,tiles});
-const chinese=rows=>unpack(rows).map(([symbol,reading,sample,meaning,hint])=>({symbol,reading,sample,meaning,hint}));
-const initials=chinese(`
+const unpack = (rows) =>
+  rows
+    .trim()
+    .split('\n')
+    .map((row) => row.split('|'));
+const section = (title, tip, tiles) => ({ title, tip, tiles });
+const chinese = (rows) =>
+  unpack(rows).map(([symbol, reading, sample, meaning, hint]) => ({
+    symbol,
+    reading,
+    sample,
+    meaning,
+    hint,
+  }));
+const initials = chinese(`
 b|bā|八|tám|Khép môi, mở nhanh và giữ luồng hơi nhẹ.
 p|pà|怕|sợ|Cùng vị trí môi với b, nhưng bật hơi mạnh để mảnh giấy trước miệng rung.
 m|mā|妈|mẹ|Khép hai môi và để hơi qua mũi trước khi mở ra.
@@ -26,7 +37,7 @@ z|zǎo|早|sớm|Đầu lưỡi gần răng trên, chặn rồi nhả nhanh, ít
 c|cài|菜|rau|Giữ vị trí như z nhưng bật hơi mạnh.
 s|sān|三|ba|Giữ đầu lưỡi gần răng, để hơi rít đều qua khe hẹp.
 `);
-const finals=chinese(`
+const finals = chinese(`
 a|dà|大|lớn|Mở miệng rộng, đầu lưỡi hạ thấp.
 o|bō|波|sóng|Tròn môi và nghe phần chuyển âm sau b.
 e|hē|喝|uống|Môi thả lỏng, lưỡi lùi nhẹ về sau.
@@ -64,14 +75,14 @@ ueng|wēng|翁|ông lão|Khi đứng độc lập, ueng viết thành weng.
 ün|yún|云|mây|Đọc ü rồi kết thúc bằng n. Sau y, j, q, x, chữ ü mất hai chấm.
 er|èr|二|hai|Nâng nhẹ đầu lưỡi về sau khi kết thúc.
 `);
-const tones=chinese(`
+const tones = chinese(`
 mā|thanh 1|妈|mẹ|Giữ giọng cao và đều suốt âm tiết.
 má|thanh 2|麻|cây gai|Bắt đầu ở mức vừa và đi lên cao.
 mǎ|thanh 3|马|ngựa|Khi đọc riêng, hạ giọng xuống thấp rồi nhấc lên. Trong câu thường chỉ hạ thấp.
 mà|thanh 4|骂|mắng|Bắt đầu cao rồi hạ nhanh, dứt khoát.
 ma|thanh nhẹ|好吗|ổn không?|Nghe âm ma ở cuối hǎo ma. Đọc nhẹ, ngắn, tùy theo âm trước.
 `);
-const spelling=chinese(`
+const spelling = chinese(`
 y|yī|一|một|Khi i đứng một mình, thêm y phía trước. Với ia, ian, viết ya, yan.
 w|wǔ|五|năm|Khi u đứng một mình, thêm w phía trước. Với ua, uo, viết wa, wo.
 yu|yú|鱼|cá|Khi ü đứng một mình, thêm y và bỏ hai chấm. Miệng vẫn tròn khi đọc.
@@ -82,7 +93,7 @@ nǐ hǎo|ní hǎo|你好|xin chào|Khi hai thanh 3 liền nhau, âm đầu đọ
 bù + shì|bú shì|不是|không phải|Trước một âm tiết mang thanh 4, 不 thường được đọc thành bú.
 `);
 
-const basic=unpack(`
+const basic = unpack(`
 あいうえお|a i u e o|あさ:sáng いぬ:chó うみ:biển えき:ga おと:âm_thanh
 かきくけこ|ka ki ku ke ko|かさ:ô き:cây くち:miệng け:tóc こえ:giọng
 さしすせそ|sa shi su se so|さかな:cá しろ:màu_trắng すし:sushi せかい:thế_giới そら:bầu_trời
@@ -94,25 +105,52 @@ const basic=unpack(`
 らりるれろ|ra ri ru re ro|らいねん:năm_tới りんご:táo るす:vắng_nhà れい:ví_dụ ろく:sáu
 わをん|wa wo n|わたし:tôi みずをのむ:uống_nước ほん:sách
 `);
-const voiced=unpack(`
+const voiced = unpack(`
 がぎぐげご|ga gi gu ge go|がくせい:học_sinh ぎん:bạc ぐあい:tình_trạng げんき:khỏe ごはん:cơm
 ざじずぜぞ|za ji zu ze zo|ざっし:tạp_chí じかん:thời_gian ずっと:suốt ぜろ:số_không ぞう:voi
 だぢづでど|da ji zu de do|だれ:ai はなぢ:chảy_máu_cam つづく:tiếp_tục でんわ:điện_thoại どこ:ở_đâu
 ばびぶべぼ|ba bi bu be bo|ばしょ:nơi_chốn びょういん:bệnh_viện ぶた:lợn べんきょう:học_tập ぼうし:mũ
 ぱぴぷぺぽ|pa pi pu pe po|パン:bánh_mì ピアノ:đàn_piano プール:hồ_bơi ペン:bút ポスト:hòm_thư
 `);
-const katakana=s=>s.replace(/[ぁ-ゖ]/g,v=>String.fromCodePoint(v.codePointAt(0)+96));
-const kanaNotes={し:'Đọc shi, cho hơi đi qua mặt lưỡi gần vòm miệng.',ち:'Đọc chi, bắt đầu bằng một nhịp chặn hơi ngắn.',つ:'Nối t và s liền với u trong một nhịp.',ふ:'Thổi hơi nhẹ giữa hai môi, không cắn vào môi dưới.',は:'Thông thường đọc ha. Khi làm trợ từ chủ đề, は đọc wa.',へ:'Thông thường đọc he. Khi chỉ hướng bằng trợ từ へ, đọc e.',を:'Viết wo theo bảng kana, thường đọc o khi làm trợ từ chỉ đối tượng.',ん:'Giữ một nhịp mũi riêng. Vị trí môi thay đổi theo âm theo sau.',ぢ:'Thường đọc như じ, giữ cách viết ぢ trong một số từ ghép.',づ:'Thường đọc như ず. Chú ý cách viết trong つづく.'};
-function kana(rows,kat=false,dual=false){
- return rows.flatMap(([letters,romaji,words],r)=>Array.from(letters,(s,i)=>{
-  const [sample,meaning]=words.split(' ')[i].split(':');
-  const symbol=kat?katakana(s):s;
-  return {symbol,reading:romaji.split(' ')[i],parallel:kat?s:katakana(s),sample:kat?katakana(sample):sample,meaning:meaning.replaceAll('_',' '),
-   voice:s==='を'?'お':symbol,dual,col:r===7?[1,3,5][i]:r===9?[1,5,1][i]:i+1,
-   hint:kanaNotes[s]||(r===8?'Chạm nhanh đầu lưỡi vào lợi trên một lần.':dual?'Để ý hai nét nhỏ ゛ hoặc vòng tròn ゜ ở góc trên bên phải.':'Đọc gọn trong một nhịp. So sánh hai cách viết của cùng một âm.')};
- }));
+const katakana = (s) => s.replace(/[ぁ-ゖ]/g, (v) => String.fromCodePoint(v.codePointAt(0) + 96));
+const kanaNotes = {
+  し: 'Đọc shi, cho hơi đi qua mặt lưỡi gần vòm miệng.',
+  ち: 'Đọc chi, bắt đầu bằng một nhịp chặn hơi ngắn.',
+  つ: 'Nối t và s liền với u trong một nhịp.',
+  ふ: 'Thổi hơi nhẹ giữa hai môi, không cắn vào môi dưới.',
+  は: 'Thông thường đọc ha. Khi làm trợ từ chủ đề, は đọc wa.',
+  へ: 'Thông thường đọc he. Khi chỉ hướng bằng trợ từ へ, đọc e.',
+  を: 'Viết wo theo bảng kana, thường đọc o khi làm trợ từ chỉ đối tượng.',
+  ん: 'Giữ một nhịp mũi riêng. Vị trí môi thay đổi theo âm theo sau.',
+  ぢ: 'Thường đọc như じ, giữ cách viết ぢ trong một số từ ghép.',
+  づ: 'Thường đọc như ず. Chú ý cách viết trong つづく.',
+};
+function kana(rows, kat = false, dual = false) {
+  return rows.flatMap(([letters, romaji, words], r) =>
+    Array.from(letters, (s, i) => {
+      const [sample, meaning] = words.split(' ')[i].split(':');
+      const symbol = kat ? katakana(s) : s;
+      return {
+        symbol,
+        reading: romaji.split(' ')[i],
+        parallel: kat ? s : katakana(s),
+        sample: kat ? katakana(sample) : sample,
+        meaning: meaning.replaceAll('_', ' '),
+        voice: s === 'を' ? 'お' : symbol,
+        dual,
+        col: r === 7 ? [1, 3, 5][i] : r === 9 ? [1, 5, 1][i] : i + 1,
+        hint:
+          kanaNotes[s] ||
+          (r === 8
+            ? 'Chạm nhanh đầu lưỡi vào lợi trên một lần.'
+            : dual
+              ? 'Để ý hai nét nhỏ ゛ hoặc vòng tròn ゜ ở góc trên bên phải.'
+              : 'Đọc gọn trong một nhịp. So sánh hai cách viết của cùng một âm.'),
+      };
+    }),
+  );
 }
-const blends=unpack(`
+const blends = unpack(`
 き|ky|きゃく:khách きゅう:số_chín きょう:hôm_nay
 し|sh|しゃしん:ảnh しゅみ:sở_thích しょくじ:bữa_ăn
 ち|ch|ちゃ:trà ちゅうい:chú_ý ちょっと:một_chút
@@ -124,11 +162,30 @@ const blends=unpack(`
 じ|j|じゃま:cản_trở じゅう:mười じょうず:giỏi
 び|by|びゃくや:đêm_trắng びゅうびゅう:gió_rít びょうき:bệnh
 ぴ|py|ぴゃっと:vụt_nhanh ぴゅう:tiếng_rít ぴょんぴょん:nhảy_tưng_tưng
-`).flatMap(([base,start,words])=>Array.from('ゃゅょ',(v,i)=>{
- const [sample,meaning]=words.split(' ')[i].split(':');
- return {symbol:base+v,voice:base+v,parallel:katakana(base+v),dual:true,reading:start+'auo'[i],sample:sample==='みゅーじっく'?'ミュージック':sample,meaning:meaning.replaceAll('_',' '),hint:base+' + '+v+' đọc liền trong một nhịp. Phân biệt chữ nhỏ '+v+' với chữ lớn '+('やゆよ'[i])+'.'};
-}));
-const special=chinese(`
+`).flatMap(([base, start, words]) =>
+  Array.from('ゃゅょ', (v, i) => {
+    const [sample, meaning] = words.split(' ')[i].split(':');
+    return {
+      symbol: base + v,
+      voice: base + v,
+      parallel: katakana(base + v),
+      dual: true,
+      reading: start + 'auo'[i],
+      sample: sample === 'みゅーじっく' ? 'ミュージック' : sample,
+      meaning: meaning.replaceAll('_', ' '),
+      hint:
+        base +
+        ' + ' +
+        v +
+        ' đọc liền trong một nhịp. Phân biệt chữ nhỏ ' +
+        v +
+        ' với chữ lớn ' +
+        'やゆよ'[i] +
+        '.',
+    };
+  }),
+);
+const special = chinese(`
 っ|kitte|きって|tem thư|Dừng một nhịp trước t. So sánh きて (kite, hãy đến) và きって (kitte, tem thư).
 ッ|kappu|カップ|cốc|Giữ một nhịp trước p. Chữ ッ nhỏ khác ツ (tsu).
 ー|kōhī|コーヒー|cà phê|Mỗi gạch ngang kéo dài nguyên âm trước thêm một nhịp.
@@ -138,12 +195,36 @@ const special=chinese(`
 を|pan o|パンを|bánh mì (tân ngữ)|Khi đánh dấu đối tượng trong câu, を thường đọc là o.
 へ|eki e|えきへ|về phía nhà ga|Khi đánh dấu hướng di chuyển, へ được đọc là e.
 `);
-const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((letter,i)=>{
- const reading='eɪ biː siː diː iː ef dʒiː eɪtʃ aɪ dʒeɪ keɪ el em en əʊ piː kjuː ɑː es tiː juː viː ˈdʌbəljuː eks waɪ zed'.split(' ')[i];
- const [sample,meaning,sound]='apple:táo:æ book:sách:b cat:mèo:k dog:chó:d egg:trứng:e fish:cá:f go:đi:ɡ hat:mũ:h ink:mực:ɪ jam:mứt:dʒ key:chìa_khóa:k leg:chân:l milk:sữa:m nose:mũi:n orange:cam:ɒ pen:bút:p queen:nữ_hoàng:kw red:đỏ:r sun:mặt_trời:s tea:trà:t umbrella:ô:ʌ van:xe_tải_nhỏ:v water:nước:w box:hộp:ks yes:vâng:j zoo:sở_thú:z'.split(' ')[i].split(':');
- return {symbol:letter+' '+letter.toLowerCase(),reading:'/'+reading+'/',voice:letter==='Z'?'zed':letter,sample,meaning:meaning.replaceAll('_',' '),hint:'Tên chữ '+letter+' là /'+reading+'/. Trong “'+sample+'”, '+(letter==='Q'?'qu':letter.toLowerCase())+' biểu thị âm /'+sound+'/.'};
+const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((letter, i) => {
+  const reading =
+    'eɪ biː siː diː iː ef dʒiː eɪtʃ aɪ dʒeɪ keɪ el em en əʊ piː kjuː ɑː es tiː juː viː ˈdʌbəljuː eks waɪ zed'.split(
+      ' ',
+    )[i];
+  const [sample, meaning, sound] =
+    'apple:táo:æ book:sách:b cat:mèo:k dog:chó:d egg:trứng:e fish:cá:f go:đi:ɡ hat:mũ:h ink:mực:ɪ jam:mứt:dʒ key:chìa_khóa:k leg:chân:l milk:sữa:m nose:mũi:n orange:cam:ɒ pen:bút:p queen:nữ_hoàng:kw red:đỏ:r sun:mặt_trời:s tea:trà:t umbrella:ô:ʌ van:xe_tải_nhỏ:v water:nước:w box:hộp:ks yes:vâng:j zoo:sở_thú:z'
+      .split(' ')
+      [i].split(':');
+  return {
+    symbol: letter + ' ' + letter.toLowerCase(),
+    reading: '/' + reading + '/',
+    voice: letter === 'Z' ? 'zed' : letter,
+    sample,
+    meaning: meaning.replaceAll('_', ' '),
+    hint:
+      'Tên chữ ' +
+      letter +
+      ' là /' +
+      reading +
+      '/. Trong “' +
+      sample +
+      '”, ' +
+      (letter === 'Q' ? 'qu' : letter.toLowerCase()) +
+      ' biểu thị âm /' +
+      sound +
+      '/.',
+  };
 });
-const ipa=unpack(`
+const ipa = unpack(`
 iː|seat|chỗ ngồi|Môi hơi giãn, giữ nguyên âm dài. So sánh với sit.
 ɪ|sit|ngồi|Thả lỏng lưỡi hơn so với /iː/ và đọc ngắn.
 ʊ|book|sách|Tròn môi nhẹ, giữ âm ngắn.
@@ -188,25 +269,83 @@ l|leg|chân|Đầu lưỡi chạm lợi trên, hơi thoát hai bên.
 r|red|đỏ|Nâng nhẹ đầu lưỡi, không để chạm vòm miệng.
 w|water|nước|Bắt đầu bằng môi tròn rồi mở nhanh.
 j|yes|vâng|Đưa lưỡi gần vị trí /i/ rồi lướt sang nguyên âm sau.
-`).map(([s,sample,meaning,hint])=>({symbol:'/'+s+'/',reading:sample,sample,meaning,hint}));
-export const charts={
- zh:[
-  section('Thanh mẫu','21 phụ âm đầu. Chọn một âm để nghe trong một tiếng hoàn chỉnh. So sánh b với p, d với t và g với k.',initials),
-  section('Vận mẫu','36 vần thường học. Tìm âm chính trước, rồi chú ý n hoặc ng ở cuối. Xem cách viết rút gọn ở từng ô.',finals),
-  section('Thanh điệu','Bốn thanh và một thanh nhẹ. Nghe các tiếng có cùng phần âm để nhận ra nghĩa thay đổi ra sao.',tones),
-  section('Quy tắc viết','Pinyin ghi cách đọc của chữ Hán. Học cách viết y, w, ü và cách thanh điệu thay đổi khi nói.',spelling)
- ],
- ja:[
-  section('Hiragana','46 chữ cơ bản. Đọc theo hàng từ trái sang phải. Mỗi ô tương ứng một nhịp.',kana(basic)),
-  section('Katakana','46 chữ cơ bản, thường dùng cho từ mượn. Chọn một chữ để đối chiếu với Hiragana.',kana(basic,true)),
-  section('Âm đục & bán đục','Dấu ゛ biến か thành が. Vòng ゜ biến は thành ぱ. Mỗi ô hiển thị cả hai cách viết.',kana(voiced,false,true)),
-  section('Âm ghép','Kết hợp một chữ hàng i với ゃ, ゅ hoặc ょ nhỏ. Đọc gọn thành một nhịp.',blends),
-  section('Nhịp & trợ từ','Nghe âm ngắt, nguyên âm dài và cách đọc đặc biệt của trợ từ trong ví dụ.',special)
- ],
- en:[
-  section('ABC','Tên 26 chữ cái theo cách đọc Anh–Anh. Một chữ có thể biểu thị nhiều âm tùy từ. Nghe tên chữ rồi nghe ví dụ.',alphabet),
-  section('Nguyên âm đơn','12 nguyên âm đơn. Dấu ː chỉ độ dài. Nghe từ ví dụ và thử nói theo.',ipa.slice(0,12)),
-  section('Nguyên âm đôi','8 âm lướt giữa hai vị trí trong một âm tiết. Cách đọc có thể thay đổi theo giọng.',ipa.slice(12,20)),
-  section('Phụ âm','24 phụ âm. Chạm nhẹ tay vào cổ họng để cảm nhận sự khác biệt giữa /s/ và /z/.',ipa.slice(20))
- ]
+`).map(([s, sample, meaning, hint]) => ({
+  symbol: '/' + s + '/',
+  reading: sample,
+  sample,
+  meaning,
+  hint,
+}));
+export const charts = {
+  zh: [
+    section(
+      'Thanh mẫu',
+      '21 phụ âm đầu. Chọn một âm để nghe trong một tiếng hoàn chỉnh. So sánh b với p, d với t và g với k.',
+      initials,
+    ),
+    section(
+      'Vận mẫu',
+      '36 vần thường học. Tìm âm chính trước, rồi chú ý n hoặc ng ở cuối. Xem cách viết rút gọn ở từng ô.',
+      finals,
+    ),
+    section(
+      'Thanh điệu',
+      'Bốn thanh và một thanh nhẹ. Nghe các tiếng có cùng phần âm để nhận ra nghĩa thay đổi ra sao.',
+      tones,
+    ),
+    section(
+      'Quy tắc viết',
+      'Pinyin ghi cách đọc của chữ Hán. Học cách viết y, w, ü và cách thanh điệu thay đổi khi nói.',
+      spelling,
+    ),
+  ],
+  ja: [
+    section(
+      'Hiragana',
+      '46 chữ cơ bản. Đọc theo hàng từ trái sang phải. Mỗi ô tương ứng một nhịp.',
+      kana(basic),
+    ),
+    section(
+      'Katakana',
+      '46 chữ cơ bản, thường dùng cho từ mượn. Chọn một chữ để đối chiếu với Hiragana.',
+      kana(basic, true),
+    ),
+    section(
+      'Âm đục & bán đục',
+      'Dấu ゛ biến か thành が. Vòng ゜ biến は thành ぱ. Mỗi ô hiển thị cả hai cách viết.',
+      kana(voiced, false, true),
+    ),
+    section(
+      'Âm ghép',
+      'Kết hợp một chữ hàng i với ゃ, ゅ hoặc ょ nhỏ. Đọc gọn thành một nhịp.',
+      blends,
+    ),
+    section(
+      'Nhịp & trợ từ',
+      'Nghe âm ngắt, nguyên âm dài và cách đọc đặc biệt của trợ từ trong ví dụ.',
+      special,
+    ),
+  ],
+  en: [
+    section(
+      'ABC',
+      'Tên 26 chữ cái theo cách đọc Anh–Anh. Một chữ có thể biểu thị nhiều âm tùy từ. Nghe tên chữ rồi nghe ví dụ.',
+      alphabet,
+    ),
+    section(
+      'Nguyên âm đơn',
+      '12 nguyên âm đơn. Dấu ː chỉ độ dài. Nghe từ ví dụ và thử nói theo.',
+      ipa.slice(0, 12),
+    ),
+    section(
+      'Nguyên âm đôi',
+      '8 âm lướt giữa hai vị trí trong một âm tiết. Cách đọc có thể thay đổi theo giọng.',
+      ipa.slice(12, 20),
+    ),
+    section(
+      'Phụ âm',
+      '24 phụ âm. Chạm nhẹ tay vào cổ họng để cảm nhận sự khác biệt giữa /s/ và /z/.',
+      ipa.slice(20),
+    ),
+  ],
 };

@@ -1,0 +1,233 @@
+.mentor-suggestion :is(.actions, .mentor-jump),
+.mentor-evidence .actions,
+.mentor-recall .actions {
+  display: flex;
+  gap: 10px 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.mentor-suggestion .mentor-jump {
+  min-height: 44px;
+  padding: 0;
+  gap: 6px;
+  background: none;
+  color: inherit;
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+.mentor-suggestion .mentor-jump:hover {
+  text-decoration: underline;
+}
+.mentor-suggestion .eyebrow {
+  text-transform: none;
+  letter-spacing: normal;
+}
+.mentor-suggestion :is(.actions, .btn) {
+  margin: 0;
+}
+.mentor-suggestion p {
+  margin-top: 14px;
+  color: #ddf6ee;
+  line-height: 1.55;
+}
+.mentor-suggestion .mentor-stat small {
+  display: block;
+}
+.mentor-grid
+  :is(
+    .agenda-item,
+    .mentor-controls,
+    label,
+    select,
+    .mentor-col,
+    .panel,
+    .mentor-card,
+    .mentor-question
+  ) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mentor-grid .mentor-col {
+  grid-template-columns: minmax(0, 1fr);
+}
+.mentor-grid .agenda-item {
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  gap: 10px;
+}
+.mentor-grid :is(.day-check, .go-task) {
+  width: 36px;
+  height: 36px;
+}
+.mentor-grid .mentor-evidence {
+  margin-top: 14px;
+}
+.mentor-evidence dl {
+  margin: 0 0 8px;
+}
+.mentor-evidence dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+  padding: 8px 0;
+  font-size: 0.9rem;
+}
+.mentor-evidence dt {
+  color: var(--muted);
+}
+.mentor-evidence dd {
+  margin: 0;
+  font-weight: 650;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.mentor-evidence .actions {
+  gap: 2px 18px;
+}
+.mentor-recall {
+  scroll-margin-top: 90px;
+}
+.mentor-recall .eyebrow {
+  color: var(--accent);
+  font-weight: 650;
+  text-transform: none;
+  letter-spacing: normal;
+  line-height: 1.5;
+  font-size: 0.86rem;
+}
+.mentor-recall .actions {
+  gap: 8px;
+  margin: 12px 0;
+}
+.mentor-recall :is(.mentor-question, .mentor-finish, .mentor-verdict) {
+  scroll-margin-top: 80px;
+  border-radius: 12px;
+}
+.mentor-recall :is(.mentor-question, .mentor-finish, .mentor-verdict):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.mentor-recall .btn,
+.mentor-options button {
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.mentor-recall .mentor-sample {
+  font-size: 1.12rem;
+  font-weight: 550;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.mentor-recall .mentor-question :is(details, small) {
+  color: var(--muted);
+}
+.mentor-recall summary {
+  cursor: pointer;
+  padding: 8px 0;
+  color: var(--accent);
+  font-size: 0.93rem;
+}
+.mentor-recall h2 {
+  margin: 12px 0;
+}
+.mentor-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.mentor-options button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 26px minmax(0, 1fr) 18px;
+  gap: 10px;
+  text-align: start;
+  background: var(--soft);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 10px 12px;
+  line-height: 1.45;
+  font-size: 0.97rem;
+}
+.mentor-options b {
+  font-weight: 500;
+}
+.mentor-options button span {
+  display: grid;
+  place-items: center;
+  height: 26px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-size: 0.85rem;
+}
+.mentor-options button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.mentor-options button:is(:enabled:hover, .is-answer) {
+  background: var(--wash);
+  border-color: var(--accent);
+}
+.mentor-options .is-answer b {
+  font-weight: 700;
+}
+.mentor-options .is-miss {
+  border-style: dashed;
+  border-color: var(--muted);
+  color: var(--muted);
+}
+.mentor-verdict {
+  margin-top: 14px;
+  padding: 14px;
+  background: var(--soft);
+}
+.mentor-verdict p {
+  margin: 5px 0;
+}
+.mentor-verdict .btn {
+  margin-top: 8px;
+}
+.mentor-evidence .actions .textlink,
+.mentor-recall .textlink {
+  min-height: 42px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mentor-options button {
+    transition:
+      border-color 0.15s,
+      background 0.15s;
+  }
+  .mentor-verdict,
+  .mentor-finish {
+    animation: mew-arrive 0.2s var(--ease);
+  }
+}
+@media (max-width: 520px) {
+  .mentor-suggestion .actions {
+    gap: 4px 14px;
+  }
+  .mentor-suggestion h2 {
+    margin: 6px 0 12px;
+  }
+  .mentor-grid .agenda-item {
+    gap: 7px;
+  }
+  .mentor-grid .mentor-controls :is(select, textarea),
+  .mentor-grid textarea {
+    font-size: 1rem;
+  }
+  .mentor-recall .actions .btn {
+    padding-inline: 10px;
+  }
+  .mentor-options button {
+    padding: 10px 9px;
+    gap: 7px;
+  }
+  .mentor-grid .ai-chat .ai-opt {
+    align-items: flex-start;
+  }
+  .mentor-grid .ai-opt input {
+    flex-shrink: 0;
+  }
+}

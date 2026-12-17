@@ -1,6 +1,6 @@
 // Mew practice passages. Each line contains the topic, a fixed introduction,
 // five movable sentences in reading order and a note about cohesion.
-const stories=`
+const stories = `
 A visit to the cinema|Our teacher used a silent film to show us how cinema has changed.|Older movies were very different from the films we watch today.|The scenes between the main characters had no recorded dialogue.|Not one director trusted the audience to guess every line in the film we watched.|Due to that lack of confidence, directors inserted cards with the characters' words between scenes.|Now these historic cards are read aloud through headphones at our local cinema.|“The scenes” nói về phim cũ. Thiếu lời thoại khiến đạo diễn lo khán giả khó hiểu, nên họ chèn thẻ chữ. “Now” chuyển về hiện tại.
 A busy Saturday|My cousin asked how I spent last weekend.|I worked hard on Saturday, helping to set up a street market.|There were 6 people in my team, including a professional cook.|As she rolled the pastry, the rest of us chopped vegetables.|After I finished slicing some carrots, she asked me to fill the pies.|All profits the charity workers made from selling our pies went to the local food bank.|“She” là người đầu bếp trong nhóm sáu người. Thái rau xong mới làm nhân bánh, rồi mới có tiền bán hàng.
 A singer from our street|Our neighbour Leo has come a long way since his first music lesson.|He is a famous singer who regularly fills concert halls.|At the age of forty, he can afford to give away tickets to every show.|But before fame, he had to earn money by singing at weddings.|When his uncle suggested a job at the local radio station, Leo gave up the weddings.|The team heard the applicant sing on his first day and immediately offered to record him.|Từ hiện tại, “But before fame” đưa câu chuyện về quá khứ. Người chú giới thiệu đài phát thanh trước khi nhóm ở đài nghe Leo hát.
@@ -40,10 +40,13 @@ Your final project|The last assignment of the course is about your local area.|Y
 Welcome to campus|This is the plan for your first morning at college.|There will be a 10-minute welcome talk in the hall.|At the end of the talk, please collect a coloured badge.|The student mentors will then divide you into groups by colour.|During the tour, you will visit the library and the sports centre.|The morning will be perfect for a group photograph once everyone is back in the hall.|Bài nói kết thúc mới nhận huy hiệu. Màu huy hiệu giúp chia nhóm tham quan. Ảnh tập thể được chụp khi cả nhóm đã trở về.
 The road through the hills|A visitor today can cross these hills in just twenty minutes.|In the past, travellers walked along a narrow path instead.|The dangers of travelling alone encouraged people to form large groups.|Later on, an ambitious hotel owner paid to turn the path into a road.|By Friday, its very first coach passengers had arrived at his hotel.|That improvement in transport made the hills a popular weekend destination.|Đường mòn nguy hiểm khiến mọi người đi cùng nhau. Chủ khách sạn làm đường để xe khách tới được. “That improvement” nói về việc giao thông thuận tiện hơn.
 A star returns home|The singer Iris chose our town for her final concert.|But before finding an audience here, she worked in the village bakery.|During that time, her sister persuaded her to enter a talent contest.|During her performance, one spectator recorded the whole song.|The upload was on dozens of fan pages within hours of him sharing it.|Today the same fans have come from around the world to hear her sing one last time.|Từ tiệm bánh, Iris được khuyên dự thi. Có người ghi hình phần thi rồi chia sẻ. “The same fans” đưa câu chuyện về buổi diễn cuối.
-`.trim().split('\n').map(row=>row.split('|'));
+`
+  .trim()
+  .split('\n')
+  .map((row) => row.split('|'));
 
-export function story(i){
- const [topic,intro,...parts]=stories[i];
- const why=parts.pop();
- return {topic,intro,sentences:parts,why};
+export function story(i) {
+  const [topic, intro, ...parts] = stories[i];
+  const why = parts.pop();
+  return { topic, intro, sentences: parts, why };
 }

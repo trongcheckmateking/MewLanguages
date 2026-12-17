@@ -1,0 +1,27 @@
+# Tìm mã để sửa MEW
+
+| Việc cần làm | Bắt đầu tại |
+| --- | --- |
+| Sửa giao diện phòng thi hoặc cách điều hướng trong lượt | `dist/client/features/exams/exams.js` |
+| Sửa thứ tự đáp án, đồng hồ hoặc tính điểm | `dist/client/features/exams/exam-engine.mjs` |
+| Sửa dữ liệu đề và nội dung nghe | `dist/client/features/exams/`, `dist/client/data/`, `media/` |
+| Sửa hội thoại mẫu hoặc quyền dùng micro | `dist/client/features/speaking/`, `dist/client/media.js` |
+| Sửa tải tiến độ, đồng bộ hoặc nhập bản sao | `dist/client/features/account/`, `server/transfers.mjs` |
+| Sửa chương trình học, gia sư hoặc truyện | `features/curriculum/`, `features/mentor/`, `features/stories/` trong `dist/client/` |
+| Sửa nhiệm vụ, nhóm học hoặc quản trị | `features/rewards/`, `features/community/`, `features/editorial/` trong `dist/client/` |
+| Sửa đường dẫn chung hoặc dựng khung trang | `dist/client/app.js`, `dist/client/shell.js`, `dist/client/room-nav.js` |
+| Sửa API, lược đồ hoặc kiểm thử | `server/`, `drizzle/`, `tests/` |
+
+## Cách làm việc
+
+- Nghiệp vụ riêng để trong thư mục của tính năng. Tiện ích dùng chung chỉ tách
+  khi có nhiều nơi sử dụng, không tạo lớp trung gian chỉ để đổi tên.
+- JavaScript dùng hai dấu cách, dấu nháy đơn và dấu chấm phẩy theo cấu hình
+  Prettier. Chạy `npm run format` rồi `npm run format:check`.
+- Chạy `npm run verify` sau khi sửa. Audio, WASM, dữ liệu nét viết và bundle
+  máy chủ được dựng từ nguồn, không chỉnh trực tiếp để sửa lỗi.
+- Định dạng và di chuyển tệp không nên thay đổi URL theo hash, quyền truy cập,
+  nghĩa bài tập hay mã câu hỏi đã lưu. Thay đổi hành vi phải có kiểm thử riêng.
+- Khi đưa lên Alpha Cloudflare, dựng bằng `MEW_SPLIT_ENGINE=1 npm run build`.
+  Máy cờ Full vẫn chỉ tải theo yêu cầu; build chia WASM thành mảnh 16 MiB và
+  máy chủ ghép theo luồng. Build cục bộ mặc định vẫn dùng tệp WASM nguyên.

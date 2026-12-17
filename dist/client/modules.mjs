@@ -1,5 +1,5 @@
 // id, course, level, title, cue, passage, gloss, task, terms and two checks.
-const entries=`
+const entries = `
 a11|aptis|a1|Giới thiệu bản thân|Dùng be để giới thiệu. Dùng hiện tại đơn cho thói quen.|I am a student. I live near a park. My sister and I walk there every morning.|Tôi là sinh viên. Tôi sống gần công viên. Chị gái và tôi đi bộ ở đó mỗi sáng.|Giới thiệu nơi ở và một thói quen trong 20 giây rồi viết hai câu.|student:sinh viên,live:sống,near:gần,sister:chị hoặc em gái,morning:buổi sáng|Who joins the speaker?/A family member/A classmate/A teacher/My sister chỉ một người trong gia đình.|My sister ___ near the park./lives/live/living/Ngôi thứ ba số ít thêm s.
 a21|aptis|a2|Đổi lịch gặp mặt|Could we…? dùng để đề nghị lịch sự. Dùng on với thứ trong tuần.|I missed the bus yesterday. Could we meet outside the library on Friday instead? I can bring the tickets.|Hôm qua mình lỡ xe buýt. Thứ Sáu mình gặp nhau bên ngoài thư viện được không? Mình có thể mang vé.|Đề nghị một ngày khác, nêu lý do trong ba câu và thu âm lời nhắn.|missed:đã lỡ,outside:bên ngoài,library:thư viện,instead:thay vào đó,tickets:vé|Where should they meet?/By the library entrance/At the bus stop/In the ticket office/Outside the library chỉ vị trí bên ngoài thư viện.|Could we ___ at six?/meet/met/meeting/Sau could dùng nguyên mẫu.
 a22|aptis|a2|Gọi món tại quán|Dùng would like để gọi món và Could I…? để yêu cầu lịch sự.|I would like a bowl of soup and a glass of water, please. Could I have the salad without onions? Can I pay by card?|Tôi muốn một bát súp và một cốc nước. Cho tôi món rau trộn không có hành được không? Tôi thanh toán bằng thẻ được chứ?|Gọi hai món, yêu cầu thay đổi một chi tiết và hỏi cách thanh toán.|bowl:bát,soup:súp,glass:cốc,without:không có,pay:thanh toán|What does the customer want to leave out?/Onions/Water/Soup/Without onions là yêu cầu bỏ hành.|I would ___ a bowl of soup./like/likes/liked/Sau would là động từ nguyên mẫu.
@@ -30,24 +30,62 @@ t6x|toeic|t600|Thời hạn và ngoại lệ|By chỉ hạn cuối. Unless mở 
 t8x|toeic|t800|Đối chiếu hợp đồng|Tách khoản phí cố định khỏi khoản tính theo số khách xác nhận trước hạn.|Contract: The venue charges $40 per confirmed guest plus a flat $120 for equipment. Reductions within 48 hours are nonrefundable. Email sent 24 hours before the event: Of the 30 guests confirmed last week, three cannot attend.|Hợp đồng tính 40 đô mỗi khách xác nhận cộng 120 đô thiết bị. Giảm khách trong 48 giờ không được hoàn tiền. Email trước 24 giờ báo ba trong 30 khách vắng.|Viết phản hồi giải thích tổng tiền và dẫn lại điều khoản.|venue:địa điểm,confirmed:đã xác nhận,flat:cố định,reductions:các khoản giảm,nonrefundable:không hoàn tiền|How much remains payable?/$1,320/$1,200/$1,080/Thông báo muộn nên vẫn tính 30 × 40 cộng 120.|What would lower the bill?/Reporting cancellations three days earlier/Giving notice at check-in/Splitting the group into two tables/Ba ngày sớm hơn nằm ngoài khoảng 48 giờ.
 t8y|toeic|t800|Suy luận từ biên bản|Only after đặt đầu câu kéo theo đảo trợ động từ. Kiểm tra điều kiện chưa đáp ứng.|Minutes: Only after the legal team clears the revised terms may procurement issue a purchase order. Memo: The supplier has accepted our amendments. Counsel will resume the review on Thursday, when the missing annex is due.|Chỉ được đặt hàng khi pháp chế duyệt. Nhà cung cấp đã chấp thuận. Luật sư sẽ xem tiếp vào thứ Năm khi có phụ lục còn thiếu.|Báo cáo tiến độ và phân biệt việc đã xong với việc đang chờ.|procurement:thu mua,revised:đã sửa,amendments:sửa đổi,counsel:cố vấn pháp lý,annex:phụ lục|What is delaying the order?/Pending legal clearance/Rejected prices/Stock shortage/Nhà cung cấp đồng ý nhưng pháp chế chưa phê duyệt.|Only after approval ___ the order./may the team issue/the team may issue/may issue the team/Đảo trợ động từ lên trước chủ ngữ.
 `;
-import {jlptLessons} from './jlpt-lessons.mjs';
-import {fieldLessons,japanLessons} from './field-lessons.mjs';
-export const modules=(entries+jlptLessons+fieldLessons+japanLessons).trim().split('\n').filter(Boolean).map(line=>{
- const [id,track,level,title,focus,source,meaning,task,vocab,q,r,reading]=line.split('|');
- const words=vocab.split(',').map(x=>x.split(':'));
- const qs=words.map(([term,vi],i)=>[i%2?'Nghe và chọn nghĩa đúng':term+' có nghĩa là gì?',vi,words[(i+2)%5][1],words[(i+4)%5][1],term+' · '+vi,i%2?term:'']);
- qs.push(q.split('/'),r.split('/'));
- const questions=qs.map(([label,right,x,y,why,sound],n)=>{
-   const answer=(id.charCodeAt(0)+id.charCodeAt(id.length-1)+[2,0,2,1,0,1,2][n])%3,choices=[x,y];
-   choices.splice(answer,0,right);
-   return {label,answer,choices,why,sound};
- });
- return {id,track,level,title,focus,source,meaning,task,words,questions,reading,locale:{hsk:'zh-CN',jlpt:'ja-JP',aptis:'en-GB',toeic:'en-US'}[track]};
-});
-export const byId=new Map(modules.map(x=>[x.id,x]));
-export function gradeModule(id,answers){
- const item=byId.get(id);
- if(!item||!Array.isArray(answers)||answers.length!==7||!answers.every(n=>Number.isInteger(n)&&n>=0&&n<3))return null;
- const correct=item.questions.filter((q,i)=>q.answer===answers[i]).length;
- return {correct,method:'answer-key',score:Math.round(correct*100/7),checks:item.questions.map(({answer,why})=>({answer,why}))};
+import { jlptLessons } from './jlpt-lessons.mjs';
+import { fieldLessons, japanLessons } from './field-lessons.mjs';
+export const modules = (entries + jlptLessons + fieldLessons + japanLessons)
+  .trim()
+  .split('\n')
+  .filter(Boolean)
+  .map((line) => {
+    const [id, track, level, title, focus, source, meaning, task, vocab, q, r, reading] =
+      line.split('|');
+    const words = vocab.split(',').map((x) => x.split(':'));
+    const qs = words.map(([term, vi], i) => [
+      i % 2 ? 'Nghe và chọn nghĩa đúng' : term + ' có nghĩa là gì?',
+      vi,
+      words[(i + 2) % 5][1],
+      words[(i + 4) % 5][1],
+      term + ' · ' + vi,
+      i % 2 ? term : '',
+    ]);
+    qs.push(q.split('/'), r.split('/'));
+    const questions = qs.map(([label, right, x, y, why, sound], n) => {
+      const answer =
+          (id.charCodeAt(0) + id.charCodeAt(id.length - 1) + [2, 0, 2, 1, 0, 1, 2][n]) % 3,
+        choices = [x, y];
+      choices.splice(answer, 0, right);
+      return { label, answer, choices, why, sound };
+    });
+    return {
+      id,
+      track,
+      level,
+      title,
+      focus,
+      source,
+      meaning,
+      task,
+      words,
+      questions,
+      reading,
+      locale: { hsk: 'zh-CN', jlpt: 'ja-JP', aptis: 'en-GB', toeic: 'en-US' }[track],
+    };
+  });
+export const byId = new Map(modules.map((x) => [x.id, x]));
+export function gradeModule(id, answers) {
+  const item = byId.get(id);
+  if (
+    !item ||
+    !Array.isArray(answers) ||
+    answers.length !== 7 ||
+    !answers.every((n) => Number.isInteger(n) && n >= 0 && n < 3)
+  )
+    return null;
+  const correct = item.questions.filter((q, i) => q.answer === answers[i]).length;
+  return {
+    correct,
+    method: 'answer-key',
+    score: Math.round((correct * 100) / 7),
+    checks: item.questions.map(({ answer, why }) => ({ answer, why })),
+  };
 }

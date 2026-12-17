@@ -22,7 +22,7 @@ Nhiệm vụ đổi ngày theo lịch của thiết bị. Nếu màn hình mở 
 
 ## Tích hợp và dữ liệu
 
-`rewardSummary(days, today, data)` trong `dist/client/rewards-model.mjs` phục vụ cả trang chủ và màn hình chi tiết. `days` là `readDoc('study')?.days`, `today` là `dayKey()` và `data` là `readDoc('rewards')`. Chỉ các khóa có giá trị `true` trong ngày tham gia nhiệm vụ. `isChallenge` nhận diện nhóm bài thử sức qua tiền tố sự kiện. Khi thêm học liệu, gọi `log` sau khi người học thực hiện bài và thêm kiểm thử cho loại sự kiện mới. Giữ khóa ổn định cho cùng một hoạt động để học lại trong ngày không cộng lặp.
+`rewardSummary(days, today, data)` trong `dist/client/features/rewards/rewards-model.mjs` phục vụ cả trang chủ và màn hình chi tiết. `days` là `readDoc('study')?.days`, `today` là `dayKey()` và `data` là `readDoc('rewards')`. Chỉ các khóa có giá trị `true` trong ngày tham gia nhiệm vụ. `isChallenge` nhận diện nhóm bài thử sức qua tiền tố sự kiện. Khi thêm học liệu, gọi `log` sau khi người học thực hiện bài và thêm kiểm thử cho loại sự kiện mới. Giữ khóa ổn định cho cùng một hoạt động để học lại trong ngày không cộng lặp.
 
 Tài liệu `rewards` dùng cùng `readDoc` và `saveDoc` với phần học. Khách trên máy chủ lưu theo tab. Bản chạy ở chế độ cục bộ lưu trên thiết bị. Tài khoản đã đăng nhập dùng hàng đợi đồng bộ và cơ chế kiểm tra phiên bản hiện có. Mỗi ván lật thẻ chỉ nằm trong bộ nhớ của trang. Ngày hoàn thành ván gần nhất được lưu.
 

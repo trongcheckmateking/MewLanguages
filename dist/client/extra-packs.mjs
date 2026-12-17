@@ -1,6 +1,6 @@
 // Stable pack IDs and order are part of saved progress. Each line contains a
 // short context, a question, three options and feedback, plus optional reading.
-const source=`
+const source = `
 @delivery|toeic|t200|Giao hàng tận nơi|TOEIC · 200 – 400
 Our driver will arrive between ten and noon.|Đơn hàng đến khi nào?|Từ 10 giờ đến trưa|Sau 12 giờ|Đúng 10 giờ|Between… and… chỉ một khoảng thời gian. Noon là 12 giờ trưa.
 Leave the package with the receptionist if I am out.|Nếu khách đi vắng, giao cho ai?|Lễ tân|Tài xế khác|Bảo vệ|Leave something with someone là gửi món đồ cho người đó giữ.
@@ -87,18 +87,20 @@ On balance, a smaller venue seems preferable despite the longer commute.|Ngườ
 この制度は改善の余地こそあれ、廃止するには及ばない。|Người viết ủng hộ hành động nào?|Cải thiện và giữ lại hệ thống|Bãi bỏ ngay|Giữ nguyên vì hoàn hảo|～こそあれ thừa nhận hạn chế. ～には及ばない nghĩa là không cần đến mức đó.|この せいどは かいぜんの よちこそ あれ、はいしするには およばない。
 当事者の声を聞かずして、実態は把握できない。|Điều kiện cần để hiểu thực tế là gì?|Lắng nghe người trong cuộc|Chỉ đọc báo cáo|Chờ thêm một năm|～ずして có nghĩa nếu không làm điều đó thì không thể đạt kết quả sau.|とうじしゃの こえを きかずして、じったいは はあくできない。
 `;
-export function extraPacks(lesson){
- const out={},voices={toeic:'en-US',aptis:'en-GB',hsk:'zh-CN',jlpt:'ja-JP'};
- for(const block of source.trim().slice(1).split('\n@')){
-   const [header,...rows]=block.split('\n');
-   const [key,track,level,title,label]=header.split('|');
-   const items=rows.map((row,i)=>{
-     const [text,ask,correct,b,c,why,reading]=row.split('|');
-     const answers=[b,c],right=(key.charCodeAt(0)+[1,0,2,0][i])%3;
-     answers.splice(right,0,correct);
-     return [text,ask,answers,right,why,reading];
-   });
-   out[key]=lesson(track,level,title,label,voices[track],items);
- }
- return out;
+export function extraPacks(lesson) {
+  const out = {},
+    voices = { toeic: 'en-US', aptis: 'en-GB', hsk: 'zh-CN', jlpt: 'ja-JP' };
+  for (const block of source.trim().slice(1).split('\n@')) {
+    const [header, ...rows] = block.split('\n');
+    const [key, track, level, title, label] = header.split('|');
+    const items = rows.map((row, i) => {
+      const [text, ask, correct, b, c, why, reading] = row.split('|');
+      const answers = [b, c],
+        right = (key.charCodeAt(0) + [1, 0, 2, 0][i]) % 3;
+      answers.splice(right, 0, correct);
+      return [text, ask, answers, right, why, reading];
+    });
+    out[key] = lesson(track, level, title, label, voices[track], items);
+  }
+  return out;
 }

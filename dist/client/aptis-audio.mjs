@@ -1,8 +1,12 @@
 // Original listening practice. A row gives the prompt, answer, two distractors and transcript.
 // The position of the answer comes from the reference index, never from the transcript.
-import {keyData,swapVoice} from './key-data.mjs';
-const rows=s=>s.trim().split('\n').map(line=>line.split('|'));
-const short=rows(`
+import { keyData, swapVoice } from './key-data.mjs';
+const rows = (s) =>
+  s
+    .trim()
+    .split('\n')
+    .map((line) => line.split('|'));
+const short = rows(`
 What was replaced in the old cottage?|The furniture|The windows|The roof|The roof still keeps the rain out and the windows date back to eighteen eighty. The old chairs and tables, however, had to go. We bought new ones last week.
 Why is Mia calling her manager?|To request a transfer|To ask for a pay rise|To take a holiday|I enjoy my job and the pay is fine. My family has moved north, though. Could I carry on doing the same work at our Leeds office?
 When will the guests arrive?|6:30 pm|6:15 pm|7 pm|Dinner is at seven. Please open the doors at a quarter past six. Our guests are due half an hour before dinner.
@@ -215,7 +219,7 @@ What is the guest's profession?|Historian|Architect|Journalist|Our guest writes 
 What must students do to qualify?|Submit all work on time|Win a competition|Pay an extra fee|There is no extra charge or competition. To receive the certificate, hand in every assignment by its deadline.
 `);
 // Four accounts, followed by two unused choices. Labels precede the supporting detail.
-const matches=rows(`
+const matches = rows(`
 Avoid harsh chemicals~Vinegar cleans my windows just as well as the strong stuff in plastic bottles.|Donate old belongings~My neighbours take the clothes my children have grown out of.|Choose eco-friendly products~I look for the green label before paying for anything.|Reuse containers~Empty jars make perfect pots for my herbs.|Travel by bike|Collect rainwater
 Shop online~Everything I need arrives after a few clicks on my computer.|Drive less~I leave my car in the garage and cycle most days.|Save electricity~I switch off lights and unplug appliances every night.|Save water~My showers now last just three minutes.|Use less paper|Repair furniture
 Home delivery~Heavy parcels come right to my front door.|Lower prices~The same shoes cost much less on the website.|Save time~I finish my weekly shopping in ten minutes.|More choice~All the sizes and colours are available on the site.|Pay in cash|Try before buying
@@ -230,7 +234,7 @@ In different places~I use the garden, the kitchen, or a cafe, depending on my mo
 At a cafe~I order a coffee and sit at my favourite table.|In a park~I sit on a bench among the trees.|On public transport~The train journey gives me half an hour to read.|At home~My favourite armchair in my living room is perfect.|At school|In a shop
 A quick visit~We had only ten minutes to see the whole place.|Got lost~I could not find my way back to the entrance.|Liked the technology~The interactive screens were the highlight for me.|Wants another visit~I am already planning to go back next weekend.|Too expensive|Poor service
 `);
-const debates=rows(`
+const debates = rows(`
 The singer has an unusual voice|The lyrics are personal|Tickets cost too much|The live band sounds excellent
 The centre needs repairs|The staff are friendly|The opening hours are too short|The fees should be lower
 Roof gardens need more support|Fresh food should be affordable|Schools could grow vegetables|Local farms save space
@@ -250,7 +254,7 @@ Traditions attract visitors|The food is distinctive|Tourism changes local habits
 Business customs vary|Learning the language helps|Local advice is valuable|Meetings take too long
 `);
 // Each episode pairs two distinct findings. The alternative choices are unconfirmed proposals.
-const reports=rows(`
+const reports = rows(`
 the midterm break|a shorter holiday|more revision time|longer weekends|cheaper travel|extra lessons|lower fees
 a scientist's early life|a school experiment|a love of chemistry|a museum visit|a new friendship|a family holiday|a change of school
 a scientist's career|a failed experiment|a new discovery|a prize|a promotion|a conference|a decision to retire
@@ -311,49 +315,84 @@ a biography|private letters|a more personal account|old photographs|a longer boo
 a podcast|listener questions|livelier interviews|a new microphone|clearer sound|a shorter format|more downloads
 a Greek art exhibition|a collection of pottery|a glimpse of daily life|a marble statue|a new gallery|a lecture series|a research grant
 `);
-const letters='ABCDEF';
-const item=(question,code,choices)=>({question,code,choices:choices.map((label,i)=>[letters[i],label])});
-function abc(question,code,[correct,...others]){
-  others.splice(letters.indexOf(code),0,correct);
-  return item(question,code,others);
+const letters = 'ABCDEF';
+const item = (question, code, choices) => ({
+  question,
+  code,
+  choices: choices.map((label, i) => [letters[i], label]),
+});
+function abc(question, code, [correct, ...others]) {
+  others.splice(letters.indexOf(code), 0, correct);
+  return item(question, code, others);
 }
-export function listening(group,i,male=false){
- const [title,raw,extra]=keyData[group][i];
- const solo=(script,questions)=>({lines:[[i%2?'rms':'slt',script]],questions});
- if(group==='short'){
-  const [q,a,b,c,script]=short[i];
-  return {...solo(script,[abc(q,raw,[a,b,c])]),clue:title};
- }
- if(group==='pairs'){
-  const choices=Array(6),spare=matches[i].slice(4);
-  const lines=matches[i].slice(0,4).map((row,j)=>{
-   const [label,phrase]=row.split('~');
-   choices[letters.indexOf(raw[j])]=label;
-   return [['slt','rms','awb','slt'][j],'Speaker '+(j+1)+'. '+phrase];
-  });
-  for(let j=0;j<6;j++)choices[j]??=spare.shift();
-  return {title,clue:extra,lines,questions:[...raw].map((c,j)=>item('Speaker '+(j+1),c,choices))};
- }
- if(group==='speakers'){
-  const key=male?swapVoice(raw):raw,lines=[];
-  const choices=[['1','Man'],['2','Woman'],['0','Both']];
-  const questions=debates[i].map((question,j)=>{
-   const first=j%2===0?!male:male,code=key[j];
-   const agree=code==='0'||code===(first?'2':'1');
-   const statement=question[0].toLowerCase()+question.slice(1);
-   lines.push([first?'slt':'rms',(agree?'I think ':'I disagree with the idea that ')+statement+'.'],
-    [first?'rms':'slt',code==='0'?'Yes, I feel the same way.':agree?'I do not agree with you.':'Actually, I think '+statement+'.']);
-   return {question,code,choices};
-  });
-  return {title,lines,questions,clue:'1 = nam · 2 = nữ · 0 = cả hai'};
- }
- const [subject,a,b,c,d,e,f]=reports[i];
- const story=[
-  `The first account of ${subject} mentioned ${c}. Our interviews tell a different story. It was ${a} that made the real difference. Some people expected ${d}, but the evidence points instead to ${b}.`,
-  `If you have been following our series about ${subject}, you may remember the discussion about ${e}. That was only a suggestion. The turning point was actually ${a}. As a direct result, we saw ${b}, rather than the widely predicted outcome of ${f}.`,
-  `What have we learned about ${subject}? We can rule out two popular explanations, ${c} and ${e}. According to the people involved, the crucial factor was ${a}. The clearest effect of that was ${b}. Other claims still need to be checked.`
- ][i%3];
- return {title,...solo(story,[abc('What was the key factor?',raw[0],[a,c,e]),abc('What result does the speaker confirm?',raw[1],[b,d,f])])};
+export function listening(group, i, male = false) {
+  const [title, raw, extra] = keyData[group][i];
+  const solo = (script, questions) => ({ lines: [[i % 2 ? 'rms' : 'slt', script]], questions });
+  if (group === 'short') {
+    const [q, a, b, c, script] = short[i];
+    return { ...solo(script, [abc(q, raw, [a, b, c])]), clue: title };
+  }
+  if (group === 'pairs') {
+    const choices = Array(6),
+      spare = matches[i].slice(4);
+    const lines = matches[i].slice(0, 4).map((row, j) => {
+      const [label, phrase] = row.split('~');
+      choices[letters.indexOf(raw[j])] = label;
+      return [['slt', 'rms', 'awb', 'slt'][j], 'Speaker ' + (j + 1) + '. ' + phrase];
+    });
+    for (let j = 0; j < 6; j++) choices[j] ??= spare.shift();
+    return {
+      title,
+      clue: extra,
+      lines,
+      questions: [...raw].map((c, j) => item('Speaker ' + (j + 1), c, choices)),
+    };
+  }
+  if (group === 'speakers') {
+    const key = male ? swapVoice(raw) : raw,
+      lines = [];
+    const choices = [
+      ['1', 'Man'],
+      ['2', 'Woman'],
+      ['0', 'Both'],
+    ];
+    const questions = debates[i].map((question, j) => {
+      const first = j % 2 === 0 ? !male : male,
+        code = key[j];
+      const agree = code === '0' || code === (first ? '2' : '1');
+      const statement = question[0].toLowerCase() + question.slice(1);
+      lines.push(
+        [
+          first ? 'slt' : 'rms',
+          (agree ? 'I think ' : 'I disagree with the idea that ') + statement + '.',
+        ],
+        [
+          first ? 'rms' : 'slt',
+          code === '0'
+            ? 'Yes, I feel the same way.'
+            : agree
+              ? 'I do not agree with you.'
+              : 'Actually, I think ' + statement + '.',
+        ],
+      );
+      return { question, code, choices };
+    });
+    return { title, lines, questions, clue: '1 = nam · 2 = nữ · 0 = cả hai' };
+  }
+  const [subject, a, b, c, d, e, f] = reports[i];
+  const story = [
+    `The first account of ${subject} mentioned ${c}. Our interviews tell a different story. It was ${a} that made the real difference. Some people expected ${d}, but the evidence points instead to ${b}.`,
+    `If you have been following our series about ${subject}, you may remember the discussion about ${e}. That was only a suggestion. The turning point was actually ${a}. As a direct result, we saw ${b}, rather than the widely predicted outcome of ${f}.`,
+    `What have we learned about ${subject}? We can rule out two popular explanations, ${c} and ${e}. According to the people involved, the crucial factor was ${a}. The clearest effect of that was ${b}. Other claims still need to be checked.`,
+  ][i % 3];
+  return {
+    title,
+    ...solo(story, [
+      abc('What was the key factor?', raw[0], [a, c, e]),
+      abc('What result does the speaker confirm?', raw[1], [b, d, f]),
+    ]),
+  };
 }
-export const listeningGroups=['short','pairs','speakers','long'];
-export const audioName=(group,i,male=false)=>group+'-'+(i+1)+(male&&group==='speakers'?'-m':'')+'.mp3';
+export const listeningGroups = ['short', 'pairs', 'speakers', 'long'];
+export const audioName = (group, i, male = false) =>
+  group + '-' + (i + 1) + (male && group === 'speakers' ? '-m' : '') + '.mp3';

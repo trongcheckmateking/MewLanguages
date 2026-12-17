@@ -1,6 +1,6 @@
 // Units use the same word from the first blending task through the sentence.
 // Slashes delimit chunks, including multiword units and Japanese particles.
-const zh=`
+const zh = `
 m/a/1|妈|mā|mẹ|Ghép m với a, giữ cao và đều ở thanh 1. 妈妈 là cách gọi mẹ thân mật.|我/爱/妈妈。|Wǒ ài māma.|Tôi yêu mẹ.
 m/a/3|马|mǎ|ngựa|Vẫn là m và a, nhưng đọc thanh 3. So sánh mǎ với mā.|这/是/马。|Zhè shì mǎ.|Đây là ngựa.
 n/i/3|你|nǐ|bạn|n đứng trước i. Khi 你 đứng trước một thanh 3 khác, nó thường đọc gần thanh 2.|你/好/吗？|Nǐ hǎo ma?|Bạn khỏe không?
@@ -20,7 +20,7 @@ x/üe/2|学|xué|học|Sau x, bỏ hai chấm của ü khi viết. Đọc üe nh
 学/生|学生|xuésheng|học sinh|Ghép 学 và 生 thành từ chỉ người đi học. Âm thứ hai thường đọc nhẹ.|我/是/学生。|Wǒ shì xuésheng.|Tôi là học sinh.
 火/车|火车|huǒchē|tàu hỏa|Hai chữ tạo thành một từ. Đọc huǒ trước rồi chē, giữ đúng thanh của từng chữ.|我/坐/火车/去/北京。|Wǒ zuò huǒchē qù Běijīng.|Tôi đi Bắc Kinh bằng tàu hỏa.
 `;
-const ja=`
+const ja = `
 あ/さ|あさ|asa|buổi sáng|Ghép hai nhịp a và sa. Chữ Hán thường gặp là 朝.|あさ/です。|Asa desu.|Trời sáng rồi.
 い/ぬ|いぬ|inu|chó|Giữ hai nhịp đều nhau. Kanji của いぬ là 犬.|いぬ/が/います。|Inu ga imasu.|Có một con chó.
 ね/こ|ねこ|neko|mèo|ね đọc ne, こ đọc ko. Kanji của ねこ là 猫.|わたし/は/ねこ/が/すきです。|Watashi wa neko ga suki desu.|Tôi thích mèo.
@@ -40,7 +40,7 @@ const ja=`
 学/生|学生|gakusei|học sinh, sinh viên|学 đọc がく và 生 đọc せい trong từ này. Đọc liền がくせい.|わたし/は/学生/です。|Watashi wa gakusei desu.|Tôi là sinh viên.
 電/車|電車|densha|tàu điện|電 đọc でん, 車 trong từ ghép này đọc しゃ. Ghép thành でんしゃ.|電車/で/学校/に/行きます。|Densha de gakkō ni ikimasu.|Tôi đến trường bằng tàu điện.
 `;
-const en=`
+const en = `
 c/a/t|cat|/kæt/|mèo|Nối /k/ + /æ/ + /t/ rồi đọc liền. Đừng đọc tên từng chữ cái.|I/have/a/cat.|/aɪ hæv ə kæt/|Tôi có một con mèo.
 d/o/g|dog|/dɒɡ/|chó|Ghép /d/ + /ɒ/ + /ɡ/. Không thêm nguyên âm sau /ɡ/.|The/dog/is/here.|/ðə dɒɡ ɪz hɪə/|Con chó ở đây.
 p/e/n|pen|/pen/|bút|Bật hơi /p/, mở miệng vừa phải cho /e/, kết bằng /n/.|This/is/my/pen.|/ðɪs ɪz maɪ pen/|Đây là bút của tôi.
@@ -60,14 +60,29 @@ note/book|notebook|/ˈnəʊt.bʊk/|sổ tay|Ghép note với book, nhấn âm ti
 meet/ing|meeting|/ˈmiː.tɪŋ/|cuộc họp|Ghép meet với đuôi ing. Giữ /ŋ/ ở cuối, không thêm /ɡ/.|The/meeting/starts/at/nine.|/ðə ˈmiːtɪŋ stɑːts ət naɪn/|Cuộc họp bắt đầu lúc chín giờ.
 air/port|airport|/ˈeə.pɔːt/|sân bay|Ghép air và port. Nhấn âm đầu của từ ghép.|We/arrive/at/the/airport.|/wiː əˈraɪv ət ði ˈeəpɔːt/|Chúng tôi đến sân bay.
 `;
-const parse=(lang,data)=>data.trim().split('\n').map(row=>{
- const [segments,word,reading,meaning,note,phrase,phonetic,translation]=row.split('|');
- const chunks=phrase.split('/');
- return {parts:segments.split('/'),word,reading,meaning,note,chunks,sentence:chunks.join(lang==='en'?' ':''),phonetic,translation};
-});
-export const lessons={zh:parse('zh',zh),ja:parse('ja',ja),en:parse('en',en)};
-export const topics={
- zh:['Âm đầu, vần và thanh','Đồ ăn và cuộc sống','Cấu tạo chữ và từ ghép'],
- ja:['Hiragana quen thuộc','Âm ghép và nhịp','Katakana và Kanji'],
- en:['Ghép âm cơ bản','Nhóm chữ và âm','Âm câm và từ ghép']
+const parse = (lang, data) =>
+  data
+    .trim()
+    .split('\n')
+    .map((row) => {
+      const [segments, word, reading, meaning, note, phrase, phonetic, translation] =
+        row.split('|');
+      const chunks = phrase.split('/');
+      return {
+        parts: segments.split('/'),
+        word,
+        reading,
+        meaning,
+        note,
+        chunks,
+        sentence: chunks.join(lang === 'en' ? ' ' : ''),
+        phonetic,
+        translation,
+      };
+    });
+export const lessons = { zh: parse('zh', zh), ja: parse('ja', ja), en: parse('en', en) };
+export const topics = {
+  zh: ['Âm đầu, vần và thanh', 'Đồ ăn và cuộc sống', 'Cấu tạo chữ và từ ghép'],
+  ja: ['Hiragana quen thuộc', 'Âm ghép và nhịp', 'Katakana và Kanji'],
+  en: ['Ghép âm cơ bản', 'Nhóm chữ và âm', 'Âm câm và từ ghép'],
 };

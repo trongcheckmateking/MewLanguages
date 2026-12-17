@@ -15,7 +15,9 @@
     "pretest": "npm run build",
     "prestart": "npm run build",
     "predev": "npm run build",
-    "verify": "npm test"
+    "verify": "npm test",
+    "format": "prettier --write \"dist/client/**/*.{js,mjs,css,html}\" \"server/**/*.mjs\" \"scripts/**/*.mjs\" \"tests/**/*.mjs\" \"tools/**/*.mjs\"",
+    "format:check": "prettier --check \"dist/client/**/*.{js,mjs,css,html}\" \"server/**/*.mjs\" \"scripts/**/*.mjs\" \"tests/**/*.mjs\" \"tools/**/*.mjs\""
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",
@@ -24,6 +26,7 @@
     "stockfish": "19.0.2"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "prettier": "3.6.2"
   }
 }

@@ -13,7 +13,7 @@ Mở **Trang chủ → Chọn môn → Chương trình học**. Mỗi mốc có 
 | [Quản trị](docs/ADMIN.md) | Soạn câu, kiểm tra trùng, gửi duyệt, xuất bản theo mốc, gỡ bài và khôi phục từ lịch sử. |
 | [Cộng đồng](docs/COMMUNITY.md) | Nhóm riêng 2 hoặc tối đa 8 người, mã mời 48 giờ, mục tiêu tuần, cổ vũ và đồng hồ tập trung. |
 
-**Khi nâng cấp**, sao lưu dữ liệu và áp dụng migration đến `0007_admin_content.sql`. Bản Node tự áp dụng khi khởi động. Trên D1 cần kiểm tra migration trước khi mở tính năng. Chỉ bật `MEW_ADMIN_NAMESPACE` sau khi xác minh đúng tài khoản quản trị. Bản cục bộ chưa cấu hình đăng nhập vẫn dùng được chương trình, bộ luyện MEW, gia sư cơ bản và phần thưởng trên thiết bị. [Hướng dẫn kiểm tra trước triển khai](docs/MEW-ALPHA.md).
+**Khi nâng cấp**, sao lưu dữ liệu và áp dụng migration đến `0008_exam_attempts.sql`. Bản Node tự áp dụng khi khởi động. Trên D1 cần kiểm tra migration trước khi mở tính năng. Chỉ bật `MEW_ADMIN_NAMESPACE` sau khi xác minh đúng tài khoản quản trị. Bản cục bộ chưa cấu hình đăng nhập vẫn dùng được chương trình, bộ luyện MEW, gia sư cơ bản và phần thưởng trên thiết bị. [Hướng dẫn kiểm tra trước triển khai](docs/MEW-ALPHA.md). [Lịch sử thi và khôi phục](docs/EXAM_HISTORY.md).
 
 ### Các tính năng đã có đến Alpha v12
 

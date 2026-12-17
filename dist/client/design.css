@@ -1,181 +1,725 @@
 /* Shared surfaces. Keep the black canvas neutral and let the chosen accent
    signal the next action. All panels use the same tokens in light mode. */
-:root {--wash:color-mix(in srgb,var(--accent) 8%,var(--surface));--seam:color-mix(in srgb,var(--accent) 24%,var(--border))}
-:root[data-theme=dark] {--main-bg:#000;--soft:#080909;--surface:#101112;--muted:#a9b0b1}
-#sidebar :is(nav,#base) a.on {background:var(--wash);color:var(--accent)}
-#sidebar :is(nav,#base) a,.room-nav-group summary {transition:background .18s,color .18s}
-#sidebar [data-menu] {flex-shrink:0}
-#sidebar .logo-row,#toolbar {min-height:72px}
-#sidebar .logo-row {flex-shrink:0}
-#sidebar .logo span {letter-spacing:.01em;font-weight:730}
-#activity .room-search,#activity .quiet {border:0;background:transparent;color:var(--muted)}
-#activity .room-search:hover,#activity .quiet:hover {background:var(--hover);color:var(--ink)}
-#pocket a, .launch-row a, .day-center {font-variant-numeric:tabular-nums}
-:is(#nav,#base,#toolbar,#pocket,main,#room-finder) :is(a,button,summary,input,select,textarea):focus-visible {
- outline:3px solid var(--accent);outline-offset:3px;scroll-margin-block:92px
+:root {
+  --wash: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  --seam: color-mix(in srgb, var(--accent) 24%, var(--border));
 }
-:is(#nav,#base,#pocket,#room-finder) :is(a,summary):focus-visible {outline-offset:-3px}
-main .hero-play:focus-visible {outline-color:white}
-body[data-page="home"] main {padding-top:10px}
-.study-stage {display:grid;grid-template-columns:minmax(0,2.12fr) minmax(285px,1fr);gap:18px}
-.study-stage .journey-hero {min-height:250px}
-.study-stage .hero-copy {width:63%;padding:clamp(24px,2.4vw,38px) 0 clamp(24px,2.4vw,38px) clamp(24px,2.4vw,38px)}
-.study-stage .hero-copy h1 {font-size:clamp(1.75rem,2.55vw,2.4rem);letter-spacing:-.032em;line-height:1.2;overflow-wrap:anywhere}
-.study-stage .hero-kicker {color:var(--bright);flex-wrap:wrap;line-height:1.4}
-.study-stage .hero-copy p {max-width:32ch;text-wrap:pretty}
-.study-stage .moon-cove {mask-image:linear-gradient(90deg,transparent,#000 42%)}
-.mew-hub .ac-banner {background:var(--soft);padding:13px 18px;border-radius:15px}
-.mew-hub .ac-banner:hover {border-color:var(--seam);background:var(--wash)}
-.mew-hub .ac-banner>span:last-child {color:var(--muted)}
-.mew-hub .ac-banner>span:last-child:after {content:'›';font-size:1.25rem;line-height:1;color:var(--accent)}
-.tile-label h3 {display:flex;align-items:center;justify-content:space-between;gap:4px;line-height:1.35}
-.tile-label h3 .icon {width:17px;height:17px;color:var(--muted);transition:transform .2s,color .2s}
-.subject-tile:hover h3 .icon {color:var(--ink);transform:translateX(3px)}
-.tile-label p {line-height:1.45}
+:root[data-theme='dark'] {
+  --main-bg: #000;
+  --soft: #080909;
+  --surface: #101112;
+  --muted: #a9b0b1;
+}
+#sidebar :is(nav, #base) a.on {
+  background: var(--wash);
+  color: var(--accent);
+}
+#sidebar :is(nav, #base) a,
+.room-nav-group summary {
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+#sidebar [data-menu] {
+  flex-shrink: 0;
+}
+#sidebar .logo-row,
+#toolbar {
+  min-height: 72px;
+}
+#sidebar .logo-row {
+  flex-shrink: 0;
+}
+#sidebar .logo span {
+  letter-spacing: 0.01em;
+  font-weight: 730;
+}
+#activity .room-search,
+#activity .quiet {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+#activity .room-search:hover,
+#activity .quiet:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+#pocket a,
+.launch-row a,
+.day-center {
+  font-variant-numeric: tabular-nums;
+}
+:is(#nav, #base, #toolbar, #pocket, main, #room-finder)
+  :is(a, button, summary, input, select, textarea):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  scroll-margin-block: 92px;
+}
+:is(#nav, #base, #pocket, #room-finder) :is(a, summary):focus-visible {
+  outline-offset: -3px;
+}
+main .hero-play:focus-visible {
+  outline-color: white;
+}
+body[data-page='home'] main {
+  padding-top: 10px;
+}
+.study-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 2.12fr) minmax(285px, 1fr);
+  gap: 18px;
+}
+.study-stage .journey-hero {
+  min-height: 250px;
+}
+.study-stage .hero-copy {
+  width: 63%;
+  padding: clamp(24px, 2.4vw, 38px) 0 clamp(24px, 2.4vw, 38px) clamp(24px, 2.4vw, 38px);
+}
+.study-stage .hero-copy h1 {
+  font-size: clamp(1.75rem, 2.55vw, 2.4rem);
+  letter-spacing: -0.032em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.study-stage .hero-kicker {
+  color: var(--bright);
+  flex-wrap: wrap;
+  line-height: 1.4;
+}
+.study-stage .hero-copy p {
+  max-width: 32ch;
+  text-wrap: pretty;
+}
+.study-stage .moon-cove {
+  mask-image: linear-gradient(90deg, transparent, #000 42%);
+}
+.mew-hub .ac-banner {
+  background: var(--soft);
+  padding: 13px 18px;
+  border-radius: 15px;
+}
+.mew-hub .ac-banner:hover {
+  border-color: var(--seam);
+  background: var(--wash);
+}
+.mew-hub .ac-banner > span:last-child {
+  color: var(--muted);
+}
+.mew-hub .ac-banner > span:last-child:after {
+  content: '›';
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--accent);
+}
+.tile-label h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  line-height: 1.35;
+}
+.tile-label h3 .icon {
+  width: 17px;
+  height: 17px;
+  color: var(--muted);
+  transition:
+    transform 0.2s,
+    color 0.2s;
+}
+.subject-tile:hover h3 .icon {
+  color: var(--ink);
+  transform: translateX(3px);
+}
+.tile-label p {
+  line-height: 1.45;
+}
 
 /* Today uses a single link with a text equivalent for the progress arc. */
-.day-board,.launch-row,.club-invite {border:1px solid var(--border);background:var(--surface);border-radius:19px;color:var(--ink)}
-.day-board,.club-invite {transition:border-color .2s,background .2s}
-.day-board {display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:clamp(18px,1.7vw,26px);border-radius:22px;line-height:1.42}
-.day-board:hover,.club-invite:hover {border-color:var(--accent)}
-.day-heading,.day-center,.day-action,.club-invite,.club-more {display:flex;align-items:center;gap:12px}
-.day-heading {justify-content:space-between;flex-wrap:wrap;gap:6px}
-.day-heading h2 {font-size:1.08rem;font-weight:670;letter-spacing:-.02em;margin:0;line-height:1.4}
-.day-heading span {font-weight:630;color:var(--accent);font-size:.84rem;white-space:nowrap}
-.day-center {gap:15px}
-.day-center strong {font-weight:570;font-size:.97rem;display:block;text-wrap:pretty}
-.day-center small,.club-invite small,.launch-row small {display:block;color:var(--muted);margin-top:4px;font-size:.9rem;line-height:1.46}
-.day-meter {width:66px;aspect-ratio:1;display:grid;place-items:center;flex-shrink:0;font-size:1.04rem}
-.day-meter>* {grid-area:1/1}
-.day-meter svg {display:block;transform:rotate(-90deg);width:100%;fill:none;stroke:var(--border);stroke-width:5}
-.day-meter .day-fill {stroke:var(--accent);stroke-linecap:round}
-.day-action {justify-content:center;background:var(--tint);color:var(--accent);font-size:.94rem;font-weight:640;min-height:44px;border-radius:12px}
-.day-claim .day-action {color:var(--main-bg);background:var(--accent)}
-.day-action .icon,.club-more .icon,.launch-row a>.icon {height:17px;width:17px;transition:transform .2s}
-.day-board:hover .day-action .icon,.club-invite:hover .club-more .icon,.launch-row a:hover>.icon {transform:translateX(3px)}
+.day-board,
+.launch-row,
+.club-invite {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 19px;
+  color: var(--ink);
+}
+.day-board,
+.club-invite {
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.day-board {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(18px, 1.7vw, 26px);
+  border-radius: 22px;
+  line-height: 1.42;
+}
+.day-board:hover,
+.club-invite:hover {
+  border-color: var(--accent);
+}
+.day-heading,
+.day-center,
+.day-action,
+.club-invite,
+.club-more {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.day-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.day-heading h2 {
+  font-size: 1.08rem;
+  font-weight: 670;
+  letter-spacing: -0.02em;
+  margin: 0;
+  line-height: 1.4;
+}
+.day-heading span {
+  font-weight: 630;
+  color: var(--accent);
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+.day-center {
+  gap: 15px;
+}
+.day-center strong {
+  font-weight: 570;
+  font-size: 0.97rem;
+  display: block;
+  text-wrap: pretty;
+}
+.day-center small,
+.club-invite small,
+.launch-row small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+  font-size: 0.9rem;
+  line-height: 1.46;
+}
+.day-meter {
+  width: 66px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 1.04rem;
+}
+.day-meter > * {
+  grid-area: 1/1;
+}
+.day-meter svg {
+  display: block;
+  transform: rotate(-90deg);
+  width: 100%;
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 5;
+}
+.day-meter .day-fill {
+  stroke: var(--accent);
+  stroke-linecap: round;
+}
+.day-action {
+  justify-content: center;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: 0.94rem;
+  font-weight: 640;
+  min-height: 44px;
+  border-radius: 12px;
+}
+.day-claim .day-action {
+  color: var(--main-bg);
+  background: var(--accent);
+}
+.day-action .icon,
+.club-more .icon,
+.launch-row a > .icon {
+  height: 17px;
+  width: 17px;
+  transition: transform 0.2s;
+}
+.day-board:hover .day-action .icon,
+.club-invite:hover .club-more .icon,
+.launch-row a:hover > .icon {
+  transform: translateX(3px);
+}
 
 /* A connected set of actions keeps courses, mentor and practice together. */
-.launch-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:16px 0 22px;overflow:hidden}
-.launch-row:first-child {margin-top:0}
-.launch-three {grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0}
-.launch-row a {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:18px;line-height:1.42;transition:background .2s}
-.launch-row a+a {border-left:1px solid var(--border)}
-.launch-row a>.icon {color:var(--muted)}
-.launch-row a:hover {background:var(--wash)}
-.launch-row a:hover>.icon {color:var(--accent)}
-main .launch-row a:focus-visible {outline-offset:-4px;border-radius:14px}
-.launch-row b,.club-invite b {font-size:1rem;font-weight:655;letter-spacing:-.015em}
-.launch-symbol {display:grid;place-items:center;background:var(--tint);border-radius:13px;width:42px;height:42px;color:var(--accent)}
-.launch-symbol .icon {height:22px;width:22px}
-.club-invite {background:linear-gradient(110deg,var(--wash),var(--surface) 76%);border-color:var(--seam);gap:16px;padding:18px 22px}
-.club-invite>svg {color:var(--accent);width:60px;flex:none}
-.club-more {color:var(--accent);margin-left:auto;white-space:nowrap;font-size:.94rem;font-weight:620}
-.hub-bottom {margin-top:18px}
-.launch-row+.today-grid {margin-top:0}
-.foundation-review {margin:20px 0;border-block:1px solid var(--border)}
-.foundation-review>summary {padding:15px 4px;font-size:.96rem;line-height:1.45;font-weight:600;cursor:pointer}
-.foundation-review>summary::marker {color:var(--accent)}
-.foundation-review .found-path {padding-bottom:20px}
-.foundation-review .room-title {margin-top:0}
-.room-cover>div a {min-height:40px;display:inline-flex;align-items:center}
-@media(min-width:801px) and (max-width:1180px){
- .study-stage {gap:12px;grid-template-columns:minmax(0,1fr) minmax(270px,32%)}
- .study-stage .hero-copy {width:61%;padding-left:24px}
- .launch-three a {grid-template-columns:auto minmax(0,1fr);align-items:start;gap:9px;padding:14px}
- .launch-three a>.icon {display:none}
- .launch-three .launch-symbol {height:34px;width:34px;border-radius:10px}
- .launch-three .launch-symbol .icon {width:19px;height:19px}
+.launch-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 16px 0 22px;
+  overflow: hidden;
 }
-@media(max-width:1010px){
- .study-stage {grid-template-columns:minmax(0,1fr);gap:12px}
- .study-stage .journey-hero {min-height:215px}
- .day-board {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:3px 14px;padding:15px 17px;border-radius:16px}
- .day-center {display:contents}
- .day-center div {grid-area:2/2}
- .day-heading {grid-area:1/2;justify-content:flex-start;gap:4px 12px;align-self:end}
- .day-center>div {align-self:start}
- .day-center strong {font-weight:470;color:var(--muted);font-size:.92rem}
- .day-meter {grid-area:1/1/3/2;width:54px;font-size:.93rem}
- .day-action {grid-area:1/3/3/4;padding-inline:13px;gap:7px}
- .day-center small {display:none}
- .launch-row a {gap:10px;padding:14px}
- .launch-three {grid-template-columns:minmax(0,1fr)}
- .launch-three a {grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
- .launch-three a+a {border-left:0;border-top:1px solid var(--border)}
- .launch-three a>.icon {display:block}
+.launch-row:first-child {
+  margin-top: 0;
 }
-@media(max-width:800px){
- #sidebar .logo-row,#toolbar {min-height:62px}
- #sidebar a,#sidebar .quiet,#toolbar .quiet,#sidebar summary {min-height:44px}
- #toolbar .quiet {min-width:42px}
- #switcher :is(.hub-where,.where span) {display:block;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
- #pocket:not([hidden]) {backdrop-filter:blur(18px);background:color-mix(in srgb,var(--surface) 96%,transparent)}
- #pocket a {font-size:clamp(.79rem,3.25vw,.88rem);line-height:1.2}
- body[data-page="home"] main {padding-top:5px}
- .study-stage .hero-copy {width:58%;padding:22px 0 22px 22px}
- .study-stage .hero-copy h1 {font-size:1.8rem}
- .study-stage .moon-cove {mask-image:linear-gradient(90deg,transparent,#000 33%),linear-gradient(transparent,#000 24%);mask-composite:intersect}
- .mew-hub .hub-section {margin:22px 0 12px}
- .club-invite {padding:16px;gap:12px}
- .club-invite>svg {width:46px}
- .club-more {font-size:0;gap:0}
- .club-more .icon {width:20px;height:20px}
+.launch-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 18px 0;
 }
-@media(max-width:650px){
- .day-board {grid-template-columns:auto minmax(0,1fr) auto;padding:13px;gap:2px 10px}
- .day-heading h2 {font-size:.98rem}
- .day-center strong {font-size:.875rem}
- .day-meter {width:48px;font-size:.88rem}
- .day-action {font-size:0;padding:0;gap:0;min-width:36px;border-radius:11px}
- .day-action .icon {width:18px;height:18px}
- .day-claim .day-action {font-size:.82rem;max-width:75px;text-align:center;padding:5px}
- .day-claim .day-action .icon {display:none}
- .mew-hub .ac-banner {padding:10px 14px;gap:2px 9px;align-items:start;flex-direction:column}
- .mew-hub .ac-banner>span {font-size:.9rem;gap:8px}
- .mew-hub .ac-banner>span:last-child {padding-left:28px}
- .mew-hub .ac-banner>span:last-child:after {display:none}
- .launch-row {grid-template-columns:minmax(0,1fr);border-radius:16px;margin:13px 0 18px}
- .launch-row a {padding:13px 14px;gap:12px}
- .launch-row a+a {border-left:0;border-top:1px solid var(--border)}
- .launch-row small,.club-invite small {margin-top:2px;font-size:.875rem}
- .launch-symbol {width:36px;height:36px;border-radius:11px}
- .launch-symbol .icon {width:19px;height:19px}
- .tile-label h3 {font-size:1.065rem}
- .tile-label p {font-size:.87rem}
- .tile-label {padding:12px}
- .study-stage .journey-hero {min-height:193px}
- .study-stage .hero-copy {width:59%;padding:20px 0 20px 18px}
- .study-stage .hero-copy h1 {font-size:1.56rem}
- .study-stage .hero-copy p {font-size:.905rem}
- .study-stage .hero-copy .hero-kicker {font-size:.86rem;gap:5px}
- .study-stage .hero-play {min-height:44px}
- .mew-hub .hub-section h2 {font-size:1.18rem}
- .hub-bottom .panel {padding:16px}
- .hub-bottom .days {gap:2px}
- .hub-bottom .day i {width:32px;height:32px}
+.launch-row a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 18px;
+  line-height: 1.42;
+  transition: background 0.2s;
 }
-@media(max-width:390px){
- .study-stage .hero-copy h1 {font-size:1.43rem}
- .study-stage .hero-copy {padding-left:15px;width:61%}
- .tile-label h3 .icon,.day-heading span {display:none}
- .tile-label {padding:10px}
- .launch-row a {padding:12px;gap:9px}
- .club-invite {gap:10px;padding:13px}
- .club-invite>svg {width:36px}
- .day-meter {width:43px;font-size:.8rem}
- .day-board {padding:11px;gap:2px 8px}
- .day-heading h2 {font-size:.93rem}
- .day-center strong {font-size:.83rem}
- .day-claim .day-action {font-size:.78rem;max-width:65px}
- .day-action {min-width:28px}
- .hub-bottom .day i {width:28px;height:28px}
+.launch-row a + a {
+  border-left: 1px solid var(--border);
 }
-@media(prefers-reduced-motion:reduce){
- .mew-hub *,.launch-row *,#pocket *,#sidebar * {transition:none!important;animation:none!important}
- .mew-hub :is(.hero-play,.subject-tile,.subject-tile .print):hover {transform:none}
+.launch-row a > .icon {
+  color: var(--muted);
 }
-@media(forced-colors:active){
- .day-meter circle {stroke:GrayText}
- .day-meter circle.day-fill {stroke:Highlight}
- #sidebar a.on,#pocket a[aria-current] {outline:2px solid Highlight;outline-offset:-3px}
+.launch-row a:hover {
+  background: var(--wash);
+}
+.launch-row a:hover > .icon {
+  color: var(--accent);
+}
+main .launch-row a:focus-visible {
+  outline-offset: -4px;
+  border-radius: 14px;
+}
+.launch-row b,
+.club-invite b {
+  font-size: 1rem;
+  font-weight: 655;
+  letter-spacing: -0.015em;
+}
+.launch-symbol {
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  border-radius: 13px;
+  width: 42px;
+  height: 42px;
+  color: var(--accent);
+}
+.launch-symbol .icon {
+  height: 22px;
+  width: 22px;
+}
+.club-invite {
+  background: linear-gradient(110deg, var(--wash), var(--surface) 76%);
+  border-color: var(--seam);
+  gap: 16px;
+  padding: 18px 22px;
+}
+.club-invite > svg {
+  color: var(--accent);
+  width: 60px;
+  flex: none;
+}
+.club-more {
+  color: var(--accent);
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 0.94rem;
+  font-weight: 620;
+}
+.hub-bottom {
+  margin-top: 18px;
+}
+.launch-row + .today-grid {
+  margin-top: 0;
+}
+.foundation-review {
+  margin: 20px 0;
+  border-block: 1px solid var(--border);
+}
+.foundation-review > summary {
+  padding: 15px 4px;
+  font-size: 0.96rem;
+  line-height: 1.45;
+  font-weight: 600;
+  cursor: pointer;
+}
+.foundation-review > summary::marker {
+  color: var(--accent);
+}
+.foundation-review .found-path {
+  padding-bottom: 20px;
+}
+.foundation-review .room-title {
+  margin-top: 0;
+}
+.room-cover > div a {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+}
+@media (min-width: 801px) and (max-width: 1180px) {
+  .study-stage {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) minmax(270px, 32%);
+  }
+  .study-stage .hero-copy {
+    width: 61%;
+    padding-left: 24px;
+  }
+  .launch-three a {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 9px;
+    padding: 14px;
+  }
+  .launch-three a > .icon {
+    display: none;
+  }
+  .launch-three .launch-symbol {
+    height: 34px;
+    width: 34px;
+    border-radius: 10px;
+  }
+  .launch-three .launch-symbol .icon {
+    width: 19px;
+    height: 19px;
+  }
+}
+@media (max-width: 1010px) {
+  .study-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .study-stage .journey-hero {
+    min-height: 215px;
+  }
+  .day-board {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 3px 14px;
+    padding: 15px 17px;
+    border-radius: 16px;
+  }
+  .day-center {
+    display: contents;
+  }
+  .day-center div {
+    grid-area: 2/2;
+  }
+  .day-heading {
+    grid-area: 1/2;
+    justify-content: flex-start;
+    gap: 4px 12px;
+    align-self: end;
+  }
+  .day-center > div {
+    align-self: start;
+  }
+  .day-center strong {
+    font-weight: 470;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .day-meter {
+    grid-area: 1/1/3/2;
+    width: 54px;
+    font-size: 0.93rem;
+  }
+  .day-action {
+    grid-area: 1/3/3/4;
+    padding-inline: 13px;
+    gap: 7px;
+  }
+  .day-center small {
+    display: none;
+  }
+  .launch-row a {
+    gap: 10px;
+    padding: 14px;
+  }
+  .launch-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .launch-three a {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .launch-three a + a {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  .launch-three a > .icon {
+    display: block;
+  }
+}
+@media (max-width: 800px) {
+  #sidebar .logo-row,
+  #toolbar {
+    min-height: 62px;
+  }
+  #sidebar a,
+  #sidebar .quiet,
+  #toolbar .quiet,
+  #sidebar summary {
+    min-height: 44px;
+  }
+  #toolbar .quiet {
+    min-width: 42px;
+  }
+  #switcher :is(.hub-where, .where span) {
+    display: block;
+    min-width: 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  #pocket:not([hidden]) {
+    backdrop-filter: blur(18px);
+    background: color-mix(in srgb, var(--surface) 96%, transparent);
+  }
+  #pocket a {
+    font-size: clamp(0.79rem, 3.25vw, 0.88rem);
+    line-height: 1.2;
+  }
+  body[data-page='home'] main {
+    padding-top: 5px;
+  }
+  .study-stage .hero-copy {
+    width: 58%;
+    padding: 22px 0 22px 22px;
+  }
+  .study-stage .hero-copy h1 {
+    font-size: 1.8rem;
+  }
+  .study-stage .moon-cove {
+    mask-image:
+      linear-gradient(90deg, transparent, #000 33%), linear-gradient(transparent, #000 24%);
+    mask-composite: intersect;
+  }
+  .mew-hub .hub-section {
+    margin: 22px 0 12px;
+  }
+  .club-invite {
+    padding: 16px;
+    gap: 12px;
+  }
+  .club-invite > svg {
+    width: 46px;
+  }
+  .club-more {
+    font-size: 0;
+    gap: 0;
+  }
+  .club-more .icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+@media (max-width: 650px) {
+  .day-board {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 13px;
+    gap: 2px 10px;
+  }
+  .day-heading h2 {
+    font-size: 0.98rem;
+  }
+  .day-center strong {
+    font-size: 0.875rem;
+  }
+  .day-meter {
+    width: 48px;
+    font-size: 0.88rem;
+  }
+  .day-action {
+    font-size: 0;
+    padding: 0;
+    gap: 0;
+    min-width: 36px;
+    border-radius: 11px;
+  }
+  .day-action .icon {
+    width: 18px;
+    height: 18px;
+  }
+  .day-claim .day-action {
+    font-size: 0.82rem;
+    max-width: 75px;
+    text-align: center;
+    padding: 5px;
+  }
+  .day-claim .day-action .icon {
+    display: none;
+  }
+  .mew-hub .ac-banner {
+    padding: 10px 14px;
+    gap: 2px 9px;
+    align-items: start;
+    flex-direction: column;
+  }
+  .mew-hub .ac-banner > span {
+    font-size: 0.9rem;
+    gap: 8px;
+  }
+  .mew-hub .ac-banner > span:last-child {
+    padding-left: 28px;
+  }
+  .mew-hub .ac-banner > span:last-child:after {
+    display: none;
+  }
+  .launch-row {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 16px;
+    margin: 13px 0 18px;
+  }
+  .launch-row a {
+    padding: 13px 14px;
+    gap: 12px;
+  }
+  .launch-row a + a {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  .launch-row small,
+  .club-invite small {
+    margin-top: 2px;
+    font-size: 0.875rem;
+  }
+  .launch-symbol {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+  .launch-symbol .icon {
+    width: 19px;
+    height: 19px;
+  }
+  .tile-label h3 {
+    font-size: 1.065rem;
+  }
+  .tile-label p {
+    font-size: 0.87rem;
+  }
+  .tile-label {
+    padding: 12px;
+  }
+  .study-stage .journey-hero {
+    min-height: 193px;
+  }
+  .study-stage .hero-copy {
+    width: 59%;
+    padding: 20px 0 20px 18px;
+  }
+  .study-stage .hero-copy h1 {
+    font-size: 1.56rem;
+  }
+  .study-stage .hero-copy p {
+    font-size: 0.905rem;
+  }
+  .study-stage .hero-copy .hero-kicker {
+    font-size: 0.86rem;
+    gap: 5px;
+  }
+  .study-stage .hero-play {
+    min-height: 44px;
+  }
+  .mew-hub .hub-section h2 {
+    font-size: 1.18rem;
+  }
+  .hub-bottom .panel {
+    padding: 16px;
+  }
+  .hub-bottom .days {
+    gap: 2px;
+  }
+  .hub-bottom .day i {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (max-width: 390px) {
+  .study-stage .hero-copy h1 {
+    font-size: 1.43rem;
+  }
+  .study-stage .hero-copy {
+    padding-left: 15px;
+    width: 61%;
+  }
+  .tile-label h3 .icon,
+  .day-heading span {
+    display: none;
+  }
+  .tile-label {
+    padding: 10px;
+  }
+  .launch-row a {
+    padding: 12px;
+    gap: 9px;
+  }
+  .club-invite {
+    gap: 10px;
+    padding: 13px;
+  }
+  .club-invite > svg {
+    width: 36px;
+  }
+  .day-meter {
+    width: 43px;
+    font-size: 0.8rem;
+  }
+  .day-board {
+    padding: 11px;
+    gap: 2px 8px;
+  }
+  .day-heading h2 {
+    font-size: 0.93rem;
+  }
+  .day-center strong {
+    font-size: 0.83rem;
+  }
+  .day-claim .day-action {
+    font-size: 0.78rem;
+    max-width: 65px;
+  }
+  .day-action {
+    min-width: 28px;
+  }
+  .hub-bottom .day i {
+    width: 28px;
+    height: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mew-hub *,
+  .launch-row *,
+  #pocket *,
+  #sidebar * {
+    transition: none !important;
+    animation: none !important;
+  }
+  .mew-hub :is(.hero-play, .subject-tile, .subject-tile .print):hover {
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .day-meter circle {
+    stroke: GrayText;
+  }
+  .day-meter circle.day-fill {
+    stroke: Highlight;
+  }
+  #sidebar a.on,
+  #pocket a[aria-current] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
 }

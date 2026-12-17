@@ -1,22 +1,30 @@
-import {initial,square} from './chess-engine.mjs';
-const base=[
- ['Hậu và vua','Dùng vua bảo vệ hậu ngay trước mặt vua đen.',{a8:'k',c6:'K',b1:'Q'}],
- ['Xe khóa hàng','Vua trắng chặn đường thoát. Đưa xe lên hàng cuối.',{a8:'k',b6:'K',h1:'R'}],
- ['Hai xe bậc thang','Giữ một xe khóa hàng kế, dùng xe còn lại chiếu.',{d8:'k',a7:'R',h1:'R',b2:'K'}],
- ['Hậu khóa biên','Tận dụng vua để chặn ba ô thoát.',{e8:'k',e6:'K',a1:'Q'}]
+import { initial, square } from './chess-engine.mjs';
+const base = [
+  ['Hậu và vua', 'Dùng vua bảo vệ hậu ngay trước mặt vua đen.', { a8: 'k', c6: 'K', b1: 'Q' }],
+  [
+    'Xe khóa hàng',
+    'Vua trắng chặn đường thoát. Đưa xe lên hàng cuối.',
+    { a8: 'k', b6: 'K', h1: 'R' },
+  ],
+  [
+    'Hai xe bậc thang',
+    'Giữ một xe khóa hàng kế, dùng xe còn lại chiếu.',
+    { d8: 'k', a7: 'R', h1: 'R', b2: 'K' },
+  ],
+  ['Hậu khóa biên', 'Tận dụng vua để chặn ba ô thoát.', { e8: 'k', e6: 'K', a1: 'Q' }],
 ];
-export const endgames=Array.from({length:12},(_,i)=>{
- const [title,tip,pieces]=base[i%base.length];
- const s={...initial(),rights:'',board:Array(64).fill('.')};
- for(let j=0;j<64;j++){
-   const cell=i<4?j:i<8?(j^7):63-j;
-   s.board[cell]=pieces[square(j)]||'.';
- }
- return {s,title,tip:i>=8?tip.replace('lên hàng cuối','tới hàng biên'):tip};
+export const endgames = Array.from({ length: 12 }, (_, i) => {
+  const [title, tip, pieces] = base[i % base.length];
+  const s = { ...initial(), rights: '', board: Array(64).fill('.') };
+  for (let j = 0; j < 64; j++) {
+    const cell = i < 4 ? j : i < 8 ? j ^ 7 : 63 - j;
+    s.board[cell] = pieces[square(j)] || '.';
+  }
+  return { s, title, tip: i >= 8 ? tip.replace('lên hàng cuối', 'tới hàng biên') : tip };
 });
 // Composed positions, checked by enumerating every legal move and reply.
 // Append only. The first twelve positions are referenced by older study logs.
-const compositions=`
+const compositions = `
 q..k...............K.......................Q.....................
 q..............Q..............................K.................k
 q...............k.....K........Q.................................
@@ -65,14 +73,20 @@ b...k.......p................R.K......................B...nR.....
 b...n.......................R.......B..pk............R.K.........
 bk......K...B..R.......p..............n...R......................
 b...............................RR......B..p..K..........n......k
-`.trim().split('\n');
-const tips={
- q:'Tìm đường chiếu thẳng hoặc chéo của hậu. Nếu áp sát, hậu phải được bảo vệ.',
- r:'Tìm hàng hoặc cột không có quân chắn giữa xe và vua. Kiểm tra mọi ô vua có thể chạy sang.',
- n:'Mã có thể chiếu qua quân cản. Kiểm tra các ô cách vua hai bước thẳng và một bước ngang.',
- b:'Tìm đường chéo tới vua. Đừng bỏ quên khả năng đối phương có thể chắn đường chiếu.'
+`
+  .trim()
+  .split('\n');
+const tips = {
+  q: 'Tìm đường chiếu thẳng hoặc chéo của hậu. Nếu áp sát, hậu phải được bảo vệ.',
+  r: 'Tìm hàng hoặc cột không có quân chắn giữa xe và vua. Kiểm tra mọi ô vua có thể chạy sang.',
+  n: 'Mã có thể chiếu qua quân cản. Kiểm tra các ô cách vua hai bước thẳng và một bước ngang.',
+  b: 'Tìm đường chéo tới vua. Đừng bỏ quên khả năng đối phương có thể chắn đường chiếu.',
 };
-for(const [index,line] of compositions.entries()){
- const [kind,...board]=line;
- endgames.push({s:{...initial(),rights:'',board},title:['Khóa vua ở biên','Phối hợp lực lượng','Đòn chiếu bất ngờ'][Math.floor(index/16)],tip:tips[kind]});
+for (const [index, line] of compositions.entries()) {
+  const [kind, ...board] = line;
+  endgames.push({
+    s: { ...initial(), rights: '', board },
+    title: ['Khóa vua ở biên', 'Phối hợp lực lượng', 'Đòn chiếu bất ngờ'][Math.floor(index / 16)],
+    tip: tips[kind],
+  });
 }
