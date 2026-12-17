@@ -6,7 +6,7 @@ export function indexBank(groups){
  return items;
 }
 export function newAttempt(ids,title,mode,minutes,now=Date.now()){
- return {id:crypto.randomUUID(),ids:[...ids],title,mode,section:mode==='full'?'listening':'mixed',answers:{},flags:{},pos:0,start:now,deadline:minutes?now+minutes*minute:0,end:0};
+ return {id:crypto.randomUUID(),order:1,ids:[...ids],title,mode,section:mode==='full'?'listening':'mixed',answers:{},flags:{},pos:0,start:now,deadline:minutes?now+minutes*minute:0,end:0};
 }
 export function sectionIds(a,bank){
  if(a.section==='mixed')return a.ids;
@@ -48,4 +48,22 @@ export function firstEncounter(ids,history,current=null){
    for(const id of prev.ids)seen.add(id);
  }
  return ids.filter(id=>!seen.has(id));
+}
+// Version 1. Keep the permutation stable across refresh, backup and review.
+// Only display indices move. Submitted values are canonical option IDs.
+export function optionOrder(seed,n){
+ const ids=Array.from({length:n},(_,i)=>i);
+ if(!seed)return ids;
+ let h=2166136261;
+ for(const ch of seed)h=Math.imul(h^ch.charCodeAt(0),16777619);
+ for(let i=n-1;i>0;i--){
+   h^=h<<13;h^=h>>>17;h^=h<<5;
+   const j=(h>>>0)%(i+1);
+   [ids[i],ids[j]]=[ids[j],ids[i]];
+ }
+ return ids;
+}
+export function questionOrder(a,item){
+ const fixed=item.g.part<=2||a?.order!==1;
+ return optionOrder(fixed?'':a.id+'/'+item.id,item.q.choices.length);
 }

@@ -1,4 +1,5 @@
 import {packs,mark} from './packs.mjs';
+import {validStories} from './story-model.mjs';
 import {canChoose} from './course.mjs';
 
 const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -42,7 +43,7 @@ export function move(id,run,action,value){
  return run;
 }
 
-const permitted=/^(?:board|sentences|lesson|word|review|unit|quiz|drill|coach|dictation|start|exams|hsk|keys|studio|courses|sprint)(?:\/[a-z0-9_-]{1,52}){0,5}$/i;
+const permitted=/^(?:stories|board|sentences|lesson|word|review|unit|quiz|drill|coach|dictation|start|exams|hsk|keys|studio|courses|sprint)(?:\/[a-z0-9_-]{1,52}){0,5}$/i;
 export function validStep(s){
  if(!only(s,['track','level','route','time','choice','checked'])||typeof s.route!=='string'||!permitted.test(s.route)
    ||typeof s.track!=='string'||typeof s.level!=='string'||!int(s.time,8640000000000000)
@@ -50,6 +51,7 @@ export function validStep(s){
    ||(s.choice!==undefined&&(!/^lesson\/(reading|listening)\/[0-9]+$/.test(s.route)||!int(s.choice,5))))return false;
  const parts=s.route.split('/');
  if(parts.some(k=>['__proto__','constructor','prototype'].includes(k)))return false;
+ if(parts[0]==='stories')return parts.length===3&&s.track===parts[1]&&s.level===parts[2]&&canChoose(s.track,s.level);
  if(parts[0]==='sentences')return canChoose(s.track,s.level)&&parts[1]===s.level&&parts.length===3&&/^(?:[0-3]|test)$/.test(parts[2]);
  if(parts[0]==='board')return parts.length===1&&s.track==='chess'&&s.level==='basic';
  if(parts[0]==='sprint'){
@@ -60,7 +62,7 @@ export function validStep(s){
  return canChoose(s.track,s.level);
 }
 export function validJourney(d){
- return only(d,['recent','pins','runs'])&&Array.isArray(d.recent)&&d.recent.length<=recentLimit&&d.recent.every(validStep)
+ return only(d,['recent','pins','runs','stories'])&&(d.stories===undefined||validStories(d.stories))&&Array.isArray(d.recent)&&d.recent.length<=recentLimit&&d.recent.every(validStep)
    &&Array.isArray(d.pins)&&d.pins.length<=Object.keys(packs).length&&new Set(d.pins).size===d.pins.length
    &&d.pins.every(id=>typeof id==='string'&&Object.hasOwn(packs,id))
    &&record(d.runs)&&Object.entries(d.runs).every(([id,run])=>validRun(id,run))
@@ -78,7 +80,7 @@ export function resumeLabel(step,runs){
   return {title:pack.title,detail:pack.label+' · '+(run.at===n?'Đã hoàn thành':(pack.track==='chess'?'Thế ':'Câu ')+(run.at+1)+'/'+n),done:run.at===n};
  }
  const label={listening:'Nghe',reading:'Đọc',speaking:'Nói',writing:'Viết'};
- const title={sentences:idx==='test'?'Kiểm tra ghép câu':'Nghe và ghép câu · Câu '+(Number(idx)+1),lesson:(label[id]||'Kỹ năng')+' · Bài '+(parseInt(idx,10)+1),unit:'Luyện theo tình huống',
+ const title={stories:'Giải cứu Mew',sentences:idx==='test'?'Kiểm tra ghép câu':'Nghe và ghép câu · Câu '+(Number(idx)+1),lesson:(label[id]||'Kỹ năng')+' · Bài '+(parseInt(idx,10)+1),unit:'Luyện theo tình huống',
    word:'Đặt câu với từ mới',review:'Ôn tập từ vựng',exams:'Phòng luyện đề',start:'Học từ đầu',keys:'Key Aptis',studio:'Luyện nói và viết',
    quiz:'Kiểm tra bài học',dictation:'Chép chính tả',coach:'Luyện theo mục tiêu',drill:'Luyện kỹ năng',courses:'Bài bổ sung',
    hsk:({check:'Kiểm tra nhanh',write:'Luyện viết chữ Hán',listen:'Nghe chép',study:'Ôn thẻ từ',pattern:'Xếp câu'})[id]||'Luyện tiếng Trung'};

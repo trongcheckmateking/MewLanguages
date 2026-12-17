@@ -1,3 +1,4 @@
+import {examWireLimit,packHistory} from './exam-storage.mjs';
 import {mergeSentences} from './sentence-model.mjs';
 import {valid,limits} from './progress-schema.mjs';
 
@@ -8,7 +9,7 @@ export const labels={
   hsklab:'Viết chữ Hán và thi thử',dictation:'Chép chính tả',feedback:'Nhận xét',journey:'Học nhanh và thế cờ',mentor:'Gia sư Mew',chess:'Ván cờ đang lưu',sentences:'Ghép câu và lịch ôn'
 };
 export const kinds=Object.keys(labels);
-export const transferLimit=Object.values(limits).reduce((a,b)=>a+b,4096);
+export const transferLimit=Object.values(limits).reduce((a,b)=>a+b,4096+examWireLimit-limits.exams);
 export const fileLimit=16*1024*1024;
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const only=(v,keys)=>record(v)&&Object.keys(v).every(k=>keys.includes(k));
@@ -38,7 +39,7 @@ export function parseExport(raw){
 function examValid(data,bank){
  const choice=(v,k)=>count(v,10)&&!!bank?.get(k)?.q.choices[v];
  const attempt=(a,submitted)=>{
-   if(!only(a,['id','ids','title','mode','section','answers','flags','pos','start','deadline','end','verified','score'])||
+   if(!only(a,['id','ids','title','mode','section','answers','flags','pos','start','deadline','end','verified','score','order'])||!optional(a.order,v=>v===1)||
      !text(a.id,80)||!/^[-a-zA-Z0-9_]+$/.test(a.id)||!text(a.title,300)||!text(a.mode,60)||
      !['mixed','listening','reading'].includes(a.section)||!Array.isArray(a.ids)||!a.ids.length||a.ids.length>500||
      !a.ids.every(k=>bank?.has(k))||!count(a.pos,a.ids.length-1)||!count(a.start)||!count(a.deadline)||!count(a.end))return false;
@@ -55,10 +56,17 @@ function examValid(data,bank){
 
 // File data is untrusted even when the user is signed in. Check the old
 // export format as well as the normal progress schema before rendering it.
+export function storeContent(kind,v,bank){
+ const raw=JSON.stringify(v),size=encoder.encode(raw).length;
+ if(size<=limits[kind])return raw;
+ if(kind!=='exams'||size>examWireLimit||!examValid(v,bank))return null;
+ const packed=packHistory(v);
+ return encoder.encode(packed).length<=limits.exams?packed:null;
+}
 export function validDocument(kind,v,{hanzi,bank}={}){
  try{
    if(!Object.hasOwn(limits,kind)||!safe(v)||!valid(kind,v,hanzi)||
-      encoder.encode(JSON.stringify(v)).length>limits[kind])return false;
+      storeContent(kind,v,bank)===null)return false;
    if(kind==='plan')return only(v,['name','path','track','english','levels','minutes'])&&text(v.path,50)&&optional(v.track,k=>text(k,20));
    if(kind==='study')return only(v,['saved','words','lessons','drafts','days','reviews','first'])&&
      mapOf(v.saved,flag)&&mapOf(v.words,flag)&&mapOf(v.drafts,s=>text(s))&&
@@ -98,6 +106,9 @@ function best(row,other){
 }
 function mergeUnit(a,b){
  const row=best(union(a,b),b);
+ for(const [field,order] of [['last','order'],['pending','draftOrder']]){
+   if(a[field]&&!a[order])delete row[order];
+ }
  if(a.sentences||b.sentences)row.sentences=union(a.sentences,b.sentences);
  // Completion belongs to the written response. Do not mark an unrelated
  // unfinished draft done just because the imported draft was completed.
@@ -110,7 +121,13 @@ function mergeUnit(a,b){
 function mergeExam(a,b){
  const history=timeline(a.history,b.history,x=>x.id,'end');
  const completed=new Set(history.map(x=>x.id));
- const active=[a.active,b.active].find(x=>x&&!completed.has(x.id))||null;
+ let active=[a.active,b.active].find(x=>x&&!completed.has(x.id))||null;
+ const other=b.active;
+ if(active===a.active&&active&&other&&active.id===other.id&&active.start===other.start&&
+    active.mode===other.mode&&active.section===other.section&&active.deadline===other.deadline&&
+    active.order===other.order&&equal(active.ids,other.ids)){
+   active={...active,answers:{...other.answers,...active.answers},flags:{...other.flags,...active.flags}};
+ }
  const row={...a,active,history,notes:union(a.notes,b.notes),mistakes:union(a.mistakes,b.mistakes,(x,y)=>x.last>=y.last?x:y)};
  if(a.mini!==undefined||b.mini!==undefined)row.mini=Math.max(a.mini||0,b.mini||0);
  return row;
@@ -139,7 +156,8 @@ export function mergeDocs(kind,a,b){
   case 'journey':{
     const recent=timeline(a.recent,b.recent,s=>[s.route,s.level,s.track].join(':'),'time',16);
     const time=(d,id)=>d.recent.find(s=>s.route==='sprint/'+id)?.time||0;
-    return {pins:[...new Set([...a.pins,...b.pins])],recent,runs:union(a.runs,b.runs,(x,y,id)=>
+    const stories=union(a.stories||{},b.stories||{},(x,y)=>x.at>=y.at?x:y);
+    return {...(Object.keys(stories).length?{stories}:{}),pins:[...new Set([...a.pins,...b.pins])],recent,runs:union(a.runs,b.runs,(x,y,id)=>
       time(b,id)>time(a,id)?best(y,x):best(x,y))};
   }
   case 'hsk':return union(a,b,(x,y,k)=>{

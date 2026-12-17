@@ -1,6 +1,6 @@
 import {openings,findOpening,botTurn,undoGame} from './openings.mjs';
 import {readDoc,saveDoc} from './account.js';
-import {analyse} from './analysis.js';
+import {analyse,cancelAnalysis,enginePanel} from './analysis.js';
 import {square,side,legal,play,code,replay,check,ending,names,recommend} from './chess-engine.mjs';
 import {chessIcon} from './quick.js';
 import {checkpoint} from './journey.mjs';
@@ -28,12 +28,12 @@ export function mountBoard(root,log){
  let selected=null,reverse=liveBlack(),hint=null,promote=null,confirmNew=false,engineTimer;
  let cursor=line?0:null,guide=true;
  const player=side=>(!line&&botTurn(game,side)?'Máy · ':'')+color(side);
- const library=()=>`<details class="panel opening-list" ${line?'open':''}><summary>Học 6 khai cuộc</summary>
+ const library=()=>`<details class="panel opening-list" ${line?'open':''}><summary>Học ${Object.keys(openings).length} khai cuộc</summary>
   <small>Di chuyển cả hai bên theo mẫu. Ván đang chơi được giữ nguyên.</small>
   ${Object.entries(openings).map(([id,v])=>`<a href="#board/${id}" ${v===line?'aria-current="page"':''}><b>${v.title}</b><small>${v.aim}</small></a>`).join('')}</details>`;
  let state,moves,end,bot;
  const draw=()=>{
-   clearTimeout(engineTimer);
+   cancelAnalysis();clearTimeout(engineTimer);
    const viewing=cursor!==null,all=line?.moves||game.moves;
    const {s,history,repeats}=replay(viewing?all.slice(0,cursor):all);state=s;
    const movesLog=viewing?replay(all).history:history;
@@ -69,13 +69,14 @@ export function mountBoard(root,log){
      <button class="textlink" data-board="guide">${guide?'Ẩn chỉ dẫn':'Hiện chỉ dẫn'}</button>`:'<b>Đã hết bài.</b><button class="textlink" data-board="practice">Tập lại không chỉ dẫn</button>'}`:
      `<p>${last?piece(last.piece)+' · '+square(last.from)+' đến '+square(last.to):'Vị trí xuất phát'}</p>
      ${end?`<b>${end}</b>`:hint?`<b>Gợi ý cho ${color(s.turn)} · ${square(hint.from)} đến ${square(hint.to)}</b><p>${describe(s,hint)}</p>`:'<button class="btn" data-board="hint">Thử tìm nước khác</button>'}`}
-    ${!end&&(!line||guide)?'<button class="btn" data-board="analyse">Phân tích Stockfish 19</button><p aria-live="polite"></p><small><a href="/engine/SOURCE.txt" target="_blank" rel="noopener">Mã nguồn</a> · <a href="/engine/GPL.txt" target="_blank" rel="noopener">GPLv3</a></small>':''}
+    ${!line||guide?enginePanel(!line&&all.length>0):''}
     </div>`:'';
    const label=game.seat==='black'?'Đen':'Trắng';
    const prompts=promote?`<div class="promotions"><b>Phong tốt thành</b>${promote.map(m=>`<button class="btn" data-promote="${m.promo}">${names[m.promo]}</button>`).join('')}<button class="textlink" data-board="cancel">Hủy</button></div>`:
     confirmNew?`<div class="new-game"><p>Ván mới sẽ thay ván đang lưu. Bắt đầu lại?</p><div class="actions"><button data-board="yes" class="btn primary">Bắt đầu ván mới</button><button data-board="cancel" class="btn">Hủy</button></div></div>`:'';
    root.innerHTML=`<header class="fast-top"><div><a href="#chess" class="textlink">Phòng cờ vua</a><h1>${line?'Học khai cuộc':'Bàn cờ tập luyện'}</h1></div>
     <a class="btn" href="#mentor/chess">${icon('chat')} Gia sư Mew</a></header>
+    <nav class="board-lanes"><a href="#board">Chơi cờ</a><a href="#endgame/chess">60 câu đố</a><a href="#board/italian">12 khai cuộc</a></nav>
     <div class="game-layout"><section>
      <div class="game-players"><b>${player(reverse?1:-1)}</b>
       <span aria-live="polite" class="move-turn">${title}</span></div>
@@ -124,6 +125,7 @@ export function mountBoard(root,log){
    if(!el||el.disabled)return;
    const {cell,modeBoard,board,promote:promotion,seat,seek}=el.dataset;
    if(seek!==undefined){clear();cursor=Math.max(0,Math.min(Number(seek),(line?.moves||game.moves).length));return draw();}
+   if(board==='scan')return analyse(el,game.moves,true);
    if(board==='analyse')return analyse(el,(line?.moves||game.moves).slice(0,cursor));
    if(board==='live'){clear();cursor=null;return draw();}
    if(board==='guide'){guide=!guide;return draw();}

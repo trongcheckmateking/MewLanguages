@@ -1,0 +1,58 @@
+.tale-ribbon,.tale-scene{background:radial-gradient(ellipse at 12% 0,#1d6359,transparent 80%),#103036;border:1px solid #33746a;border-radius:22px;color:#f1fffa;overflow:hidden}
+.tale-ribbon{display:flex;gap:16px;align-items:center;padding:8px 22px 8px 8px;margin:16px 0;text-decoration:none;line-height:1.4}
+.tale-ribbon:hover{border-color:#88e7c8}
+.tale-ribbon .tale-art{width:108px;flex:none;margin-bottom:-12px}
+.tale-ribbon span{flex:1}
+.tale-ribbon small,.tale-task small,.tale-gloss small{display:block;font-size:14px}
+.tale-ribbon small,.tale-gloss small{color:#c1e7dc}
+.tale-ribbon b{font-size:18px}
+.tale-head,.tale-gloss{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tale-head select{max-width:100%;border-radius:14px;padding:11px;background:var(--wash);color:var(--ink);border:1px solid var(--border)}
+.tale-meter,.tale-grid,.tale-task,.tale-pick,.tale-scene{display:grid;gap:14px;min-width:0;overflow-wrap:anywhere}
+.tale-meter{grid-template-columns:repeat(3,1fr);font-size:14px;font-weight:650;color:var(--muted)}
+.tale-meter span{border-top:4px solid var(--border);padding-top:6px}
+.tale-meter .lit{border-color:var(--accent);color:var(--ink)}
+.tale-grid{grid-template-columns:minmax(0,4fr) minmax(0,6fr);align-items:start}
+.tale-scene{padding:20px;align-content:start}
+.tale-scene p{margin:6px 0;color:#eefbf6}
+.tale-scene strong{color:#ffda9e}
+.tale-art{display:block;width:100%;max-width:330px;margin:auto;overflow:visible}
+.tale-gloss{border-radius:15px;padding:12px;background:#052e32}
+.tale-gloss b{font-size:20px}
+.tale-gloss .btn{background:#ccf9e8;color:#143b34}
+.tale-task{padding:clamp(16px,2vw,30px);font-size:16px}
+.tale-task>*{min-width:0}
+.tale-task :is(p,h3,h2){margin:0}
+.tale-task small{color:var(--muted)}
+.tale-task label{font-weight:600}
+.tale-task textarea{width:100%;margin-top:8px;padding:12px;font:inherit;font-weight:400;background:var(--wash);color:var(--ink);border:1px solid var(--border);border-radius:14px}
+.tale-pick button,.tale-tiles button{display:flex;align-items:center;text-align:left;gap:12px;font:inherit;font-weight:550;background:var(--wash);color:var(--ink);border:1px solid var(--border);padding:13px 15px;border-radius:15px;min-height:46px;transition:background .2s,border-color .2s}
+.tale-pick b{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;flex:none;background:var(--surface);font-size:14px}
+.tale-task button:hover:not(:disabled){border-color:var(--accent)}
+.tale-task .good,.tale-stamp{background:color-mix(in srgb,var(--accent) 12%,var(--surface));border-color:var(--accent);opacity:1}
+.tale-feedback:not(:empty),.tale-stamp{padding:15px;border-radius:15px;line-height:1.65}
+.tale-feedback:not(:empty):not(.good),.tale-pick .retry{background:color-mix(in srgb,#f69841 12%,var(--surface));border-color:#f69841}
+.tale-feedback:empty{display:none}
+.tale-feedback h3,.tale-feedback .actions{margin-top:12px}
+.tale-tiles{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tale-tiles button{padding:8px 12px}
+.tale-tiles.built{padding:10px;border:1px dashed var(--muted);border-radius:15px;min-height:72px}
+.tale-tiles.built button{border-color:var(--accent);opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ .tale-scene .tale-face{animation:mew-peek .36s ease-out}
+ .tale-twinkle{transform-box:fill-box;transform-origin:center;animation:mew-stars 2.4s ease-in-out infinite}
+ .tale-feedback:not(:empty){animation:mew-peek .24s ease-out}
+ @keyframes mew-peek{from{transform:translateY(6px);opacity:.6}}
+ @keyframes mew-stars{50%{opacity:.45;transform:scale(.83)}}
+}
+@media(max-width:730px){
+ .tale-grid{grid-template-columns:minmax(0,1fr)}
+ .tale-scene{grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:center;padding:14px;font-size:14px}
+ .tale-scene .tale-art{width:118px;margin-left:-16px}
+ .tale-gloss{grid-column:1/-1;padding:7px 11px}
+ .tale-ribbon{gap:6px;padding:10px 12px 10px 0}
+ .tale-ribbon .tale-art{width:84px}
+ .tale-ribbon small,.tale-meter{font-size:12px}
+ .tale-meter{gap:5px}
+ .tale-head h1{font-size:24px}
+}

@@ -1,4 +1,4 @@
-# MEW · Kiểm tra Alpha v11
+# MEW · Kiểm tra Alpha v12
 
 Chạy `npm ci`, `npm run verify` và `npm start` trên nhánh `main`. Mở [bản chạy cục bộ](http://localhost:8000). Mã trên Git và phiên bản triển khai có thể khác nhau.
 
@@ -100,7 +100,7 @@ Màn hình nhỏ có thanh truy cập nhanh chuyển giữa trang chủ, bài lu
 
 ## Bàn cờ tập luyện
 
-Vào `/#board`, chọn **Máy · Dễ**, **Máy · Tập trung** hoặc **Hai người** trên cùng thiết bị. Chọn tốt e2 và chạm e4. Tải lại để kiểm tra biên bản, thử **Gợi ý**, **Đi lại** và **Xoay bàn**. Máy dùng thuật toán đơn giản chạy trên thiết bị. Chưa có đấu trực tuyến hoặc Stockfish.
+Vào `/#board`, chọn **Máy · Dễ**, **Máy · Tập trung** hoặc **Hai người** trên cùng thiết bị. Chọn tốt e2 và chạm e4. Tải lại để kiểm tra biên bản, thử **Gợi ý**, **Đi lại** và **Xoay bàn**. Máy dùng thuật toán đơn giản chạy trên thiết bị. Khi xem lại, có thể yêu cầu Stockfish phân tích riêng.
 
 Chọn **Cầm Đen** để máy đi trước. Có thể quay lại một nước trong biên bản rồi bấm **Thử tìm nước khác**. Nút **Về ván đang chơi** giữ nguyên diễn biến gốc. Đổi màu hoặc chế độ sau khi có nước đi cần xác nhận bắt đầu ván mới.
 
@@ -213,7 +213,7 @@ Kế hoạch tự triển khai sau này gồm Next.js với TypeScript, FastAPI 
 - Ngân hàng hiện có 614 mã câu hỏi TOEIC gồm hai đề 200 câu, 17 đề ngắn và một bài 10 câu Nghe và Đọc. Bộ định hướng liên môn được tính riêng.
 - Thử `/#talk/aptis` hoặc `/#talk/jlpt`. Có sáu tình huống bốn lượt mỗi ngôn ngữ và bài viết theo chương. Bản ghi nằm trên thiết bị. Chế độ đối chiếu chỉ so khớp câu mẫu. Nút gửi AI chỉ hiện khi đã đăng nhập và máy chủ được cấu hình. Gửi bài viết, ghi âm hoặc hội thoại là thao tác riêng của người học, dùng chung hạn mức AI.
 - `/#pet` tổng hợp tối đa 50 XP mỗi ngày từ các hoạt động khác nhau. XP, thành tích và cấp của Mew phản ánh việc học cá nhân, không dùng làm căn cứ xếp hạng thi.
-- `/#endgame/chess` gồm 12 vị trí chiếu hết trong một nước, phát triển từ 4 mẫu cơ bản qua đối xứng bàn cờ. Khi xem lại ván hoặc học khai cuộc, bấm **Phân tích Stockfish 19** để chạy bản Lite trong Web Worker của trình duyệt. Chỉ tải máy cờ khi người học chọn. Bản dựng lấy từ stockfish@19.0.2, kèm [mã nguồn tương ứng](https://github.com/nmrugg/stockfish.js/tree/v19.0.2) và giấy phép GPLv3 trong `/engine/GPL.txt`. Lệnh dựng tự sao chép hai tệp Lite một luồng.
+- `/#endgame/chess` gồm 60 thế chiếu hết trong một nước. Giữ 12 thế đầu cho người đã học và bổ sung 48 thế kiểm tra có đúng một lời giải. Khi xem lại ván hoặc học khai cuộc, bấm **Phân tích vị trí** để chạy Stockfish 19 trong Web Worker của trình duyệt. Chỉ tải máy cờ khi người học chọn. Bản dựng lấy từ stockfish@19.0.2, kèm [mã nguồn tương ứng](https://github.com/nmrugg/stockfish.js/tree/v19.0.2) và giấy phép GPLv3 trong `/engine/GPL.txt`. Lệnh dựng tự sao chép hai phiên bản một luồng từ gói npm.
 - `/#arena/chess` cho hai người chơi cờ. Bốn phòng theo môn ngoại ngữ dùng 6 câu từ ngân hàng đầu vào. Người được mời cần có sẵn quyền truy cập web và đăng nhập. Mã phòng không mở quyền truy cập trang Alpha. Không gửi mã vào kênh công khai. Phòng hết hạn sau 24 giờ, trạng thái đồng bộ theo lượt thăm dò. Elo nội bộ bắt đầu ở 1000 với hệ số K bằng 24, dùng cho ván đã kết thúc, không có giá trị xếp hạng chính thức.
 - Từ **Cài đặt → Học ngoại tuyến và nhắc giờ**, tải gói 88 thẻ câu. Khi mất mạng, mở lại địa chỉ gốc hoặc `/pocket.html` để ôn. Gói gồm trang thẻ, kiểu trình bày, mã bài tập và học liệu câu. Hồ sơ, API, bản thu và phiên đăng nhập không nằm trong gói. Âm thanh cần giọng ngoại tuyến cài trên thiết bị. Nhắc giờ chỉ hoạt động khi trang MEW đang mở và trình duyệt cho chạy. Người dùng có thể gỡ gói và tắt nhắc trên thiết bị.
 
@@ -222,3 +222,24 @@ Kế hoạch tự triển khai sau này gồm Next.js với TypeScript, FastAPI 
 Chạy `npm ci`, `npm run verify` và `npm run check:alpha`. Bài kiểm tra đồng thời dùng SQLite trong bộ nhớ, 100 tài khoản tổng hợp chạy theo nhóm 20, 500 yêu cầu nội bộ, 100 xung đột ghi có chủ đích. Không gọi nhà cung cấp AI hoặc hệ thống đang triển khai. Kết quả không đo đường truyền, hạn mức D1, SMTP hay khả năng phục vụ thực tế.
 
 Áp dụng migration `drizzle/0005_study_rooms.sql` trước khi bật phòng. Nếu cần quay lại phiên bản trước, giữ nguyên các bảng bổ sung và bản sao dữ liệu. Dùng hai tài khoản thử riêng có quyền truy cập để kiểm tra thiết bị thật. Kiểm tra lại thư đặt mật khẩu và giới hạn chi phí trước khi cấu hình dịch vụ thật. Bản Alpha hiện chỉ dành cho chủ dự án.
+## Alpha v12
+
+### Học theo tình huống
+
+1. Vào `/#stories/toeic/t0`. Thử chọn 30 bánh thay vì 3. Đọc lời giải, chọn lại và bấm **Ghép câu**. Tải lại giữa bài, nghe câu mẫu rồi ghép từng cụm. Bước ba đổi ngữ cảnh từ bánh sang trà. Chọn **Nhận dấu hoàn thành** để ghi kết quả.
+2. Dùng hộp chọn để xem trước tập khác cùng môn. Mốc trên lịch chính vẫn giữ nguyên. Mỗi mốc có một tập, tổng cộng 22 tập. Tự đặt câu và thu âm là phần tùy chọn. Giọng đọc phụ thuộc thiết bị. Bản thu nằm trên thiết bị và câu tự viết ở đây chưa được AI chấm.
+3. Mỗi lượt hoàn tất được hẹn ôn sau 1, 3, 7, 14 hoặc 30 ngày. Sai khi luyện thì quay lại khoảng một ngày. Làm lại sớm không kéo dài khoảng ôn. Nhắc ôn hiện trong web khi người học mở lại môn.
+4. Đổi từ Aptis A2 sang B2, mở **Đối thoại và phát âm → Đổi hàng → Câu hỏi mở rộng**. Thử nói trước khi xem gợi ý. Sáu hội thoại giữ lời thoại gốc cho bản thu cũ. Yêu cầu thực hành được phân cấp, và tình huống đổi hàng có thêm câu hỏi, câu mẫu riêng cho từng mốc.
+
+### Luyện đề và nguồn tham khảo
+
+- [Hướng dẫn STUDY4](https://study4.com/posts/4447/) là tham khảo cho quy trình luyện đề. Mở `/#exams/parts`, đổi đề 01 và 02, chọn nhiều Part và đặt thời gian. Sau khi nộp, lọc theo Part và trạng thái, nghe lại, đối chiếu, ghi chú rồi luyện đúng tập câu đã lọc. Các câu đã gặp có thể trở lại khi luyện. Bài xếp mức 12 phút tách riêng ở `/#exams/set/placement`.
+- Khi chỉ sai một câu đã chọn, có ít nhất hai mốc tiếp theo làm đúng trọn vẹn, bài đầu vào đề xuất thử thấp hơn mốc cao nhất một bậc. Nút kiểm tra thêm dùng ba câu hiểu nghĩa từ chương cần ôn. Đúng dưới hai câu đưa gợi ý về mốc đó trong lần lập lịch hiện tại. Điểm gốc giữ nguyên. Cần giáo viên đối chiếu trước khi dùng để xếp lớp.
+- [Aptis Free](https://aptis.aixstores.com/cong-dong/review.html) và [hướng dẫn giáo viên của British Council](https://www.britishcouncil.org/sites/default/files/aptis_general_guide_for_teachers_2023.pdf) là nguồn tham khảo dạng bài. `/#keys/round` ôn tám dạng từ 408 mục hiện có. Câu xem key được tính riêng với câu tự nhớ đúng. Kết quả từng thẻ có lưu, vòng tám câu bắt đầu lại khi tải lại trang. Dùng `/#keys/order/1` để sắp câu và `/#studio` để tập viết, nói. Phần mới không nhập thêm đề hoặc bản thu từ tài khoản bên ngoài. Mã lựa chọn phụ thuộc phiên bản và thứ tự đáp án.
+- Tham khảo cách chia kỹ năng ở [đề mẫu HSK](https://www.chinesetest.cn/userfiles/file/HSK5.pdf) và [sách luyện JLPT](https://www.jlpt.jp/e/samples/sampleindex.html). Bảy bài HSK và năm bài JLPT mới do MEW biên soạn, có năm mục từ mỗi bài, cách đọc, tình huống, câu hỏi tự luyện, bài kiểm tra bảy câu và bài luyện theo kỹ năng. Cấp độ dùng để chọn bài thử. Chưa có kiểm định tương đương đề thi chuẩn hóa.
+- Tham khảo cách phân khu [bài học](https://www.chess.com/lessons) và [câu đố](https://www.chess.com/puzzles) trên Chess.com. Thế mới và phần giải thích do MEW tạo. Khi xem lại biên bản, chọn **Rà cả ván**. Tối đa tám nước làm giảm đánh giá từ 0,8 tốt trở lên được liệt kê để xem lại. Chọn một nước để trở về vị trí trước nước đó. Kết quả chỉ là ước tính tại độ sâu máy đạt được.
+- Máy cờ chạy khi bấm phân tích. Lite có hai mức tối đa 9 và 15, Full tối đa 21 với tệp WASM gần 95 MiB. Cần máy chủ cho phép kích thước tệp này và phục vụ đúng kiểu `application/wasm`. Rà cả ván dùng một phần tư ngân sách thời gian mỗi vị trí. Ba mức điều khiển độ sâu và thời gian tính, không tương ứng với Elo. Đối thủ trong chế độ chơi vẫn dùng bộ chọn nước của MEW.
+
+### Kiểm tra phát hành
+
+Chạy `npm ci`, `npm run verify`, `npm run check:alpha`. [Bộ kiểm thử hồi quy](../tests/learning-release.test.mjs) kiểm tra dữ liệu cũ, thứ tự lựa chọn, tình huống, thời điểm ôn, phân tích cờ và ngân sách AI. [Điều kiện mở thử](MEW-STABILITY.md) bao gồm các việc cần kiểm tra trên hạ tầng thật. Trước khi phát hành, giữ bản sao cơ sở dữ liệu và kiểm tra khả năng đọc dữ liệu v12 khi quay lui.

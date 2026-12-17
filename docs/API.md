@@ -37,7 +37,7 @@ Lần lưu tiếp theo sử dụng `revision` nhận được từ lần trướ
 | journey | 24.000 byte | 16 hoạt động gần nhất, mã bài đã lưu, tiến độ và điểm tốt nhất theo bài. Xem [mô hình dữ liệu](../dist/client/journey.mjs) |
 | plan | 12.000 byte | Tên tối đa 40 ký tự. `track` thuộc toeic, aptis, hsk, jlpt. `path` thuộc t0, t200, t400, t600, t800. Thời lượng 15, 30 hoặc 45 phút |
 | study | 500.000 byte | Ngày bắt đầu, nhật ký, từ, bài kỹ năng, bản nháp, lịch ôn |
-| exams | 1.200.000 byte | Bài hiện tại, danh sách lịch sử, sổ sai và ghi chú |
+| exams | 1.200.000 byte sau đóng gói | Tối đa 5.000.000 byte JSON đầu vào. Bài dở, lịch sử, sổ sai và ghi chú |
 | dictation | 1.200.000 byte | Tối đa 620 mục gồm bài nghe và tùy chỉnh |
 | feedback | 1.400.000 byte | Tối đa 650 mục, thang điểm luyện tập từ 0 đến 100 |
 | practice | 1.200.000 byte | Theo mã hoạt động. `a21.speaking`, `h1.writing` hay `j5.vocab.0` lưu `text` tối đa 3.000 ký tự và `done`. Bài như `h1.grammar` lưu `answers` đúng độ dài cùng `best` |
@@ -162,7 +162,7 @@ Với phòng Luyện theo mục tiêu, dùng `unit` thay cho `index`. Ví dụ �
 - `kind=speaking` nhận `audio` là base64 của WAV PCM 16 bit mono 16 kHz trong 1–180 giây. Trình duyệt chuyển bản thu bằng Web Audio trước khi gửi. Máy chủ kiểm tra cấu trúc WAV, giới hạn toàn bộ yêu cầu 7.750.000 byte.
 - Máy chủ tự chọn đề theo ID, gọi mô hình và kiểm tra đủ bốn tiêu chí. Mỗi tiêu chí gồm `label`, `points` từ 0 đến 5, `evidence` và `advice`. Tổng điểm luyện tập là tổng bốn mục nhân 5. `revision` trong nhận xét AI là cách diễn đạt gợi ý, `next` là bài luyện tiếp theo.
 - Bài nói đánh giá đáp ứng đề, độ rõ khi phát âm, nhịp và ngữ điệu, từ vựng và ngữ pháp. Bài viết đánh giá đáp ứng đề, ngữ pháp, từ vựng và liên kết. Đặt câu đánh giá từ đích, ngữ pháp, tính tự nhiên và ngữ cảnh.
-- Tối đa một bài AI đang xử lý trên mỗi tài khoản, 5 bài cùng lúc trên mỗi tiến trình. Mặc định 3 lượt/người/ngày và 100 lượt toàn hệ thống/ngày UTC. Lượt gửi đến mô hình vẫn được tính nếu nhà cung cấp trả lỗi. Hạn mức là số yêu cầu, không bảo đảm một mức phí cố định.
+- Tối đa một bài AI đang xử lý trên mỗi tài khoản, 5 bài cùng lúc trên mỗi tiến trình. Mặc định 3 lượt/người/ngày và 100 lượt toàn hệ thống/ngày UTC. Khi dịch vụ trả lỗi, máy chủ hoàn lượt cá nhân bằng giao dịch cơ sở dữ liệu. Lượt đã gửi vẫn tính vào ngân sách chung. Hạn mức là số yêu cầu, không bảo đảm một mức phí cố định.
 
 ## Xác thực trên máy chủ Node
 
@@ -209,7 +209,7 @@ Gợi ý bài luyện và giải thích đáp án có sẵn trên thiết bị. 
 - `question` bắt buộc và dài tối đa 600 ký tự. `level` thuộc một trong các mốc của [lộ trình](../dist/client/course.mjs). Cờ vua dùng `chess` và `basic`. `focus` có thể là `auto`, `review`, thêm `play` cho cờ hoặc `speaking`, `writing`, `vocab` cho ngoại ngữ.
 - `example`, `sentence` và `stats` là các trường tùy chọn. `sentence` thay cho `example` khi ghép câu và gồm chỉ số câu `index` từ 0 đến 3 và hoán vị `order` của bốn chỉ số 0 đến 3. Máy chủ dựng lại câu từ học liệu gốc. Máy chủ lấy câu và đáp án từ mã bài cùng chỉ số bắt đầu từ 0, kiểm tra đúng môn và mốc. Thống kê do người học chọn gửi chỉ gồm số đã thử và số sai. Máy chủ gửi câu hỏi và ngữ cảnh này đến OpenAI với `store=false`. Luồng này không tự đính kèm ghi chú, bản thu, tên, bản nháp hoặc mã người học.
 - Thành công trả về `{"answer":"…"}`. Yêu cầu sai trả 400, chưa đăng nhập trả 401, sai phiên hoặc nguồn trả 403. Không có cấu hình AI trả 503. Hết lượt hoặc đang bận trả 429. Nhà cung cấp lỗi trả 502. Khi không thể gọi AI, người học vẫn xem được lời giải có sẵn.
-- Hỏi đáp và chấm bài dùng chung bảng `ai_usage`, mặc định 3 lượt mỗi tài khoản và 100 lượt toàn hệ thống mỗi ngày UTC. Đặt `MEW_AI_PER_DAY` và `MEW_AI_TOTAL_PER_DAY` để đổi hạn mức. Máy chủ tính một lượt trước khi gửi đi, kể cả khi phía dịch vụ phản hồi lỗi. Hạn mức lượt không giới hạn được chính xác số tiền.
+- Hỏi đáp và chấm bài dùng chung bảng `ai_usage`, mặc định 3 lượt mỗi tài khoản và 100 lượt toàn hệ thống mỗi ngày UTC. Đặt `MEW_AI_PER_DAY` và `MEW_AI_TOTAL_PER_DAY` để đổi hạn mức. Máy chủ giữ trước một lượt. Khi dịch vụ lỗi, lượt này được chuyển sang bộ đếm chung `!failed` và trả lại cho cá nhân. Hạn mức lượt không giới hạn được chính xác số tiền.
 
 `GET /api/account/overview` trả `groups`, `bytes`, `updated` (giây Unix hoặc null), `admin` và `ai` gồm `enabled`, `limit`, `used`, `remaining`. Số byte chỉ tính nội dung các nhóm tiến độ đang lưu. Số lượt khả dụng xét cả ngân sách chung. Đăng nhập một lần trên đúng máy chủ để tạo hồ sơ.
 
@@ -273,3 +273,9 @@ Các API AI dùng chung hạn mức tài khoản và toàn ứng dụng. Lượt
 `PUT /api/progress/diagnostics` dùng cùng phiên đăng nhập, mã người học và `revision` như các nhóm tiến độ khác. Giới hạn 5.000 byte. Mỗi môn lưu lượt hoàn thành gần nhất với `version` bằng 1, `level`, `day`, `at`, `seed` và `votes`. Với phiên bản 1, mỗi mốc có hai câu, mỗi câu nhận -1 nếu bỏ qua hoặc một trong các chỉ số 0, 1, 2. Ứng dụng dựng lại lựa chọn, điểm và gợi ý theo thứ tự câu đã lưu. Khi thay nội dung đề đầu vào phải giữ phiên bản cũ để đọc lại lịch sử.
 
 Lấy lại bằng `GET /api/me` sau đồng bộ. Bản xuất có tối đa 17 nhóm. Nhập dữ liệu cũ vẫn hoạt động khi thiếu nhóm này. Hợp nhất riêng từng môn theo `at`. Bản nhập hỗ trợ hoàn tác. Dữ liệu dùng để học cá nhân, không dùng làm chứng nhận.
+
+## Dữ liệu học v12
+
+- `journey.stories` tùy chọn, khóa theo mã cấp của từng môn. Mỗi bản ghi gồm `step` từ 0 đến 3, `miss` là ba cờ sai, `gap` là chỉ số trong dãy ngày ôn 1, 3, 7, 14, 30, `last` là ngày hoàn tất theo lịch địa phương và `at` là thời điểm cập nhật tính bằng mili giây. Bản nháp tự đặt câu chỉ nằm trong thẻ trình duyệt.
+- Lượt đề mới có `order: 1`. Hoán vị dựa trên mã lượt và mã câu. Giá trị đáp án gửi về máy chủ vẫn là chỉ số trong ngân hàng. Part 1–2 giữ nhãn theo âm thanh. Nháp và kết quả của bài bảy câu dùng `draftOrder` và `order`. Lượt cũ thiếu trường này giữ thứ tự ban đầu.
+- Máy chủ lưu lịch sử đề lớn bằng danh sách bộ mã câu dùng chung và mảng lựa chọn theo vị trí. Khi vượt ngưỡng ghi, API trả 413, không cắt lịch sử. Dữ liệu trả về, tệp xuất và điểm khôi phục tải xuống luôn dùng đối tượng JSON thông thường. Phải dùng máy chủ v12 để đọc các bản ghi đã đóng gói. Trước khi quay lui máy chủ, sao lưu, đọc thử các bản ghi và giữ bộ giải mã tương thích. Không chạy mã v11 trực tiếp trên dữ liệu dạng mới.

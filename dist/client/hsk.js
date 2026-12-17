@@ -1,3 +1,4 @@
+import {storyRibbon} from './story-link.js';
 import {beginnerPath} from './intro.js';
 import {readDoc,saveDoc} from './account.js';
 import {icon,esc,dayKey,toast} from './ui.js';
@@ -70,7 +71,7 @@ export function hskHome(l){
  ${levelData(l,t)}
  <div class="hz-actions">${jump(root('study',l,t.due?'due':'new'),t.due?'Bắt đầu ôn':t.done?'Học tiếp':'Bắt đầu học','play',true)}${jump(root('vocab',l,Math.floor(cursor/groupSize)),'Xem bộ từ','cards')}${jump('#sentences/'+l,'Ghép câu','headphone')}${quick?jump('#sprint/'+quick[0],'Luyện nhanh · '+levelName(l),'zap'):''}</div></div>
  </section>
- <div class="hz-daily"><div class="hz-ring" style="--pc:${Math.min(100,now/goal()*100)}%">${icon('target')}</div>
+ ${storyRibbon('hsk',l)}<div class="hz-daily"><div class="hz-ring" style="--pc:${Math.min(100,now/goal()*100)}%">${icon('target')}</div>
  <div><strong>Hôm nay · ${now}/${goal()} từ mới</strong><small>${now>=goal()?'Đã đạt mục tiêu trong ngày':'Còn '+(goal()-now)+' từ để đạt mục tiêu'}</small></div>
  <label>Mục tiêu <select data-h-goal aria-label="Mục tiêu từ mới mỗi ngày">${[5,10,20,30,50].map(n=>`<option ${goal()===n?'selected':''} value="${n}">${n} từ</option>`).join('')}</select></label></div>
  <div class="hz-heading"><h2>Góc luyện tập</h2><a class="textlink" href="#plan/hsk">Lộ trình HSK</a></div>

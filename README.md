@@ -1,14 +1,17 @@
 # MEW · Alpha 1.0
 
-**Alpha v11 · Mã nguồn trên `main`** — [Thử các thay đổi](docs/MEW-ALPHA.md) · [Thiết kế](docs/THIET_KE.md) · [API](docs/API.md) · [Phạm vi kiểm thử](docs/MEW-STABILITY.md).
+**Alpha v12 · Mã nguồn trên `main`** — [Thử các thay đổi](docs/MEW-ALPHA.md) · [Thiết kế](docs/THIET_KE.md) · [API](docs/API.md) · [Phạm vi kiểm thử](docs/MEW-STABILITY.md).
 
+- Mở **Giải cứu Mew** để thử 22 tình huống phân theo mốc, ghép câu bằng bàn phím hoặc chạm và nhận lịch ôn. [Bài thử, nguồn và giới hạn](docs/MEW-ALPHA.md#alpha-v12).
+- **Aptis → Ôn 8 key** chọn một mục cho mỗi dạng nghe và đọc, ưu tiên mục đã sai. **TOEIC → Luyện theo Part** cho chọn giữa hai đề và làm lại theo bộ lọc kết quả.
+- **Cờ vua** có 60 thế chiếu hết trong một nước, 12 khai cuộc có chú thích và tùy chọn dùng Stockfish 19 Lite hoặc Full khi xem lại.
 - Vào **Gia sư Mew → Đối thoại và phát âm** để thử sáu tình huống, mỗi tình huống có bốn lượt luyện theo mẫu, kèm Pinyin hoặc kana cho người học tiếng Trung và Nhật. Kiểm tra âm lượng và khoảng nghỉ ngay trên thiết bị.
 - Khi bật AI và đăng nhập, người học có thể trò chuyện ba lượt, gửi từng câu viết hoặc đoạn ghi âm và nghe chậm câu đã sửa. Phần chấm bài tách nói tự do và đọc theo mẫu. AI gợi ý cụm ngắn để luyện lại.
 - **TOEIC → Thi và ôn tập → Luyện đề** có thêm năm đề tự biên soạn. Mỗi khoảng điểm thêm 12 câu và bốn đoạn nghe riêng.
 - Kết quả đầu vào cho biết số câu đúng và mốc đề xuất. Người học có thể mở lại đáp án trước khi lưu lịch.
 - Sổ từ kiểm tra sự có mặt của từ mục tiêu và ngữ cảnh trước khi cộng tiến độ. Phản hồi cơ bản vẫn có thể bỏ sót lỗi ngữ nghĩa.
 - Hai đề TOEIC có 200 câu mỗi đề, tách riêng mã câu hỏi. Đề 02 dùng lại 6 ảnh với lựa chọn mới và giữ 46 câu từ phiên bản cũ. Bảng điểm tách câu gặp lần đầu theo lịch sử đã nộp.
-- Lộ trình tiếng Nhật có 15 bài từ N5 đến N1. Mỗi bài gồm 5 từ trong tình huống, cách đọc, ngữ pháp, luyện kỹ năng và bài kiểm tra 7 câu.
+- Lộ trình tiếng Nhật có 20 bài từ N5 đến N1. Mỗi bài gồm 5 từ trong tình huống, cách đọc, ngữ pháp, luyện kỹ năng và bài kiểm tra 7 câu.
 
 Các phiên bản dưới đây mô tả lịch sử phát triển. Các liên kết web phụ thuộc vào phiên bản được triển khai riêng.
 
@@ -62,10 +65,10 @@ Tham khảo [Yangdexin](https://www.youtube.com/watch?v=RDb12NKX0wk), [SenMandar
 | --- | --- | --- |
 | [TOEIC](https://mew-languages.im-trong-0113.chatgpt.site/#plan/toeic) | 0 đến 990 | 600 từ, 48 bài bốn kỹ năng, 17 đề ngắn, hai đề 200 câu, ba bài mở rộng |
 | [Aptis ESOL General](https://mew-languages.im-trong-0113.chatgpt.site/#plan/aptis) | A1, A2, B1, B2, C1 | 14 bài theo cấp độ gồm một bài A1, bốn bài A2, sáu bài B1/B2 và ba bài C1. Có thêm hai bài bổ sung và 40 tình huống nói và viết |
-| [HSK](https://mew-languages.im-trong-0113.chatgpt.site/#plan/hsk) | 1 đến 6 và nhóm 7–9 | 11.000 mục từ, 9.931 câu nghe chép, 56 bài ngữ pháp và tám bài tình huống |
-| [JLPT](https://mew-languages.im-trong-0113.chatgpt.site/#plan/jlpt) | N5, N4, N3, N2, N1 | Năm bài khởi đầu có cách đọc và một bài bổ sung N5 |
+| [HSK](https://mew-languages.im-trong-0113.chatgpt.site/#plan/hsk) | 1 đến 6 và nhóm 7–9 | 11.000 mục từ, 9.931 câu nghe chép, 56 bài ngữ pháp và 14 bài theo cấp trong thư viện chung |
+| [JLPT](https://mew-languages.im-trong-0113.chatgpt.site/#plan/jlpt) | N5, N4, N3, N2, N1 | 20 bài theo cấp có cách đọc và một bài bổ sung N5 |
 
-Trong 29 bài theo cấp độ, người học học năm từ, đặt câu, nghe đoạn mẫu, nghe lại câu của mình, ghi âm và viết câu trả lời. Mỗi bài có bảy câu trắc nghiệm kèm giải thích. Hoàn thành phần thực hành và đạt ít nhất 5/7 để đánh dấu hoàn tất. Các bài mới dùng giọng đọc có trên thiết bị. Nói và viết của những bài này được tự đối chiếu. Đây là học liệu khởi đầu, đặc biệt ở cấp cao, chưa phải giáo trình đầy đủ cho từng kỳ thi.
+Trong 51 bài theo cấp độ, người học học năm từ, đặt câu, nghe đoạn mẫu, nghe lại câu của mình, ghi âm và viết câu trả lời. Mỗi bài có bảy câu trắc nghiệm kèm giải thích. Hoàn thành phần thực hành và đạt ít nhất 5/7 để đánh dấu hoàn tất. Các bài mới dùng giọng đọc có trên thiết bị. Nói và viết của những bài này được tự đối chiếu. Đây là học liệu khởi đầu, đặc biệt ở cấp cao, chưa phải giáo trình đầy đủ cho từng kỳ thi.
 
 ### Phòng tiếng Trung
 

@@ -31,7 +31,8 @@ t8x|toeic|t800|Đối chiếu hợp đồng|Tách khoản phí cố định kh�
 t8y|toeic|t800|Suy luận từ biên bản|Only after đặt đầu câu kéo theo đảo trợ động từ. Kiểm tra điều kiện chưa đáp ứng.|Minutes: Only after the legal team clears the revised terms may procurement issue a purchase order. Memo: The supplier has accepted our amendments. Counsel will resume the review on Thursday, when the missing annex is due.|Chỉ được đặt hàng khi pháp chế duyệt. Nhà cung cấp đã chấp thuận. Luật sư sẽ xem tiếp vào thứ Năm khi có phụ lục còn thiếu.|Báo cáo tiến độ và phân biệt việc đã xong với việc đang chờ.|procurement:thu mua,revised:đã sửa,amendments:sửa đổi,counsel:cố vấn pháp lý,annex:phụ lục|What is delaying the order?/Pending legal clearance/Rejected prices/Stock shortage/Nhà cung cấp đồng ý nhưng pháp chế chưa phê duyệt.|Only after approval ___ the order./may the team issue/the team may issue/may issue the team/Đảo trợ động từ lên trước chủ ngữ.
 `;
 import {jlptLessons} from './jlpt-lessons.mjs';
-export const modules=(entries+jlptLessons).trim().split('\n').filter(Boolean).map(line=>{
+import {fieldLessons,japanLessons} from './field-lessons.mjs';
+export const modules=(entries+jlptLessons+fieldLessons+japanLessons).trim().split('\n').filter(Boolean).map(line=>{
  const [id,track,level,title,focus,source,meaning,task,vocab,q,r,reading]=line.split('|');
  const words=vocab.split(',').map(x=>x.split(':'));
  const qs=words.map(([term,vi],i)=>[i%2?'Nghe và chọn nghĩa đúng':term+' có nghĩa là gì?',vi,words[(i+2)%5][1],words[(i+4)%5][1],term+' · '+vi,i%2?term:'']);

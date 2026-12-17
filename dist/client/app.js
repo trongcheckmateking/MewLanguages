@@ -11,17 +11,35 @@ import {shell,dashboard,languageHome} from './shell.js';
 import {syncTrack,languages,setupLanguages} from './languages.js';
 import {mewCourse,settingsPage,bindMew} from './mew.js';
 import {gradeBox,gradeSubmission,feedbackHistory} from './feedback.js';
-import {setupPaths} from './pathways.js';
+
 import {firstVisit,loadAccount,accountPage,authPage,readDoc,saveDoc,profile,signedIn} from './account.js';
 import {setupDictation,dictationPage,dictationPromo,mountDictation,leaveDictation} from './dictation.js';
-import {setupExams,examPage} from './exams.js';
+
 import {icon,esc,sprite,dayKey,fold,toast,skills} from './ui.js';
-import {mountLab} from './aptis-lab.js';
+import {mountLab,loadAptis,aptisReady} from './aptis-start.js';
 import {setAudioIndex,speak,leaveMedia,toggleRecord,recordBlock,mountRecorder,hasClip} from './media.js';
 const $=s=>document.querySelector(s),main=$('#main');
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();main.focus();});
 bindMew();
-let pathway,transferContext;
+let pathway,transferContext,examPage,loading;
+function needsToeic([page,id]){
+ if(page==='transfer'||['lesson','word','review','dictation','skill'].includes(page))return true;
+ if(page==='checkup'&&id==='toeic')return true;
+ return profile().track==='toeic'&&['plan','learn','skills','progress','vocab','checkup','exams'].includes(page);
+}
+function loadToeic(){
+ const data=async name=>{const r=await fetch('/data/'+name+'.json');if(!r.ok)throw Error(name);return r.json()};
+ return loading??=Promise.all([...['work','commerce','life','lessons','pathways','audio'].map(data),
+   import('./pathways.js'),import('./exams.js')]).then(([work,commerce,life,exercises,catalog,clips,paths,exams])=>{
+   words=[...work,...commerce,...life];lessons=exercises;topicNames=[...new Set(words.map(w=>w.topic))];
+   setAudioIndex(clips);
+   setupDictation({words,listening:lessons.listening,audio:clips,log});
+   pathway=paths.setupPaths({catalog,words,lessons,state,render});
+   transferContext={words,catalog,clips};
+   examPage=exams.examPage;
+   exams.setupExams({render,log,vocabulary:words,catalog,clips});
+ }).catch(error=>{loading=null;throw error});
+}
 let words=[], lessons={}, topicNames=[],activeRoute=[],selected=null,checked=false,shownModel=false,reviewShown=false;
 let filter={text:'',topic:'',tab:'all',page:1},staging={};
 const emptyState=()=>({saved:{},words:{},lessons:{},drafts:{},reviews:{},days:{},first:dayKey()});
@@ -86,7 +104,19 @@ function progress(){
  return pageHead('Tiến độ học tập','Theo dõi những từ đã học, bài đã hoàn thành và lịch ôn của bạn.')+`<div class="metrics">${[[n+'/'+words.length,'Từ đã học','cards'],[done+'/'+total,'Bài hoàn thành','book'],[due,'Từ đến lịch ôn','repeat'],[countStreak(),'Ngày học liên tiếp','calendar']].map(([v,l,g])=>`<div class="panel metric">${icon(g)}<b>${v}</b><span>${l}</span></div>`).join('')}</div><div class="dashboard-bottom">${weeklyCard()}<section class="panel"><h2 class="small-title">${icon('route')} Buổi học tiếp theo</h2><p class="helper">${due?'Cậu có '+due+' từ đến lịch ôn.':'Tiếp tục với một từ mới rồi chọn một bài luyện.'}</p><div class="actions">${link(nextWord(),due?'Bắt đầu ôn':'Học từ tiếp theo','play','btn primary')}${link('plan','Xem lộ trình','route','subtle-link')}</div></section></div><section class="section"><div class="section-head"><h2>Tiến độ từng kỹ năng</h2></div>${skillCards()}</section>`;
 }
 function render(){
- const card=header();const [page,k,num]=activeRoute;const extra=['goals','checkup','pet','talk','arena','offline','endgame'].includes(page);let html=extra||['mentor','board','overview','sentences'].includes(page)?'<div id="studio-root" class="studio-root"><p role="status">Đang mở…</p></div>':page==='transfer'?'<div id="transfer" class="transfer"><p role="status">Đang mở dữ liệu…</p></div>':quickPage(page,k)??(page==='report'?reportView():languages(activeRoute,pathway));if(html===null){
+ const needKeys=['keys','studio'].includes(activeRoute[0])&&!aptisReady();
+ if(needKeys||!transferContext&&needsToeic(activeRoute)){
+   header();
+   main.innerHTML='<section class="panel" id="topic-loading" role="status">Đang mở học liệu…</section>';
+   const panel=main.firstElementChild;
+   (needKeys?loadAptis():loadToeic()).then(()=>{if(panel.isConnected)route()},()=>{
+     if(!panel.isConnected)return;
+     panel.innerHTML='<p>Chưa tải đủ học liệu của phần này. Các môn khác vẫn mở được.</p><button class="btn">Thử lại</button> <a class="btn" href="#home">Trang chủ</a>';
+     panel.querySelector('button').onclick=route;
+   });
+   return;
+ }
+ const card=header();const [page,k,num]=activeRoute;const extra=['stories','goals','checkup','pet','talk','arena','offline','endgame'].includes(page);let html=extra||['mentor','board','overview','sentences'].includes(page)?'<div id="studio-root" class="studio-root"><p role="status">Đang mở…</p></div>':page==='transfer'?'<div id="transfer" class="transfer"><p role="status">Đang mở dữ liệu…</p></div>':quickPage(page,k)??(page==='report'?reportView():languages(activeRoute,pathway));if(html===null){
  if(page==='learn')html=languageHome(pathway,weeklyCard);else if(page==='courses')html=mewCourse(k,num);else if(page==='settings')html=settingsPage();else if(page==='dictation')html=dictationPage(activeRoute);else if(page==='exams')html=examPage(activeRoute);else if(page==='vocab')html=vocab();else if(page==='skills')html=skillHub();else if(page==='plan')html=pathway.plan(k);else if(page==='account')html=accountPage();else if(page==='login')html=signedIn()?accountPage():authPage();else if(page==='progress')html=progress()+feedbackHistory(words,lessons);
  else if(['word','review'].includes(page)&&words[Number(k)]&&/^\d+$/.test(k))html=wordPage(Number(k),page==='review');
  else if(page==='skill'&&Object.hasOwn(skills,k))html=skillPage(k);
@@ -202,18 +232,13 @@ main.addEventListener('click',async e=>{
 });
 async function init(){
  try{
- const load=async name=>{const res=await fetch('/data/'+name+'.json');if(!res.ok)throw Error(name);return res.json();};
- const [work,commerce,life,exercises,catalog]=await Promise.all([...['work','commerce','life','lessons','pathways'].map(load),loadAccount()]);
+ await loadAccount();
  state={...emptyState(),...readDoc('study')};
- bindFinder();reminders();words=[...work,...commerce,...life];lessons=exercises;topicNames=[...new Set(words.map(w=>w.topic))];
- const clips=await load('audio');setAudioIndex(clips);
- setupDictation({words,listening:lessons.listening,audio:clips,log});
+ bindFinder();reminders();
  setupLanguages({log,route});setupIntro(log);setupHsk(log);
  setupPractice({log});
  bindQuick({render,log});bindReports();trackLearning(()=>activeRoute);
- pathway=setupPaths({catalog,words,lessons,state,render});
- transferContext={words,catalog,clips};
- setupExams({render,log,vocabulary:words,catalog,clips});
+ if(readDoc('exams')?.active?.deadline)loadToeic().catch(()=>{});
  if(!location.search&&['','#home','#account','#login'].includes(location.hash)&&firstVisit())history.replaceState(null,'','#goals');
  bootCompleted();window.addEventListener('hashchange',route);window.addEventListener('pagehide',leaveMedia);window.addEventListener('pagehide',leaveDictation);route();
  }catch{main.innerHTML='<div class="panel empty"><h2>Chưa tải được bài học</h2><p>Kiểm tra kết nối rồi tải lại trang.</p><button class="btn" id="reload">Tải lại</button></div>';$('#reload').onclick=()=>location.reload();}

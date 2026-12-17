@@ -1,5 +1,7 @@
 import {rooms} from './rooms.mjs';
 import {mentorApi} from './mentor.mjs';
+import {readStored,examWireLimit} from '../dist/client/exam-storage.mjs';
+import {storeContent} from '../dist/client/transfer-model.mjs';
 import {limits,valid} from '../dist/client/progress-schema.mjs';
 import {handleTransfers} from './transfers.mjs';
 import glyphs from '../dist/client/data/hanzi/chars.json' with {type:'json'};
@@ -57,7 +59,7 @@ async function learner(db, id) {
 async function getDocument(db, id, kind) {
   const row = await db.prepare('SELECT revision, content FROM progress WHERE learner_id = ? AND kind = ?')
     .bind(id, kind).first();
-  return row ? {revision:row.revision, data:JSON.parse(row.content)} : {revision:0, data:null};
+  return row ? {revision:row.revision, data:readStored(kind,row.content)} : {revision:0, data:null};
 }
 
 export async function handleApi(request, db, principal, env={}) {
@@ -77,7 +79,7 @@ export async function handleApi(request, db, principal, env={}) {
     const account = await learner(db, id);
     const docs = {};
     const {results} = await db.prepare('SELECT kind, revision, content FROM progress WHERE learner_id = ?').bind(id).all();
-    for (const row of results) docs[row.kind] = {revision:row.revision, data:JSON.parse(row.content)};
+    for (const row of results) docs[row.kind] = {revision:row.revision, data:readStored(row.kind,row.content)};
     return json({signedIn:true, namespace:account.namespace, docs,...(configured(env)?{ai:true}:{})});
   }
   if(url.pathname==='/api/transfers'||url.pathname==='/api/transfers/undo'){
@@ -133,11 +135,11 @@ export async function handleApi(request, db, principal, env={}) {
   const account = await db.prepare('SELECT namespace FROM learners WHERE learner_id = ?').bind(id).first();
   if (!account || request.headers.get('x-mochi-learner') !== account.namespace) return fail('account_changed', 403);
   let tooLarge=false;
-  const body = await parseBody(request, limits[kind] + 256,()=>{tooLarge=true});
+  const body = await parseBody(request, (kind==='exams'?examWireLimit:limits[kind]) + 256,()=>{tooLarge=true});
   if(tooLarge)return fail('size',413);
   if (!body || !Number.isSafeInteger(body.revision) || body.revision < 0 || !valid(kind, body.data, hanzi)) return fail('payload', 400);
-  const content = JSON.stringify(body.data);
-  if (encoder.encode(content).length > limits[kind]) return fail('size', 413);
+  const content = storeContent(kind,body.data,bank);
+  if (content===null) return fail('size', 413);
   // A single conditional statement keeps concurrent tabs from overwriting a newer revision.
   const result = body.revision === 0
     ? await db.prepare('INSERT OR IGNORE INTO progress (learner_id,kind,revision,content) VALUES (?,?,1,?)')
@@ -146,7 +148,7 @@ export async function handleApi(request, db, principal, env={}) {
       .bind(content,id,kind,body.revision).run();
   if (result.meta.changes !== 1) {
     const current = await getDocument(db,id,kind);
-    if (JSON.stringify(current.data) === content) return json({revision:current.revision});
+    if (storeContent(kind,current.data,bank) === content) return json({revision:current.revision});
     return json(current,409);
   }
   return json({revision:body.revision + 1});

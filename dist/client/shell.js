@@ -1,3 +1,5 @@
+import {keyStart} from './aptis-start.js';
+import {storyRibbon} from './story-link.js';
 import {studyCard} from './home-study.js';
 import {buildNavigation,pocketItems} from './room-nav.js';
 import {hskHome,hskContinuation} from './hsk.js';
@@ -108,6 +110,7 @@ export function dashboard(pathway,weeklyCard,card=homeCard()){
  <div class="subject-grid">${tiles.map(([url,title,label],i)=>`<a class="subject-tile landscape-${i}" href="#${url}" aria-label="${title} · ${label}">
  <div class="tile-art">${i===3?chessScape():print(i)}</div>
  <div class="tile-label"><h3>${title}</h3><p>${label}</p></div></a>`).join('')}</div>
+ ${focus==='chess'?'':storyRibbon(focus,practiceLevel)}
  <div class="practice-row"><a class="mentor-ribbon" href="#mentor/${focus}"><span class="mentor-spark">${icon('chat')}</span><span><b>Gia sư Mew</b><small>Gợi ý bài ôn và lịch học ${goals[focus]?.minutes||p.minutes} phút hôm nay</small></span></a>
  <a class="mentor-ribbon" href="#${activity[0]}"><span class="mentor-spark">${icon(activity[1])}</span><span><b>${activity[2]}</b><small>${esc(activity[3])}</small></span></a></div>
  <div class="hub-bottom">${weeklyCard()}<section class="panel latest">
@@ -124,7 +127,7 @@ export function languageHome(pathway,weeklyCard){
  [['skills','book','Luyện kỹ năng',t==='jlpt'?'Kana, Kanji, ngữ pháp, đọc và nghe':t==='hsk'?'Pinyin, nghe, đọc và viết':'Nghe, đọc và ngữ pháp'],['vocab','cards','Từ vựng','Nghe từ và đặt câu'],t==='aptis'?['keys','list','Key Aptis','Luyện chọn đáp án và tra cứu 408 key']:['exams','flag','Kiểm tra','7 câu mỗi bài']];
  return `<section class="postcard language-banner c${info.art} room-cover">${print(info.art)}<span>${info.native}</span><h1>${info.title}</h1>
  <div><a class="room-start" href="#start/${lang}">${icon('play')} ${{zh:'Bắt đầu với Pinyin',ja:'Bắt đầu với Hiragana',en:'Bắt đầu với ABC'}[lang]}</a>${info.tracks.map(k=>`<a href="#plan/${k}">${courses[k].title}</a>`).join('')}</div></section>
- ${beginnerPath(lang)}
+ ${t==='aptis'?keyStart():''}${beginnerPath(lang)}${storyRibbon(t,levelOf(p))}
  <div class="room-title"><h2>Lộ trình luyện thi</h2><a href="#home" class="textlink">Đổi ngôn ngữ</a></div>
  <section class="path-options">${info.tracks.map(k=>`<a href="#plan/${k}" class="panel"><b>${courses[k].title}</b><span>${({toeic:'0 đến 990 · 5 khoảng điểm',aptis:'A1 đến C1 · Aptis ESOL General',hsk:'HSK 1 đến 6 và nhóm 7–9',jlpt:'N5 đến N1'})[k]}</span><small>${currentTitle(p,k).split(' · ').pop()} · Mở lộ trình</small></a>`).join('')}
  <a class="panel tutor-link" href="#coach"><b>${icon('target')} Luyện theo mục tiêu</b><span>${lang==='en'?'Nói, viết và từ vựng theo cấp A1–C1':'Nói, viết và đặt câu theo cấp đang học'}</span><small>Chọn kỹ năng và nhận gợi ý</small></a></section>

@@ -126,9 +126,9 @@ function positive(value,defaultValue){
 }
 const active=new Set();
 const quotaSql=`INSERT INTO ai_usage(day,owner,calls)
-    SELECT date('now'),?,1 WHERE
-      COALESCE((SELECT sum(calls) FROM ai_usage WHERE day=date('now')),0) < ?
-      AND COALESCE((SELECT calls FROM ai_usage WHERE day=date('now') AND owner=?),0) < ?
+    SELECT ?,?,1 WHERE
+      COALESCE((SELECT sum(calls) FROM ai_usage WHERE day=?),0) < ?
+      AND COALESCE((SELECT calls FROM ai_usage WHERE day=? AND owner=?),0) < ?
     ON CONFLICT(day,owner) DO UPDATE SET calls=calls+1`;
 export const configured=env=>!!env?.OPENAI_API_KEY?.trim();
 export async function assess(input,env,db,owner){
@@ -149,9 +149,19 @@ export async function withQuota(env,db,owner,send){
     const config={key:env.OPENAI_API_KEY,textModel:env.MEW_TEXT_MODEL||env.MOCHI_TEXT_MODEL||'gpt-4.1-mini',
       audioModel:env.MEW_AUDIO_MODEL||env.MOCHI_AUDIO_MODEL||'gpt-audio-mini'};
     const {personal,global}=allowances(env);
-    const result=await db.prepare(quotaSql).bind(owner,global,owner,personal).run();
+    const day=new Date().toISOString().slice(0,10);
+    const result=await db.prepare(quotaSql).bind(day,owner,day,global,day,owner,personal).run();
     if(!result.meta.changes)return [429];
-    return [200,await send(config)];
+    try{return [200,await send(config)];}
+    catch{
+      // Move one failed reservation to a non-user key. Total provider usage
+      // stays capped even if repeated calls fail, including across midnight.
+      await db.batch([
+        db.prepare("UPDATE ai_usage SET calls=calls-1 WHERE owner=? AND day=? AND calls>0").bind(owner,day),
+        db.prepare("INSERT INTO ai_usage(day,owner,calls) VALUES(?,'!failed',1) ON CONFLICT(day,owner) DO UPDATE SET calls=calls+1").bind(day)
+      ]);
+      return [502];
+    }
   }catch{return [502];}
   finally{active.delete(owner);}
 }

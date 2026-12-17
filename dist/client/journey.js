@@ -25,7 +25,7 @@ function touch(step){
 export function trackLearning(getRoute){
  onLearningChange(kind=>{
    const route=getRoute(),[page]=route;
-   if(!page||page==='sprint'||kind==='feedback')return;
+   if(!page||page==='sprint'||page==='stories'||kind==='feedback')return;
    if(kind==='study'&&page==='lesson'&&['listening','reading'].includes(route[1]))return;
    if(kind==='exams'){
      const active=readDoc('exams')?.active;
@@ -53,6 +53,10 @@ export function recentInfo(s,data=journey()){
  const stage=page==='lesson'?Number(s.route.split('/')[2]):null;
  const range=stage===null?null:Object.values(paths).find(path=>stage>=path.start&&stage<path.end)?.range;
  const detail=course.title+' · '+(range||name);
+ if(page==='stories'){
+   const row=data.stories?.[s.level],done=row?.step===3;
+   return {...info,detail:detail+' · '+(done?'Đã giải cứu':'Chặng '+((row?.step||0)+1)+'/3'),done};
+ }
  if(page==='sentences'){
    const g=readDoc('sentences')?.[id],test=s.route.endsWith('/test'),count=g?.exam?.orders.length||0;
    if(test)return {...info,detail:detail+' · '+(count===4?'Đã hoàn thành':'Câu '+(count+1)+'/4'),done:count===4};
@@ -68,7 +72,7 @@ export function recentInfo(s,data=journey()){
 export function restore(index){
  const data=journey(),point=data.recent[index];
  if(!point)return ['home'];
- if(point.route!=='board'&&!point.route.startsWith('sprint/'))saveDoc('plan',choose(profile(),point.track,point.level));
+ if(point.route!=='board'&&!point.route.startsWith('sprint/')&&!point.route.startsWith('stories/'))saveDoc('plan',choose(profile(),point.track,point.level));
  return point.route.split('/');
 }
 export function storeAttempt(id,run){

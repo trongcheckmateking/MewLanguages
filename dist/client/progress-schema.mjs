@@ -39,7 +39,8 @@ export function valid(kind, data, hanzi) {
     /^club-(?:[0-9]|[1-3][0-9])$/.test(k) ? typeof v==='string'&&v.length<=2500 :
     typeof v==='boolean'&&validAptisKey(k));
   if(kind==='languages')return Object.entries(data).every(([id,r])=>byId.has(id)&&record(r)
-    && Object.keys(r).every(k=>['draft','done','best','last','sentences','pending'].includes(k))
+    && Object.keys(r).every(k=>['draft','done','best','last','sentences','pending','order','draftOrder'].includes(k))
+    && [r.order,r.draftOrder].every(v=>v===undefined||typeof v==='string'&&/^[a-f0-9-]{0,36}$/.test(v))
     && (r.draft===undefined||typeof r.draft==='string'&&r.draft.length<=3000)
     && (r.done===undefined||typeof r.done==='boolean')
     && (r.best===undefined||Number.isInteger(r.best)&&r.best>=0&&r.best<=7)

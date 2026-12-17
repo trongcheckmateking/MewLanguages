@@ -49,8 +49,8 @@ const hints={
  hsk:'Gộp từ đã lưu, giữ lịch ôn hiện tại. Không cộng hai lần số từ cùng ngày.',
  hsklab:'Giữ số lỗi ít nhất, số lần viết cao nhất và năm lượt thi gần nhất mỗi cấp.',
  aptis:'Gộp dấu trang và bài đã thuộc, ưu tiên bài viết và kết quả đang có.',
- journey:'Giữ lượt gần nhất, điểm tốt nhất và tối đa 16 hoạt động.',
- exams:'Gộp lịch sử theo mã lượt thi, ưu tiên bài dở và ghi chú hiện tại.',
+ journey:'Giữ lượt gần nhất, điểm tốt nhất, tiến độ Giải cứu Mew mới hơn theo từng mốc và tối đa 16 hoạt động.',
+ exams:'Gộp câu trả lời của cùng lượt, cùng phần và cùng hạn giờ. Nếu xung đột, giữ đáp án, bài dở và ghi chú hiện tại.',
  feedback:'Chọn nhận xét có thời điểm chấm gần hơn cho từng bài.',
  dictation:'Giữ bản nháp hiện tại và lượt đối chiếu gần nhất.'
 };

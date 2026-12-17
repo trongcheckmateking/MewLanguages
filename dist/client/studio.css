@@ -124,3 +124,14 @@
  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .stat-cell:first-child:last-child,.stat-cell:last-child:nth-child(odd){grid-column:1/-1}
 }
+.engine-panel,.engine-panel label,.engine-panel [data-output]{display:grid;gap:10px;min-width:0;overflow-wrap:anywhere}
+.engine-panel{border-top:1px solid var(--border);padding-top:16px;margin-top:14px}
+.engine-panel .btn{white-space:normal;text-align:left;height:auto}
+.engine-panel [hidden]{display:none}
+.engine-panel select,select[data-puzzle-set]{max-width:100%;width:100%;padding:12px;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:12px}
+.board-lanes{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px auto 20px}
+.board-lanes a{padding:9px 16px;border-radius:14px;background:var(--wash);color:var(--ink);font-weight:650}
+.board-lanes a:hover{color:var(--accent)}
+body[data-page=board] .mini-board .blue-square,body[data-page=endgame] .mini-board .blue-square{background-color:#467865}
+body[data-page=board] .mini-board .pale-square,body[data-page=endgame] .mini-board .pale-square{background-color:#f4e3b9}
+body[data-page=board] .live-board .was-moved{box-shadow:inset 0 0 0 100px #f3cf525c}

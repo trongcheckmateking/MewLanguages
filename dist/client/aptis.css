@@ -242,3 +242,10 @@
 .ak-sol li{padding:8px 10px;background:var(--soft);border-radius:10px;overflow-wrap:anywhere}
 .ak-sol li::marker{color:var(--muted)}
 .ak-list .actions{margin-top:12px;gap:16px}
+.key-start{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:18px 0;background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 12%,var(--surface)),var(--surface))}
+.key-start h2,.key-start p{margin:6px 0}
+.key-start small{color:var(--muted);display:block}
+.key-start progress,#aptis-card>progress{width:100%;height:7px;accent-color:var(--accent)}
+.key-start .actions{flex-wrap:wrap}
+#aptis-card[data-circuit]{max-width:780px;margin:18px auto}
+#aptis-card[data-circuit] h1{font-size:clamp(20px,3vw,30px);line-height:1.4}

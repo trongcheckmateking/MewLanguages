@@ -2,7 +2,19 @@ import {byId} from './modules.mjs';
 import {nativeTracks,targetFor} from './targets.mjs';
 
 // Additional context questions, with the answer and two distractors.
-const extra=Object.fromEntries(`a11|When do they walk?|Every morning|On Sunday evenings|At midnight|Every morning diễn tả thói quen.|I ___ a student.|am|are|is|I đi với am.
+const extra=Object.fromEntries(`h1d|书在哪儿？|桌子下|椅子上|书包里|桌子下 là dưới bàn.|我___学校。|在|很|也|在 đứng trước địa điểm.
+h2d|我怎么回家？|坐公共汽车|走路|骑车|Người nói sẽ đi xe buýt về nhà.|他已经回家___。|了|着|从|已经…了 cho biết việc đã hoàn tất.
+h3d|去图书馆借书前做了什么？|吃早饭|去上课|看电影|先去附近吃早饭 diễn ra trước 再回来借书.|我到车站___发现没带票。|才|比|越|才 nhấn mạnh đến nơi rồi mới phát hiện.
+h4d|哪种课程比较便宜？|网上的|周末的摄影班|两种一样|网上的课程比较便宜 mô tả khóa học trực tuyến.|老师让我___拍一次。|重新|从来|尽管|重新 đặt trước động từ làm lại.
+h5d|公司要求员工做什么？|取消多余的预约|预订更多房间|延长会议|不必要的 và 多余的 đều nói tới phần không cần thiết.|房间不够，___我们分两组。|因此|除非|尽管|因此 dẫn ra hệ quả.
+h6d|什么会影响投诉的数量？|反馈手续的复杂程度|办公地点的面积|员工的年龄|繁琐的渠道 có thể khiến khách ngại phản hồi.|___流程太复杂，顾客就会放弃。|若|尽管|不仅|若…就… nêu giả thiết và hệ quả.
+h79d|哪一因素会影响档案的构成？|材料的留存条件|读者的年龄结构|研究者的工作年限|Điều kiện lưu giữ làm thay đổi tập tư liệu ta quan sát được.|若忽略差异，___可能得出片面结论。|便|即使|一旦|便 nối điều kiện với hệ quả trong văn viết.
+j5d|何曜日に会いますか。|土曜日|金曜日|日曜日|どようび là thứ Bảy.|友達___会います。|と|で|を|と đánh dấu người mình gặp.
+j4d|だれが電話をくれましたか。|店員さん|友達|先生|が đánh dấu người gọi.|財布を取り___戻りました。|に|で|の|Động từ bỏ ます đi cùng に để chỉ mục đích.
+j3d|会議はいつですか。|午後|午前中|夜中|午後に変更 nghĩa là đổi sang buổi chiều.|前の日に読んで___ください。|おいて|おきて|おくて|ておく chỉ hành động chuẩn bị trước.
+j2d|なぜ窓口で返すのですか。|破損を防ぐため|料金を払うため|利用者を減らすため|破損を防ぐため cho biết lý do.|貸出期間は一週間です。___、雑誌は三日です。|ただし|つまり|あるいは|ただし cho biết ngoại lệ.
+j1d|本来の手段とは何か。|成果を記録すること|実践を怠ること|人員を減らすこと|Ghi chép vốn chỉ là cách làm rõ thành quả.|これは努力の結果___。|にほかならない|にひきかえ|にもまして|にほかならない dùng để khẳng định bản chất.
+a11|When do they walk?|Every morning|On Sunday evenings|At midnight|Every morning diễn tả thói quen.|I ___ a student.|am|are|is|I đi với am.
 a21|What can the speaker bring?|Tickets|A library card|A bus timetable|I can bring the tickets là lời đề nghị.|I ___ the bus yesterday.|missed|miss|am missing|Yesterday thường đi với quá khứ đơn.
 a22|How would the customer like to pay?|By card|In cash|By bank transfer|By card là bằng thẻ.|Could I have a glass ___ water?|of|at|on|A glass of dùng để chỉ một cốc đồ uống.
 a23|When does the shift start?|At eight|At six|At noon|At eight nghĩa là lúc tám giờ.|I usually ___ guests.|help|helps|helped|Với I dùng động từ nguyên mẫu ở hiện tại đơn.

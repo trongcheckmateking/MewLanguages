@@ -3,7 +3,7 @@ import {icon,esc,dayKey,toast} from './ui.js';
 import {tracks,focusNames,options,emptyMemory,dailyPlan} from './mentor-model.mjs';
 import {choose,levelOf} from './course.mjs';
 import {placement,weekly,terms} from './placement.mjs';
-import {stages,stageIndex,validTrack,goalLevel,label,suggest,scoreSet,validGoals,validDiagnostics,schedule,growth} from './goals-model.mjs';
+import {stages,stageIndex,validTrack,goalLevel,label,diagnosticAdvice,scoreSet,validGoals,validDiagnostics,schedule,growth} from './goals-model.mjs';
 import {checkSlot,readyCheck} from './return-point.js';
 import {stopVoice} from './media.js';
 
@@ -129,7 +129,7 @@ async function checkup(el,t,isWeek,log,words,restart=false){
      else writeResult();
    }
    const report={...scoreSet(qs,votes),day:previous?previous.day:dayKey(),stage:previous?previous.level:l,kind:isWeek?'weekly':'check'};
-   const proposal=isWeek?l:suggest(t,qs,votes);
+   const advice=isWeek?{id:l}:diagnosticAdvice(t,qs,votes);let proposal=advice.id;
    const updated={...g,round:g.round+Number(isWeek),reports:[report,...g.reports].slice(0,24)};
    if(first&&(isWeek||goals()[t]))persist(t,updated);
    if(first)log((isWeek?'weekly-':'check-')+t);
@@ -144,6 +144,9 @@ async function checkup(el,t,isWeek,log,words,restart=false){
       return `<button type="button" class="placement-level" aria-controls="answer-${batch[0].i}" data-jump="${batch[0].i}" data-mastered="${right===batch.length}"><span>${esc(s.name)}</span><strong>${right}/${batch.length}</strong></button>`;
     }).join('')}</div><small>Chọn một mốc để xem lại đáp án. Mỗi mốc chỉ có hai câu để tham khảo.</small>`:''}
     <p>Kết quả luyện tập chỉ để định hướng, không quy đổi thành điểm thi.${t==='toeic'&&!isWeek?' Bài gồm 10 câu đọc và ngữ pháp, chưa kiểm tra kỹ năng nghe.':''}</p>
+    ${!isWeek&&t==='toeic'?link('exams/set/placement','Kiểm tra Nghe và Đọc · 12 phút'):''}
+    ${advice.verify?`<div data-verify><p>Bạn chỉ nhầm một câu ở ${label(t,advice.verify)} và làm đúng các mốc sau. Mew đề xuất thử thấp hơn mốc cao nhất một bậc. Kiểm tra lại 3 câu trước khi chọn lịch.</p><button class="btn" data-proof>Kiểm tra thêm 3 câu</button></div>`:''}
+    ${!isWeek&&t!=='chess'?link('stories/'+t+'/'+proposal,'Học thử một tình huống'):''}
     ${!isWeek&&miss?`<p>Bạn có thể bắt đầu bằng câu <span>${esc(miss.ask)}</span></p>`:''}
     ${!isWeek?`<p>${esc(report.day)} · ${info}</p>
     ${deviceOption?`<label class="keep-placement"><input type="checkbox" data-keep ${keptOnDevice()?'checked':''}> Giữ kết quả đầu vào trên thiết bị này để mở lại ở thẻ khác</label><small>Chỉ bật trên thiết bị cá nhân. Bỏ chọn để xóa bản lưu trên máy của khách.</small>`:''}
@@ -151,6 +154,33 @@ async function checkup(el,t,isWeek,log,words,restart=false){
     <div class="actions">${isWeek?link('goals/'+t,'Xem lịch học',true):'<button class="btn primary" data-apply>Dùng gợi ý để lập lịch</button>'}${!isWeek?link('goals/'+t+'/edit','Tự chọn mốc')+'<button class="btn" data-new-check>Làm lượt mới</button>':''}${link(routeHome(t),'Về môn học')}</div></section>
     <h2>Xem lại đáp án</h2>${qs.map((q,i)=>`<details class="panel" id="answer-${i}"><summary>${votes[i]===q.right?'✓':'✗'} ${esc(q.sound||q.ask)}</summary><p>Bạn chọn · ${esc(q.answers[votes[i]]||'Chưa biết')}</p><b>${esc(q.answers[q.right])}</b><p>${esc(q.why)}</p></details>`).join('')}`;
    if(!isWeek){
+     if(advice.verify)el.querySelector('[data-proof]').onclick=async()=>{
+       const box=el.querySelector('[data-verify]');
+       const {chapters}=await import('./phrases.mjs');
+       const {optionOrder}=await import('./exam-engine.mjs');
+       const rows=chapters[advice.verify].items;
+       const order=optionOrder(crypto.randomUUID(),rows.length);
+       let index=0,score=0;
+       const ask=()=>{
+         const picks=[0,1,2].map(n=>rows[order[(index+n)%order.length]]);
+         box.innerHTML=`<h3 tabindex="-1">${index+1}/3 · ${esc(picks[0].text)}</h3>`+optionOrder(crypto.randomUUID(),3).map(k=>`<button class="ac-choice" data-proof-choice="${k}">${esc(picks[k].vi)}</button>`).join('');
+         box.querySelector('h3').focus();
+         for(const b of box.querySelectorAll('button'))b.onclick=()=>{
+           const ok=Number(b.dataset.proofChoice)===0;
+           score+=Number(ok);index++;
+           box.innerHTML=`<p role="status">${ok?'Đúng':'Cần ôn'} · ${esc(picks[0].vi)}. ${esc(picks[0].why)}</p><button class="btn">${index<3?'Câu tiếp theo':'Xem gợi ý'}</button>`;
+           box.querySelector('button').focus();
+           box.querySelector('button').onclick=()=>{
+             if(index<3)return ask();
+             if(score<2)proposal=advice.verify;
+             el.querySelector('h2').textContent='Nên bắt đầu ở '+label(t,proposal);
+             el.querySelector('a[href^="#stories/"]').href='#stories/'+t+'/'+proposal;
+             box.innerHTML=`<p role="status">Đúng ${score}/3 câu bổ sung. ${score<2?'Ôn lại phần nền trước khi tăng độ khó.':'Bạn có thể thử mốc cao hơn.'} Kết quả bổ sung chỉ áp dụng cho lần lập lịch này.</p>`;
+           };
+         };
+       };
+       ask();
+     };
      for(const jump of el.querySelectorAll('[data-jump]'))jump.onclick=e=>{
        e.preventDefault();
        const item=el.querySelector('#answer-'+jump.dataset.jump);
@@ -188,6 +218,7 @@ function pet(el){
 export async function mountAcademy(root,[page,id,mode,topic],log,words){
  root.innerHTML='<div class="academy"></div>';
  const el=root.firstElementChild,t=validTrack(id)?id:profile().track;
+ if(page==='stories')return (await import('./stories.js')).mountStories(el,t==='chess'?profile().track:t,mode,log);
  if(page==='goals'&&!validTrack(id)){
    el.innerHTML=header('Bạn muốn học gì?','Lịch học cá nhân')+`<p>Chọn môn để đặt đích đến và ngày học. Bạn có thể tự chọn trình độ hoặc thử một bài ngắn.</p><div class="ac-grid">${Object.keys(tracks).map(card).join('')}</div><div class="actions">${link('home','Bỏ qua')}${link('pet','Mew và XP')}${link('transfer','Chuyển tiến độ cũ')}</div>`;
  }else if(page==='goals'){

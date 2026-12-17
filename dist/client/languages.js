@@ -1,7 +1,10 @@
+import {keyStart,references,studio} from './aptis-start.js';
+import {storyRibbon} from './story-link.js';
 import {hskPage,hskOverview} from './hsk.js';
 import {languageOf,languageInfo} from './targets.mjs';
 import {skillsPage,drillPage,coachPage,practiceSummary} from './practice.js';
 import {courses,levelOf,choose,canChoose} from './course.mjs';
+import {optionOrder} from './exam-engine.mjs';
 import {modules,byId,gradeModule} from './modules.mjs';
 import {toeicBands,units} from './mew-content.mjs';
 import {readDoc,saveDoc,profile} from './account.js';
@@ -9,7 +12,6 @@ import {esc,icon,toast,fold} from './ui.js';
 import {speak,recordBlock} from './media.js';
 import {gradeSubmission} from './feedback.js';
 import {introPage} from './intro.js';
-import {references,studio} from './aptis.js';
 
 const row=u=>readDoc('languages')?.[u.id]||{};
 const update=(u,patch)=>saveDoc('languages',{...readDoc('languages'),[u.id]:{...row(u),...patch}});
@@ -34,7 +36,7 @@ function plan(pathway,t,l,here){
  const body=t==='toeic'?pathway.plan()+(here.length?'<section class="section"><h2>Bài nâng cao</h2>'+list(here)+'</section>':''):
  title(currentTitle(profile()),track.levels[index].goal+' Hoàn thành bài luyện và đạt ít nhất 5/7 câu mỗi lần kiểm tra.')+list(here)
  +`<div class="actions section">${extra?link('courses/'+t+'/'+l,'Bài bổ sung · '+extra.title):''}${link('skills','Luyện từng kỹ năng',true)+link('coach','Luyện theo mục tiêu')+link('vocab','Sổ từ')}${link('exams','Tất cả bài kiểm tra')}${t==='aptis'?link('keys','Key Aptis')+link('studio','40 chủ đề nói và viết'):''}</div>`;
- return tabs+body+`<div class="actions section">${next?`<button class="btn" data-level="${next.id}">Chuyển sang ${next.name}</button>`:link('progress','Xem tiến độ')}${link('home','Đổi ngôn ngữ')}${track.source?`<a class="subtle-link" href="${track.source}" target="_blank" rel="noopener">Thông tin kỳ thi</a>`:''}</div>`;
+ return tabs+(t==='aptis'?keyStart():'')+storyRibbon(t,l,true)+body+`<div class="actions section">${next?`<button class="btn" data-level="${next.id}">Chuyển sang ${next.name}</button>`:link('progress','Xem tiến độ')}${link('home','Đổi ngôn ngữ')}${track.source?`<a class="subtle-link" href="${track.source}" target="_blank" rel="noopener">Thông tin kỳ thi</a>`:''}</div>`;
 }
 function list(items,exam=false){
  return `<div class="path-list">${items.map((u,i)=>`<a class="path-stop" href="#${exam?'quiz':'unit'}/${u.id}"><i class="route-pin ${completed(u)?'complete':''}">${completed(u)?icon('check'):i+1}</i><div><h3>${levelName(u.track,u.level)} · ${esc(u.title)}</h3>
@@ -70,11 +72,12 @@ function lesson(u,idx){
 }
 function quiz(u,show){
  const state=row(u),report=show&&gradeModule(u.id,state.last);
+ const seed=report?state.order:state.pending?state.draftOrder:crypto.randomUUID();
  return `<div class="crumb">${link('unit/'+u.id,'Ôn bài')}${link('plan',currentTitle(profile()))}</div>${title(u.title,report?'Kết quả gần nhất · '+report.correct+'/7 câu đúng':'Chọn một đáp án cho mỗi câu. Mục tiêu 5/7 câu đúng.')}
- <form id="unit-quiz" data-id="${u.id}" class="stack">${u.questions.map(({label,choices,sound,why,answer},i)=>{
+ <form id="unit-quiz" data-order="${esc(seed||'')}" data-id="${u.id}" class="stack">${u.questions.map(({label,choices,sound,why,answer},i)=>{
  const r=report?.checks?.[i],pass=state.last?.[i]===answer;
  return `${i===5?'<section class="panel">'+passage(u)+'</section>':''}<fieldset class="panel question-unit"><legend>Câu ${i+1}</legend><b>${esc(label)}</b>${sound?voice(u,sound,'Nghe từ'):''}
- ${choices.map((x,j)=>`<label class="${r&&j===answer?'right':r&&state.last[i]===j?'miss':''}"><input type="radio" name="q${i}" value="${j}" required ${r?'disabled':''} ${(r?state.last:state.pending)?.[i]===j?'checked':''}>${esc(x)}</label>`).join('')}
+ ${optionOrder(seed&&seed+u.id+i,choices.length).map(j=>`<label class="${r&&j===answer?'right':r&&state.last[i]===j?'miss':''}"><input type="radio" name="q${i}" value="${j}" required ${r?'disabled':''} ${(r?state.last:state.pending)?.[i]===j?'checked':''}>${esc(choices[j])}</label>`).join('')}
  ${r?`<p><strong>${pass?'Đúng':'Chưa đúng'} · ${esc(choices[answer])}</strong> — ${esc(why)}</p>`:''}</fieldset>`;
  }).join('')}<div class="actions">${report?link('quiz/'+u.id,'Làm lại',true)+link('plan','Về lộ trình'):'<button type="submit" class="btn primary">Nộp bài</button>'}</div></form>`;
 }
@@ -93,7 +96,7 @@ export function syncTrack([page,id,num,part]){
    if(p.track!==pack.track||pack.level!==levelOf(p))saveDoc('plan',choose(p,pack.track,pack.level));
    return;
  }
- if(['mentor','goals','checkup','talk','arena'].includes(page)&&Object.hasOwn(courses,id)){
+ if(['mentor','goals','checkup','talk','arena','stories'].includes(page)&&Object.hasOwn(courses,id)){
    let requested=page==='talk'?num:null;
    if(page==='checkup')requested=readDoc('goals')?.[id]?.start||(['entry','weekly'].includes(num)?part:null);
    const level=canChoose(id,requested)?requested:levelOf(p,id);
@@ -140,7 +143,7 @@ export function setupLanguages({log,route}){
    if(form?.id!=='unit-quiz'||e.target.type!=='radio')return;
    const data=new FormData(form);
    const pending=Array.from({length:7},(_,i)=>data.has('q'+i)?Number(data.get('q'+i)):null);
-   update(byId.get(form.dataset.id),{pending});
+   update(byId.get(form.dataset.id),{pending,draftOrder:form.dataset.order});
  });
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-level],[data-voice],[data-complete]');if(!b)return;
@@ -177,7 +180,7 @@ export function setupLanguages({log,route}){
   try{result=await gradeSubmission({kind:'unit',id:u.id,answers});}
   catch{result=gradeModule(u.id,answers);toast('Đã chấm bằng đáp án trên thiết bị.');}
   if(!result){b.disabled=false;return;}
-  update(u,{pending:undefined,best:Math.max(row(u).best||0,result.correct),last:answers});log('quiz:'+u.id);
+  update(u,{order:form.dataset.order,draftOrder:undefined,pending:undefined,best:Math.max(row(u).best||0,result.correct),last:answers});log('quiz:'+u.id);
   if(form.isConnected)location.hash='quiz/'+u.id+'/result';
  });
 }

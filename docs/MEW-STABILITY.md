@@ -5,8 +5,10 @@
 3. Nhận xét đặt câu từ vựng cơ bản không hiện điểm 100 và không nhận định ngữ nghĩa. Việc lặp lại từ mục tiêu không đạt điều kiện bổ sung bối cảnh.
 4. Từ checkout sạch: `npm ci && npm run verify`. Bộ thử dùng tài khoản giả trên SQLite hoặc bộ nhớ và không gọi AI trả phí.
 
-## Ranh giới nghiệm thu
+## Kiểm tra khôi phục v12
 
-Giới hạn 1.200.000 byte của tài liệu bài thi chưa thay đổi. Bản sửa chỉ cô lập lỗi: nếu vượt giới hạn, giữ tab và tải bản sao thay vì tải lại ngay. Chưa tách từng lượt thi vào bảng riêng và chưa thử tải trên D1. Không dùng bản Alpha để thay cho bản công khai hoặc dịch chuyển dữ liệu đang học.
+`npm run verify` chạy thử lưu 300 lượt xen kẽ hai đề 200 câu trên SQLite tạm. Kiểm tra đọc lại bằng chính API, nhập, tải bản trước khi nhập, hoàn tác, sao lưu sang tệp mới, kiểm tra tính toàn vẹn và mở lịch sử bằng hai danh tính giả lập khác nhau. Không đưa dữ liệu thử vào hệ thống đang phục vụ.
 
-Bản sửa kế tiếp cần kiểm tra việc chuyển đủ các lượt đã hoàn thành, nháp đang làm, ghi chú, câu sai và khả năng hoàn tác của công cụ nhập. Ưu tiên dữ liệu giả vượt ngưỡng cũ cùng hai thiết bị, rồi tái chạy thao tác nhập, hoàn tác và xem lại điểm trên D1 thử nghiệm.
+Dung lượng hàng cơ sở dữ liệu vẫn giới hạn ở 1.200.000 byte. Trước khi lưu hàng lớn, hệ thống kiểm tra các mã và đóng gói lịch sử. Bản ghi vượt 5.000.000 byte JSON hoặc vượt giới hạn sau khi đóng gói vẫn bị chặn. Ghi chú dài và nhiều nhóm đề khác nhau ảnh hưởng sức chứa. Xem [định dạng dữ liệu](API.md#dữ-liệu-học-v12).
+
+Trước khi mở thử bên ngoài, cần diễn tập sao lưu và khôi phục ở môi trường đích, kiểm tra phiên sau khi đổi thiết bị, đăng nhập Google, SMTP và đặt lại mật khẩu, đồng thời xác nhận quyền phát hành học liệu, người trực hỗ trợ và phương án xử lý yêu cầu xóa dữ liệu. Nếu có hiện tượng đọc chéo tài khoản, mất lượt đã lưu hoặc khôi phục sai, dừng mở rộng và giữ bản sao phục vụ đối chiếu.

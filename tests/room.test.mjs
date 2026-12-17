@@ -88,8 +88,8 @@ test('sentence progress transfer uses the more recent result per card and keeps 
  assert.deepEqual(merged.n3.cards,{0:a.cards[0],1:b.cards[1]});
  assert.ok(validSentences(merged));
 });
-test('all six annotated openings replay legally without modifying the saved game',()=>{
- assert.equal(Object.keys(openings).length,6);
+test('all twelve annotated openings replay legally without modifying the saved game',()=>{
+ assert.equal(Object.keys(openings).length,12);
  for(const l of Object.values(openings)){
   const original=[...l.moves];
   assert.equal(l.notes.length,l.moves.length);

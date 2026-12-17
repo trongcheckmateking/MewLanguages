@@ -1,3 +1,4 @@
+import {speakingGoal} from './talk-goals.mjs';
 import {chapters} from './phrases.mjs';
 import {courses} from './course.mjs';
 const scripts=`
@@ -38,7 +39,7 @@ How would you measure success?|After a month, I'd compare response times with la
 export const sceneIds=[...scripts.map(s=>s.id),'lesson'];
 export function scenes(level){
  const c=chapters[level],i=c.track==='hsk'?2:c.track==='jlpt'?4:0;
- return [...scripts.map(s=>({title:s.title,id:s.id,items:s.rows.map(x=>({ask:x[i],text:x[i+1],vi:x[6]}))})),
+ return [...scripts.map(s=>({title:s.title,id:s.id,items:s.rows.map(x=>({ask:x[i],text:x[i+1],vi:x[6],...speakingGoal(level,s.id)}))})),
  {id:'lesson',title:c.title,items:c.items.map(q=>({...q,ask:q.vi,vi:'Diễn đạt ý trên bằng ngôn ngữ bạn đang học.'}))}];
 }
 export function dialogueTask(level,scene,step){
@@ -46,7 +47,7 @@ export function dialogueTask(level,scene,step){
  const section=scenes(level).find(s=>s.id===scene),item=section?.items[step];
  if(!item)return null;
  const c=courses[chapters[level].track],band=c.levels.find(x=>x.id===level);
- return {locale:chapters[level].locale,target:chapters[level].track==='hsk'?band.name:c.title+' '+band.name,language:c.language||chapters[level].locale,goal:band.goal+' · '+item.vi,prompt:section.title+' · '+item.ask,stimulus:item.text};
+ return {locale:chapters[level].locale,target:chapters[level].track==='hsk'?band.name:c.title+' '+band.name,language:c.language||chapters[level].locale,goal:[band.goal,item.vi,item.criterion,item.follow].filter(Boolean).join(' · '),prompt:section.title+' · '+item.ask,stimulus:item.text};
 }
 // Compare wording with one example. Alternate formulations are valid.
 export function compareExample(sample,value){

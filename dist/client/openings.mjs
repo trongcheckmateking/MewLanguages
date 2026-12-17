@@ -7,6 +7,18 @@ const nc='Mã c6 bảo vệ tốt e5, đồng thời kiểm soát d4.';
 const queen='Tốt d4 kiểm soát e5, mở đường cho tượng c1.';
 const d5='Tốt d5 kiểm soát e4 và giữ phần trung tâm cho Đen.';
 export const openings={
+ french:line('Phòng thủ Pháp','Tạo chuỗi tốt và phản công vào chân chuỗi.','e2e4 e7e6 d2d4 d7d5 e4e5 c7c5 c2c3 b8c6',[
+  king,'Tốt e6 chuẩn bị d5.',queen,'Đen thách thức tốt e4.','Trắng tiến e5 giành không gian.','Đen đánh vào chân chuỗi ở d4.','Trắng dùng c3 củng cố d4.','Mã c6 tăng sức ép lên d4.']),
+ scotch:line('Khai cuộc Scotland','Mở trung tâm khi hai mã đã vào trận.','e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 g8f6',[
+  king,reply,nf,nc,'Tốt d4 trực tiếp thách thức e5.','Tốt e5 ăn tốt d4.','Mã chiếm lại d4.','Mã f6 phát triển đồng thời đe dọa e4.']),
+ english:line('Khai cuộc Anh','Kiểm soát trung tâm bằng quân ở cánh.','c2c4 e7e5 b1c3 g8f6 g2g3 d7d5 c4d5 f6d5 f1g2',[
+  'Tốt c4 nhắm vào d5.',reply,'Mã c3 tăng kiểm soát d5.','Mã f6 kiểm soát d5 và e4.','G3 mở ô cho tượng.','Đen chiếm d5.','Trắng đổi tốt cánh lấy tốt trung tâm.','Mã lấy lại tốt.','Tượng g2 gây sức ép trên đường chéo dài.']),
+ vienna:line('Khai cuộc Viên','Dùng mã bảo vệ e4 trước khi phát triển tượng.','e2e4 e7e5 b1c3 g8f6 f1c4 b8c6 d2d3 f8c5',[
+  king,reply,'Mã c3 bảo vệ e4 và nhắm d5.','Đen tấn công e4.','Tượng c4 gây áp lực lên f7.',nc,'D3 mở đường cho tượng c1.','Tượng c5 nhắm vào f2.']),
+ scandi:line('Phòng thủ Bắc Âu','Đổi tốt và học cách phát triển quân có nhịp.','e2e4 d7d5 e4d5 d8d5 b1c3 d5a5 d2d4 g8f6',[
+  king,'Đen đánh thẳng e4.','Trắng lấy tốt d5.','Hậu đen ăn lại ở d5.','Mã c3 phát triển kèm tấn công hậu.','Hậu lùi sang a5.',queen,'Mã f6 kiểm soát e4.']),
+ indian:line('Phòng thủ Ấn Độ Vua','Triển khai tượng cánh vua trước khi phá trung tâm.','d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8',[
+  queen,'Mã f6 kiểm soát e4.','Tốt c4 giành thêm không gian.','G6 chuẩn bị phát triển tượng.','Mã c3 hỗ trợ e4.','Tượng lên đường chéo dài.','Trắng chiếm trung tâm.','D6 chuẩn bị đẩy e5.','Mã f3 bảo vệ d4.','Đen đưa vua vào vị trí an toàn hơn.']),
  italian:line('Khai cuộc Ý','Phát triển quân nhẹ rồi nhập thành.','e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3 d7d6 e1g1',[
   king,reply,nf,nc,'Tượng c4 hướng vào tốt f7, điểm chỉ có vua bảo vệ.','Tượng c5 tạo sức ép tương tự lên f2.',
   'Tốt c3 chuẩn bị hỗ trợ d4 trong tương lai.','Mã f6 phát triển và nhắm vào e4.',

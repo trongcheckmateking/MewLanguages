@@ -1,4 +1,4 @@
-import {memoryPage} from './aptis-recall.js';
+import {memoryPage,keyRound} from './aptis-recall.js';
 import {cue,shuffledLetters,cardUrl} from './aptis-cues.mjs';
 import {hub,lab} from './aptis-lab.js';
 import {keyData,swapVoice} from './key-data.mjs';
@@ -63,6 +63,7 @@ function sheet(){
     <button class="btn" data-reveal>Hiện đáp án</button></div><div id="ref-list">${rows()}</div>`;
 }
 export function references(mode,n,sub){
+  if(mode==='round')return keyRound();
   if(mode==='memo')return memoryPage(n,sub);
   if(mode&&mode!=='bank')return lab(mode,n,sub);
   const inner=bank();

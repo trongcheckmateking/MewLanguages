@@ -1,5 +1,5 @@
 import {readDoc,saveDoc} from './account.js';
-import {esc,icon} from './ui.js';
+import {esc,icon,dayKey} from './ui.js';
 import {stopVoice} from './media.js';
 import {keyData} from './key-data.mjs';
 import {names,directions,cue,cardUrl,shuffledLetters,alternatives} from './aptis-cues.mjs';
@@ -73,6 +73,13 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  const root=b.closest('#aptis-card');if(!root)return;
+ if(b.hasAttribute('data-next-round')||b.hasAttribute('data-new-round')){
+   stopVoice();if(run)run.pos++;
+   root.outerHTML=keyRound(b.hasAttribute('data-new-round'));
+   document.querySelector('#aptis-card h1')?.focus();
+   return;
+ }
+ const circuit=root.hasAttribute('data-circuit');
  const g=root.dataset.kind,i=Number(root.dataset.index);
  if('memVoice' in b.dataset||'tryCard' in b.dataset){
   if('memVoice' in b.dataset)male=b.dataset.memVoice==='1';
@@ -92,10 +99,42 @@ document.addEventListener('click',e=>{
   if(!right)b.classList.add('mem-no');
   saveDoc('aptis',{...notes(),[mark(g,i)]:right});
   const label=root.querySelector('[data-mem-index] option:checked');
-  label.textContent=label.textContent.replace(/ (?:✓|· ôn)$/,'')+(right?' ✓':' · ôn');
+  if(label)label.textContent=label.textContent.replace(/ (?:✓|· ôn)$/,'')+(right?' ✓':' · ôn');
   root.querySelector('[data-memory-status]').textContent=right?'Đã nhớ':'Cần ôn';
  }
  const box=root.querySelector('[data-memory-answer]');
  box.innerHTML=answer(c,peek?'peek':right?'check':'miss');
+ if(circuit){
+   run.results.push(right&&!peek);
+   box.querySelector('[data-try-card]').outerHTML=`<button class="btn primary" data-next-round>${run.pos===run.list.length-1?'Xem kết quả':'Key tiếp theo'}</button>`;
+ }
  box.firstElementChild.focus({preventScroll:true});box.scrollIntoView({block:'nearest'});
 });
+// One card per format. A miss in that format has priority over unseen material.
+export function keyCircuit(book,day){
+ const offset=Math.floor(Date.parse(day)/86400000);
+ return keys.map(g=>{
+   const state=i=>book[mark(g,i)];
+   const pool=keyData[g].map((_,i)=>i);
+   const pick=pool.find(i=>state(i)===false)??pool.find(i=>state(i)!==true)??pool[offset%pool.length];
+   return [g,pick];
+ });
+}
+let run=null;
+export function keyRound(restart=true){
+ if(restart||!run)run={list:keyCircuit(notes(),dayKey()),pos:0,results:[]};
+ const {list,pos,results}=run;
+ if(pos===list.length)return `<section id="aptis-card" class="panel"><h1>Đã nhớ ${results.filter(Boolean).length}/${list.length} key</h1>
+ <p>Câu xem trước đáp án chưa được tính đúng. Thử dùng từng key trong bài của Mew.</p>
+ ${list.map(([g,i],k)=>`<a class="ak-route" href="#keys/${g}/${i+1}">${results[k]?'✓':'Ôn lại'} · ${names[g]} · ${i+1} ${icon('arrow')}</a>`).join('')}
+ <div class="actions"><button class="btn primary" data-new-round>Ôn vòng mới</button><a class="btn" href="#keys">Kho key</a></div></section>`;
+ const [g,i]=list[pos],c=cue(g,i,false);
+ male=false;
+ return `<section class="panel mem-card" id="aptis-card" data-circuit data-kind="${g}" data-index="${i}">
+ <div class="mem-head"><a href="#keys">‹ Key Aptis</a><b>${pos+1}/${list.length} · ${names[g]}</b></div>
+ <progress value="${pos}" max="${list.length}" aria-label="Tiến độ ôn key"></progress>
+ <p>${esc(directions[g])}${g==='speakers'?' Nữ nói trước.':''}</p>
+ <h1 tabindex="-1">${esc(c.prompt)}</h1><div class="mem-picks">${alternatives(g,i,false).map((v,n)=>`<button data-choice="${n}"><span>${n+1}</span><b>${esc(v)}</b></button>`).join('')}</div>
+ <div class="mem-head"><button class="btn" data-peek>Xem key</button><span data-memory-status></span></div>
+ <div data-memory-answer aria-live="polite"></div></section>`;
+}

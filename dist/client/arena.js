@@ -32,9 +32,9 @@ function endings(el,log){
  let i=Math.max(0,endgames.findIndex((_,k)=>!done(k)));
  function draw(){
    const {s,title,tip}=endgames[i];
-   el.innerHTML=`<header><small>Cờ vua · ${endgames.filter((_,k)=>done(k)).length}/12 thế đã giải</small><h1>${title}</h1></header>
+   el.innerHTML=`<header><small>Cờ vua · ${endgames.filter((_,k)=>done(k)).length}/${endgames.length} thế đã giải</small><h1>${title}</h1></header>
    <div class="ac-split"><div data-board-area></div><section class="panel"><h2>Trắng chiếu hết trong một nước</h2><p aria-live="polite">Chạm quân trắng rồi chọn ô đích.</p>
-   <details><summary>Gợi ý</summary>${tip}</details><div class="actions">${endgames.map((_,k)=>`<button class="btn" data-pos="${k}" aria-pressed="${k===i}">${done(k)?'✓ ':''}${k+1}</button>`).join('')}</div>
+   <details><summary>Gợi ý</summary>${tip}</details><label>Chọn nhóm thế cờ <select data-puzzle-set>${['Làm quen','Hai quân','Phối hợp','Tìm nước chiếu','Bài thử thách'].map((v,k)=>`<option value="${k}" ${Math.floor(i/12)===k?'selected':''}>${v} · ${1+k*12}–${12+k*12}</option>`).join('')}</select></label><div class="actions">${endgames.map((_,k)=>Math.floor(i/12)!==Math.floor(k/12)?'':`<button class="btn" data-pos="${k}" aria-pressed="${k===i}">${done(k)?'✓ ':''}${k+1}</button>`).join('')}</div>
    <a class="textlink" href="#board">Về bàn cờ tập luyện</a></section></div>`;
    const area=el.querySelector('[data-board-area]'),status=el.querySelector('p');
    board(area,s,false,false,m=>{
@@ -47,6 +47,7 @@ function endings(el,log){
      status.innerHTML='Đúng rồi · '+code(m)+' chiếu hết. <button class="btn primary">Thế tiếp theo</button>';
      status.querySelector('button').onclick=()=>{i=(i+1)%endgames.length;draw()};
    });
+   el.querySelector('[data-puzzle-set]').onchange=e=>{i=12*Number(e.target.value);draw()};
    for(const b of el.querySelectorAll('[data-pos]'))b.onclick=()=>{i=+b.dataset.pos;draw()};
  }
  draw();

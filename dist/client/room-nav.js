@@ -4,7 +4,7 @@ import {packs} from './packs.mjs';
 import {esc,icon,fold} from './ui.js';
 
 const campus=['home','quick','pet','offline','saved','activity','account','login','settings','transfer','overview','report'];
-const scoped=['goals','checkup','talk','arena','mentor'];
+const scoped=['goals','checkup','talk','arena','mentor','stories'];
 export function subjectOf(page,tab,p){
  if(campus.includes(page)||page==='goals'&&!tab)return null;
  if(['chess','board','endgame'].includes(page))return 'chess';
@@ -46,6 +46,7 @@ function sections(t,p){
   ['Bài học','book',[['board/italian','book','Học khai cuộc'],['endgame/chess','chess','Luyện tàn cuộc'],...fast]],
   ['Thi đấu','flag',[['arena/chess','user','Đấu trực tuyến'],['checkup/chess','target','Kiểm tra đầu vào']]]
  ];
+ fast.unshift(['stories/'+t,'spark','Giải cứu Mew']);
  const content=[['start/'+lang,'grid',nameFor[lang]],['plan','route','Lộ trình'],chinese?['hsk/vocab','cards','Từ vựng HSK']:['vocab','cards','Từ vựng']];
  if(chinese)content.push(['hsk/roots','grid','Bộ thủ'],['hsk/grammar','book','Ngữ pháp']);
  const skills=[['skills','book','Luyện kỹ năng'],['sentences/'+levelOf(p,t),'headphone','Nghe và ghép câu'],['talk/'+t,'mic','Đối thoại và phát âm'],['coach','target','Luyện theo mục tiêu']];
@@ -54,7 +55,7 @@ function sections(t,p){
  if(aptis)skills.push(['studio','mic','Nói và viết Aptis']);
  const review=[['checkup/'+t,'target',t==='toeic'?'Đọc và ngữ pháp · 10 câu':'Kiểm tra đầu vào'],['exams','flag','Luyện đề'],['arena/'+t,'user','Phòng hai người']];
  if(chinese)review.push(['hsk/check','target','Kiểm tra nhanh'],['hsk/review','repeat','Ôn tập và từ đã lưu']);
- if(aptis)review.push(['keys','list','Key Aptis']);
+ if(aptis)content.unshift(['keys','list','Key Aptis'],['keys/round','repeat','Ôn 8 key']);
  if(t==='toeic')review.push(['exams/mistakes','repeat','Sổ câu sai TOEIC']);
  return [['Kiến thức','book',content],['Kỹ năng','headphone',skills],['Thi và ôn tập','flag',review],['Học nhanh','zap',fast]];
 }

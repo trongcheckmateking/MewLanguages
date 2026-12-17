@@ -1,3 +1,4 @@
+import {keyStart} from './aptis-start.js';
 import {tips,drills,skillName,tipPath,spoken,letters} from './aptis-guides.mjs';
 import {solutions,solutionNote,rowLabels} from './aptis-solutions.mjs';
 import {cue,cardUrl} from './aptis-cues.mjs';
@@ -38,7 +39,7 @@ export function hub(){
  return `<div class="ak-home">
  <div class="page-head"><div><h1>Key Aptis</h1><p>Chọn đáp án, kiểm tra từng câu và ôn lại chỗ sai.</p></div>
  <a class="btn primary" href="#keys/${next[0]}/${next[1]+1}">${icon('play')} ${next===all[0]?'Bắt đầu nghe':'Học tiếp'} · ${next[1]+1}</a></div>
- <div class="ak-grid">${cards.map(([name,glyph,color,actions])=>`<section style="--tile:${color}"><h2><i>${icon(glyph)}</i>${name}</h2>${actions.map(a=>route(...a)).join('')}</section>`).join('')}</div>
+ ${keyStart()}<div class="ak-grid">${cards.map(([name,glyph,color,actions])=>`<section style="--tile:${color}"><h2><i>${icon(glyph)}</i>${name}</h2>${actions.map(a=>route(...a)).join('')}</section>`).join('')}</div>
  <div class="ak-note">${icon('headphone')}<div><b>299 bài nghe · 109 mục đọc · 28 câu ngữ pháp</b><p>Mew biên soạn lời thoại, giọng tổng hợp và bài luyện theo mã tham khảo. Để nghe bản thu hoặc xem đề gốc, mở ${external('home','Aptis Free')}.</p></div></div></div>`;
 }
 const model=(label,text)=>`<details class="ak-example"><summary>${label} · ${text.trim().split(/\s+/).length} từ</summary><p lang="en">${esc(text)}</p>

@@ -31,15 +31,23 @@ export function schedule(g,today){
  }
  return {week,sessions,days};
 }
-export function suggest(t,questions,votes){
- let id=stages(t)[0].id;
- for(const [i,s] of stages(t).entries()){
-   const batch=questions.map((q,k)=>q.level===s.id?votes[k]===q.right:null).filter(b=>b!==null);
-   if(!batch.length||!batch.every(Boolean))break;
-   id=stages(t)[i+1]?.id||id;
+export function diagnosticAdvice(t,questions,votes){
+ const levels=stages(t);
+ const batches=levels.map(s=>questions.flatMap((q,i)=>q.level===s.id?[{q,i,v:votes[i]}]:[]));
+ const clear=batch=>batch.length&&batch.every(({q,v})=>v===q.right);
+ const first=batches.findIndex(b=>!clear(b));
+ if(first<0)return {id:levels.at(-1).id};
+ const misses=batches.flat().filter(({q,v})=>v!==q.right);
+ const slip=misses[0];
+ // A single attempted error followed by two clean levels merits a trial
+ // one level below the top. Never bypass an explicit skip or incomplete test.
+ if(t!=='chess'&&misses.length===1&&slip&&Number.isInteger(slip.v)&&slip.v>=0&&slip.v<slip.q.answers.length&&
+    first+2<levels.length&&batches.every(b=>b.length>=2)){
+   return {id:levels.at(-2).id,verify:levels[first].id,index:slip.i};
  }
- return id;
+ return {id:levels[first].id};
 }
+export const suggest=(t,questions,votes)=>diagnosticAdvice(t,questions,votes).id;
 export function scoreSet(questions,votes){
  let score=0;const wrong={};
  questions.forEach(({right,tag},i)=>{if(votes[i]===right)score++;else wrong[tag]=(wrong[tag]||0)+1});

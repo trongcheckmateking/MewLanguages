@@ -1,4 +1,5 @@
-import {validDocument, transferLimit} from '../dist/client/transfer-model.mjs';
+import {readStored} from '../dist/client/exam-storage.mjs';
+import {storeContent,validDocument, transferLimit} from '../dist/client/transfer-model.mjs';
 import {summarize} from '../dist/client/exam-engine.mjs';
 import {limits} from '../dist/client/progress-schema.mjs';
 
@@ -28,7 +29,7 @@ export async function handleTransfers({request,db,id,url,json,fail,parseBody,han
    const first=results[0];
    if(download!==null){
      if(!first||download!==first.transfer_id)return fail('not_found',404);
-     const docs=Object.fromEntries(results.map(r=>[r.kind,JSON.parse(r.previous_content)]).filter(([,v])=>v!==null));
+     const docs=Object.fromEntries(results.map(r=>[r.kind,readStored(r.kind,r.previous_content)]).filter(([,v])=>v!==null));
      return json({docs});
    }
    return json({backup:first?{id:first.transfer_id,created:first.created_at,
@@ -73,7 +74,7 @@ export async function handleTransfers({request,db,id,url,json,fail,parseBody,han
      if(row.data.active){delete row.data.active.verified;delete row.data.active.score;}
      if(!validDocument(kind,row.data,{hanzi,bank}))return fail('payload',400);
    }
-   entries.push([kind,row.revision,JSON.stringify(row.data)]);
+   entries.push([kind,row.revision,storeContent(kind,row.data,bank)]);
  }
  // D1 and SQLite evaluate the guard and all snapshots/writes in one batch.
  // Checking the previous backup also prevents two disjoint imports racing.

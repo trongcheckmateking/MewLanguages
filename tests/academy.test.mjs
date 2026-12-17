@@ -71,8 +71,8 @@ test('six role-play scenes plus a chapter-specific writing exercise for each lev
  assert.ok(compareExample('我想喝水。','我喝水').some(x=>x.word==='想'&&!x.found));
  assert.ok(compareExample('コーヒーをお願いします。','コーヒーをお願いします').every(x=>x.found));
 });
-test('12 legal endgames have at least one mate in one, never starting in check',()=>{
- assert.equal(new Set(endgames.map(v=>v.s.board.join(''))).size,12);
+test('60 legal endgames have at least one mate in one, never starting in check',()=>{
+ assert.equal(new Set(endgames.map(v=>v.s.board.join(''))).size,60);
  for(const {s} of endgames){
    assert.ok(!check(s)&&!check({...s,turn:-1}));
    assert.ok(legal(s).some(m=>ending(play(s,m)).includes('chiếu hết')));
