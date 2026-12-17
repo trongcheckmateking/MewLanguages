@@ -68,7 +68,8 @@ export function mentorView(plan,example,topic){
  return `<header class="mentor-title"><div>${face}<div><h1>Gia sư Mew</h1><p>${tracks[t]} · ${esc(label)} · ${minutes} phút hôm nay</p></div></div><a href="#home" class="textlink">Đổi môn</a></header>
  <section class="mentor-band">
     <div><span>${icon('spark')} Gợi ý cho bạn</span><h2>${esc(plan.remedial)}</h2>
-    <a class="btn primary" href="#${esc((plan.tasks.find(x=>!x.checked)||plan.tasks[0]).url)}">${icon('play')} ${plan.tasks.every(x=>x.checked)?'Luyện thêm':'Vào bài học'}</a></div>
+    <a class="btn primary" href="#${esc((plan.tasks.find(x=>!x.checked)||plan.tasks[0]).url)}">${icon('play')} ${plan.tasks.every(x=>x.checked)?'Luyện thêm':'Vào bài học'}</a>
+    ${t==='chess'?'':`<a class="btn" href="#talk/${t}">${icon('chat')} Đối thoại và phát âm</a>`}</div>
     <div class="mentor-stat"><strong>${plan.attempted?plan.attempted-plan.missed+'/'+plan.attempted:'—'}</strong><small>Câu đúng · Học nhanh</small></div>
  </section>
  <div class="mentor-grid"><div class="mentor-col">

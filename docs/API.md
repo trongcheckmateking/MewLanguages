@@ -247,7 +247,27 @@ Máy chủ trả 400 khi nội dung sai, 401 khi chưa đăng nhập, 403 khi ph
 
 ## Luyện hội thoại
 
-`POST /api/mentor` hỗ trợ `role` gồm `scene` (cafe hoặc meet) và `step` từ 0 đến 3. `POST /api/grade/ai` nhận `scene` (cafe, meet hoặc lesson), `step`, `level`, `kind` (speaking hoặc writing), `consent` bằng true và trường `audio` hoặc `text` tương ứng. Máy chủ tự lấy tình huống và tiêu chí theo mốc. Không truyền khóa nhà cung cấp cho trình duyệt. Các lượt chia sẻ hạn mức của tài khoản và toàn ứng dụng.
+`POST /api/dialogue` yêu cầu đăng nhập, `Origin` trùng nguồn, `Content-Type: application/json` và `X-Mochi-Learner` lấy từ `namespace` của `GET /api/me`. Với màn hình mới, gửi từng lượt bằng cấu trúc sau.
+
+```json
+{
+  "consent": true,
+  "track": "aptis",
+  "level": "a2",
+  "scene": "hotel",
+  "turns": [],
+  "text": "I would like to check in."
+}
+```
+
+Chọn `toeic`, `aptis`, `hsk` hoặc `jlpt` và một cấp tương ứng. Sáu tình huống là `cafe`, `meet`, `hotel`, `exchange`, `interview` và `proposal`. Gửi đúng một trường `text` (1–380 ký tự) hoặc `audio` (base64 của WAV PCM 16 bit mono, 16 kHz, 1–45 giây). Giới hạn toàn thân yêu cầu là 1.990.000 byte. MEW kiểm tra tín hiệu trước khi chuyển bản thu hội thoại cho nhà cung cấp.
+
+Máy chủ trả `answer`, `reply`, `revision`, `tip`, `pronunciation` và `done`. Với lời nói, `answer` là bản chép tự động có thể có sai sót. Nếu nhận `{"unclear":true}`, cho phép thu lại. Ở lượt kế, gửi tối đa hai cặp `{answer,reply}` đã nhận trong `turns`. Máy chủ dựng câu mở đầu theo tình huống, coi lịch sử là nội dung do người học cung cấp và trả `done` bằng true khi có đủ hai lượt trước. Hội thoại giữ ở màn hình hiện tại, không ghi nội dung vào cơ sở dữ liệu của MEW. Khi rời lượt, bản thu hội thoại được giải phóng. MEW yêu cầu nhà cung cấp xử lý với `store: false`.
+
+Phiên cũ vẫn có thể gọi `POST /api/mentor` với `role` gồm `scene` và `step`. Chấm bài theo mẫu dùng `POST /api/grade/ai` với `scene` (cho phép thêm `lesson`), `step` từ 0 đến 3, `level`, `kind` (speaking hoặc writing), `consent` bằng true và trường `audio` hoặc `text`. Với `speaking`, thêm `shadow: true` để so với câu mẫu. Ngoài bốn tiêu chí còn có `corrections` (tối đa ba mục gồm `before`, `after` và `reason`) và `drill` (cụm `phrase` và gợi ý `hint`) nếu có. Với bài viết, máy chủ chỉ giữ sửa lỗi trích đúng đoạn có trong bài.
+
+Các API AI dùng chung hạn mức tài khoản và toàn ứng dụng. Lượt được tính khi đặt chỗ trước khi gọi nhà cung cấp, kể cả khi dịch vụ sau đó lỗi. Hội thoại trả 400 với dữ liệu sai, 401 hoặc 403 nếu thiếu xác thực hợp lệ, 429 khi bận hoặc hết lượt, 502 khi dịch vụ lỗi và 503 khi AI chưa cấu hình. Giữ khóa trong môi trường máy chủ.
+
 ### Kết quả xếp trình độ
 
 `PUT /api/progress/diagnostics` dùng cùng phiên đăng nhập, mã người học và `revision` như các nhóm tiến độ khác. Giới hạn 5.000 byte. Mỗi môn lưu lượt hoàn thành gần nhất với `version` bằng 1, `level`, `day`, `at`, `seed` và `votes`. Với phiên bản 1, mỗi mốc có hai câu, mỗi câu nhận -1 nếu bỏ qua hoặc một trong các chỉ số 0, 1, 2. Ứng dụng dựng lại lựa chọn, điểm và gợi ý theo thứ tự câu đã lưu. Khi thay nội dung đề đầu vào phải giữ phiên bản cũ để đọc lại lịch sử.

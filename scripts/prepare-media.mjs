@@ -12,7 +12,7 @@ if(existsSync(restore)){
   }
   if(result.status!==0)throw Error('Cần Python 3 để khôi phục âm thanh từ thư mục media.');
 }
-for(const [name,count] of Object.entries({audio:1234,'audio-exam':108,'audio-aptis':316})){
+for(const [name,count] of Object.entries({audio:1234,'audio-exam':128,'audio-aptis':316})){
   const dir=new URL('../dist/client/'+name+'/',import.meta.url);
   if(!existsSync(dir)||readdirSync(dir).filter(x=>x.endsWith('.mp3')).length<count)
     throw Error('Thiếu tệp MP3 trong '+name+'. Kiểm tra gói học liệu trước khi chạy lại.');

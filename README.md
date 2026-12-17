@@ -1,7 +1,10 @@
 # MEW · Alpha 1.0
 
-**Alpha v10 · Mã nguồn trên `main`** — [Thử các thay đổi](docs/MEW-ALPHA.md) · [Thiết kế](docs/THIET_KE.md) · [API](docs/API.md) · [Phạm vi kiểm thử](docs/MEW-STABILITY.md).
+**Alpha v11 · Mã nguồn trên `main`** — [Thử các thay đổi](docs/MEW-ALPHA.md) · [Thiết kế](docs/THIET_KE.md) · [API](docs/API.md) · [Phạm vi kiểm thử](docs/MEW-STABILITY.md).
 
+- Vào **Gia sư Mew → Đối thoại và phát âm** để thử sáu tình huống, mỗi tình huống có bốn lượt luyện theo mẫu, kèm Pinyin hoặc kana cho người học tiếng Trung và Nhật. Kiểm tra âm lượng và khoảng nghỉ ngay trên thiết bị.
+- Khi bật AI và đăng nhập, người học có thể trò chuyện ba lượt, gửi từng câu viết hoặc đoạn ghi âm và nghe chậm câu đã sửa. Phần chấm bài tách nói tự do và đọc theo mẫu. AI gợi ý cụm ngắn để luyện lại.
+- **TOEIC → Thi và ôn tập → Luyện đề** có thêm năm đề tự biên soạn. Mỗi khoảng điểm thêm 12 câu và bốn đoạn nghe riêng.
 - Kết quả đầu vào cho biết số câu đúng và mốc đề xuất. Người học có thể mở lại đáp án trước khi lưu lịch.
 - Sổ từ kiểm tra sự có mặt của từ mục tiêu và ngữ cảnh trước khi cộng tiến độ. Phản hồi cơ bản vẫn có thể bỏ sót lỗi ngữ nghĩa.
 - Hai đề TOEIC có 200 câu mỗi đề, tách riêng mã câu hỏi. Đề 02 dùng lại 6 ảnh với lựa chọn mới và giữ 46 câu từ phiên bản cũ. Bảng điểm tách câu gặp lần đầu theo lịch sử đã nộp.
@@ -57,7 +60,7 @@ Tham khảo [Yangdexin](https://www.youtube.com/watch?v=RDb12NKX0wk), [SenMandar
 
 | Môn | Lộ trình | Học liệu |
 | --- | --- | --- |
-| [TOEIC](https://mew-languages.im-trong-0113.chatgpt.site/#plan/toeic) | 0 đến 990 | 600 từ, 48 bài bốn kỹ năng, 12 đề ngắn, một đề 200 câu, ba bài mở rộng |
+| [TOEIC](https://mew-languages.im-trong-0113.chatgpt.site/#plan/toeic) | 0 đến 990 | 600 từ, 48 bài bốn kỹ năng, 17 đề ngắn, hai đề 200 câu, ba bài mở rộng |
 | [Aptis ESOL General](https://mew-languages.im-trong-0113.chatgpt.site/#plan/aptis) | A1, A2, B1, B2, C1 | 14 bài theo cấp độ gồm một bài A1, bốn bài A2, sáu bài B1/B2 và ba bài C1. Có thêm hai bài bổ sung và 40 tình huống nói và viết |
 | [HSK](https://mew-languages.im-trong-0113.chatgpt.site/#plan/hsk) | 1 đến 6 và nhóm 7–9 | 11.000 mục từ, 9.931 câu nghe chép, 56 bài ngữ pháp và tám bài tình huống |
 | [JLPT](https://mew-languages.im-trong-0113.chatgpt.site/#plan/jlpt) | N5, N4, N3, N2, N1 | Năm bài khởi đầu có cách đọc và một bài bổ sung N5 |
@@ -124,22 +127,22 @@ Mốc điểm áp dụng cho tổng Nghe và Đọc. Nói và Viết có tiêu c
 
 | Mục tiêu | Chặng | Từ vựng | Bài bốn kỹ năng | Đề ngắn |
 | --- | --- | ---: | ---: | ---: |
-| 0–200 | 1–2 | 100 | 8 | 2 |
-| 200–400 | 3–4 | 100 | 8 | 2 |
-| 400–600 | 5–7 | 150 | 12 | 3 |
-| 600–800 | 8–10 | 150 | 12 | 3 |
-| 800–990 | 11–12 | 100 | 8 | 2 |
+| 0–200 | 1–2 | 100 | 8 | 3 |
+| 200–400 | 3–4 | 100 | 8 | 3 |
+| 400–600 | 5–7 | 150 | 12 | 4 |
+| 600–800 | 8–10 | 150 | 12 | 4 |
+| 800–990 | 11–12 | 100 | 8 | 3 |
 
 - Kiểm tra đầu vào 10 câu trong 12 phút, tự chọn lộ trình và nhịp 15, 30 hoặc 45 phút/ngày. Đổi lộ trình vẫn giữ kết quả từng bài.
 - 24 chủ đề từ vựng có câu ví dụ, bản dịch, nghe từ và câu, đặt câu, đánh dấu, thu âm và ôn cách quãng sau 1, 3, 7, 14 và 30 ngày.
 - Phòng chép chính tả gồm 600 câu và 12 bài nghe, bốn tốc độ, phát lặp, lùi ba giây, gợi ý và đối chiếu từ nhầm, thiếu hoặc thừa.
-- 12 đề độc lập, mỗi đề 12 câu trong 15 phút. Các câu hỏi mới dùng một số bản đọc từ sổ từ. Đề tổng hợp 200 câu gồm 7 Part, 100 câu nghe trong 45 phút và 100 câu đọc trong 75 phút. Học viên chủ động phát âm thanh. Chế độ rút gọn và tự chọn Part lấy câu từ đề tổng hợp.
+- 12 đề cuối chặng và 5 đề luyện thêm, mỗi đề 12 câu trong 15 phút. Đề cuối chặng dùng một số bản đọc từ sổ từ. Hai đề dài có 200 câu mỗi đề, gồm 7 Part, 100 câu nghe trong 45 phút và 100 câu đọc trong 75 phút. Học viên chủ động phát âm thanh. Chế độ rút gọn và tự chọn Part lấy câu từ đề tổng hợp.
 - Tự lưu đáp án, đánh dấu, ghi chú, lịch sử, kết quả từng phần và sổ câu sai. Đồng hồ tiếp tục chạy khi đóng tab. Bài luyện tự biên soạn và điểm phản hồi chỉ dùng để học.
 - Trên Alpha, mở **Hồ sơ → Chuyển tiến độ** để xem trước và nhập theo nhóm từ tệp JSON, dữ liệu cũ trên cùng trình duyệt hoặc buổi học thử. Mở **Tiến độ** để xem các nhận xét gần nhất.
 
 ## Các cách chạy
 
-Bản công khai trên ChatGPT Sites dùng tài khoản ChatGPT, Cloudflare Worker và D1. Học thử trong tab với tư cách khách. Đăng nhập để đồng bộ dữ liệu. Bản thu nằm trong IndexedDB trên thiết bị. Bản thu, tùy chọn giao diện và nháp trong bốn bài bổ sung cũ gắn với tên miền. Đổi tên miền không tự chuyển các mục này. Các bài trắc nghiệm dùng đáp án. Bài mở TOEIC có kiểm tra hình thức và lời chép. Bản Node tự triển khai có thêm Google, email OTP và mật khẩu qua Supabase. Cả hai bản có API AI, mặc định tắt khi thiếu khóa.
+Bản công khai trên ChatGPT Sites dùng tài khoản ChatGPT, Cloudflare Worker và D1. Học thử trong tab với tư cách khách. Đăng nhập để đồng bộ dữ liệu. Bản thu theo bài nằm trong IndexedDB trên thiết bị. Bản thu của hội thoại AI chỉ nằm trong bộ nhớ trong lượt đang luyện. Bản thu, tùy chọn giao diện và nháp trong bốn bài bổ sung cũ gắn với tên miền. Đổi tên miền không tự chuyển các mục này. Các bài trắc nghiệm dùng đáp án. Bài mở TOEIC có kiểm tra hình thức và lời chép. Bản Node tự triển khai có thêm Google, email OTP và mật khẩu qua Supabase. Cả hai bản có API AI, mặc định tắt khi thiếu khóa.
 
 ### Chạy đầy đủ mã nguồn
 
@@ -151,7 +154,7 @@ npm run verify
 npm start
 ```
 
-Mở [localhost:8000](http://localhost:8000). Quy trình dựng, chạy và kiểm thử tự khôi phục 1.658 MP3 từ các gói ZIP trong repo. Lệnh `python3 tools/build_listening.py` chỉ cần khi biên soạn lại âm thanh đề 02 và yêu cầu FFmpeg hỗ trợ flite. Để tạo lại riêng 316 bản nghe Aptis khi sửa lời thoại, chạy `python3 tools/render_aptis.py` trên Linux với FFmpeg có bộ lọc Flite và libmp3lame. Người học chỉ cần chạy bước chuẩn bị học liệu ở trên. `npm start` dựng Worker rồi chạy máy chủ Node. Khi chưa cấu hình đăng nhập, chế độ cục bộ lưu tiến độ trên trình duyệt.
+Mở [localhost:8000](http://localhost:8000). Quy trình dựng, chạy và kiểm thử tự khôi phục 1.678 MP3 từ các gói ZIP trong repo. Lệnh `python3 tools/build_listening.py` hoặc `python3 tools/build_focus.py` chỉ cần khi tạo lại giọng đọc tổng hợp cho đề 02 hoặc 5 đề luyện thêm và yêu cầu FFmpeg hỗ trợ flite. Để tạo lại riêng 316 bản nghe Aptis khi sửa lời thoại, chạy `python3 tools/render_aptis.py` trên Linux với FFmpeg có bộ lọc Flite và libmp3lame. Người học chỉ cần chạy bước chuẩn bị học liệu ở trên. `npm start` dựng Worker rồi chạy máy chủ Node. Khi chưa cấu hình đăng nhập, chế độ cục bộ lưu tiến độ trên trình duyệt.
 
 Có thể chạy bản tĩnh cá nhân bằng `python3 run.py` hoặc `py run.py --port 8080`. Chế độ này dùng tài nguyên phía trình duyệt và thiếu các API phía máy chủ. Dùng Node để chạy đăng nhập và chấm bài trực tuyến.
 

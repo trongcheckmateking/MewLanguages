@@ -1,3 +1,4 @@
+import {conversation} from './conversation.mjs';
 import {dialogueTask} from '../dist/client/dialogue-model.mjs';
 import {inboxApi} from './inbox.mjs';
 import {withQuota,configured,allowances} from './tutor.mjs';
@@ -74,10 +75,14 @@ export async function mentorApi({db,id,env,request,url,account,json,fail,parseBo
    if(!admin)return fail('forbidden',403);
    return inboxApi({db,request,url,json,fail,parseBody});
  }
- if(url.pathname==='/api/mentor'){
+ if(url.pathname==='/api/mentor'||url.pathname==='/api/dialogue'){
    if(request.method!=='POST')return fail('method',405);
    if(request.headers.get('origin')!==url.origin||request.headers.get('content-type')!=='application/json')return fail('origin',403);
    if(!configured(env))return fail('ai_disabled',503);
+   if(url.pathname==='/api/dialogue'){
+     const [status,value]=await conversation(await parseBody(request,1990000),env,db,id);
+     return status===200?json(value):fail(status===400?'payload':status===429?'quota_or_busy':'mentor_unavailable',status);
+   }
    const data=await parseBody(request,5000),context=requestContext(data);
    if(!context)return fail('payload',400);
    const [status,response]=await withQuota(env,db,id,config=>reply(config,context,data.question));

@@ -1,5 +1,6 @@
 import {esc,icon,toast} from './ui.js';
 import {readDoc,saveDoc,aiEnabled,learnerHeader} from './account.js';
+import {signal,signalAdvice} from './voice-metrics.mjs';
 import {readClip} from './media.js';
 
 export async function gradeSubmission(submission) {
@@ -10,21 +11,30 @@ export async function gradeSubmission(submission) {
   return result.json();
 }
 
-export async function audioData(key) {
+async function samplesFor(key,maxSeconds=180) {
+  if(document.querySelector('[data-rec-key] .recording,[data-rec-key] [data-record]:disabled'))throw Error('Dừng thu và chờ bản thu sẵn sàng.');
+  if(!window.AudioContext||!window.OfflineAudioContext)throw Error('Thiết bị chưa hỗ trợ phân tích bản thu. Bạn vẫn có thể nghe lại.');
   const clip=await readClip(key);
-  if(!clip)throw Error('Hãy thu âm và dừng ghi trước khi chấm.');
+  if(!clip)throw Error('Hãy thu âm rồi bấm Dừng thu trước khi kiểm tra.');
   const decoder=new AudioContext();
   let source;
   try {source=await decoder.decodeAudioData(await clip.arrayBuffer());}
   finally {await decoder.close();}
-  if(source.duration<1||source.duration>181)throw Error('Bản thu cần dài từ 1 giây đến 3 phút.');
-  const samples=Math.min(16000*180,Math.floor(source.duration*16000));
+  if(source.duration<1||source.duration>maxSeconds+1)throw Error('Bản thu cần dài từ 1 đến '+maxSeconds+' giây.');
+  const samples=Math.min(16000*maxSeconds,Math.floor(source.duration*16000));
   const context=new OfflineAudioContext(1,samples,16000);
   const track=context.createBufferSource();
   track.buffer=source;
   track.connect(context.destination);
   track.start(0);
-  const pcm=(await context.startRendering()).getChannelData(0);
+  return (await context.startRendering()).getChannelData(0);
+}
+export async function checkClip(key){
+  return signal(await samplesFor(key));
+}
+export async function audioData(key,maxSeconds=180) {
+  const pcm=await samplesFor(key,maxSeconds),samples=pcm.length;
+  if(signal(pcm).issue==='silent')throw Error(signalAdvice.silent);
   const bytes=new Uint8Array(44+samples*2);
   const view=new DataView(bytes.buffer);
   const u32=(offset,value)=>view.setUint32(offset,value,true);
@@ -46,7 +56,14 @@ export function feedbackMarkup(result, kind) {
   const title=ai?'Điểm luyện tập AI'+(result.target?' · '+esc(result.target):'') :result.method==='transcript'?'Độ khớp lời đọc':'Tiêu chí hình thức đạt được';
   let content='';
   if(ai){
-    content=(result.criteria||[]).map(c=>`<div class="grade-item"><strong>${esc(c.label)} · ${Number(c.points)}/5</strong><p>${esc(c.evidence)}</p><p>${esc(c.advice)}</p></div>`).join('');
+    if(Number.isFinite(result.previousScore)){
+      const delta=result.score-result.previousScore;
+      content=`<p class="coach-delta">Lần trước ${result.previousScore}/100 · ${delta===0?'Giữ nguyên':(delta>0?'Tăng ':'Giảm ')+Math.abs(delta)+' điểm'}</p>`;
+    }
+    content+=(result.criteria||[]).map(c=>`<div class="grade-item"><strong>${esc(c.label)} · ${Number(c.points)}/5</strong><progress class="coach-meter" max="5" value="${Number(c.points)}" aria-label="${esc(c.label)}"></progress><p>${esc(c.evidence)}</p><p>${esc(c.advice)}</p></div>`).join('');
+    if(Array.isArray(result.corrections))content+=result.corrections.map(c=>`<div class="coach-fix"><del>${esc(c.before)}</del> → <strong>${esc(c.after)}</strong><p>${esc(c.reason)}</p></div>`).join('');
+    if(result.drill?.phrase)content+=`<div class="coach-fix"><h3>Luyện một cụm ngắn</h3><strong>${esc(result.drill.phrase)}</strong>
+      <p>${esc(result.drill.hint)}</p><button class="btn" data-voice="${esc(result.locale||'en-US')}" data-slow="true" data-text="${esc(result.drill.phrase)}">${icon('volume')} Nghe chậm</button></div>`;
     content+=`<h3>Gợi ý diễn đạt</h3><p lang="${esc(result.locale||'en')}">${esc(result.revision)}</p><h3>Lần luyện tiếp theo</h3><p>${esc(result.next)}</p>`;
   }else if(result.method==='transcript'){
     content=`<p>${Number(result.errors)} từ cần đối chiếu. Điểm dựa trên lời chép. Hãy nghe lại bản thu để tự kiểm tra phát âm.</p>`;
@@ -74,7 +91,9 @@ export function gradeBox(kind,index) {
 }
 
 export function storeFeedback(key,entry){
-  const result={...readDoc('feedback'),[key]:entry};
+  const existing=readDoc('feedback')||{},prior=existing[key];
+  if(entry.method==='ai'&&prior?.method==='ai'&&entry.target===prior.target&&Number.isFinite(prior.score))entry.previousScore=prior.score;
+  const result={...existing,[key]:entry};
   if(Object.keys(result).length>650||new TextEncoder().encode(JSON.stringify(result)).length>1400000){
     toast('Kho nhận xét đã đầy. Nhận xét mới chỉ hiển thị trong lần chấm này.');
     return false;

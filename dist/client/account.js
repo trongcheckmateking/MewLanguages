@@ -205,7 +205,7 @@ function importArea(){
 }
 
 function loginBox() {
-  if (signedIn()) return `<p class="helper">Đã đăng nhập bằng ${isSupabase()?'Google hoặc email':'ChatGPT'}. Lộ trình, kết quả và ghi chú được lưu theo tài khoản. Bản nháp kiểm tra, hội thoại và viết theo chủ đề chỉ mở lại được trong cùng thẻ trong ngày. Bản thu được lưu trên thiết bị. Chỉ gửi bản thu khi bạn chủ động chọn chấm bằng AI.</p>
+  if (signedIn()) return `<p class="helper">Đã đăng nhập bằng ${isSupabase()?'Google hoặc email':'ChatGPT'}. Lộ trình, kết quả và ghi chú được lưu theo tài khoản. Bản nháp kiểm tra, hội thoại và viết theo chủ đề chỉ mở lại được trong cùng thẻ trong ngày. Bản thu bài tập được lưu trên thiết bị. Bản thu hội thoại AI chỉ giữ trong lượt hiện tại. Chỉ gửi âm thanh khi bạn chọn gửi bản thu hoặc chấm bài nói.</p>
     <button class="btn" data-account="logout">Đăng xuất</button>`;
   if(isLocal()) return '<p class="helper">Chế độ trên máy lưu bài trong trình duyệt này. Cấu hình đăng nhập để dùng nhiều tài khoản.</p>';
   if(!isSupabase())return `<p class="helper">Đăng nhập để lưu bài, đồng bộ lộ trình và học tiếp trên thiết bị khác. Bạn có thể nhập buổi học thử sau khi đăng nhập.</p>

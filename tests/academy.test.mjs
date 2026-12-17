@@ -60,9 +60,9 @@ test('per-track plans, date limits, XP and undo-safe merge',()=>{
  assert.deepEqual(mergeDocs('goals',{toeic:goal},{toeic:{...goal,at:2,minutes:15}}),{toeic:goal});
  assert.deepEqual(growth({'2026-12-15':{a:true},'2026-12-16':{a:true,b:true,c:true,d:true,e:true,f:true}},'2026-12-16'),{level:1,xp:60,total:2,streak:2});
 });
-test('two role-play scenes plus a chapter-specific writing exercise for each level',()=>{
+test('six role-play scenes plus a chapter-specific writing exercise for each level',()=>{
  for(const course of Object.values(courses))for(const {id} of course.levels){
-   assert.equal(scenes(id).length,3);
+   assert.equal(scenes(id).length,7);
    for(const scene of scenes(id))for(let i=0;i<4;i++){
      const task=dialogueTask(id,scene.id,i);assert.ok(task.goal&&task.language&&task.target&&task.stimulus);
    }
@@ -81,7 +81,7 @@ test('12 legal endgames have at least one mate in one, never starting in check',
 test('paper 02 contains 200 unique answers across 7 parts with complete groups and both timers',()=>{
  const base=read('exam'),{groups}=practiceBank(catalog,words,clips),ids=paperTwo(base,groups);
  const extra=indexBank(supplement);
- assert.equal(ids.length,200);assert.equal(new Set(ids).size,200);assert.equal(bank.size,554);
+ assert.equal(ids.length,200);assert.equal(new Set(ids).size,200);assert.equal(bank.size,614);
  assert.equal(ids.filter(id=>extra.has(id)).length,200);
  const original=indexBank(base);assert.equal(ids.filter(id=>original.has(id)).length,0);
  for(const {g,q} of extra.values()){assert.equal(new Set(q.choices).size,g.part===2?3:4);assert.ok(q.explanation&&q.choices[q.answer])}

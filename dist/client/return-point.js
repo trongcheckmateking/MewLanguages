@@ -1,6 +1,6 @@
 import {dayKey} from './ui.js';
 import {levelOf} from './course.mjs';
-import {scenes} from './dialogue-model.mjs';
+import {scenes,sceneIds} from './dialogue-model.mjs';
 import {stages,scoreSet,suggest,validDiagnostics,label as stageLabel} from './goals-model.mjs';
 import {placement} from './placement.mjs';
 import {tracks} from './mentor-model.mjs';
@@ -58,7 +58,7 @@ export function readyDialogue(v){
  v.turns.every(h=>h&&text(h.text)&&text(h.first));
 }
 function talkDrafts(t,l,store){
- return ['cafe','meet','lesson'].map(scene=>({scene,value:store.get(talkKey(t,l,scene))}))
+ return sceneIds.map(scene=>({scene,value:store.get(talkKey(t,l,scene))}))
    .filter(x=>readyDialogue(x.value)).sort((a,b)=>b.value.at-a.value.at);
 }
 export function newestTalk(t,l,store){

@@ -48,7 +48,7 @@ function sections(t,p){
  ];
  const content=[['start/'+lang,'grid',nameFor[lang]],['plan','route','Lộ trình'],chinese?['hsk/vocab','cards','Từ vựng HSK']:['vocab','cards','Từ vựng']];
  if(chinese)content.push(['hsk/roots','grid','Bộ thủ'],['hsk/grammar','book','Ngữ pháp']);
- const skills=[['skills','book','Luyện kỹ năng'],['sentences/'+levelOf(p,t),'headphone','Nghe và ghép câu'],['talk/'+t,'mic','Đối thoại và viết'],['coach','target','Luyện theo mục tiêu']];
+ const skills=[['skills','book','Luyện kỹ năng'],['sentences/'+levelOf(p,t),'headphone','Nghe và ghép câu'],['talk/'+t,'mic','Đối thoại và phát âm'],['coach','target','Luyện theo mục tiêu']];
  if(chinese)skills.push(['hsk/write','edit','Viết chữ Hán'],['hsk/listen','headphone','Nghe chép']);
  if(t==='toeic')skills.push(['dictation','headphone','Chép chính tả']);
  if(aptis)skills.push(['studio','mic','Nói và viết Aptis']);

@@ -1,3 +1,4 @@
+import {bonusSets} from './bonus-exams.mjs';
 import {skills} from './ui.js';
 import {tracks} from './mew-content.mjs';
 export const paths = {
@@ -40,21 +41,22 @@ export function recommendation(listening,reading) {
 }
 export function practiceBank(catalog,words,clips) {
   const exams=new Map(),groups=[];
-  function register(id,title,items) {
+  function register(id,title,items,bonusPath) {
     const ids=[];
     items.forEach((g,i)=>{
       const group={...g,id:id+'-'+i,title};
-      if(g.part===4){
+      if(g.part===4&&!bonusPath){
         group.stimulus=words[g.questions[0].clip].example;
         group.audio=clips[group.stimulus];
       }
       groups.push(group);
       g.questions.forEach((_,j)=>ids.push(group.id+'_'+(j+1)));
     });
-    exams.set(id,{id,title,ids});
+    exams.set(id,{id,title,ids,bonusPath});
   }
   register('placement','Xếp trình độ Nghe và Đọc',catalog.placement);
   for (const stage of catalog.stages) register(stage.id,stage.title,stage.groups);
+  for(const s of bonusSets)register(s.id,s.title,s.groups,s.path);
   return {exams,groups};
 }
 

@@ -1,6 +1,18 @@
-# MEW · Kiểm tra Alpha v10
+# MEW · Kiểm tra Alpha v11
 
 Chạy `npm ci`, `npm run verify` và `npm start` trên nhánh `main`. Mở [bản chạy cục bộ](http://localhost:8000). Mã trên Git và phiên bản triển khai có thể khác nhau.
+
+## Hội thoại, sửa bài và đề luyện thêm
+
+1. Mở **Gia sư Mew → Đối thoại và phát âm → Phỏng vấn thực tập**. Thử chuyển lượt khi chưa nhập gì. Viết “I is interested in this position.” rồi đối chiếu. Sửa thành “I am interested in this position.” và xem lại bản đầu. Sang lượt 2 và tải lại trang trong cùng thẻ.
+2. Vào `/#talk/hsk` rồi `/#talk/jlpt`. Nghe câu hỏi trước khi mở phần cách đọc. Mở **Luyện nói theo mẫu** để xem câu trả lời và nghe chậm. Giọng đọc câu phụ thuộc gói ngôn ngữ của thiết bị.
+3. Trên thiết bị có micro, thu thử ở phòng yên và nơi có tiếng nền. Bấm **Kiểm tra âm lượng và khoảng nghỉ**. Khoảng lặng ở hai đầu được loại khỏi số lần ngắt. Bộ đo có thể nhận nhầm tiếng nền là tiếng nói. Nó chỉ hỗ trợ kiểm tra bản thu.
+4. Khi đã cấu hình AI, đăng nhập và thử nói tự do, đọc theo mẫu hoặc chấm câu viết. Thử chấm lại cùng bài và cùng kiểu để xem chênh lệch. Hội thoại AI là chế độ riêng, ba lượt, có thể trả lời câu vừa nhận bằng chữ hoặc âm thanh. Xem lại câu đã sửa trước khi rời màn hình. Các lần gửi dùng chung ngân sách AI.
+5. Trong **Luyện đề**, chọn thẻ **Luyện thêm** ở mỗi mốc TOEIC. Kiểm tra 4 đoạn nghe, 4 câu ngữ pháp và 4 câu đọc hiểu. Nộp có câu sai, mở lời giải, xem sổ câu sai rồi chọn **Làm lại**. Kết quả này không đánh dấu hoàn thành chặng.
+
+Kiểm thử với nhà cung cấp AI mô phỏng và dữ liệu âm thanh tổng hợp nằm trong `tests/coaching.test.mjs`. Khi vận hành cần thử riêng giọng thật, thiết bị cầm tay và dịch vụ dùng khóa máy chủ. Đánh giá thực tế của giáo viên vẫn cần thiết để xác nhận chất lượng góp ý và độ khó của từng mốc.
+
+## Kiểm tra lại Alpha v10
 
 1. Trong Sổ từ, mở **stationery**. Viết “I like music.” rồi thử hoàn thành. Câu phải được giữ lại, lượt học và lịch ôn giữ nguyên. Thử tiếp “We need more stationery.”. Chỉ tính một từ đã học khi lưu thành công.
 2. Làm `/#checkup/hsk`, trả lời đúng hai câu đầu rồi chọn **Chưa biết** cho phần còn lại. Trang chủ phải hiển thị 2/14 và gợi ý HSK 2. Mở thẻ mới sau khi lưu hoặc đồng bộ. Kiểm tra các đáp án đã chọn. Chỉ khi lưu lịch mới thay mốc đang học.
@@ -198,8 +210,8 @@ Kế hoạch tự triển khai sau này gồm Next.js với TypeScript, FastAPI 
 
 - Mở `/#goals` từ trang chủ hoặc hồ sơ. Tài khoản mới chưa có dữ liệu được mời chọn mục tiêu khi vào lần đầu trên trình duyệt. Có thể bỏ qua hoặc chuyển tiến độ cũ. Chọn trình độ trực tiếp hoặc làm kiểm tra đầu vào. Có 50 câu cho 25 mốc của năm môn. Mỗi mốc có hai câu. Mew gợi ý mốc đầu tiên chưa đúng trọn vẹn, tối đa là mốc cao nhất. Người học quyết định áp dụng.
 - Lịch theo từng môn có 15, 30 hoặc 45 phút mỗi buổi, các thứ trong tuần, hạn tùy chọn và trọng tâm. Nếu chưa có hạn, Mew tính số buổi cho bốn tuần tới. Mục tiêu TOEIC là điểm Nghe và Đọc. Bài kiểm tra tuần lấy từ và câu theo mốc, có thể gặp lại học liệu. Khi đạt từ 80% và còn mốc trong mục tiêu, người học có thể tự chọn lên mốc kế. Các bài này chỉ dùng định hướng.
-- Ngân hàng hiện có 554 mã câu hỏi TOEIC gồm hai đề 200 câu, 12 đề ngắn và một bài 10 câu Nghe và Đọc. Bộ định hướng liên môn được tính riêng.
-- Thử `/#talk/aptis` hoặc `/#talk/jlpt`. Có hai tình huống bốn lượt mỗi ngôn ngữ và bài viết theo chương. Bản ghi nằm trên thiết bị. Chế độ đối chiếu chỉ so khớp câu mẫu. Nút gửi AI chỉ hiện khi đã đăng nhập và máy chủ được cấu hình. Gửi bài viết, ghi âm hoặc hội thoại là thao tác riêng của người học, dùng chung hạn mức AI.
+- Ngân hàng hiện có 614 mã câu hỏi TOEIC gồm hai đề 200 câu, 17 đề ngắn và một bài 10 câu Nghe và Đọc. Bộ định hướng liên môn được tính riêng.
+- Thử `/#talk/aptis` hoặc `/#talk/jlpt`. Có sáu tình huống bốn lượt mỗi ngôn ngữ và bài viết theo chương. Bản ghi nằm trên thiết bị. Chế độ đối chiếu chỉ so khớp câu mẫu. Nút gửi AI chỉ hiện khi đã đăng nhập và máy chủ được cấu hình. Gửi bài viết, ghi âm hoặc hội thoại là thao tác riêng của người học, dùng chung hạn mức AI.
 - `/#pet` tổng hợp tối đa 50 XP mỗi ngày từ các hoạt động khác nhau. XP, thành tích và cấp của Mew phản ánh việc học cá nhân, không dùng làm căn cứ xếp hạng thi.
 - `/#endgame/chess` gồm 12 vị trí chiếu hết trong một nước, phát triển từ 4 mẫu cơ bản qua đối xứng bàn cờ. Khi xem lại ván hoặc học khai cuộc, bấm **Phân tích Stockfish 19** để chạy bản Lite trong Web Worker của trình duyệt. Chỉ tải máy cờ khi người học chọn. Bản dựng lấy từ stockfish@19.0.2, kèm [mã nguồn tương ứng](https://github.com/nmrugg/stockfish.js/tree/v19.0.2) và giấy phép GPLv3 trong `/engine/GPL.txt`. Lệnh dựng tự sao chép hai tệp Lite một luồng.
 - `/#arena/chess` cho hai người chơi cờ. Bốn phòng theo môn ngoại ngữ dùng 6 câu từ ngân hàng đầu vào. Người được mời cần có sẵn quyền truy cập web và đăng nhập. Mã phòng không mở quyền truy cập trang Alpha. Không gửi mã vào kênh công khai. Phòng hết hạn sau 24 giờ, trạng thái đồng bộ theo lượt thăm dò. Elo nội bộ bắt đầu ở 1000 với hệ số K bằng 24, dùng cho ván đã kết thúc, không có giá trị xếp hạng chính thức.

@@ -34,10 +34,10 @@ test('placement checks both components and pace changes daily targets',()=>{
   assert.deepEqual([[0,1],[1,3],[2,5],[3,5],[4,6]].map(pair=>recommendation(...pair)),Object.keys(paths));
   assert.deepEqual([15,30,45].map(quota),[3,5,8]);
 });
-test('12 independent 12-question sets, 10 placement items and 200 original items',()=>{
-  assert.equal(collection.exams.size,13);
-  assert.equal(bank.size,154);
-  assert.equal(indexBank([...read('exam'),...collection.groups]).size,354);
+test('17 independent 12-question sets, 10 placement items and 200 original items',()=>{
+  assert.equal(collection.exams.size,18);
+  assert.equal(bank.size,214);
+  assert.equal(indexBank([...read('exam'),...collection.groups]).size,414);
   const unique=new Set(),audio=new Set();
   for(const {ids,id} of collection.exams.values()){
     assert.equal(ids.length,id==='placement'?10:12);
@@ -54,6 +54,6 @@ test('12 independent 12-question sets, 10 placement items and 200 original items
       }
     }
   }
-  assert.equal(unique.size,154);
-  assert.equal(audio.size,52);
+  assert.equal(unique.size,214);
+  assert.equal(audio.size,72);
 });
