@@ -1,3 +1,4 @@
+import {hasStudyDay} from './features/study-progress/calendar.mjs';
 import {sentenceHint,usageAdvice,vocabChecks} from './vocab-check.mjs';
 import {bindFinder} from './room-nav.js';
 import {reminders} from './pocket.js';
@@ -47,14 +48,14 @@ let state=emptyState();
 function save(){saveDoc('study',state);}
 main.addEventListener('mew-aptis-graded',e=>log('aptis:result:'+e.detail));
 main.addEventListener('mew-aptis-round',()=>log('aptis:recall-8'));
-function log(event){const key=dayKey();state.days[key]??={};state.days[key][event]=true;save();header();}
+function log(event){const key=dayKey();state.days[key]??={};if(state.days[key][event]===true)return;state.days[key][event]=true;save();header();}
 const wordKey=w=>w.word.toLowerCase();
 const isLearned=w=>!!state.words[wordKey(w)];
 const isDue=w=>state.reviews[wordKey(w)]?.due<=dayKey();
 const stats=(k)=>lessons[k].filter((_,i)=>state.lessons[k+'-'+i]).length;
 const percent=(a,b)=>Math.round(100*a/(b||1));
 const bar=(a,b)=>`<div class="bar" aria-hidden="true"><i style="width:${percent(a,b)}%"></i></div>`;
-function countStreak(){let n=0,offset=state.days[dayKey()]?0:-1;while(state.days[dayKey(offset)]){n++;offset--;}return n;}
+function countStreak(){let n=0,offset=hasStudyDay(state.days[dayKey()])?0:-1;while(hasStudyDay(state.days[dayKey(offset)])){n++;offset--;}return n;}
 function header(){return shell(activeRoute,countStreak())}
 const link=(route,text,g='',kind='btn')=>`<a class="${kind}" href="#${route}">${g?icon(g):''}${esc(text)}</a>`;
 const btn=(action,text,g='',cls='btn',extra='')=>`<button type="button" class="${cls}" data-do="${action}" ${extra}>${g?icon(g):''}${esc(text)}</button>`;
@@ -63,8 +64,8 @@ function nextWord(){const due=words.findIndex(isDue),fresh=words.findIndex(w=>!i
 function skillCards(){return `<div class="skill-grid">${Object.entries(skills).map(([k,v])=>`<a class="skill-card ${k}" href="#skill/${k}"><div class="sprite-row">${sprite(k,56)}<span class="tag">${v.vi}</span></div><h3 lang="en">${v.en}</h3><p>${v.desc}</p>${bar(stats(k),lessons[k].length)}<small>${stats(k)}/${lessons[k].length} bài hoàn thành</small></a>`).join('')}</div>`;}
 function week(){
  const now=new Date(),weekday=(now.getDay()+6)%7;
- return `<div class="days">${['T2','T3','T4','T5','T6','T7','CN'].map((name,i)=>{const date=dayKey(i-weekday),done=!!state.days[date];return `<div class="day ${i===weekday?'today':''} ${done?'done':''}" title="${date} · ${done?'Đã học':'Chưa học'}"><span>${name}</span><i>${done?icon('check'):Number(date.slice(-2))}</i></div>`;}).join('')}</div>`;}
-function weeklyCard(){const d=new Date();const monday=(d.getDay()+6)%7;const weekCount=Array.from({length:7},(_,i)=>!!state.days[dayKey(i-monday)]).filter(Boolean).length;return `<section class="panel"><div class="widget-head"><h2>${icon('calendar')}Tuần học của bạn</h2><span class="date">Tháng ${d.getMonth()+1}</span></div>${week()}<p class="week-note">Đã học <b>${weekCount}/7 ngày</b> trong tuần này.</p></section>`;}
+ return `<div class="days">${['T2','T3','T4','T5','T6','T7','CN'].map((name,i)=>{const date=dayKey(i-weekday),done=hasStudyDay(state.days[date]);return `<div class="day ${i===weekday?'today':''} ${done?'done':''}" title="${date} · ${done?'Đã học':'Chưa học'}"><span>${name}</span><i>${done?icon('check'):Number(date.slice(-2))}</i></div>`;}).join('')}</div>`;}
+function weeklyCard(){const d=new Date();const monday=(d.getDay()+6)%7;const weekCount=Array.from({length:7},(_,i)=>hasStudyDay(state.days[dayKey(i-monday)])).filter(Boolean).length;return `<section class="panel"><div class="widget-head"><h2>${icon('calendar')}Tuần học của bạn</h2><span class="date">Tháng ${d.getMonth()+1}</span></div>${week()}<p class="week-note">Đã học <b>${weekCount}/7 ngày</b> trong tuần này.</p></section>`;}
 function home(card){return dashboard(pathway,weeklyCard,card);}
 const pageHead=(title,desc,art='')=>`<div class="page-head">${art?sprite(art,58):''}<div><h1>${esc(title)}</h1><p>${esc(desc)}</p></div></div>`;
 function vocab(){

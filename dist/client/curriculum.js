@@ -1,4 +1,4 @@
-import {esc,icon} from './ui.js';
+import {esc,icon,dayKey} from './ui.js';
 import {profile,readDoc,saveDoc} from './account.js';
 import {levelOf} from './course.mjs';
 import {label} from './goals-model.mjs';
@@ -20,6 +20,8 @@ function overview(lesson,row,data){
  const {track,level,title,goal,ready,phrase,reading,meaning,create}=lesson;
  const ids=curricula[track],idx=ids.indexOf(level),next=ids[idx+1],state=levelStatus(row);
  const done=ids.filter(i=>levelStatus(data[i])==='complete').length;
+ const today=readDoc('study')?.days?.[dayKey()]||{};
+ const logged=today['curriculum-'+track+'-'+level]===true||today['curriculum-review-'+track+'-'+level]===true;
  const cta=state==='resume'?action('go','Học tiếp',true):
   (state==='review'?action('review','Sửa '+row.wrong.length+' câu sai',true):'')+
   (state==='complete'&&next?`<a class="btn primary" href="${href(track,next)}">Sang ${label(track,next)} ${icon('arrow')}</a>`:'')+
@@ -39,6 +41,7 @@ function overview(lesson,row,data){
    <div class="cu-focus"><small>Mốc ${idx+1} · ${label(track,level)}</small><h2>${esc(title)}</h2>
     <p>${esc(goal)}</p>
     ${result}
+    ${logged?`<p class="cu-hint">✓ Đã ghi nhận hôm nay · <a href="#goals/${track}">Xem lịch học</a></p>`:''}
     <div class="cu-actions">${cta}</div>
     <p class="cu-hint">Đạt khi đúng ít nhất ${passScore}/${scoreSize} câu trong một lượt trọn bộ và đã sửa hết lỗi.</p>
    </div>

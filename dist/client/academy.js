@@ -1,8 +1,9 @@
+import {hasStudyDay} from './features/study-progress/calendar.mjs';
 import {tabStore,profile,signedIn,readDoc,saveDoc,localMode,keptOnDevice,keepPlacement} from './account.js';
 import {icon,esc,dayKey,toast} from './ui.js';
 import {tracks,focusNames,options,emptyMemory} from './mentor-model.mjs';
 import {personalPlan as dailyPlan} from './mentor-practice.mjs';
-import {choose,levelOf} from './course.mjs';
+import {choose,levelOf,canChoose} from './course.mjs';
 import {placement,weekly,terms} from './placement.mjs';
 import {stages,stageIndex,validTrack,goalLevel,label,diagnosticAdvice,scoreSet,validGoals,validDiagnostics,schedule} from './goals-model.mjs';
 import {checkSlot,readyCheck} from './return-point.js';
@@ -71,11 +72,11 @@ function showPlan(el,t){
  const next=stages(t)[stageIndex(t,g.start)+1],promote=last&&last.score/last.count>=.8&&next&&stageIndex(t,next.id)<=stageIndex(t,goalLevel(t,g.target));
  const main=chess?(g.start==='ch2'?'endgame/chess':g.start==='ch1'?'sprint/capture':g.method==='apply'?'board':tasks[0].url):
    last?.weak==='listen'||g.method==='listen'?'sentences/'+g.start:g.method==='apply'?'talk/'+t:g.method==='read'?'vocab':tasks[0].url;
- const active=k=>Object.keys(d.study?.days?.[k]||{}).some(x=>x==='check-'+t||x==='weekly-'+t||x==='arena-'+t||x.startsWith('talk-'+g.start+'-')||(chess&&x.startsWith('ending-')))||!!d.mentor[t].days?.[k]?.length;
+ const active=k=>hasStudyDay(d.study?.days?.[k],t)||!!d.mentor[t].days?.[k]?.length;
  el.innerHTML=header(label(t,g.start)+' → '+(t==='toeic'?g.target:label(t,g.target)),tracks[t]+' · '+g.minutes+' phút mỗi buổi')+`<section class="panel ac-tint">
  <div class="ac-line"><h2>${!days?'Đến lúc đặt lịch mới':calendar[0].on?'Hôm nay học gì?':'Hôm nay bạn có thể nghỉ'}</h2>${link('goals/'+t+'/edit','Sửa lịch')}</div>
  <p>${sessions} buổi ${g.by?'đến '+g.by.split('-').reverse().join('/'):'trong 4 tuần tới'} · ${sessions*g.minutes} phút dự kiến · ${focusNames[g.focus]}</p>
- <div class="ac-week">${calendar.map(v=>`<div class="${v.on?'ac-on':''}"><small>${week[v.wd]}</small><b>${active(v.day)?'✓':v.day.slice(8)}</b></div>`).join('')}</div>
+ <div class="ac-week">${calendar.map(v=>{const done=active(v.day);return `<div class="${v.on?'ac-on':''}" aria-label="${v.day} · ${done?'Đã học':'Chưa học'}"><small>${week[v.wd]}</small><b>${done?'✓':v.day.slice(8)}</b></div>`}).join('')}</div>
  <div class="actions">${link(main,'Bắt đầu buổi học',true)}${link('checkup/'+t+'/weekly','Ôn và kiểm tra tuần')}${link('mentor/'+t,'Gặp gia sư')}</div></section>
  <div class="ac-split"><section class="panel"><h2>Ba việc cho buổi này</h2>${tasks.map(q=>`<a class="ac-task" href="#${q.url}"><b>${q.checked?'✓ ':''}${esc(q.title)} · ${q.minutes} phút</b><small>${esc(q.detail)}</small></a>`).join('')}
  <div class="actions">${link(chess?'endgame/chess':'talk/'+t,chess?'Tàn cuộc':'Nói và viết')}${link('arena/'+t,'Phòng hai người')}</div></section>
@@ -85,8 +86,10 @@ function showPlan(el,t){
  el.querySelectorAll('a:not([href^="#goals/"]):not([href^="#checkup/"])').forEach(a=>a.addEventListener('click',activate));
  const up=el.querySelector('[data-next]');if(up)up.onclick=()=>{if(persist(t,{...g,start:next.id},true))showPlan(el,t)};
 }
-async function checkup(el,t,isWeek,log,words,restart=false){
- const g=goals()[t]||standard(t),l=g.start;
+async function checkup(el,t,isWeek,log,words,restart=false,requested=null){
+ const current=goals()[t]||standard(t);
+ const l=!goals()[t]&&requested&&canChoose(t,requested)?requested:current.start;
+ const g=l===current.start?current:{...current,start:l};
  const han=t==='hsk'&&isWeek?await (await fetch('/data/hsk/v'+(l==='7-9'?7:l)+'.json')).json():[];
  const slot=checkSlot(tabStore(),t,isWeek,l),v=slot.read(),valid=readyCheck(v,g,isWeek);
  const last=!isWeek&&!restart&&resultFor(t);
@@ -146,13 +149,13 @@ async function checkup(el,t,isWeek,log,words,restart=false){
     }).join('')}</div><small>Chọn một mốc để xem lại đáp án. Mỗi mốc chỉ có hai câu để tham khảo.</small>`:''}
     <p>Kết quả luyện tập chỉ để định hướng, không quy đổi thành điểm thi.${t==='toeic'&&!isWeek?' Bài gồm 10 câu đọc và ngữ pháp, chưa kiểm tra kỹ năng nghe.':''}</p>
     ${!isWeek&&t==='toeic'?link('exams/set/placement','Kiểm tra Nghe và Đọc · 12 phút'):''}
-    ${advice.verify?`<div data-verify><p>Bạn chỉ nhầm một câu ở ${label(t,advice.verify)} và làm đúng các mốc sau. Mew đề xuất thử thấp hơn mốc cao nhất một bậc. Kiểm tra lại 3 câu trước khi chọn lịch.</p><button class="btn" data-proof>Kiểm tra thêm 3 câu</button></div>`:''}
+    ${advice.verify?`<div data-verify><p>Bạn ${advice.skipped?'bỏ qua':'trả lời sai'} một câu ở ${label(t,advice.verify)} và làm đúng các mốc sau. Mew đề xuất thử thấp hơn mốc cao nhất một bậc. Kiểm tra lại 3 câu trước khi chọn lịch.</p><button class="btn" data-proof>Kiểm tra thêm 3 câu</button></div>`:''}
     ${!isWeek&&t!=='chess'?link('stories/'+t+'/'+proposal,'Học thử một tình huống'):''}
     ${!isWeek&&miss?`<p>Bạn có thể bắt đầu bằng câu <span>${esc(miss.ask)}</span></p>`:''}
     ${!isWeek?`<p>${esc(report.day)} · ${info}</p>
     ${deviceOption?`<label class="keep-placement"><input type="checkbox" data-keep ${keptOnDevice()?'checked':''}> Giữ kết quả đầu vào trên thiết bị này để mở lại ở thẻ khác</label><small>Chỉ bật trên thiết bị cá nhân. Bỏ chọn để xóa bản lưu trên máy của khách.</small>`:''}
-    <p>Mức đang học · ${esc(label(t,l))}. Chỉ đổi sau khi bạn lưu lịch.</p>`:''}
-    <div class="actions">${isWeek?link('goals/'+t,'Xem lịch học',true):'<button class="btn primary" data-apply>Dùng gợi ý để lập lịch</button>'}${!isWeek?link('goals/'+t+'/edit','Tự chọn mốc')+'<button class="btn" data-new-check>Làm lượt mới</button>':''}${link(routeHome(t),'Về môn học')}</div></section>
+    <p>Mức đang học · ${esc(label(t,getLevel(t)))}. Chỉ đổi sau khi bạn lưu lịch.</p>`:''}
+    <div class="actions">${isWeek?link('goals/'+t,'Xem lịch học',true):`<button class="btn primary" data-apply ${advice.verify?'disabled':''}>Dùng gợi ý để lập lịch</button>`}${!isWeek?link('goals/'+t+'/edit','Tự chọn mốc')+'<button class="btn" data-new-check>Làm lượt mới</button>':''}${link(routeHome(t),'Về môn học')}</div></section>
     <h2>Xem lại đáp án</h2>${qs.map((q,i)=>`<details class="panel" id="answer-${i}"><summary>${votes[i]===q.right?'✓':'✗'} ${esc(q.sound||q.ask)}</summary><p>Bạn chọn · ${esc(q.answers[votes[i]]||'Chưa biết')}</p><b>${esc(q.answers[q.right])}</b><p>${esc(q.why)}</p></details>`).join('')}`;
    if(!isWeek){
      if(advice.verify)el.querySelector('[data-proof]').onclick=async()=>{
@@ -175,6 +178,7 @@ async function checkup(el,t,isWeek,log,words,restart=false){
              if(index<3)return ask();
              if(score<2)proposal=advice.verify;
              el.querySelector('h2').textContent='Nên bắt đầu ở '+label(t,proposal);
+             el.querySelector('[data-apply]').disabled=false;
              el.querySelector('a[href^="#stories/"]').href='#stories/'+t+'/'+proposal;
              box.innerHTML=`<p role="status">Đúng ${score}/3 câu bổ sung. ${score<2?'Ôn lại phần nền trước khi tăng độ khó.':'Bạn có thể thử mốc cao hơn.'} Kết quả bổ sung chỉ áp dụng cho lần lập lịch này.</p>`;
            };
@@ -199,7 +203,7 @@ async function checkup(el,t,isWeek,log,words,restart=false){
      el.querySelector('[data-apply]').onclick=()=>{
        if(stageIndex(t,proposal)>stageIndex(t,goalLevel(t,g.target))){
          toast('Mốc gợi ý cao hơn mục tiêu hiện tại. Mew giữ nguyên mục tiêu của bạn.');
-         goalForm(el,t,{...g,reports:goals()[t]?.reports||updated.reports});
+         goalForm(el,t,{...current,reports:goals()[t]?.reports||updated.reports});
          return;
        }
        goalForm(el,t,{...g,reports:goals()[t]?.reports||updated.reports,start:proposal});
@@ -216,7 +220,7 @@ export async function mountAcademy(root,[page,id,mode,topic],log,words){
    el.innerHTML=header('Bạn muốn học gì?','Lịch học cá nhân')+`<p>Chọn môn để đặt đích đến và ngày học. Bạn có thể tự chọn trình độ hoặc thử một bài ngắn.</p><div class="ac-grid">${Object.keys(tracks).map(card).join('')}</div><div class="actions">${link('home','Bỏ qua')}${link('pet','Mew và XP')}${link('transfer','Chuyển tiến độ cũ')}</div>`;
  }else if(page==='goals'){
    if(goals()[t]&&mode!=='edit')showPlan(el,t);else goalForm(el,t,goals()[t]||standard(t));
- }else if(page==='checkup')return checkup(el,t,mode==='weekly',log,words);
+ }else if(page==='checkup')return checkup(el,t,mode==='weekly',log,words,false,['entry','weekly'].includes(mode)?topic:null);
  else if(page==='talk'&&t!=='chess')return (await import('./dialogue.js')).dialogue(el,t,log,topic);
  else if(page==='offline')return (await import('./pocket.js')).pocket(el);
  else return (await import('./arena.js')).arena(el,page==='endgame'?'chess':t,log,page==='endgame');

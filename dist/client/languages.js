@@ -96,9 +96,9 @@ export function syncTrack([page,id,num,part]){
    if(p.track!==pack.track||pack.level!==levelOf(p))saveDoc('plan',choose(p,pack.track,pack.level));
    return;
  }
- if(['mentor','goals','checkup','talk','arena','stories','curriculum','workshop'].includes(page)&&Object.hasOwn(courses,id)){
-   let requested=page==='talk'?num:null;
-   if(page==='checkup')requested=readDoc('goals')?.[id]?.start||(['entry','weekly'].includes(num)?part:null);
+ if(page==='checkup')return; // Checking or resuming placement must not change the active curriculum.
+ if(['mentor','goals','talk','arena','stories','curriculum','workshop'].includes(page)&&Object.hasOwn(courses,id)){
+   const requested=page==='talk'?num:null;
    const level=canChoose(id,requested)?requested:levelOf(p,id);
    if(p.track!==id||level!==levelOf(p,id))saveDoc('plan',choose(p,id,level));
    return;

@@ -1,4 +1,11 @@
-# MEW · Kiểm tra Alpha v13
+# MEW · Kiểm tra Alpha
+
+## Alpha v14: tiến độ và bài đầu vào
+
+- Mở `/#curriculum/toeic/t0` và hoàn thành một lượt. Kết quả cho biết đã ghi nhận hôm nay. Lịch mục tiêu TOEIC đánh dấu ngày học mà không cộng ngày đó cho HSK; XP không tăng khi lặp cùng một loại lượt tại cùng mốc trong ngày.
+- Trong bài đầu vào, một câu sai và một câu «Chưa biết» ở cùng vị trí cho cùng điểm và cùng mốc gợi ý. Khi có một lỗ hổng sớm nhưng đủ bằng chứng ở các mốc trên, cần hoàn thành ba câu kiểm tra thêm trước khi áp dụng gợi ý; chọn mốc thủ công vẫn có sẵn.
+- Mở lại bản nháp HSK ở mốc khác ngay trong thẻ của mình: xem đúng số câu đã làm, nhưng không tự thay đổi mốc hiện tại hay mục tiêu. Kết quả chỉ gợi ý hướng học, không quy đổi ra điểm thi thật.
+
 
 Chạy `npm ci`, `npm run verify` và `npm start` trên nhánh `main`. Mở [bản chạy cục bộ](http://localhost:8000). Mã trên Git và phiên bản triển khai có thể khác nhau.
 

@@ -53,7 +53,7 @@ export function rewardSummary(days,today,data){
  const ready=quests.filter(q=>q.done&&!q.claimed).length;
  const completed=quests.filter(q=>q.done).length;
  const earned=credited(r.claims);
- const todayXp=Math.min(5,Object.values(days?.[today]||{}).filter(Boolean).length)*10;
+ const todayXp=Math.min(5,Object.values(days?.[today]||{}).filter(v=>v===true).length)*10;
  return {...stats,title,coins:earned-spent(r.owned),earned,todayXp,ready,completed,goal:quests.length,
    quests,focused:days?.[today]?.['focus-25']===true,chest:ledger===allClaimed,owned:r.owned,outfit:r.outfit,outfitName:outfitById.get(r.outfit).name,
    humor:r.humor,played:r.play===today,cared:r.care===today};

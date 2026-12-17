@@ -14,13 +14,13 @@ import {mergeDocs} from '../dist/client/transfer-model.mjs';
 const read=key=>JSON.parse(readFileSync(new URL('../dist/client/data/'+key+'.json',import.meta.url)));
 const words=['work','commerce','life'].flatMap(read),catalog=read('pathways'),clips=read('audio');
 const goal={start:'t0',target:650,days:[1,3,5],minutes:30,by:'2026-12-23',method:'mixed',focus:'auto',at:123,round:0,reports:[]};
-test('50 diagnostic items suggest only a consecutive mastered band and never skip the lowest gap',()=>{
+test('50 diagnostic items require evidence; one recorded gap can suggest a provisional trial',()=>{
  let n=0;
  for(const t of [...Object.keys(courses),'chess']){
    const q=placement(t),s=stages(t),right=q.map(x=>x.right);n+=q.length;
    assert.equal(q.length,2*s.length);
    assert.equal(suggest(t,q,right),s.at(-1).id);
-   assert.equal(suggest(t,q,[-1,...right.slice(1)]),s[0].id);
+   assert.equal(suggest(t,q,[undefined,...right.slice(1)]),s[0].id);
    assert.equal(suggest(t,q,right.slice(0,2)),s[1].id);
    for(const x of q){assert.equal(new Set(x.answers).size,3);assert.ok(x.why&&x.answers[x.right])}
    assert.deepEqual(scoreSet(q,right),{count:q.length,score:q.length,weak:''});

@@ -1,3 +1,4 @@
+import {hasStudyDay} from './features/study-progress/calendar.mjs';
 import {courses} from './course.mjs';
 import {options} from './mentor-model.mjs';
 
@@ -39,11 +40,11 @@ export function diagnosticAdvice(t,questions,votes){
  if(first<0)return {id:levels.at(-1).id};
  const misses=batches.flat().filter(({q,v})=>v!==q.right);
  const slip=misses[0];
- // A single attempted error followed by two clean levels merits a trial
- // one level below the top. Never bypass an explicit skip or incomplete test.
- if(t!=='chess'&&misses.length===1&&slip&&Number.isInteger(slip.v)&&slip.v>=0&&slip.v<slip.q.answers.length&&
+ // One recorded gap followed by two clean levels merits a provisional trial.
+ // A wrong choice and an explicit skip have equal weight; missing data does not.
+ if(t!=='chess'&&misses.length===1&&slip&&Number.isInteger(slip.v)&&slip.v>=-1&&slip.v<slip.q.answers.length&&
     first+2<levels.length&&batches.every(b=>b.length>=2)){
-   return {id:levels.at(-2).id,verify:levels[first].id,index:slip.i};
+   return {id:levels.at(-2).id,verify:levels[first].id,index:slip.i,skipped:slip.v===-1};
  }
  return {id:levels[first].id};
 }
@@ -54,8 +55,8 @@ export function scoreSet(questions,votes){
  return {count:questions.length,score,weak:Object.keys(wrong).sort((a,b)=>wrong[b]-wrong[a])[0]||''};
 }
 export function growth(days={},today){
- const rows=Object.entries(days).filter(([k,d])=>day(k)&&k<=today&&d&&Object.values(d).some(Boolean));
- const xp=rows.reduce((n,[,d])=>n+Math.min(5,Object.values(d).filter(Boolean).length)*10,0);
+ const rows=Object.entries(days).filter(([k,d])=>day(k)&&k<=today&&hasStudyDay(d));
+ const xp=rows.reduce((n,[,d])=>n+Math.min(5,Object.values(d).filter(value=>value===true).length)*10,0);
  const active=new Set(rows.map(([k])=>k));
  let streak=0,i=active.has(today)?0:1;
  while(active.has(new Date(Date.parse(today)-i*86400000).toISOString().slice(0,10))){streak++;i++}

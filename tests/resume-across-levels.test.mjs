@@ -73,15 +73,15 @@ globalThis.window={addEventListener(){}};
 globalThis.sessionStorage=storage();
 const {saveDoc,profile}=await import('../dist/client/account.js');
 const {syncTrack}=await import('../dist/client/languages.js');
-test('resume routes select the requested level, preserve a scheduled assessment and reject another language’s level',()=>{
+test('conversation switches levels but viewing or resuming an assessment leaves the current plan alone',()=>{
  saveDoc('plan',p);
  syncTrack(['talk','hsk','1','cafe']);assert.equal(levelOf(profile()),'1');
  syncTrack(['talk','hsk','n4','meet']);assert.equal(levelOf(profile()),'1');
- syncTrack(['checkup','hsk','entry','2']);assert.equal(levelOf(profile()),'2');
+ syncTrack(['checkup','hsk','entry','2']);assert.equal(levelOf(profile()),'1');
  saveDoc('goals',{hsk:{start:'3'}});
- syncTrack(['checkup','hsk','weekly','2']);assert.equal(levelOf(profile()),'3');
+ syncTrack(['checkup','hsk','weekly','2']);assert.equal(levelOf(profile()),'1');
  syncTrack(['talk','jlpt','n4','lesson']);assert.equal(levelOf(profile()),'n4');
- assert.equal(levelOf(profile(),'hsk'),'3');
+ assert.equal(levelOf(profile(),'hsk'),'1');
 });
 
 test('a guest can still study and export in memory when browser storage is blocked',async t=>{

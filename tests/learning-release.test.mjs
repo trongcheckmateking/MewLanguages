@@ -83,14 +83,17 @@ test('old journeys load and per-level story progress merges by time',()=>{
  assert.ok(!validJourney({...a,recent:[{...a.recent[0],track:'jlpt'}]}));
  assert.ok(validDocument('journey',{...old,stories:Object.fromEntries(all.map(l=>[l,row]))}));
 });
-test('one attempted slip with later evidence gets a trial, unlike a skipped item or repeated misses',()=>{
+test('one wrong or skipped item with later evidence gets a provisional trial, unlike missing answers or repeated misses',()=>{
  for(const [t,c] of Object.entries(courses)){
    const qs=placement(t,0),votes=qs.map(q=>q.right);
    votes[0]=(votes[0]+1)%3;
    const advice=diagnosticAdvice(t,qs,votes);
    assert.equal(advice.verify,c.levels[0].id);
    assert.equal(advice.id,c.levels.at(-2).id);
-   assert.equal(diagnosticAdvice(t,qs,[-1,...votes.slice(1)]).id,c.levels[0].id);
+   const skipped=diagnosticAdvice(t,qs,[-1,...votes.slice(1)]);
+   assert.deepEqual(skipped,{...advice,skipped:true});
+   assert.equal(advice.skipped,false);
+   assert.equal(diagnosticAdvice(t,qs,[undefined,...votes.slice(1)]).id,c.levels[0].id);
    votes[2]=(votes[2]+1)%3;
    assert.equal(diagnosticAdvice(t,qs,votes).id,c.levels[0].id);
    assert.equal(new Set(c.levels.map(l=>scenes(l.id)[0].items[0].criterion)).size,c.levels.length);
