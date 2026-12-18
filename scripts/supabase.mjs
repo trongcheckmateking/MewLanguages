@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
-import { createHash, randomBytes } from 'node:crypto';
+import { emailHint } from '../server/features/access/users.mjs';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
 const digest = (value) => createHash('sha256').update(value).digest('hex');
 const token = () => randomBytes(32).toString('base64url');
@@ -16,6 +17,9 @@ function client(url, key, values) {
     },
   };
   return createClient(url, key, {
+    global: {
+      fetch: (input, options) => fetch(input, { ...options, signal: AbortSignal.timeout(12000) }),
+    },
     auth: {
       storage,
       flowType: 'pkce',
@@ -26,11 +30,19 @@ function client(url, key, values) {
   }).auth;
 }
 
-export function createAuth(db, origin, url, key) {
+export function createAuth(db, origin, url, key, { google = true } = {}) {
+  if (new URL(url).origin !== url.replace(/\/$/, '') || new URL(origin).origin !== origin || !key)
+    throw Error('Check Auth origins and public key');
+  const providerOrigin = new URL(url).origin;
+  url = providerOrigin;
   const secure = origin.startsWith('https://');
   if (!secure && new URL(origin).hostname !== 'localhost')
     throw Error('PUBLIC_ORIGIN must use HTTPS or localhost');
-  if (!url.startsWith('https://') || key.startsWith('sb_secret_'))
+  if (
+    !url.startsWith('https://') ||
+    !key.startsWith('sb_publishable_') ||
+    key.includes('REPLACE_ME')
+  )
     throw Error('Use a Supabase HTTPS URL and publishable key');
   const prefix = secure ? '__Host-mochi_' : 'mochi_';
   const cookie = (name, value, age) =>
@@ -53,6 +65,21 @@ export function createAuth(db, origin, url, key) {
   CREATE TABLE IF NOT EXISTS auth_limits (
     hash TEXT PRIMARY KEY, n INTEGER NOT NULL, expires INTEGER NOT NULL
   );`);
+  if (
+    !db
+      .prepare('PRAGMA table_info(auth_sessions)')
+      .all()
+      .some((c) => c.name === 'learner_id')
+  ) {
+    db.exec('ALTER TABLE auth_sessions ADD COLUMN learner_id TEXT');
+  }
+  // An upgrade can encounter sessions issued before per-account revocation.
+  db.function('mew_principal_digest', digest);
+  db.exec(`UPDATE auth_sessions SET learner_id=mew_principal_digest(principal) WHERE learner_id IS NULL;
+  CREATE INDEX IF NOT EXISTS account_sessions ON auth_sessions(learner_id);
+  CREATE INDEX IF NOT EXISTS auth_expiry ON auth_sessions(expires);
+  CREATE INDEX IF NOT EXISTS limits_expiry ON auth_limits(expires);
+  CREATE INDEX IF NOT EXISTS oauth_expiry ON oauth_requests(expires)`);
   const identity = (req) =>
     db
       .prepare('SELECT principal FROM auth_sessions WHERE hash=? AND expires>unixepoch()')
@@ -89,6 +116,18 @@ export function createAuth(db, origin, url, key) {
     }
     const clear = () =>
       db.prepare('DELETE FROM auth_sessions WHERE hash=?').run(cookieId(req, 'session'));
+    if (path === '/auth/logout-all') {
+      const principal = identity(req);
+      if (!principal) return send(401);
+      if (
+        db.prepare('SELECT namespace FROM learners WHERE learner_id=?').get(digest(principal))
+          ?.namespace !== req.headers['x-mochi-learner']
+      )
+        return send(403);
+      db.prepare('DELETE FROM auth_sessions WHERE learner_id=?').run(digest(principal));
+      res.setHeader('Set-Cookie', [cookie('session', '', 0), cookie('oauth', '', 0)]);
+      return send(200);
+    }
     if (path === '/auth/logout') {
       clear();
       res.setHeader('Set-Cookie', cookie('session', '', 0));
@@ -102,13 +141,22 @@ export function createAuth(db, origin, url, key) {
           .prepare('DELETE FROM oauth_requests WHERE hash=? RETURNING verifier')
           .get(cookieId(req, 'oauth'));
         const code = requestUrl.searchParams.get('code');
-        if (!flow || !code) return redirect('/?auth=error#account');
+        res.setHeader('Set-Cookie', cookie('oauth', '', 0));
+        if (
+          !flow ||
+          !code ||
+          code.length > 1024 ||
+          requestUrl.searchParams.getAll('code').length !== 1 ||
+          requestUrl.searchParams.has('error')
+        )
+          return redirect('/?auth=error#account');
         const auth = client(url, key, JSON.parse(flow.verifier));
         outcome = await auth.exchangeCodeForSession(code);
       } else {
         const values = {};
         const auth = client(url, key, values);
         if (path === '/auth/google') {
+          if (!google) return send(503);
           const { data, error } = await auth.signInWithOAuth({
             provider: 'google',
             options: {
@@ -116,7 +164,7 @@ export function createAuth(db, origin, url, key) {
               skipBrowserRedirect: true,
             },
           });
-          if (error || !data.url) return send(503);
+          if (error || !data?.url || new URL(data.url).origin !== providerOrigin) return send(503);
           const nonce = token();
           db.prepare('INSERT INTO oauth_requests VALUES (?,?,unixepoch()+600)').run(
             digest(nonce),
@@ -147,21 +195,24 @@ export function createAuth(db, origin, url, key) {
         } catch {
           return send(400);
         }
-        const email = String(form?.email || '')
-          .trim()
-          .toLowerCase();
+        if (typeof form?.email !== 'string') return send(400);
+        const email = form.email.trim().toLowerCase();
         if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return send(400);
         const sendMail = path === '/auth/email' || path === '/auth/recover';
         if (!allowed(path + ':' + email, sendMail ? 3 : 8)) return send(429);
         if (path === '/auth/recover') {
           const { error } = await auth.resetPasswordForEmail(email);
           // Keep the response generic for unknown accounts. Surface provider outages only.
-          if (error && (!error.status || error.status >= 500)) return send(503);
+          if (
+            error &&
+            (!error.status || error.status >= 500 || error.code === 'email_address_not_authorized')
+          )
+            return send(503);
           return send(200);
         }
         if (path === '/auth/email') {
           const { error } = await auth.signInWithOtp({ email });
-          return send(error ? 429 : 200);
+          return send(error ? (error.status === 429 ? 429 : 503) : 200);
         }
         const password = form.password;
         const reset = path === '/auth/reset';
@@ -185,7 +236,12 @@ export function createAuth(db, origin, url, key) {
             if (change.error) return send(422);
             const principal = 'supabase:' + new URL(url).origin + ':' + outcome.data.user.id;
             db.prepare('DELETE FROM auth_sessions WHERE principal=?').run(principal);
-            await auth.signOut({ scope: 'global' });
+            // The password has already changed. Don't tell the user to reuse a consumed OTP.
+            try {
+              await auth.signOut({ scope: 'global' });
+            } catch {
+              /* MEW sessions were already invalidated locally. */
+            }
             res.setHeader('Set-Cookie', cookie('session', '', 0));
             return send(200);
           }
@@ -196,13 +252,35 @@ export function createAuth(db, origin, url, key) {
       if (outcome.error || !outcome.data?.session || !user?.id || !user.email_confirmed_at) {
         return callback ? redirect('/?auth=error#account') : send(401);
       }
-      const session = token();
-      clear();
-      db.prepare('INSERT INTO auth_sessions VALUES (?,?,unixepoch()+?)').run(
-        digest(session),
-        'supabase:' + new URL(url).origin + ':' + user.id,
-        sessionSeconds,
-      );
+      const session = token(),
+        principal = 'supabase:' + providerOrigin + ':' + user.id,
+        learner = digest(principal);
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        if (
+          db.prepare('SELECT suspended FROM account_access WHERE learner_id=?').get(learner)
+            ?.suspended
+        ) {
+          db.exec('ROLLBACK');
+          return callback ? redirect('/?auth=suspended#login') : send(403, { error: 'suspended' });
+        }
+        db.prepare('INSERT OR IGNORE INTO learners(learner_id,namespace) VALUES(?,?)').run(
+          learner,
+          randomUUID(),
+        );
+        db.prepare(
+          `INSERT INTO account_access(learner_id,provider,email_hint,last_seen) VALUES(?,?,?,unixepoch())
+         ON CONFLICT(learner_id) DO UPDATE SET provider=excluded.provider,email_hint=excluded.email_hint,last_seen=unixepoch()`,
+        ).run(learner, callback ? 'google' : 'email', emailHint(user.email));
+        clear();
+        db.prepare(
+          'INSERT INTO auth_sessions(hash,principal,expires,learner_id) VALUES (?,?,unixepoch()+?,?)',
+        ).run(digest(session), principal, sessionSeconds, learner);
+        db.exec('COMMIT');
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
       res.setHeader('Set-Cookie', [
         cookie('session', session, sessionSeconds),
         cookie('oauth', '', 0),

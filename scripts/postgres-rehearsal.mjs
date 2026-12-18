@@ -24,6 +24,8 @@ const pending = [
   'study_club_members',
   'study_club_cheers',
   'study_club_limits',
+  'account_access',
+  'access_events',
   'admin_questions',
   'admin_question_versions',
 ];
@@ -122,7 +124,7 @@ if (fileURLToPath(import.meta.url) === resolve(process.argv[1] || '')) {
     );
     await assert.rejects(rehearse(db, pg), /already exists/i);
     console.log(
-      'PostgreSQL rehearsal OK · 6 typed tables, 12 archived modules · rollback, FK, Unicode, no session import',
+      'PostgreSQL rehearsal OK · 6 typed tables, 14 archived modules · rollback, FK, Unicode, no session import',
     );
   } finally {
     db.close();

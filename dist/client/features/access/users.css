@@ -1,0 +1,229 @@
+.user-directory,
+.user-actions,
+.user-actions label,
+.user-main,
+.user-recent {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.user-directory h1,
+.user-directory h2,
+.user-directory h3,
+.user-directory p {
+  margin: 0;
+}
+.user-directory :is(p, code, h2, strong) {
+  overflow-wrap: anywhere;
+}
+.user-directory [role='status'] {
+  font-size: 0.88rem;
+  color: var(--muted);
+  min-height: 1.4em;
+}
+.user-title,
+.user-metrics,
+.user-find,
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.user-title {
+  flex-wrap: wrap;
+}
+.user-title h1 {
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+}
+.user-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: start;
+}
+.user-metrics div {
+  display: grid;
+  gap: 4px;
+}
+.user-metrics strong {
+  font-size: 1.55rem;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.user-metrics span,
+.user-directory small,
+.user-tier {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.user-find {
+  display: grid;
+  grid-template-columns: 1fr minmax(135px, auto) auto auto;
+}
+.user-directory :is(input, select) {
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font: inherit;
+  padding: 11px;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+}
+.user-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(295px, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.user-directory .panel {
+  min-width: 0;
+}
+.user-directory [data-focus] {
+  display: grid;
+  gap: 14px;
+  scroll-margin: 95px;
+}
+.user-actions {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.user-actions button {
+  justify-self: start;
+}
+.user-actions label {
+  gap: 5px;
+  font-size: 0.93rem;
+}
+.account-row {
+  background: none;
+  color: inherit;
+  width: 100%;
+  padding: 16px 9px;
+  text-align: left;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.9fr) minmax(0, 1.2fr) auto 18px;
+  transition: background 0.16s ease;
+}
+.account-row + .account-row {
+  border-top: 1px solid var(--border);
+}
+.account-row[aria-pressed='true'],
+.account-row:hover {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.account-row svg {
+  width: 17px;
+  height: 17px;
+}
+.user-main,
+.user-recent {
+  gap: 4px;
+}
+.user-recent {
+  font-size: 0.87rem;
+}
+.user-state {
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+  padding: 5px 8px;
+  font-size: 0.78rem;
+  justify-self: end;
+}
+.user-state::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #13a785;
+}
+.user-state.paused::before {
+  background: #ed9652;
+}
+.user-directory [data-pages] {
+  align-items: center;
+}
+.user-directory [data-change='suspend'] {
+  border-color: #c77147;
+}
+.user-directory[aria-busy='true'] .user-split {
+  opacity: 0.65;
+}
+.user-directory [data-focus]:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.auth-provider {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+.auth-provider svg {
+  width: 20px;
+  height: 20px;
+}
+.mew-signin [data-login][aria-pressed='true'] {
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.mew-signin #login-message {
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.account-code {
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+@media (max-width: 1150px) {
+  .user-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .user-directory [data-focus]:has(.user-actions) {
+    grid-row: 1;
+  }
+}
+@media (max-width: 700px) {
+  .user-find {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 8px;
+  }
+  .user-find input {
+    grid-column: 1/-1;
+  }
+  .user-find button {
+    padding-inline: 10px;
+  }
+  .account-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 7px;
+    padding: 13px 3px;
+  }
+  .account-row svg {
+    display: none;
+  }
+  .user-state {
+    grid-area: 1 / 2;
+  }
+  .user-recent small {
+    display: none;
+  }
+  .user-recent {
+    justify-self: end;
+  }
+  .user-metrics {
+    gap: 8px;
+  }
+  .user-directory input,
+  .user-directory select {
+    font-size: 16px;
+  }
+}

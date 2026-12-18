@@ -12,6 +12,7 @@
     "check:scale": "npm run build && node scripts/alpha-check.mjs --scale",
     "db:backup": "node scripts/backup.mjs snapshot",
     "db:restore": "node scripts/backup.mjs restore",
+    "check:auth": "node --env-file-if-exists=.env.beta scripts/check-auth.mjs",
     "check:alpha": "npm run build && node scripts/alpha-check.mjs",
     "test": "node --test tests/*.mjs",
     "start": "node --env-file-if-exists=.env scripts/dev.mjs",

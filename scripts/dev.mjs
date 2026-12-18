@@ -38,10 +38,14 @@ if (publicOrigin || process.env.SUPABASE_URL || process.env.SUPABASE_PUBLISHABLE
     throw Error('Configure PUBLIC_ORIGIN, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY together.');
   }
   const { createAuth } = await import('./supabase.mjs');
-  auth = createAuth(db, origin, process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY);
+  auth = createAuth(db, origin, process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
+    google: process.env.MEW_GOOGLE_AUTH !== '0',
+  });
 }
 
-const env = auth ? { ...process.env, MEW_VOICE_BUCKET: voiceStore(process.env) } : {};
+const env = auth
+  ? { ...process.env, selfHostedSessions: true, MEW_VOICE_BUCKET: voiceStore(process.env) }
+  : {};
 const ai = auth && createGrader(db, origin, process.env);
 
 function asset(req, res, path) {
@@ -97,7 +101,7 @@ const server = createServer(async (req, res) => {
       res.setHeader('Cache-Control', 'no-store');
       if (!['HEAD', 'GET'].includes(req.method)) return res.writeHead(405).end();
       try {
-        db.prepare('SELECT 1 FROM memberships LIMIT 1').get();
+        db.prepare('SELECT 1 FROM access_events LIMIT 1').get();
         return res.writeHead(200).end('ok');
       } catch {
         return res.writeHead(503).end('unavailable');
@@ -120,6 +124,7 @@ const server = createServer(async (req, res) => {
         JSON.stringify({
           ...(await result.json()),
           provider: auth ? 'supabase' : 'local',
+          google: !!auth && process.env.MEW_GOOGLE_AUTH !== '0',
           ai: Boolean(ai && principal),
         }),
       );

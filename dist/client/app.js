@@ -337,6 +337,7 @@ function progress() {
   );
 }
 const studios = {
+  users: () => import('./features/access/users.js').then((m) => m.mountUsers),
   curriculum: () => import('./features/curriculum/curriculum.js').then((m) => m.mountCurriculum),
   pet: () => import('./features/rewards/rewards.js').then((m) => m.mountRewards),
   workshop: () => import('./features/curriculum/workshop.js').then((m) => m.mountWorkshop),

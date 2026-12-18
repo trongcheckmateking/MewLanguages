@@ -1,0 +1,12 @@
+# Run with -p mew-beta -f compose.yaml -f compose.beta.yaml under an HTTPS reverse proxy.
+services:
+  web:
+    env_file:
+      - .env.beta
+    environment:
+      NODE_ENV: production
+      HOST_BIND: 0.0.0.0
+      PORT: 8000
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN}
+      SUPABASE_URL: ${SUPABASE_URL:?Set SUPABASE_URL}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?Set SUPABASE_PUBLISHABLE_KEY}

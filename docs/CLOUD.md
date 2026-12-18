@@ -52,15 +52,15 @@ erDiagram
 `learner_id` được băm từ danh tính do máy chủ xác thực. `namespace` là mã nhận diện tài khoản, không cấp quyền đăng nhập. `ai_usage` cộng lượt theo ngày UTC và chủ thể, gồm cả các lượt gọi nhà cung cấp thất bại được ghi riêng. Vì vậy trường `owner` không phải khóa ngoại bắt buộc tới người học. Xem thêm [thiết kế nền](THIET_KE.md) và [lịch sử thi](EXAM_HISTORY.md).
 
 1. Sao lưu và thử phục hồi ở vị trí khác. Kiểm tra đúng môi trường đăng nhập và định danh cũ. Thay nhà cung cấp hoặc URL dự án có thể làm thay đổi khóa học viên.
-2. Áp dụng các migration còn thiếu theo thứ tự đến `drizzle/0009_memberships.sql`. Node tự chạy khi khởi động. Với D1, kiểm tra từng tệp trên staging và xác nhận đã có bảng trước khi nâng Worker.
+2. Áp dụng các migration còn thiếu theo thứ tự đến `drizzle/0010_account_access.sql`. Node tự chạy khi khởi động. Với D1, kiểm tra từng tệp trên staging và xác nhận đã có bảng trước khi nâng Worker.
 3. Đăng nhập hai tài khoản thử, lưu bài, xem lại lịch sử và thử gỡ quyền. Bản cũ không hiểu dữ liệu thi tách dòng cần bản sao tương thích để quay lui.
 4. `GET /api/me?exam=preview` trả lượt gần nhất. Khi đã tải đủ lịch sử và máy chủ hỗ trợ, ứng dụng gửi `PATCH /api/progress/exams` với `revision`, các trường của bài đang học và tối đa 32 lượt mới ở đầu `data.history`. Một yêu cầu lặp sau khi mất phản hồi trả cùng phiên bản. Yêu cầu khác với phiên bản cũ nhận 409. Giữ PUT cho lần lưu đầu, lịch sử cũ hoặc thay đổi thứ tự. Mỗi lần thêm vẫn cần cập nhật vị trí cũ trong SQLite. Lịch sử tích lũy có thể vượt 5 MB. Công cụ nhập cả nhóm thi qua một yêu cầu còn giới hạn 5 MB. Khi đó giữ cơ sở dữ liệu gốc và dùng bản sao cấp máy chủ để phục hồi.
 
 ### Diễn tập PostgreSQL
 
-Chạy `npm run check:postgres` trên Node 24. Công cụ tạo SQLite giả và PostgreSQL tạm trong bộ nhớ với PGlite. [Lược đồ staging](../ops/postgres.sql) có sáu bảng đã định kiểu cho học viên, tiến độ, lượt thi, gói, sự kiện và lượt AI. 12 bảng khác được giữ theo dòng JSONB trong `pending_modules` để đối chiếu. Không sao chép phiên đăng nhập, OAuth, giới hạn đăng nhập hay lịch sử migration. Tên bảng lạ, sai cột lõi, sai khóa hoặc schema đích đã tồn tại sẽ làm dừng thử nghiệm.
+Chạy `npm run check:postgres` trên Node 24. Công cụ tạo SQLite giả và PostgreSQL tạm trong bộ nhớ với PGlite. [Lược đồ staging](../ops/postgres.sql) có sáu bảng đã định kiểu cho học viên, tiến độ, lượt thi, gói, sự kiện và lượt AI. 14 bảng khác được giữ theo dòng JSONB trong `pending_modules` để đối chiếu. Không sao chép phiên đăng nhập, OAuth, giới hạn đăng nhập hay lịch sử migration. Tên bảng lạ, sai cột lõi, sai khóa hoặc schema đích đã tồn tại sẽ làm dừng thử nghiệm.
 
-Trước khi chuyển thật cần hoàn thiện 12 bảng còn lại, thay truy vấn SQLite/D1 bằng adapter PostgreSQL, phân quyền theo vai trò máy chủ, kiểm thử dữ liệu song song, so sánh nội dung và thực tập quay lui. Không đưa schema staging ra API công khai. Chưa có lệnh đổi database đang chạy.
+Trước khi chuyển thật cần hoàn thiện 14 bảng còn lại, thay truy vấn SQLite/D1 bằng adapter PostgreSQL, phân quyền theo vai trò máy chủ, kiểm thử dữ liệu song song, so sánh nội dung và thực tập quay lui. Không đưa schema staging ra API công khai. Chưa có lệnh đổi database đang chạy.
 
 ## 2. Quyền quản trị, đăng nhập và gói
 

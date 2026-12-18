@@ -1,6 +1,6 @@
-# MEW · Alpha 1.0
+# MEW · Beta 1
 
-**Alpha v14 · Mã nguồn trên `main`** — [Thử các thay đổi](docs/MEW-ALPHA.md) · [Thiết kế](docs/THIET_KE.md) · [API](docs/API.md) · [Phạm vi kiểm thử](docs/MEW-STABILITY.md).
+**[Beta 1 · Tài khoản, Google, email và quản trị](docs/BETA.md)** · [Bản trước](docs/CLOUD.md) — [Thử các thay đổi](docs/MEW-ALPHA.md) · [Thiết kế](docs/THIET_KE.md) · [API](docs/API.md) · [Phạm vi kiểm thử](docs/MEW-STABILITY.md).
 
 Mở **Trang chủ → Chọn môn → Chương trình học**. Mỗi mốc có một lượt 6 câu và hai câu theo tình huống trong **Bài từ giáo viên**. Thử làm sai một câu, đọc lý do và chọn ôn lỗi. Về **Gia sư Mew** để xem lịch học theo trình độ hoặc vào **Mew và XP** để nhận xu.
 
@@ -14,7 +14,7 @@ Mở **Trang chủ → Chọn môn → Chương trình học**. Mỗi mốc có 
 | [Quản trị](docs/ADMIN.md) | Soạn câu, kiểm tra trùng, gửi duyệt, xuất bản theo mốc, gỡ bài và khôi phục từ lịch sử. |
 | [Cộng đồng](docs/COMMUNITY.md) | Nhóm riêng 2 hoặc tối đa 8 người, mã mời 48 giờ, mục tiêu tuần, cổ vũ và đồng hồ tập trung. |
 
-**Khi nâng cấp**, sao lưu dữ liệu và áp dụng migration đến `0009_memberships.sql`. Bản Node tự áp dụng khi khởi động. Trên D1 cần kiểm tra migration trước khi mở tính năng. Chỉ bật `MEW_ADMIN_NAMESPACE` sau khi xác minh đúng tài khoản quản trị. Bản cục bộ chưa cấu hình đăng nhập vẫn dùng được chương trình, bộ luyện MEW, gia sư cơ bản và phần thưởng trên thiết bị. [Hướng dẫn kiểm tra trước triển khai](docs/MEW-ALPHA.md). [Lịch sử thi và khôi phục](docs/EXAM_HISTORY.md).
+**Khi nâng cấp**, sao lưu dữ liệu và áp dụng migration đến `0010_account_access.sql`. Bản Node tự áp dụng khi khởi động. Trên D1 cần kiểm tra migration trước khi mở tính năng. Chỉ bật `MEW_ADMIN_NAMESPACE` sau khi xác minh đúng tài khoản quản trị. Bản cục bộ chưa cấu hình đăng nhập vẫn dùng được chương trình, bộ luyện MEW, gia sư cơ bản và phần thưởng trên thiết bị. [Hướng dẫn kiểm tra trước triển khai](docs/MEW-ALPHA.md). [Lịch sử thi và khôi phục](docs/EXAM_HISTORY.md).
 
 ### Các tính năng đã có đến Alpha v12
 

@@ -272,6 +272,7 @@ export async function mentorApi({ db, id, env, request, url, account, json, fail
     .first();
   const enabled = configured(env);
   return json({
+    code: account.namespace,
     groups: row.groups_count,
     bytes: row.bytes,
     updated: row.updated,

@@ -392,9 +392,11 @@ function importArea() {
 }
 
 function loginBox() {
+  if (session.suspended)
+    return `<p role="alert">Tài khoản MEW đang tạm khóa. Hãy liên hệ quản trị viên để được hỗ trợ. Tiến độ của bạn vẫn được giữ lại.</p><button class="btn" data-account="logout">Đăng xuất</button>`;
   if (signedIn())
     return `<p class="helper">Đã đăng nhập bằng ${isSupabase() ? 'Google hoặc email' : 'ChatGPT'}. Lộ trình, kết quả và ghi chú được lưu theo tài khoản. Bản nháp kiểm tra, hội thoại và viết theo chủ đề chỉ mở lại được trong cùng thẻ trong ngày. Bản thu bài tập được lưu trên thiết bị. Bản thu hội thoại AI chỉ giữ trong lượt hiện tại. Chỉ gửi âm thanh khi bạn chọn gửi bản thu hoặc chấm bài nói.</p>
-    <button class="btn" data-account="logout">Đăng xuất</button>`;
+    <div class="actions"><button class="btn" data-account="logout">Đăng xuất</button>${isSupabase() ? '<button class="btn" data-account="logout-all">Đăng xuất mọi thiết bị</button>' : ''}</div>`;
   if (isLocal())
     return '<p class="helper">Chế độ trên máy lưu bài trong trình duyệt này. Cấu hình đăng nhập để dùng nhiều tài khoản.</p>';
   if (!isSupabase())
@@ -402,8 +404,8 @@ function loginBox() {
     <a class="btn primary" target="_top" href="/signin-with-chatgpt?return_to=%2F%23account">Đăng nhập bằng ChatGPT</a>
     <a class="subtle-link" target="_blank" rel="noopener" href="https://help.openai.com/en/articles/4936828-resetting-or-changing-your-chatgpt-password">Quên mật khẩu ChatGPT?</a>`;
   return `<p class="helper">Đăng nhập để học tiếp trên các thiết bị của bạn.</p>
-    <button class="btn primary" data-account="google">Đăng nhập bằng Google</button>
-    <div class="login-modes"><button data-login="email">Mã email</button><button data-login="password">Mật khẩu</button><button data-login="recover">Quên mật khẩu?</button></div>
+    ${session.google === false ? '' : `<button class="btn auth-provider" data-account="google"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22 12.3c0-.7-.1-1.4-.2-2H12v3.9h5.6a4.9 4.9 0 0 1-2.1 3.1l3.3 2.5c2.1-1.9 3.2-4.5 3.2-7.5Z"/><path fill="#34A853" d="M12 22.5c2.8 0 5.1-.9 6.8-2.7l-3.3-2.5c-3.5 2.4-8 .7-9.4-3.3l-3.4 2.6A10.5 10.5 0 0 0 12 22.5Z"/><path fill="#FBBC05" d="M6.1 14a6.1 6.1 0 0 1 0-4L2.7 7.4a10.6 10.6 0 0 0 0 9.2Z"/><path fill="#EA4335" d="M12 5.6c1.6 0 3 .6 4.1 1.6l3-3A10.5 10.5 0 0 0 2.7 7.4L6.1 10A6.3 6.3 0 0 1 12 5.6Z"/></svg>Tiếp tục với Google</button>`}
+    <div class="login-modes"><button data-login="email" aria-pressed="true">Mã email</button><button data-login="password">Mật khẩu</button><button data-login="recover">Quên mật khẩu?</button></div>
     <form id="email-login" data-mode="email" class="account-form"><label>Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
     <label hidden id="code-label">Mã xác nhận<input name="token" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" minlength="6" maxlength="10"></label>
     <label hidden id="password-label"><span>Mật khẩu</span><input name="password" type="password" minlength="12" maxlength="128" autocomplete="current-password" disabled></label>
@@ -411,7 +413,7 @@ function loginBox() {
     <button class="btn primary" type="submit">Nhận mã qua email</button>
     <div class="row-between" id="mail-actions" hidden><button type="button" class="textlink" data-resend>Gửi lại mã</button><button type="button" class="textlink" data-address>Đổi email</button></div></form>
     <small>Người mới đăng nhập bằng mã email để tạo tài khoản. Dùng “Quên mật khẩu?” để đặt hoặc đổi mật khẩu qua email.</small>
-    <p id="login-message" role="status">${location.search.includes('auth=error') ? 'Phiên đăng nhập đã hết hạn. Vui lòng thử lại.' : ''}</p>`;
+    <p id="login-message" role="status">${location.search.includes('auth=error') ? 'Chưa hoàn tất đăng nhập Google. Mở lại trên cùng trình duyệt và thử lại.' : location.search.includes('auth=suspended') ? 'Tài khoản đang tạm khóa. Hãy liên hệ quản trị viên.' : ''}</p>`;
 }
 
 export function authPage() {
@@ -456,9 +458,18 @@ function cooldown(form) {
 async function authCall(action, body = {}) {
   const r = await fetch('/auth/' + action, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...learnerHeader() },
+    signal: AbortSignal.timeout(20000),
     body: JSON.stringify(body),
   });
+  if (r.status === 403)
+    throw Error(
+      (await r.json().catch(() => ({}))).error === 'suspended'
+        ? 'Tài khoản đang tạm khóa. Hãy liên hệ quản trị viên.'
+        : 'Phiên không hợp lệ. Hãy tải lại trang.',
+    );
+  if (r.status === 401 && (action === 'verify' || action === 'reset'))
+    throw Error('Mã sai hoặc đã hết hạn. Hãy dùng mã mới nhất trong email.');
   if (r.status === 503) throw Error('Dịch vụ xác thực tạm thời chưa sẵn sàng. Hãy thử lại sau.');
   if (r.status === 422)
     throw Error('Mật khẩu chưa được chấp nhận. Hãy lấy mã mới và chọn mật khẩu khác.');
@@ -533,6 +544,8 @@ document.addEventListener('submit', async (e) => {
 function setMode(mode) {
   const form = document.querySelector('#email-login');
   if (!form || !['password', 'email', 'recover'].includes(mode)) return;
+  for (const item of document.querySelectorAll('[data-login]'))
+    item.setAttribute('aria-pressed', String(item.dataset.login === mode));
   const password = mode === 'password';
   clearInterval(form.resendTimer);
   form.querySelector('#mail-actions').hidden = true;
@@ -594,11 +607,23 @@ document.addEventListener('click', async (e) => {
   const action = button.dataset.account;
   try {
     if (action === 'retry') await flush();
-    else if (action === 'google') location.assign((await authCall('google')).url);
-    else if (action === 'logout') {
+    else if (action === 'google') {
+      button.disabled = true;
+      try {
+        location.assign((await authCall('google')).url);
+      } catch (e) {
+        button.disabled = false;
+        throw e;
+      }
+    } else if (action === 'logout' || action === 'logout-all') {
+      if (
+        action === 'logout-all' &&
+        !window.confirm('Đăng xuất tất cả các phiên MEW, kể cả trên thiết bị này?')
+      )
+        return;
       if (!(await flush())) return;
       if (isSupabase()) {
-        await authCall('logout');
+        await authCall(action);
         location.replace('/');
       } else window.top.location.href = '/signout-with-chatgpt?return_to=%2F';
     } else if (action === 'export') await downloadProgress();

@@ -359,6 +359,7 @@ export async function mountOverview(root) {
     ${numberOf(info.groups, 'Nhóm dữ liệu') + numberOf((info.bytes / 1024).toFixed(1) + ' KB', 'Tiến độ đã lưu') + numberOf(info.ai.used, 'Lượt AI hôm nay')}</div>
     <p class="helper">${info.updated ? 'Lưu lần cuối lúc ' + esc(stamp(info.updated)) : 'Bạn chưa có bài học đã lưu.'}</p>
     <p class="helper">${esc(quotaText(info.ai))}. Bản thu được lưu trên thiết bị. Bản sao tiến độ không gồm âm thanh.</p>
+    ${info.code && !info.membership ? `<details><summary>Mã tài khoản MEW</summary><p class="helper">Chỉ chia sẻ mã với người hỗ trợ của MEW.</p><code class="account-code">${esc(info.code)}</code></details>` : ''}
     <div class="actions"><button class="btn" data-account="export">${icon('download')} Tải bản sao</button><a class="btn" href="#transfer">Chuyển tiến độ</a></div>
    </section><div data-membership></div><div data-admin></div>`;
     mountMembership(slot.querySelector('[data-membership]'), info);
@@ -367,7 +368,7 @@ export async function mountOverview(root) {
       .querySelector('[data-admin]')
       .insertAdjacentHTML(
         'beforebegin',
-        '<div class="actions"><a href="#admin" class="btn">Quản trị học liệu</a></div>',
+        `<div class="actions">${info.admin ? '<a href="#users" class="btn primary">Quản lý người dùng</a>' : ''}<a href="#admin" class="btn">Quản trị học liệu</a></div>`,
       );
     if (!info.admin) return;
     const inbox = document.createElement('section');

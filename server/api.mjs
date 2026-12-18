@@ -1,3 +1,4 @@
+import { handleUsers, accountLookup, touchAccount } from './features/access/users.mjs';
 import { handleVoice } from './features/access/voice.mjs';
 import { handleMembership } from './features/access/memberships.mjs';
 import { splitEngineResponse } from './features/engine/asset.mjs';
@@ -76,18 +77,6 @@ async function identityKey(id) {
   return Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, '0')).join('');
 }
 
-async function learner(db, id) {
-  const find = () =>
-    db.prepare('SELECT namespace FROM learners WHERE learner_id = ?').bind(id).first();
-  const existing = await find();
-  if (existing) return existing;
-  await db
-    .prepare('INSERT OR IGNORE INTO learners (learner_id, namespace) VALUES (?, ?)')
-    .bind(id, crypto.randomUUID())
-    .run();
-  return find();
-}
-
 async function getDocument(db, id, kind) {
   const row = await db
     .prepare('SELECT revision, content FROM progress WHERE learner_id = ? AND kind = ?')
@@ -98,7 +87,7 @@ async function getDocument(db, id, kind) {
     : { revision: 0, data: null };
 }
 
-export async function handleApi(request, db, principal, env = {}) {
+export async function handleApi(request, db, principal, env = {}, verifiedIdentity = null) {
   const url = new URL(request.url);
   const method = request.method;
   if (request.headers.get('sec-fetch-site') === 'cross-site') return fail('origin', 403);
@@ -117,8 +106,22 @@ export async function handleApi(request, db, principal, env = {}) {
     return json({ signedIn: false });
   if (!principal) return fail('sign_in', 401);
   const id = await identityKey(principal);
+  let account = await accountLookup(db, id);
+  if (account?.suspended) {
+    if (method === 'GET' && url.pathname === '/api/me')
+      return json({ signedIn: false, suspended: true });
+    return fail('suspended', 403);
+  }
   if (method === 'GET' && url.pathname === '/api/me') {
-    const account = await learner(db, id);
+    if (!account) {
+      await db
+        .prepare('INSERT OR IGNORE INTO learners (learner_id,namespace) VALUES (?,?)')
+        .bind(id, crypto.randomUUID())
+        .run();
+      account = await accountLookup(db, id);
+      if (account?.suspended) return json({ signedIn: false, suspended: true });
+    }
+    await touchAccount(db, id, account, verifiedIdentity);
     const docs = await loadProgress(db, id, null, url.searchParams.get('exam') === 'preview');
     return json({
       signedIn: true,
@@ -130,10 +133,6 @@ export async function handleApi(request, db, principal, env = {}) {
   }
   if (url.pathname === '/api/exams/history') {
     if (method !== 'GET') return fail('method', 405);
-    const account = await db
-      .prepare('SELECT namespace FROM learners WHERE learner_id=?')
-      .bind(id)
-      .first();
     if (!account || account.namespace !== request.headers.get('x-mochi-learner'))
       return fail('account_changed', 403);
     const offset = Number(url.searchParams.get('offset')),
@@ -154,6 +153,7 @@ export async function handleApi(request, db, principal, env = {}) {
   }
   if (
     [
+      '/api/admin/users',
       '/api/admin/membership',
       '/api/admin/content',
       '/api/community',
@@ -166,14 +166,12 @@ export async function handleApi(request, db, principal, env = {}) {
     ].includes(url.pathname) ||
     url.pathname.startsWith('/api/account/voice/')
   ) {
-    const account = await db
-      .prepare('SELECT namespace FROM learners WHERE learner_id=?')
-      .bind(id)
-      .first();
     if (!account || account.namespace !== request.headers.get('x-mochi-learner'))
       return fail('account_changed', 403);
     if (url.pathname.startsWith('/api/account/voice/'))
       return handleVoice({ request, url, id, db, env, json, fail });
+    if (url.pathname === '/api/admin/users')
+      return handleUsers({ request, url, account, id, env, db, json, fail, parseBody });
     if (url.pathname === '/api/admin/membership')
       return handleMembership({ request, url, account, id, env, db, json, fail, parseBody });
     if (url.pathname === '/api/admin/content')
@@ -185,10 +183,6 @@ export async function handleApi(request, db, principal, env = {}) {
     return mentorApi({ db, id, env, request, url, account, json, fail, parseBody });
   }
   if (url.pathname === '/api/reports') {
-    const account = await db
-      .prepare('SELECT namespace FROM learners WHERE learner_id=?')
-      .bind(id)
-      .first();
     if (!account || account.namespace !== request.headers.get('x-mochi-learner'))
       return fail('account_changed', 403);
     if (method === 'GET') {
@@ -253,10 +247,6 @@ export async function handleApi(request, db, principal, env = {}) {
       request.headers.get('content-type') !== 'application/json'
     )
       return fail('origin', 403);
-    const account = await db
-      .prepare('SELECT namespace FROM learners WHERE learner_id=?')
-      .bind(id)
-      .first();
     if (!account || account.namespace !== request.headers.get('x-mochi-learner'))
       return fail('account_changed', 403);
     if (Number(request.headers.get('content-length')) > 7750000) return fail('size', 413);
@@ -274,10 +264,6 @@ export async function handleApi(request, db, principal, env = {}) {
   )
     return fail('origin', 403);
   // Prevent a tab left open under one account writing into a later session.
-  const account = await db
-    .prepare('SELECT namespace FROM learners WHERE learner_id = ?')
-    .bind(id)
-    .first();
   if (!account || request.headers.get('x-mochi-learner') !== account.namespace)
     return fail('account_changed', 403);
   let tooLarge = false;
@@ -370,6 +356,7 @@ export default {
         env.DB,
         request.headers.get('oai-authenticated-user-id'),
         env,
+        { provider: 'chatgpt', email: request.headers.get('oai-authenticated-user-email') },
       );
     } catch {
       return fail('storage_unavailable', 503);
