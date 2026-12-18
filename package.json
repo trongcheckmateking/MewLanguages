@@ -8,6 +8,10 @@
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "check:postgres": "node scripts/postgres-rehearsal.mjs",
+    "check:scale": "npm run build && node scripts/alpha-check.mjs --scale",
+    "db:backup": "node scripts/backup.mjs snapshot",
+    "db:restore": "node scripts/backup.mjs restore",
     "check:alpha": "npm run build && node scripts/alpha-check.mjs",
     "test": "node --test tests/*.mjs",
     "start": "node --env-file-if-exists=.env scripts/dev.mjs",
@@ -21,11 +25,13 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",
+    "aws4fetch": "1.0.20",
     "hanzi-writer": "3.7.3",
     "hanzi-writer-data": "2.0.1",
     "stockfish": "19.0.2"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.3.14",
     "esbuild": "0.28.2",
     "prettier": "3.6.2"
   }

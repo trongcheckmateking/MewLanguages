@@ -1,3 +1,4 @@
+import { voiceStore } from './voice-store.mjs';
 import { createServer } from 'node:http';
 import { Readable } from 'node:stream';
 import { mkdirSync, createReadStream, statSync } from 'node:fs';
@@ -40,6 +41,7 @@ if (publicOrigin || process.env.SUPABASE_URL || process.env.SUPABASE_PUBLISHABLE
   auth = createAuth(db, origin, process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY);
 }
 
+const env = auth ? { ...process.env, MEW_VOICE_BUCKET: voiceStore(process.env) } : {};
 const ai = auth && createGrader(db, origin, process.env);
 
 function asset(req, res, path) {
@@ -65,7 +67,21 @@ function asset(req, res, path) {
     .pipe(res);
 }
 
-createServer(async (req, res) => {
+const server = createServer(async (req, res) => {
+  if (process.env.MEW_METRICS === '1') {
+    const start = performance.now();
+    res.once('finish', () => {
+      const durationMs = Math.round(performance.now() - start);
+      const alert = res.statusCode >= 500 || durationMs >= 1500;
+      console.log(
+        JSON.stringify({
+          event: alert ? 'http_alert' : 'http',
+          status: res.statusCode,
+          durationMs,
+        }),
+      );
+    });
+  }
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'same-origin');
   res.setHeader('X-Frame-Options', 'DENY');
@@ -77,6 +93,16 @@ createServer(async (req, res) => {
     const requestOrigin = !publicOrigin && loopback ? req.headers.origin : origin;
     const url = new URL(requestOrigin + req.url);
     const path = url.pathname;
+    if (path === '/healthz') {
+      res.setHeader('Cache-Control', 'no-store');
+      if (!['HEAD', 'GET'].includes(req.method)) return res.writeHead(405).end();
+      try {
+        db.prepare('SELECT 1 FROM memberships LIMIT 1').get();
+        return res.writeHead(200).end('ok');
+      } catch {
+        return res.writeHead(503).end('unavailable');
+      }
+    }
     if (path.startsWith('/auth/') && auth) return await auth.route(req, res, url);
     if (!path.startsWith('/api/')) return asset(req, res, path);
     const principal = auth?.identity(req);
@@ -87,7 +113,7 @@ createServer(async (req, res) => {
       headers: req.headers,
       ...(!['GET', 'HEAD'].includes(req.method) && { body: Readable.toWeb(req), duplex: 'half' }),
     });
-    const result = await handleApi(request, binding, principal, auth ? process.env : {});
+    const result = await handleApi(request, binding, principal, env);
     res.writeHead(result.status, Object.fromEntries(result.headers));
     if (path === '/api/me' && result.ok) {
       return res.end(
@@ -98,9 +124,10 @@ createServer(async (req, res) => {
         }),
       );
     }
-    res.end(await result.text());
+    res.end(Buffer.from(await result.arrayBuffer()));
   } catch {
     if (!res.headersSent) res.writeHead(500, { 'cache-control': 'no-store' });
     res.end('Request failed');
   }
 }).listen(port, host, () => console.log(`Mew Languages · http://${host}:${port}/`));
+process.once('SIGTERM', () => server.close(() => db.close()));

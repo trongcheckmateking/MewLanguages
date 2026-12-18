@@ -117,6 +117,12 @@ async function dbRequest(mode, fn) {
     tx.onabort = () => reject(tx.error);
   });
 }
+export async function listClipKeys() {
+  const keys = await dbRequest('readonly', (store) => store.getAllKeys()).catch(() => []);
+  return [...new Set([...memory.keys(), ...keys])].filter(
+    (k) => typeof k === 'string' && k !== 'live-dialogue',
+  );
+}
 export async function readClip(key) {
   if (key === 'live-dialogue') return liveClip;
   if (memory.has(key)) return memory.get(key);

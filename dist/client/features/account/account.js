@@ -1,3 +1,5 @@
+import { examWireLimit } from '../exams/exam-storage.mjs';
+import { examChange } from '../exams/changes.mjs';
 import { validDiagnostics } from '../../goals-model.mjs';
 import { syncQueue } from './sync-queue.mjs';
 import { draftStore } from '../../return-point.js';
@@ -29,6 +31,7 @@ const kinds = [
   'workshop',
   'rewards',
 ];
+let examBaseline = null;
 let timer,
   issue = '',
   examHistoryIncomplete = false,
@@ -37,14 +40,22 @@ const queue = syncQueue({
   revisions,
   snapshot: (kind) => JSON.stringify(readDoc(kind)),
   put: async (kind, revision, data) => {
+    const exams = kind === 'exams' && session.examChanges === true ? JSON.parse(data) : null;
+    const patch = exams && revision ? examChange(examBaseline, exams) : null;
+    const body = patch
+      ? JSON.stringify({ revision, data: patch })
+      : '{"revision":' + revision + ',"data":' + data + '}';
     const response = await fetch('/api/progress/' + kind, {
-      method: 'PUT',
+      method: patch ? 'PATCH' : 'PUT',
       headers: { 'Content-Type': 'application/json', 'X-Mochi-Learner': session.namespace },
-      body: '{"revision":' + revision + ',"data":' + data + '}',
-      keepalive: new Blob([data]).size < 55000,
+      body,
+      keepalive: new Blob([body]).size < 55000,
       signal: AbortSignal.timeout(12000),
     });
-    return response.ok ? { status: 200, ...(await response.json()) } : { status: response.status };
+    if (!response.ok) return { status: response.status };
+    const result = await response.json();
+    if (exams && result.revision === revision + 1) examBaseline = exams.history;
+    return { status: 200, ...result };
   },
 });
 const { dirty, issues } = queue;
@@ -214,6 +225,7 @@ export async function loadAccount() {
     if (value) docs.set(kind, value);
     revisions.set(kind, session.docs?.[kind]?.revision || 0);
   }
+  examBaseline = null;
   examHistoryIncomplete = session.docs?.exams?.historyIncomplete === true;
   delete session.docs;
   showStatus();
@@ -250,6 +262,7 @@ export async function ensureExamHistory() {
         history.push(...items);
         offset = next;
       }
+      examBaseline = structuredClone(history);
       docs.set('exams', { ...readDoc('exams'), history });
       examHistoryIncomplete = false;
     })().finally(() => {
@@ -358,6 +371,11 @@ export async function downloadProgress(data, filename = 'mew-languages.json') {
   if (!Object.keys(data).length) {
     toast('Bạn chưa có bài học nào để tải.');
     return;
+  }
+  if (data.exams && new Blob([JSON.stringify(data.exams)]).size > examWireLimit) {
+    toast(
+      'Đã vượt 5 MB lịch sử thi. Tệp vẫn chứa dữ liệu, nhưng công cụ nhập không thể khôi phục cả nhóm thi. Hãy giữ tài khoản gốc.',
+    );
   }
   const a = document.createElement('a');
   a.download = filename;

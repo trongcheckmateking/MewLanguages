@@ -165,3 +165,61 @@ export async function writeExamDocument(db, learner, revision, data) {
   ]);
   return ret[0].meta.changes === 1;
 }
+// PATCH prepends new submissions and updates the draft without retransmitting prior attempts.
+// The random gate isolates overlapping batches. The separate digest detects a lost HTTP reply.
+export async function prependAttempts(db, learner, revision, data, digest) {
+  const nonce = crypto.randomUUID();
+  const payload = JSON.stringify([marker, examMetadata(data), nonce, digest]);
+  const ids = [...data.history, ...(data.drafts ?? []), ...(data.active ? [data.active] : [])].map(
+    (a) => a.id,
+  );
+  const gate =
+    "EXISTS (SELECT 1 FROM progress WHERE learner_id=? AND kind='exams' AND json_extract(content,'$[2]')=?)";
+  const writes = [
+    db
+      .prepare(
+        `UPDATE progress SET revision=revision+1, content=?,updated_at=unixepoch()
+   WHERE learner_id=? AND kind='exams' AND revision=? AND json_extract(content,'$[0]')=?
+   AND NOT EXISTS (SELECT 1 FROM exam_attempts WHERE learner_id=? AND position>=?)
+   AND NOT EXISTS (SELECT 1 FROM json_each(?) j JOIN exam_attempts e ON e.learner_id=? AND e.attempt_id=j.value)`,
+      )
+      .bind(
+        payload,
+        learner,
+        revision,
+        marker,
+        learner,
+        100000 - data.history.length,
+        JSON.stringify(ids),
+        learner,
+      ),
+  ];
+  if (data.history.length) {
+    writes.push(
+      db
+        .prepare(`UPDATE exam_attempts SET position=position+? WHERE learner_id=? AND ${gate}`)
+        .bind(data.history.length, learner, learner, nonce),
+    );
+    for (const chunk of attemptChunks(data.history)) {
+      writes.push(
+        db
+          .prepare(
+            `INSERT INTO exam_attempts(learner_id,attempt_id,position,content)
+      SELECT ?, json_extract(value,'$[0]'), json_extract(value,'$[1]'), value->'$[2]'
+      FROM json_each(?) WHERE ${gate}`,
+          )
+          .bind(learner, chunk, learner, nonce),
+      );
+    }
+  }
+  const [written] = await db.batch(writes);
+  if (written.meta.changes === 1) return true;
+  const replay = await db
+    .prepare(
+      `SELECT 1 AS ok FROM progress WHERE learner_id=? AND kind='exams' AND revision=?
+   AND json_extract(content,'$[3]')=?`,
+    )
+    .bind(learner, revision + 1, digest)
+    .first();
+  return !!replay;
+}

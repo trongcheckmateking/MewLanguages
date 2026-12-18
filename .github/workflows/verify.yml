@@ -1,0 +1,37 @@
+name: MEW checks and temporary staging
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run format:check
+      - run: npm run verify
+      - run: npm run check:postgres
+      - run: npm run check:scale
+      - name: Start disposable staging with no service keys
+        run: docker compose up -d --build --wait --wait-timeout 90
+      - name: Check readiness, login state, migrations and web assets
+        run: |
+          curl --fail --silent http://127.0.0.1:8800/healthz | grep -qx ok
+          curl --fail --silent http://127.0.0.1:8800/api/me | grep -q '"signedIn":false'
+          curl --fail --silent http://127.0.0.1:8800/ > /dev/null
+          docker compose exec -T web node scripts/backup.mjs snapshot .local/study.sqlite /tmp/backups
+      - name: Remove CI staging
+        if: always()
+        run: docker compose down --volumes

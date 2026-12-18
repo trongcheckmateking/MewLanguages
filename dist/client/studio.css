@@ -705,3 +705,57 @@ body[data-page='endgame'] .mini-board .pale-square {
 body[data-page='board'] .live-board .was-moved {
   box-shadow: inset 0 0 0 100px #f3cf525c;
 }
+.overview-content [data-membership]:empty {
+  display: none;
+}
+.overview-content [data-membership] {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+[data-membership] :is(.panel, .account-form, label, select, [data-plan]) {
+  min-width: 0;
+}
+[data-membership] details {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+[data-membership] summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+[data-membership] details code {
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+[data-membership] .account-form .cms-check {
+  display: flex;
+  align-items: flex-start;
+  color: var(--muted);
+  gap: 10px;
+  font-weight: 500;
+  font-size: 0.94rem;
+}
+[data-membership] .cms-check input {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  flex: none;
+  margin-top: 2px;
+  accent-color: var(--accent);
+}
+[data-membership] [data-plan]:not(:empty),
+[data-membership] [data-audio]:not(:empty) {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+[data-membership] [data-audio] audio {
+  width: 100%;
+}
+[data-membership] .account-form :is(.actions, p) {
+  margin: 0;
+}
+[data-membership] :is([data-plan], [data-audio], [role='status']):empty {
+  display: none;
+}

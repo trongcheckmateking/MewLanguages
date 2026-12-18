@@ -279,6 +279,28 @@ export function mountAdmin(root) {
       if (!wrap.isConnected) return;
       snapshot = data;
       screen(id ? inspect(data, start) : library(data, filter));
+      const rights = data.rights;
+      if (rights && wrap.querySelectorAll) {
+        for (const el of wrap.querySelectorAll('[data-cms]')) {
+          const name = el.dataset.cms;
+          if (
+            (!rights.edit && ['edit', 'review', 'restore', 'add'].includes(name)) ||
+            (name === 'publish' && !rights.publish) ||
+            (name === 'unpublish' && !rights.publish && !rights.owner)
+          )
+            el.remove();
+        }
+        if (!rights.edit) wrap.querySelector('[data-confirm]')?.closest('label')?.remove();
+        if (rights.split)
+          wrap
+            .querySelector('h1')
+            ?.insertAdjacentHTML(
+              'afterend',
+              rights.publish
+                ? '<p class="helper">Bạn phụ trách duyệt và xuất bản.</p>'
+                : '<p class="helper">Người duyệt độc lập sẽ xuất bản sau khi bạn gửi bài.</p>',
+            );
+      }
       if (message) notice(message);
     } catch (error) {
       if (error.status === 401 || error.status === 403) return deny(error.status === 401);

@@ -1,3 +1,4 @@
+import { membership } from './features/access/memberships.mjs';
 import { dialogueTask } from '../dist/client/features/speaking/dialogue-model.mjs';
 import { targetFor } from '../dist/client/targets.mjs';
 import { paths, stepOfWord } from '../dist/client/course.mjs';
@@ -249,9 +250,12 @@ export async function assess(input, env, db, owner) {
   return withQuota(env, db, owner, (config) => evaluate(input, task, config));
 }
 
-export function allowances(env) {
+export function allowances(env, plus = false) {
   return {
-    personal: positive(env.MEW_AI_PER_DAY ?? env.MOCHI_AI_PER_DAY, 3),
+    personal: positive(
+      (plus ? env.MEW_PLUS_AI_PER_DAY : undefined) ?? env.MEW_AI_PER_DAY ?? env.MOCHI_AI_PER_DAY,
+      3,
+    ),
     global: positive(env.MEW_AI_TOTAL_PER_DAY ?? env.MOCHI_AI_TOTAL_PER_DAY, 100),
   };
 }
@@ -264,7 +268,7 @@ export async function withQuota(env, db, owner, send) {
       textModel: env.MEW_TEXT_MODEL || env.MOCHI_TEXT_MODEL || 'gpt-4.1-mini',
       audioModel: env.MEW_AUDIO_MODEL || env.MOCHI_AUDIO_MODEL || 'gpt-audio-mini',
     };
-    const { personal, global } = allowances(env);
+    const { personal, global } = allowances(env, (await membership(db, owner, env)).plus);
     const day = new Date().toISOString().slice(0, 10);
     const result = await db
       .prepare(quotaSql)

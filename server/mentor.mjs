@@ -1,3 +1,5 @@
+import { voiceEnabled } from './features/access/voice.mjs';
+import { roles, enabled as plansEnabled, membership } from './features/access/memberships.mjs';
 import { conversation } from './conversation.mjs';
 import { dialogueTask } from '../dist/client/features/speaking/dialogue-model.mjs';
 import { inboxApi } from './inbox.mjs';
@@ -235,7 +237,8 @@ export async function mentorApi({ db, id, env, request, url, account, json, fail
       : fail(status === 429 ? 'quota_or_busy' : 'mentor_unavailable', status);
   }
   if (request.method !== 'GET') return fail('method', 405);
-  const { personal, global } = allowances(env);
+  const plan = await membership(db, id, env);
+  const { personal, global } = allowances(env, plan.plus);
   if (url.pathname === '/api/admin/overview') {
     if (!admin) return fail('forbidden', 403);
     const totals = await db
@@ -255,10 +258,10 @@ export async function mentorApi({ db, id, env, request, url, account, json, fail
   }
   const row = await db
     .prepare(
-      `SELECT count(*) AS groups_count,coalesce(sum(length(cast(content AS BLOB))),0) AS bytes,
+      `SELECT count(*) AS groups_count,coalesce(sum(length(cast(content AS BLOB))),0) + (SELECT coalesce(sum(length(cast(content AS BLOB))),0) FROM exam_attempts WHERE learner_id=?) AS bytes,
    max(updated_at) AS updated FROM progress WHERE learner_id=? AND content<>'null'`,
     )
-    .bind(id)
+    .bind(id, id)
     .first();
   const usage = await db
     .prepare(
@@ -273,6 +276,9 @@ export async function mentorApi({ db, id, env, request, url, account, json, fail
     bytes: row.bytes,
     updated: row.updated,
     admin,
+    editor: roles(env, account.namespace).edit || roles(env, account.namespace).publish,
+    voice: voiceEnabled(env),
+    membership: plansEnabled(env) ? { ...plan, code: account.namespace } : null,
     ai: {
       enabled,
       limit: personal,

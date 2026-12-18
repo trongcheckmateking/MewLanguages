@@ -1,3 +1,4 @@
+import { mountMembership } from '../access/membership.js';
 import { mountInbox } from '../../report.js';
 import {
   profile,
@@ -357,16 +358,18 @@ export async function mountOverview(root) {
     slot.innerHTML = `<section class="panel"><h2>Tiến độ đã đồng bộ</h2><div class="stat-grid">
     ${numberOf(info.groups, 'Nhóm dữ liệu') + numberOf((info.bytes / 1024).toFixed(1) + ' KB', 'Tiến độ đã lưu') + numberOf(info.ai.used, 'Lượt AI hôm nay')}</div>
     <p class="helper">${info.updated ? 'Lưu lần cuối lúc ' + esc(stamp(info.updated)) : 'Bạn chưa có bài học đã lưu.'}</p>
-    <p class="helper">${esc(quotaText(info.ai))}. Bản thu vẫn lưu trên thiết bị.</p>
+    <p class="helper">${esc(quotaText(info.ai))}. Bản thu được lưu trên thiết bị. Bản sao tiến độ không gồm âm thanh.</p>
     <div class="actions"><button class="btn" data-account="export">${icon('download')} Tải bản sao</button><a class="btn" href="#transfer">Chuyển tiến độ</a></div>
-   </section><div data-admin></div>`;
-    if (!info.admin) return;
+   </section><div data-membership></div><div data-admin></div>`;
+    mountMembership(slot.querySelector('[data-membership]'), info);
+    if (!info.admin && !info.editor) return;
     slot
       .querySelector('[data-admin]')
       .insertAdjacentHTML(
         'beforebegin',
         '<div class="actions"><a href="#admin" class="btn">Quản trị học liệu</a></div>',
       );
+    if (!info.admin) return;
     const inbox = document.createElement('section');
     inbox.className = 'panel report-inbox';
     slot.append(inbox);

@@ -1,3 +1,4 @@
+import { roles } from './features/access/memberships.mjs';
 import {
   checkEditorial,
   editorialTransition,
@@ -59,7 +60,8 @@ export async function handlePublished({ request, db, url, json, fail }) {
   );
 }
 
-async function readAdmin({ db, url, json, fail }) {
+async function readAdmin({ db, url, json, fail, account, env }) {
+  const rights = roles(env, account.namespace);
   const q = url.searchParams,
     start = offset(url);
   if (!validOffset(start)) return fail('filter', 400);
@@ -78,7 +80,7 @@ async function readAdmin({ db, url, json, fail }) {
       )
       .bind(id, head.version, Number(start))
       .all();
-    return json({ current: unpack(head), ...page(results.map(unpack), 10, start) });
+    return json({ rights, current: unpack(head), ...page(results.map(unpack), 10, start) });
   }
   const track = q.get('track'),
     level = q.get('level'),
@@ -126,10 +128,15 @@ async function readAdmin({ db, url, json, fail }) {
     )
     .bind()
     .all();
-  return json({ metrics, coverage: coverage.results, ...page(results.map(unpack), 12, start) });
+  return json({
+    rights,
+    metrics,
+    coverage: coverage.results,
+    ...page(results.map(unpack), 12, start),
+  });
 }
 
-async function writeAdmin({ db, id: actor, request, json, fail, parseBody }) {
+async function writeAdmin({ db, id: actor, request, json, fail, parseBody, env, account }) {
   if (
     request.headers.get('origin') !== new URL(request.url).origin ||
     request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json'
@@ -154,7 +161,25 @@ async function writeAdmin({ db, id: actor, request, json, fail, parseBody }) {
   )
     return fail('payload', 400);
 
+  const rights = roles(env, account.namespace);
+  if (
+    action === 'publish'
+      ? !rights.publish
+      : action === 'unpublish'
+        ? !(rights.owner || rights.publish)
+        : !rights.edit
+  )
+    return fail('forbidden', 403);
   const id = creating ? crypto.randomUUID() : body.id;
+  if (action === 'publish' && rights.split) {
+    const prior = await db
+      .prepare(
+        "SELECT 1 AS same FROM admin_question_versions WHERE item_id=? AND actor_key=? AND action IN ('create','save','review') LIMIT 1",
+      )
+      .bind(id, actor)
+      .first();
+    if (prior) return fail('independent_review', 403);
+  }
   const current = creating
     ? null
     : await db
@@ -236,9 +261,8 @@ export async function handleAdmin(ctx) {
   if (request.headers.get('sec-fetch-site') === 'cross-site') return fail('origin', 403);
   if (
     !id ||
-    typeof env?.MEW_ADMIN_NAMESPACE !== 'string' ||
-    !env.MEW_ADMIN_NAMESPACE ||
-    account?.namespace !== env.MEW_ADMIN_NAMESPACE ||
+    !account?.namespace ||
+    !(roles(env, account.namespace).edit || roles(env, account.namespace).publish) ||
     request.headers.get('x-mochi-learner') !== account.namespace
   )
     return fail('forbidden', 403);

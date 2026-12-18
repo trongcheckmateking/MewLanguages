@@ -1,11 +1,12 @@
 # MEW · Alpha 1.0
 
-**Alpha v13 · Mã nguồn trên `main`** — [Thử các thay đổi](docs/MEW-ALPHA.md) · [Thiết kế](docs/THIET_KE.md) · [API](docs/API.md) · [Phạm vi kiểm thử](docs/MEW-STABILITY.md).
+**Alpha v14 · Mã nguồn trên `main`** — [Thử các thay đổi](docs/MEW-ALPHA.md) · [Thiết kế](docs/THIET_KE.md) · [API](docs/API.md) · [Phạm vi kiểm thử](docs/MEW-STABILITY.md).
 
 Mở **Trang chủ → Chọn môn → Chương trình học**. Mỗi mốc có một lượt 6 câu và hai câu theo tình huống trong **Bài từ giáo viên**. Thử làm sai một câu, đọc lý do và chọn ôn lỗi. Về **Gia sư Mew** để xem lịch học theo trình độ hoặc vào **Mew và XP** để nhận xu.
 
 | Phần | Có trong bản này |
 | --- | --- |
+| [Hạ tầng và MEW Plus](docs/CLOUD.md) | Gói miễn phí và Plus, kiểm duyệt hai người, kho bản thu tùy chọn, sơ đồ dữ liệu, sao lưu, Docker và bài đo 10.000 tài khoản giả. |
 | [Chương trình](docs/CURRICULUM.md) | 25 mốc thuộc TOEIC, Aptis, HSK, JLPT và cờ vua. 150 câu luyện, trong đó có 44 câu nghe và 22 câu xếp thứ tự. Thêm 50 câu theo tình huống trong bộ MEW. |
 | [Mew và XP](docs/REWARDS.md) | Ba nhiệm vụ mỗi ngày, rương xu, sáu phụ kiện, ghép thẻ và tùy chọn tắt lời thoại. |
 | [Gia sư](docs/MENTOR.md) | Ba việc theo buổi 15, 30 hoặc 45 phút, ưu tiên lịch ôn và bài cần sửa. Trợ giúp AI cần cấu hình riêng. |
@@ -13,7 +14,7 @@ Mở **Trang chủ → Chọn môn → Chương trình học**. Mỗi mốc có 
 | [Quản trị](docs/ADMIN.md) | Soạn câu, kiểm tra trùng, gửi duyệt, xuất bản theo mốc, gỡ bài và khôi phục từ lịch sử. |
 | [Cộng đồng](docs/COMMUNITY.md) | Nhóm riêng 2 hoặc tối đa 8 người, mã mời 48 giờ, mục tiêu tuần, cổ vũ và đồng hồ tập trung. |
 
-**Khi nâng cấp**, sao lưu dữ liệu và áp dụng migration đến `0008_exam_attempts.sql`. Bản Node tự áp dụng khi khởi động. Trên D1 cần kiểm tra migration trước khi mở tính năng. Chỉ bật `MEW_ADMIN_NAMESPACE` sau khi xác minh đúng tài khoản quản trị. Bản cục bộ chưa cấu hình đăng nhập vẫn dùng được chương trình, bộ luyện MEW, gia sư cơ bản và phần thưởng trên thiết bị. [Hướng dẫn kiểm tra trước triển khai](docs/MEW-ALPHA.md). [Lịch sử thi và khôi phục](docs/EXAM_HISTORY.md).
+**Khi nâng cấp**, sao lưu dữ liệu và áp dụng migration đến `0009_memberships.sql`. Bản Node tự áp dụng khi khởi động. Trên D1 cần kiểm tra migration trước khi mở tính năng. Chỉ bật `MEW_ADMIN_NAMESPACE` sau khi xác minh đúng tài khoản quản trị. Bản cục bộ chưa cấu hình đăng nhập vẫn dùng được chương trình, bộ luyện MEW, gia sư cơ bản và phần thưởng trên thiết bị. [Hướng dẫn kiểm tra trước triển khai](docs/MEW-ALPHA.md). [Lịch sử thi và khôi phục](docs/EXAM_HISTORY.md).
 
 ### Các tính năng đã có đến Alpha v12
 

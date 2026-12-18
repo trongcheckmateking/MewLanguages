@@ -1,3 +1,4 @@
+import { examChange } from '../dist/client/features/exams/changes.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { bank } from '../server/grading.mjs';
@@ -195,4 +196,57 @@ test('a historical answer snapshot controls review instead of today’s answer k
   const legacy = { ...attempt, answerKey: undefined };
   assert.equal(summarize(legacy, edited).correct, 1);
   assert.equal(recordedScore(legacy, summarize(legacy, edited).correct), 2);
+});
+test('delta sync crosses the single request limit and protects prior attempts and revision', async (t) => {
+  const { db, profile, request } = fixture(t);
+  const { namespace, examChanges } = await profile('tester');
+  assert.equal(examChanges, true);
+  const ids = keys.slice(0, 200);
+  const doc = empty();
+  const send = (method, revision, data) =>
+    request('tester', namespace, 'progress/exams', method, { revision, data });
+  const first = fullAttempt(ids, 1);
+  doc.history = [first];
+  assert.equal((await send('PUT', 0, doc)).status, 200);
+  let revision = 1,
+    n = 1;
+  const cost = Buffer.byteLength(JSON.stringify(first));
+  while (n * cost < examWireLimit + 10000) {
+    const next = {
+      ...doc,
+      history: [...Array.from({ length: 32 }, () => fullAttempt(ids, ++n)), ...doc.history],
+    };
+    const patch = examChange(doc.history, next);
+    assert.equal(patch.history.length, 32);
+    assert.equal((await send('PATCH', revision, patch)).status, 200);
+    if (revision === 1) {
+      assert.equal((await send('PATCH', revision, patch)).status, 200);
+      assert.equal((await send('PATCH', revision, empty())).status, 409);
+      assert.equal((await send('PATCH', revision + 1, patch)).status, 409);
+      const active = newAttempt(ids, 'Bài cũ', 'custom', 0, 1);
+      active.id = first.id;
+      assert.equal((await send('PATCH', revision + 1, { ...empty(), active })).status, 409);
+    }
+    revision++;
+    doc.history = next.history;
+  }
+  assert.equal(examChange(doc.history, { ...doc, history: doc.history.slice(1) }), null);
+  assert.equal(examChange(doc.history, { ...doc, history: doc.history.slice().reverse() }), null);
+  assert.equal(examChange(null, doc), null);
+  assert.ok(Buffer.byteLength(JSON.stringify(doc)) > examWireLimit);
+  assert.equal((await send('PUT', revision, doc)).status, 413);
+  const metadata = examChange(doc.history, { ...doc, notes: { [ids[0]]: 'Ôn từ mới' } });
+  assert.deepEqual(metadata.history, []);
+  assert.equal((await send('PATCH', revision, metadata)).status, 200);
+  const preview = await (await request('tester', namespace, 'me?exam=preview', 'GET')).json();
+  assert.equal(preview.docs.exams.historyIncomplete, true);
+  assert.equal(preview.docs.exams.data.history.length, 1);
+  const loaded = (await profile('tester')).docs.exams;
+  assert.equal(loaded.revision, revision + 1);
+  assert.deepEqual(
+    loaded.data.history.map((a) => a.id),
+    doc.history.map((a) => a.id),
+  );
+  assert.equal(loaded.data.notes[ids[0]], 'Ôn từ mới');
+  assert.equal(db.prepare('SELECT count(*) n FROM exam_attempts').get().n, n);
 });

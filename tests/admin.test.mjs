@@ -440,3 +440,22 @@ test('admin rendering preserves Unicode, escapes untrusted text and denies guest
   assert.match(wrapper.innerHTML, /Chỉ quản trị viên/);
   assert.doesNotMatch(wrapper.innerHTML, /Soạn câu hỏi/);
 });
+test('split publication requires an independent person even after role rotation', async (t) => {
+  const { call, success, namespace, viewer, other } = await fixture(t);
+  const env = { MEW_EDITOR_NAMESPACE: namespace, MEW_REVIEWER_NAMESPACE: other };
+  const reviewer = { env, who: viewer, ns: other };
+  const { id } = await success(admin, { env, body: { action: 'create', question } }, 201);
+  assert.equal(
+    (await call(admin, { ...reviewer, body: { action: 'create', question } })).status,
+    403,
+  );
+  assert.equal((await success(admin, reviewer)).rights.edit, false);
+  await success(admin, { env, body: { action: 'review', id, version: 1, confirmed: true } });
+  const body = { action: 'publish', id, version: 2 };
+  assert.equal((await call(admin, { env, body })).status, 403);
+  assert.equal(
+    (await call(admin, { env: { MEW_REVIEWER_NAMESPACE: namespace }, body })).data.error,
+    'independent_review',
+  );
+  assert.equal((await success(admin, { ...reviewer, body })).status, 'published');
+});

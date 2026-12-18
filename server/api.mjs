@@ -1,3 +1,5 @@
+import { handleVoice } from './features/access/voice.mjs';
+import { handleMembership } from './features/access/memberships.mjs';
 import { splitEngineResponse } from './features/engine/asset.mjs';
 import { handleAdmin, handlePublished } from './admin.mjs';
 import { handleCommunity } from './community.mjs';
@@ -13,7 +15,12 @@ import { limits, valid } from '../dist/client/progress-schema.mjs';
 import { handleTransfers } from './transfers.mjs';
 import glyphs from '../dist/client/data/hanzi/chars.json' with { type: 'json' };
 import { configured, assess } from './tutor.mjs';
-import { examHistoryPage, loadProgress, writeExamDocument } from './features/exams/repository.mjs';
+import {
+  prependAttempts,
+  examHistoryPage,
+  loadProgress,
+  writeExamDocument,
+} from './features/exams/repository.mjs';
 import { grade, bank } from './grading.mjs';
 const hanzi = new Set(glyphs);
 // Only the Sites gateway may provide identity. Local adapters call handleApi
@@ -117,6 +124,7 @@ export async function handleApi(request, db, principal, env = {}) {
       signedIn: true,
       namespace: account.namespace,
       docs,
+      examChanges: true,
       ...(configured(env) ? { ai: true } : {}),
     });
   }
@@ -146,6 +154,7 @@ export async function handleApi(request, db, principal, env = {}) {
   }
   if (
     [
+      '/api/admin/membership',
       '/api/admin/content',
       '/api/community',
       '/api/rooms',
@@ -154,7 +163,8 @@ export async function handleApi(request, db, principal, env = {}) {
       '/api/account/overview',
       '/api/admin/overview',
       '/api/admin/reports',
-    ].includes(url.pathname)
+    ].includes(url.pathname) ||
+    url.pathname.startsWith('/api/account/voice/')
   ) {
     const account = await db
       .prepare('SELECT namespace FROM learners WHERE learner_id=?')
@@ -162,6 +172,10 @@ export async function handleApi(request, db, principal, env = {}) {
       .first();
     if (!account || account.namespace !== request.headers.get('x-mochi-learner'))
       return fail('account_changed', 403);
+    if (url.pathname.startsWith('/api/account/voice/'))
+      return handleVoice({ request, url, id, db, env, json, fail });
+    if (url.pathname === '/api/admin/membership')
+      return handleMembership({ request, url, account, id, env, db, json, fail, parseBody });
     if (url.pathname === '/api/admin/content')
       return handleAdmin({ request, db, id, url, account, json, fail, parseBody, env });
     if (url.pathname === '/api/community')
@@ -252,7 +266,8 @@ export async function handleApi(request, db, principal, env = {}) {
   }
   const kind = url.pathname.match(/^\/api\/progress\/([a-z]+)$/)?.[1];
   if (!Object.hasOwn(limits, kind)) return fail('route', 404);
-  if (method !== 'PUT') return fail('method', 405);
+  const patch = kind === 'exams' && method === 'PATCH';
+  if (method !== 'PUT' && !patch) return fail('method', 405);
   if (
     request.headers.get('origin') !== url.origin ||
     request.headers.get('content-type')?.split(';')[0] !== 'application/json'
@@ -289,6 +304,19 @@ export async function handleApi(request, db, principal, env = {}) {
         'payload',
         encoder.encode(JSON.stringify(body.data)).length > limits.exams ? 413 : 400,
       );
+    }
+    if (patch) {
+      const items = body.data.history;
+      if (
+        body.revision < 1 ||
+        items.length > 32 ||
+        new Set(items.map((a) => a.id)).size !== items.length
+      )
+        return fail('payload', 400);
+      const digest = await identityKey(JSON.stringify([id, body.revision, body.data]));
+      return (await prependAttempts(db, id, body.revision, body.data, digest))
+        ? json({ revision: body.revision + 1 })
+        : fail('conflict', 409);
     }
     if (await writeExamDocument(db, id, body.revision, body.data))
       return json({ revision: body.revision + 1 });
