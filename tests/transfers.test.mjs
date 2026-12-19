@@ -61,6 +61,7 @@ const shot = {
     },
   },
   mentor: { toeic: { focus: 'auto', note: 'Practice', days: { '2026-12-15': ['sprint/office'] } } },
+  chesspath: { squares: 120, rook: 145 },
   chess: { moves: ['e2e4'], mode: 'duo', updated: 120 },
   exams: {
     active: set,
@@ -83,10 +84,10 @@ const shot = {
   },
 };
 
-test('all twenty groups in the raw JSON export survive preview, including notes and chess', () => {
+test('all twenty-one groups in the raw JSON export survive preview, including notes and chess', () => {
   const before = JSON.stringify(shot);
   const rows = previewChanges({}, parseExport('\ufeff' + before), ctx);
-  assert.equal(kinds.length, 20);
+  assert.equal(kinds.length, 21);
   assert.deepEqual(
     toImport(rows).map((r) => r.kind),
     kinds,
@@ -252,13 +253,13 @@ test('atomic multi-group transfer and one-click restore even for originally abse
   const created = await send(payload(shot, { plan: 1 }));
   assert.equal(created.status, 201);
   const { id, count } = await created.json();
-  assert.equal(count, 20);
+  assert.equal(count, 21);
   const after = (await user('A')).docs;
   for (const k of kinds) assert.deepEqual(after[k].data, shot[k]);
   assert.equal(after.plan.revision, 2);
   const backup = await status();
   assert.equal(backup.canUndo, true);
-  assert.equal(backup.kinds.length, 20);
+  assert.equal(backup.kinds.length, 21);
   assert.deepEqual((await (await send(null, 'transfers?backup=' + id)).json()).docs, {
     plan: { ...plan, name: 'Before' },
   });

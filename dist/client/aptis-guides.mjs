@@ -190,10 +190,11 @@ export const letters = [
   'Dear Club Manager,\n\nI am writing to suggest a speaker for our next public event. As a member of the book club, I would be delighted to hear from a local travel writer who has published stories about our city.\n\nI suggest asking the writer to explain how an ordinary journey can become a memorable story. This topic would appeal to younger readers because they could practise the same skill on their way to school. The speaker could bring a photograph and show how it inspired a paragraph in a recent book.\n\nCould we also invite visitors to write a short description of a familiar street? Sharing a few examples would give everyone a chance to participate.\n\nThank you for considering my suggestions. I look forward to hearing from you.\n\nYours faithfully,\nLinh Nguyen',
 ];
 export const guideText = () =>
-  Object.keys(tips).flatMap((k) => [
-    '',
-    'MẸO ' + skillName[k].toUpperCase(),
-    ...tips[k].map(([heading, note], i) => '- ' + heading + ' · ' + note + ' ' + drills[k][i]),
-    ...(k === 'speaking' ? spoken : k === 'writing' ? letters : []),
-    'https://aptis.aixstores.com/' + tipPath[k] + '.html',
-  ]);
+  Object.keys(tips)
+    .filter((k) => k !== 'grammar')
+    .flatMap((k) => [
+      '',
+      'MẸO ' + skillName[k].toUpperCase(),
+      ...tips[k].map(([heading, note], i) => '- ' + heading + ' · ' + note + ' ' + drills[k][i]),
+      ...(k === 'speaking' ? spoken : k === 'writing' ? letters : []),
+    ]);

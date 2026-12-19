@@ -1,11 +1,11 @@
+import { writingKey } from './writing-keys.mjs';
 import { memoryPage, keyRound } from './aptis-recall.js';
 import { cue, shuffledLetters, cardUrl } from './aptis-cues.mjs';
 import { hub, lab } from './aptis-lab.js';
 import { keyData, swapVoice } from './key-data.mjs';
 import { esc, fold, icon, toast } from './ui.js';
 import { readDoc, saveDoc } from './features/account/account.js';
-import { recordBlock } from './media.js';
-import { modules } from './modules.mjs';
+
 const sources = {
   short: [
     'Listening 1–13',
@@ -48,8 +48,6 @@ const sources = {
     'Bảy cụm là chữ đầu của tối đa năm từ đầu mỗi tiêu đề theo thứ tự đúng. Dùng ý tiếng Việt để kiểm tra lại.',
   ],
 };
-const external = (page, name) =>
-  `<a class="subtle-link" target="_blank" rel="noopener noreferrer" href="https://aptis.aixstores.com/${page}.html">${name}</a>`;
 const memo = () => readDoc('aptis') || {};
 const save = (id, value) => saveDoc('aptis', { ...memo(), [id]: value });
 let selected = 'short',
@@ -114,7 +112,7 @@ const examples = {
 };
 function sheet() {
   const [title, path, note] = sources[selected];
-  return `<div class="row-between"><h2>${title}</h2><a class="btn primary" href="#keys/${selected}/1">${selected === 'order' ? 'Luyện xếp câu' : 'Luyện chọn đáp án'}</a>${external(path, 'Mở bài trên Aptis Free')}</div><p class="helper">${note}</p>
+  return `<div class="row-between"><h2>${title}</h2><a class="btn primary" href="#keys/${selected}/1">${selected === 'order' ? 'Luyện xếp câu' : 'Luyện chọn đáp án'}</a></div><p class="helper">${note}</p>
     ${selected === 'speakers' ? `<div class="modes"><button data-speaker="0" aria-pressed="${!male}">Nữ nói trước</button><button data-speaker="1" aria-pressed="${male}">Nam nói trước</button></div>` : ''}
     <div class="actions"><a class="textlink" href="${cardUrl(selected, 0)}">Học thuộc nhóm này</a></div>
     <form id="check-key">
@@ -131,14 +129,7 @@ export function references(mode, n, sub) {
   if (mode === 'round') return keyRound();
   if (mode === 'memo') return memoryPage(n, sub);
   if (mode && mode !== 'bank') return lab(mode, n, sub);
-  const inner = bank();
-  if (mode === 'bank') return '<a class="ak-back" href="#keys">‹ Key Aptis</a>' + inner;
-  return (
-    hub() +
-    '<details class="ak-bank"><summary>Tra cứu nhanh 408 key</summary>' +
-    inner +
-    '</details>'
-  );
+  return mode === 'bank' ? '<a class="ak-back" href="#keys">‹ Aptis Key</a>' + bank() : hub();
 }
 function bank() {
   return `<div class="page-head"><div><h2>Tra cứu đáp án</h2><p>Mở một dòng để xem key hoặc chọn Luyện câu này. Tìm được bằng từ khóa tiếng Anh lẫn tiếng Việt.</p></div><a class="btn" href="#keys/memo">Học thuộc và tải key</a></div>
@@ -147,26 +138,10 @@ function bank() {
       ([k, [name]]) => `<button data-ref="${k}" aria-pressed="${selected === k}">${name}</button>`,
     )
     .join('')}</div>
-  <p class="helper">Mã và gợi ý Mew tổng hợp từ bài luyện miễn phí của ${external('home', 'Aptis Free')}. Mở nguồn để nghe và đọc đề. Kiểm tra lại nếu thứ tự lựa chọn thay đổi. Chỉ dùng để tự luyện.</p>
-  <div id="ref-sheet" class="panel">${sheet()}</div></section>
-  <section class="section"><h2>Luyện thêm trên Aptis Free</h2><div class="actions ref-tools">${[
-    ['grammar_bode', 'Đề ngữ pháp'],
-    ['grammar_meo', 'Ôn ngữ pháp'],
-    ['speaking_question', 'Speaking 1–4'],
-    ['writing_bode', 'Writing'],
-    ['mock_test', 'Thi thử'],
-  ]
-    .map((pair) => external(...pair))
-    .join('')}</div></section>
-  <section class="section stack"><h2>Đáp án bài luyện của Mew</h2>${modules
-    .filter((u) => u.track === 'aptis')
-    .map(
-      (u) =>
-        `<details class="panel"><summary>${u.level.toUpperCase()} · ${esc(u.title)}</summary><ol>${u.questions.map((q) => `<li>${esc(q.label)}<p><b>${esc(q.choices[q.answer])}</b> · ${esc(q.why)}</p></li>`).join('')}</ol><a class="btn" href="#quiz/${u.id}">Luyện bài này</a></details>`,
-    )
-    .join('')}</section>`;
+  <p class="helper">Mã chữ cái chỉ khớp với một thứ tự lựa chọn. Khi ôn hãy đối chiếu ý chính.</p>
+  <div id="ref-sheet" class="panel">${sheet()}</div></section>`;
 }
-const clubs = `Art:display work from first-time painters
+export const clubs = `Art:display work from first-time painters
 Beautiful homes:redesign a shared garden
 Book:choose a novel for beginners
 Business:invite a small business owner
@@ -214,18 +189,24 @@ export function studio(raw) {
     id = 'club-' + i;
   const prompt = `The ${name} Club plans to ${proposal}. What is your opinion? Suggest a practical change and explain who would benefit.`;
   const saved = memo()[id] || '';
-  return `<div class="page-head"><div><h1>Aptis · Câu lạc bộ</h1><p>40 tình huống nói và viết do Mew biên soạn.</p></div><a href="#keys" class="btn">Key Aptis</a></div>
-  <div class="learn-layout"><section class="panel unit-form"><label for="club">Chủ đề</label>
-  <select id="club">${clubs.map(([s], j) => `<option value="${j}" ${i === j ? 'selected' : ''}>${j + 1}. ${s}</option>`).join('')}</select>
-  <div class="actions">${external('writingkey' + String(Number(i) + 1).padStart(3, '0'), 'Đề và bài mẫu gốc · ' + name)} ${external('writing_meo', 'Mẫu thư Aptis Free')}</div>
-  <p class="helper">Tình huống luyện riêng của Mew</p><p class="passage" lang="en">${esc(prompt)}</p>
-  <button class="btn" data-voice="en-GB" data-text="${esc(prompt)}">${icon('volume')} Nghe tình huống</button>
-  <label for="club-note">Viết thư gửi ban tổ chức</label><textarea rows="9" lang="en" maxlength="2500" id="club-note" data-note="${id}">${esc(saved)}</textarea>
+  const { hook, idea, reason, casual, formal } = writingKey(i, proposal);
+  const sample = (
+    label,
+    text,
+  ) => `<details class="key-hint"><summary>${label} · ${text.trim().split(/\s+/).length} từ</summary>
+   <p class="key-letter" lang="en">${esc(text)}</p><button class="btn" data-voice="en-GB" data-text="${esc(text)}">${icon('volume')} Nghe thư</button></details>`;
+  return `<section class="key-house"><a class="ak-back" href="#keys">‹ Aptis Key</a>
+  <header class="key-title"><div><small>WRITING · ${i + 1}/${clubs.length}</small><h1>${esc(name)}</h1></div>
+  <label for="club">Chọn key <select id="club">${clubs.map(([s], j) => `<option value="${j}" ${i === j ? 'selected' : ''}>${j + 1}. ${s}</option>`).join('')}</select></label></header>
+  <div class="key-writing"><article class="panel unit-form">
+  <small>MẪU MEW · THƯ CÂU LẠC BỘ</small><p lang="en">${esc(prompt)}</p>
+  <div class="key-phrase"><small>NHỚ 3 Ý</small><h2 lang="en">${esc(hook)}</h2><b lang="en">${esc(idea)}</b><p lang="en">${esc(reason)}</p>
+  <button class="btn" data-voice="en-GB" data-text="${esc([hook, idea, reason].join('. '))}">${icon('volume')} Nghe key</button></div>
+  ${sample('Thư cho bạn', casual)}${sample('Thư cho quản lý', formal)}
+  </article><section class="panel unit-form"><label for="club-note">Viết lại từ trí nhớ</label><p class="helper">Che hai mẫu thư, nhớ chủ đề rồi viết một đề nghị và lý do.</p>
+  <textarea rows="10" lang="en" maxlength="2500" id="club-note" data-note="${id}">${esc(saved)}</textarea>
   <small><span id="club-count">${saved.match(/\S+/g)?.length || 0}</span> từ · Tự lưu bản nháp</small>
-  <div class="actions"><button class="btn" data-read="club-note" data-voice="en-GB">Nghe bài viết</button><a class="btn primary" href="#studio/${(i + 1) % clubs.length}">Chủ đề kế tiếp</a></div></section>
-  <aside class="stack"><section class="panel unit-form"><h2>Nói trước khi viết</h2><p>Trình bày ý kiến trong 45 giây. Nghe lại và kiểm tra xem bạn đã nêu lý do và ví dụ chưa.</p>${recordBlock(id)}</section>
-  <section class="panel unit-form"><h2>Tự kiểm tra</h2><p>Viết 120–150 từ. Mở đầu lịch sự, phản hồi đề xuất, nêu lựa chọn khác và giải thích lợi ích.</p>
-  <details><summary>Gợi ý mở đầu</summary><p lang="en">Dear Club Coordinator,</p><p lang="en">Thank you for sharing the proposed changes. I am writing to suggest an alternative that would help our members…</p></details></section></aside></div>`;
+  <div class="actions"><button class="btn" data-read="club-note" data-voice="en-GB">Nghe bài viết</button><a class="btn primary" href="#studio/${(i + 1) % clubs.length}">Key tiếp theo →</a></div></section></div></section>`;
 }
 document.addEventListener('submit', (e) => {
   if (e.target.id !== 'check-key') return;

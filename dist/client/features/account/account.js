@@ -25,6 +25,7 @@ const kinds = [
   'journey',
   'mentor',
   'chess',
+  'chesspath',
   'sentences',
   'goals',
   'curriculum',

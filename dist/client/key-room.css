@@ -1,0 +1,255 @@
+.key-house {
+  display: grid;
+  gap: 18px;
+  max-width: 1040px;
+  margin: 0 auto 28px;
+  grid-template-columns: minmax(0, 1fr);
+  line-height: 1.5;
+}
+.key-title,
+.key-lanes a > div:first-child,
+.key-lanes h2,
+.key-fast,
+.key-direct {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.key-house h1,
+.key-house h2,
+.key-house p {
+  margin: 5px 0;
+  line-height: 1.4;
+}
+.key-house h1 {
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.key-house h2 {
+  font-size: clamp(20px, 2.2vw, 26px);
+  letter-spacing: -0.02em;
+}
+.key-house small {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.key-house p,
+.key-title small,
+.key-lanes small {
+  color: var(--muted);
+}
+.key-direct {
+  justify-content: flex-start;
+  gap: 15px;
+}
+.key-direct a {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.key-lanes,
+.key-bites,
+.key-writing {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+.key-lanes a,
+.key-fast,
+.key-hint,
+.key-phrase {
+  padding: clamp(16px, 2.4vw, 26px);
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+.lane-reading {
+  --hue: #80c2fe;
+}
+.lane-listening {
+  --hue: #37d9ad;
+}
+.lane-speaking {
+  --hue: #ce9eff;
+}
+.lane-writing {
+  --hue: #ffb977;
+}
+.key-lanes a {
+  display: block;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--hue) 11%, transparent), transparent);
+  transition:
+    transform 0.2s,
+    border-color 0.2s;
+}
+.key-lanes a:hover,
+.key-lanes a:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--hue);
+}
+.key-lanes a > div:first-child span {
+  border-radius: 14px;
+  background: var(--hue);
+  color: #121d28;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.key-lanes .icon {
+  width: 23px;
+  height: 23px;
+}
+.key-lanes h2 {
+  margin-top: 18px;
+}
+.key-lanes h2 span {
+  font-weight: 400;
+  font-size: 18px;
+}
+.key-lanes p,
+.key-fast p {
+  font-size: 14px;
+}
+.key-fast,
+.key-phrase {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.key-fast small,
+.key-phrase small {
+  color: var(--accent);
+}
+.key-house .ak-progress {
+  margin: 14px 0 0;
+  min-width: 0;
+}
+.key-house .ak-progress progress {
+  flex: 1;
+  min-width: 0;
+  max-width: 55%;
+}
+.key-part details {
+  margin-top: 14px;
+}
+.key-part summary,
+.key-hint summary {
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 15px;
+}
+.key-numbers {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  margin: 14px 0;
+}
+.key-numbers a {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  height: 44px;
+  font-size: 14px;
+}
+.key-numbers a.yes {
+  background: #22b78124;
+  border-color: #27ae85;
+}
+.key-numbers a.no {
+  background: #e988531a;
+  border-color: #f09260;
+}
+.key-numbers a:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+.key-hint {
+  padding: 15px;
+  border-radius: 13px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.key-hint[open] {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+.key-hint h3 {
+  margin-top: 12px;
+}
+.key-house .key-letter {
+  white-space: pre-line;
+  line-height: 1.6;
+  color: inherit;
+  margin: 12px 0;
+}
+.key-writing {
+  align-items: start;
+}
+.key-house select,
+.key-house textarea {
+  max-width: 100%;
+}
+@media (max-width: 680px) {
+  .key-house {
+    gap: 12px;
+  }
+  .key-lanes {
+    gap: 10px;
+  }
+  .key-lanes a {
+    padding: 14px;
+    border-radius: 16px;
+  }
+  .key-lanes a > div:first-child {
+    gap: 7px;
+  }
+  .key-lanes h2 span {
+    display: none;
+  }
+  .key-lanes h2 {
+    font-size: 19px;
+    margin: 9px 0;
+  }
+  .key-lanes a > div:first-child span {
+    height: 32px;
+    width: 32px;
+    border-radius: 10px;
+  }
+  .key-lanes .icon {
+    width: 19px;
+    height: 19px;
+  }
+  .key-lanes .ak-progress {
+    display: grid;
+    gap: 4px;
+  }
+  .key-lanes .ak-progress progress {
+    max-width: 100%;
+    width: 100%;
+  }
+  .key-lanes small,
+  .key-lanes p {
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .key-bites,
+  .key-writing {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .key-title .btn {
+    font-size: 13px;
+  }
+  .key-title label,
+  .key-title select {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .key-lanes a {
+    transition: none;
+  }
+}

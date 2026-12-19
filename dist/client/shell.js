@@ -215,8 +215,9 @@ export function dashboard(pathway, weeklyCard, card = homeCard()) {
  <div class="tile-label"><h3>${title}${icon('arrow')}</h3><p>${label}</p></div></a>`,
    )
    .join('')}</div>
- ${focus === 'chess' ? '' : storyRibbon(focus, practiceLevel)}
- ${courseTools(focus, activity)}
+ <div class="key-direct"><a href="#plan/toeic">TOEIC →</a><a href="#keys">Aptis Key →</a></div>
+ ${focus === 'chess' || focus === 'aptis' ? '' : storyRibbon(focus, practiceLevel)}
+ ${focus === 'aptis' ? keyStart() : courseTools(focus, activity)}
  ${communityLink()}
  <div class="hub-bottom">${weeklyCard()}<section class="panel latest">
  <div class="widget-head"><h2>${icon('clock')}Gần đây</h2>${d.recent.length ? '<a href="#activity" class="textlink">Xem tất cả</a>' : ''}</div>
@@ -224,7 +225,7 @@ export function dashboard(pathway, weeklyCard, card = homeCard()) {
    d.recent.length
      ? historyList(2)
      : `<div class="nothing"><p>${hero ? 'Bài học gần nhất của bạn đã sẵn sàng.' : 'Bắt đầu một bài để lưu lại vị trí đang học.'}</p>
- ${readDoc('plan') ? `<a href="#plan/${p.track}" class="textlink">${esc(level)} · Xem lộ trình</a>` : '<a href="#quick" class="textlink">Xem các bài học nhanh</a>'}</div>`
+ ${p.track === 'aptis' ? '<a class="textlink" href="#keys">Ôn Aptis Key</a>' : readDoc('plan') ? `<a href="#plan/${p.track}" class="textlink">${esc(level)} · Xem lộ trình</a>` : '<a href="#quick" class="textlink">Xem các bài học nhanh</a>'}</div>`
  }
  </section></div>
  </div>`;
@@ -262,7 +263,7 @@ export function languageHome(pathway, weeklyCard) {
  ${levelOf(p) === courses[t].levels[0].id ? beginnerPath(lang) : `<details class="foundation-review"><summary>Ôn lại ${lang === 'ja' ? 'Kana' : 'bảng chữ cái'}, âm và câu cơ bản</summary>${beginnerPath(lang)}</details>`}
  ${storyRibbon(t, levelOf(p))}
  <div class="room-title"><h2>Lộ trình luyện thi</h2><a href="#home" class="textlink">Đổi ngôn ngữ</a></div>
- <section class="path-options">${info.tracks.map((k) => `<a href="#plan/${k}" class="panel"><b>${courses[k].title}</b><span>${{ toeic: '0 đến 990 · 5 khoảng điểm', aptis: 'A1 đến C1 · Aptis ESOL General', hsk: 'HSK 1 đến 6 và nhóm 7–9', jlpt: 'N5 đến N1' }[k]}</span><small>${currentTitle(p, k).split(' · ').pop()} · Mở lộ trình</small></a>`).join('')}
+ <section class="path-options">${info.tracks.map((k) => `<a href="#${k === 'aptis' ? 'keys' : 'plan/' + k}" class="panel"><b>${k === 'aptis' ? 'Aptis Key' : courses[k].title}</b><span>${{ toeic: '0 đến 990 · 5 khoảng điểm', aptis: 'Reading · Listening · Speaking · Writing', hsk: 'HSK 1 đến 6 và nhóm 7–9', jlpt: 'N5 đến N1' }[k]}</span><small>${currentTitle(p, k).split(' · ').pop()} · Mở lộ trình</small></a>`).join('')}
  <a class="panel tutor-link" href="#coach"><b>${icon('target')} Luyện theo mục tiêu</b><span>${lang === 'en' ? 'Nói, viết và từ vựng theo cấp A1–C1' : 'Nói, viết và đặt câu theo cấp đang học'}</span><small>Chọn kỹ năng và nhận gợi ý</small></a></section>
  <section class="quick"><h2>Luyện nhanh</h2><div>${shortcuts.map(([url, g, title, desc]) => `<a href="#${url}"><i>${icon(g)}</i><span><b>${title}</b><small>${desc}</small></span></a>`).join('')}</div></section>
  <div class="actions section"><a class="btn" href="#sentences/${levelOf(p)}">${icon('headphone')} Nghe và ghép câu</a>${Object.entries(

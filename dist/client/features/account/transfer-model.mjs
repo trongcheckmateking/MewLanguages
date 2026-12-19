@@ -25,6 +25,7 @@ export const labels = {
   journey: 'Học nhanh và thế cờ',
   mentor: 'Gia sư Mew',
   chess: 'Ván cờ đang lưu',
+  chesspath: 'Lộ trình cờ vua',
   sentences: 'Ghép câu và lịch ôn',
 };
 export const kinds = Object.keys(labels);
@@ -324,6 +325,8 @@ export function mergeDocs(kind, a, b) {
       return union(a, b, (x, y) => (x.at >= y.at ? x : y));
     case 'sentences':
       return mergeSentences(a, b);
+    case 'chesspath':
+      return union(a, b, (x, y) => Math.max(x, y));
     case 'chess':
       return a;
     case 'mentor':

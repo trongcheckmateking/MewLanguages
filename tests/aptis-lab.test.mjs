@@ -143,7 +143,7 @@ test('All 408 retrieval cards have distinct alternatives, bilingual cues and a m
   assert.equal(file.match(/^\d+\. /gm).length, total);
   assert.doesNotMatch(file, /undefined|NaN|EBDC|BAFC|@/);
 });
-test('All tips, sample letters and solutions are present online and offline', async () => {
+test('Four-skill tips and models stay in the offline key pack, without legacy grammar or source links', async () => {
   const { cue, studyText } = await import('../dist/client/aptis-cues.mjs');
   const { tips, drills, letters, stories, spoken } = await import(
     '../dist/client/aptis-guides.mjs'
@@ -159,18 +159,19 @@ test('All tips, sample letters and solutions are present online and offline', as
   assert.equal(Object.values(tips).flat().length, 25);
   for (const [name, sections] of Object.entries(tips)) {
     assert.equal(drills[name].length, sections.length);
-    for (const text of drills[name]) assert.ok(file.includes(text));
+    for (const text of drills[name]) assert.equal(file.includes(text), name !== 'grammar');
   }
   assert.equal(spoken.length, 4);
   const [short, long] = letters.map((s) => s.split(/\s+/).length);
   assert.ok(short >= 45 && short <= 55 && long >= 120 && long <= 150);
-  assert.ok(file.includes(solutionNote));
+  assert.ok(!file.includes(solutionNote));
+  assert.doesNotMatch(file, /aixstores|LỜI GIẢI GỢI Ý GRAMMAR/);
   assert.equal(solutions.length, 10);
   assert.equal(new Set(solutions.map((s) => s.source)).size, 10);
   for (const s of solutions) {
     assert.equal(s.rows.length, 10);
     assert.ok(s.rows.every((r) => r.length === 5 && r.every((v) => v.trim())));
-    assert.ok(file.includes(s.source + '.html'));
+    assert.ok(!file.includes(s.source + '.html'));
   }
   assert.equal(solutions[0].rows[4][2], 'đề lỗi*');
 });

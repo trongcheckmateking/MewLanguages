@@ -1,5 +1,4 @@
 import { guideText, stories } from './aptis-guides.mjs';
-import { solutions, solutionNote, rowLabels } from './aptis-solutions.mjs';
 // Knowledge checks from the answer view. Mew's prompts and option order
 // are separate from the source. Match ideas when letter positions change.
 import { keyData, swapVoice } from './key-data.mjs';
@@ -254,7 +253,7 @@ export function studyText() {
     'Bản ôn tập ngày 14/12/2026. Mã và gợi nhớ được đối chiếu với các bài tự luyện. Từ khóa Anh – Việt do Mew tóm tắt.',
     'Học bằng thẻ tại https://mew-languages.im-trong-0113.chatgpt.site/#keys/memo',
     'Mã của bài luyện chỉ áp dụng cho đúng thứ tự lựa chọn. Với phần Nghe 14 và 16–17, dùng chuỗi ý thay cho chữ cái.',
-    'Đối chiếu trên https://aptis.aixstores.com/home.html',
+    'MEW tóm tắt ý và mã từ bộ tự luyện Aptis Free. Câu luyện và mẹo do MEW biên soạn.',
   ];
   for (const g of Object.keys(groups)) {
     lines.push('', groups[g], directions[g]);
@@ -282,22 +281,6 @@ export function studyText() {
       );
     });
   }
-  lines.push(
-    '',
-    'MẸO VÀ BÀI MẪU DO MEW BIÊN SOẠN',
-    ...guideText(),
-    '',
-    'PHỤ LỤC · LỜI GIẢI GỢI Ý GRAMMAR & VOCABULARY',
-    solutionNote,
-  );
-  for (const { label, title, rows, notes, source } of solutions) {
-    lines.push(
-      '',
-      label + ' · ' + title,
-      'https://aptis.aixstores.com/' + source + '.html',
-      ...rows.map((r, i) => 'Câu ' + rowLabels[i] + ' | ' + r.join(' · ')),
-      ...notes,
-    );
-  }
+  lines.push('', 'MẸO VÀ BÀI MẪU DO MEW BIÊN SOẠN', ...guideText());
   return lines.join('\n');
 }

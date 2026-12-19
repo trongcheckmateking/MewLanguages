@@ -1,8 +1,8 @@
-﻿Mew Languages · Aptis · 408 mục
+Mew Languages · Aptis · 408 mục
 Bản ôn tập ngày 14/12/2026. Mã và gợi nhớ được đối chiếu với các bài tự luyện. Từ khóa Anh – Việt do Mew tóm tắt.
 Học bằng thẻ tại https://mew-languages.im-trong-0113.chatgpt.site/#keys/memo
 Mã của bài luyện chỉ áp dụng cho đúng thứ tự lựa chọn. Với phần Nghe 14 và 16–17, dùng chuỗi ý thay cho chữ cái.
-Đối chiếu trên https://aptis.aixstores.com/home.html
+MEW tóm tắt ý và mã từ bộ tự luyện Aptis Free. Câu luyện và mẹo do MEW biên soạn.
 
 Nghe 1–13
 Từ nghĩa tiếng Việt, chọn từ khóa tiếng Anh. Nhớ cả đơn vị và buổi trong ngày.
@@ -443,14 +443,12 @@ MẸO LISTENING
 - 14 · Ghép người nói · Ghi một động từ cho mỗi người. “I pass my old coats on to others” gợi ý donate. Đừng chọn theo danh từ coats vì nhiều người có thể cùng nói về quần áo. Tự vẽ bốn ô, điền một hành động khác nhau mỗi ô rồi mới ghép sáu lựa chọn. Che hai ý nhiễu. Khi luyện lại, đảo thứ tự các ô, thử nhận ra từng người qua hành động.
 - 15 · Phân biệt quan điểm · Ghi M, W hoặc B sau từng nhận định. “I see your point, but…” thường báo hiệu ý kiến khác. Kiểm tra người mở đầu trước khi học chuỗi số. Bỏ lời dẫn khi nhận diện giọng bắt đầu cuộc trao đổi. Hai cách ghi cùng một ý là B/M/W và 0/1/2. B = Both = 0, M = Man = 1, W = Woman = 2. Với bản đổi vai, W–B–M–B (2010) thành M–B–W–B (1020). Chỉ đảo khi nội dung giữ nguyên và hai vai thực sự đổi chỗ.
 - 16–17 · Nghe lập luận · Tách nguyên nhân khỏi kết quả. “We expected X. In fact, Y happened” xác nhận Y. Lượt một nắm mạch, lượt hai nghe lại chỗ chuyển ý. Tạo hai vế “người nói đánh giá gì” và “vì sao”. Khi hai bài có tên giống nhau, chỉ che phần khác nhau rồi tự nói lại. Vị trí A/B/C có thể thay đổi khi mở đề.
-https://aptis.aixstores.com/listening_meo.html
 
 MẸO READING
 - 1 · Điền từ · Đọc cả hai bên chỗ trống. Sau “look forward to” chọn dạng V-ing. Trong “to meet a friend”, to lại đứng trước động từ nguyên mẫu. Nhẩm năm từ thành nhịp 2 + 3. Nhìn hai từ đầu và gọi ba từ cuối. Kiểm tra lại bằng cách che hai từ đầu, đọc ngược quy trình.
 - 2–3 · Nối câu · Tìm câu giới thiệu người hoặc vật trước câu dùng he, it hoặc this. Tiếp theo gạch mốc thời gian. Mã đầu câu chỉ giúp nhớ thứ tự sau khi hiểu đoạn. Ghép trước các cặp chắc chắn như a café → the café, a delay → because of this. Kéo cả cặp đến sau câu dẫn, đọc liền để kiểm tra mạch nghĩa. Cuối cùng mới dùng cụm chữ cái đầu để tự kiểm.
 - 4 · Ghép người · Đưa câu hỏi về một ý ngắn. “Who finds it expensive?” khớp với “I wish it cost less.” Tìm cách diễn đạt tương đương và kiểm tra phủ định. Viết một cụm ngắn cho mỗi người. Khi đọc bảy nhận định, đánh dấu từ phủ định hoặc so sánh. Đọc lại mã theo nhịp 2 + 2 + 3, mỗi lần nhẩm phải gắn được một lý do.
 - 5 · Tiêu đề · Tự đặt tiêu đề 3–5 từ trước khi nhìn lựa chọn. Nếu cả đoạn bàn cách giải quyết một khó khăn, đừng chọn tiêu đề chỉ nêu ví dụ ở câu đầu. Đọc bảy từ khóa rồi kể lại một chuyện có bảy hình ảnh. Che câu chuyện, nói từng từ tiếng Anh. Với hai bản cùng chủ đề, so hình ảnh đầu và cuối thật kỹ.
-https://aptis.aixstores.com/reading_meo.html
 
 MẸO SPEAKING
 - 1 · Trả lời cá nhân · Nêu thói quen, lý do rồi thêm một chi tiết. “I usually cycle to class because it saves money. It takes about ten minutes.” Tập ba câu liên tiếp về nơi ở, học tập và sở thích. Mỗi lần giữ khung trả lời, đổi ít nhất một chi tiết đúng với mình. Nếu bí ý, kể một việc vừa xảy ra.
@@ -465,7 +463,6 @@ Last spring, my classmates and I planned a picnic to celebrate the end of our ex
 At first, I felt responsible because I had chosen the location. I called a friend who lived nearby and asked if we could use the common room in her building. She agreed, so I sent everyone the new address. We pushed a few tables together and turned lunch into a cooking competition. By the end of the afternoon, I felt relieved and quite proud of the group.
 
 I think being flexible matters because we cannot control everything that happens. What helped us was remembering why we had made the plan in the first place. We wanted to spend time together. The park was only one way of doing that. Now, whenever I organise an outdoor activity, I always choose a second location and share it with the group in advance.
-https://aptis.aixstores.com/speaking_meo.html
 
 MẸO WRITING
 - Thông tin ngắn · Đọc đúng loại thông tin được hỏi. Nếu cần một ngày trong tuần, chỉ viết ngày. Tập trả lời thật ngắn bằng thông tin vừa đủ. Ví dụ “When can you come?” có thể đáp “On Friday evening.”
@@ -490,170 +487,3 @@ Thank you for considering my suggestions. I look forward to hearing from you.
 
 Yours faithfully,
 Linh Nguyen
-https://aptis.aixstores.com/writing_meo.html
-
-MẸO GRAMMAR
-- Thì của động từ · Yesterday gợi quá khứ đơn. Since kèm thời điểm bắt đầu có thể đi với hiện tại hoàn thành khi hành động còn tiếp diễn. Tìm mốc thời gian trước khi chọn thì. By the time + quá khứ thường dẫn đến had + V3 cho việc hoàn tất trước đó. Với hạn trong tương lai, cân nhắc will have + V3.
-- Hòa hợp chủ ngữ · Trong “The list of names is ready”, chủ ngữ chính là list. Tạm bỏ cụm of names để chọn động từ. Each và every thường đi với số ít. A number of students are… nói về nhiều người. The number of students is… nói về một con số. Với neither… nor…, xem chủ ngữ gần động từ.
-- Giới từ thời gian · Dùng at với giờ, on với ngày, in với tháng hoặc năm. So sánh “in the morning” và “on Monday morning”. Sau giới từ dùng danh từ hoặc V-ing. Phân biệt used to travel (trước đây hay đi), be used to travelling (đã quen đi) và get used to travelling (dần quen đi).
-- Loại từ · Nhìn vị trí trống. “A careful driver” dùng tính từ trước danh từ. “She drives carefully” dùng trạng từ để mô tả hành động. Tính từ mô tả danh từ, trạng từ bổ nghĩa hành động. Học theo cặp “The talk was interesting” và “I was interested in the talk”.
-- Danh từ và lượng từ · Many, a few và several thường đi với danh từ đếm được số nhiều. Much và a little đi với danh từ không đếm được. Some dùng được cho cả hai. Ghi nhớ a few lessons nhưng a little advice. Muốn đếm lời khuyên, dùng a piece of advice.
-- Tính từ và trạng từ · Sau look, seem, feel, become dùng tính từ khi mô tả chủ ngữ. Trạng từ có thể đứng giữa trợ động từ và động từ chính. Đối chiếu “The room looks quiet” với “She quietly opened the door.” Fast có thể là trạng từ mà không thêm -ly.
-- Mệnh đề quan hệ · Who chỉ người. Which chỉ vật hoặc cả ý vừa nêu. Whose đứng trước danh từ sở hữu. Where thay cho cụm nơi chốn. Thử ghép “a teacher whose class I enjoy” với “the school where she works”. Chỗ trống trước class cần từ chỉ sở hữu.
-- Câu điều kiện · Loại 0 dùng hiện tại ở cả hai vế. Loại 1 dùng if + hiện tại và will + động từ. Loại 2 dùng if + quá khứ và would + động từ. Loại 3 dùng if + had + V3 và would have + V3. Thử đổi thời gian. “If I had more time, I would study.” nói về hiện tại. “If I had had more time, I would have studied.” nói về việc đã qua.
-- So sánh · So sánh ngang bằng dùng as…as. Khi so sánh hơn, tính từ ngắn thường thêm -er, tính từ dài thường đi với more. So sánh nhất thường dùng the với -est hoặc most. Ôn các dãy bất quy tắc good → better → best, bad → worse → worst, much/many → more → most, little → less → least.
-https://aptis.aixstores.com/grammar_meo.html
-
-PHỤ LỤC · LỜI GIẢI GỢI Ý GRAMMAR & VOCABULARY
-Mew tự giải từ câu hỏi hiển thị trên Aptis Free ngày 14/12/2026. Chưa đối chiếu với kết quả sau khi nộp. Dấu * chỉ câu cần đọc chú thích. Đối chiếu theo nội dung nếu thứ tự phương án thay đổi.
-
-Bộ đề 1 · Trường học
-https://aptis.aixstores.com/grammar_key001.html
-Câu 01–05 | were · easier · where · waking · whose
-Câu 06–10 | taken · has taught · is being studied · to do · went
-Câu 11–15 | will complete* · so · told · Unless · mustn’t
-Câu 16–20 | on · come · could · how · let*
-Câu 21–25 | listening · không mạo từ · đề lỗi* · will call · some
-Câu 26 · Gần nghĩa | show · understand · inspire · command · make
-Câu 27 · Định nghĩa | learn · evaluate · review · tidy · communicate
-Câu 28 · Điền từ | curriculum · quiz · cooperation · textbook · puzzles
-Câu 29 · Gần nghĩa | self-sufficient · satisfying · busy · technique · success
-Câu 30 · Ghép cụm | attire · bus · degree · room · exam
-Câu 11 dùng will complete. Nếu muốn nhấn mạnh hoàn tất trước hạn, dạng chuẩn là will have completed. Phương án will have complete thiếu đuôi -ed.
-Câu 20 dùng let khi thầy cô cho phép uống nước. Make đổi nghĩa thành bắt buộc.
-Câu 23 không có lựa chọn phù hợp sau It is. Viết lại thành “Teaching is a great passion of mine.”
-
-Bộ đề 2 · Sinh hoạt hằng ngày
-https://aptis.aixstores.com/grammar_key002.html
-Câu 01–05 | have · goes · were · have lived · had
-Câu 06–10 | had finished · rains · in · to clean · shall we
-Câu 11–15 | used to play · for · best · are · to
-Câu 16–20 | have left · was taking · were · could · at
-Câu 21–25 | was sent · many · too · stole · otherwise
-Câu 26 · Gần nghĩa | help · decline · start · fix · find
-Câu 27 · Định nghĩa | search · recycle · deliver · boil · whisper
-Câu 28 · Điền từ | passport · refund · forecast · helmet · deadline
-Câu 29 · Gần nghĩa | mad · courageous · cautious · humorous · tiny
-Câu 30 · Ghép cụm | footprint · card · coffee* · food* · progress
-Câu 14 chọn động từ số nhiều theo his friends, thành phần gần nhất sau nor. Câu 16 suy đoán việc đã xảy ra bằng must have + phân từ.
-Câu 30 có nhiều cách ghép. Ở đây dùng strong coffee, fast food và make progress. Fast asleep và strong evidence cũng là cụm tự nhiên.
-
-Bộ đề 3 · Kể chuyện và trải nghiệm
-https://aptis.aixstores.com/grammar_key003.html
-Câu 01–05 | went · am taking · told · go · absolutely
-Câu 06–10 | had eaten · an · largest · Could · can’t
-Câu 11–15 | was written · enough · Neither* · on · is
-Câu 16–20 | which · will · since · got used · would
-Câu 21–25 | had asked · be travelling · should · the price is · let
-Câu 26 · Gần nghĩa | hide · pull · argue* · hop · attempt
-Câu 27 · Định nghĩa | lend · babysit · dive · wrap · budget
-Câu 28 · Điền từ | skip · garden · afford · noisy · tricky
-Câu 29 · Gần nghĩa | sleepy · distant · disorganized · simple · complex
-Câu 30 · Ghép cụm | wage · work · raise · accent · class
-Câu 13 chọn neither khi nói cả hai người đều vắng. Câu 21 giả định một việc quá khứ có hệ quả ở hiện tại.
-Câu 26 ghép fight với argue nếu nói về cãi nhau. Câu 30 đọc đầy đủ thành minimum wage, hard work, pay raise, thick accent và first class.
-
-Bộ đề 4 · Gia đình và trường lớp
-https://aptis.aixstores.com/grammar_key004.html
-Câu 01–05 | have to · any · They’re · couldn’t · but
-Câu 06–10 | off · on · which · used to · am going
-Câu 11–15 | smaller · moved · speak · When · However
-Câu 16–20 | was making · Isn’t · had · to go · waiting
-Câu 21–25 | haven’t seen · the · going · was cut · shouldn’t
-Câu 26 · Gần nghĩa | prohibit · provide · aid · scrap · hate
-Câu 27 · Định nghĩa | buy · persuade · postpone · vanish · withdraw
-Câu 28 · Điền từ | forbidden · ceilings · stamp · rumour · curious
-Câu 29 · Gần nghĩa | relaxed · rich · weird · idea · gadget
-Câu 30 · Ghép cụm | hunt · habit · card* · talk · friendly
-Câu 6 dùng go off để nói đồ ăn đã hỏng. Câu 7 học cả cụm cut down on. Câu 20 và 23 dùng V-ing sau mind và suggest.
-Câu 30 ghép business card khi muốn nói danh thiếp. Business opportunity cũng dùng được với nghĩa cơ hội kinh doanh.
-
-Bộ đề 5 · Thói quen và sự kiện
-https://aptis.aixstores.com/grammar_key005.html
-Câu 01–05 | goes · were · used to · shouldn’t · không mạo từ
-Câu 06–10 | although* · had sent · is going to · any · told
-Câu 11–15 | such · much · aren’t · absolutely · was watching
-Câu 16–20 | should · would · what · waiting · to help
-Câu 21–25 | must · is being* · after · already · on
-Câu 26 · Gần nghĩa | disagree · exchange · fall · possess · happen
-Câu 27 · Định nghĩa | improve · decide* · earn · assist · employ
-Câu 28 · Điền từ | muddy · boring · messy · rewarding* · luxurious
-Câu 29 · Gần nghĩa | run · influence · see · use · hide
-Câu 30 · Ghép cụm | price · value · family · rafting · jewels
-Câu 6 dùng although để nối hai mệnh đề sau dấu phẩy. Câu 22 chọn is being nếu buổi phát đang diễn ra. Cách viết tự nhiên là is being broadcast.
-Câu 27 chọn decide theo danh sách, nhưng select sát nghĩa choose hơn. Câu 28 ô 4 có thể dùng rewarding để khen buổi diễn. Không có lựa chọn thật tự nhiên sau absolutely.
-
-Grammar Test 1 · Du lịch
-https://aptis.aixstores.com/grammar_test001.html
-Câu 01–05 | had · has been · was built · whose · used to
-Câu 06–10 | must · narrower · had · The · have you
-Câu 11–15 | seeing · will be flying · had told · much · must be
-Câu 16–20 | for · fill in · have been studying · rains · the worst
-Câu 21–25 | must · get · are · could · therefore
-Câu 26 · Gần nghĩa | schedule · lodging · keepsake · trip · baggage
-Câu 27 · Định nghĩa | passport · currency · guide · accommodation · cancel
-Câu 28 · Điền từ | passport* · book · luggage · visa* · overview
-Câu 29 · Gần nghĩa | tired · stunning · packed · cheap · isolated
-Câu 30 · Ghép cụm | route · transport · heritage · insurance* · attraction
-Câu 11 có to trong look forward to nhưng sau đó là V-ing. Câu 22 dùng hiện tại đơn sau as soon as khi nói về tương lai.
-Câu 28 gợi ý passport ở ô 1 và visa ở ô 4 để không lặp từ. Câu 30 có thể ghép travel insurance, travel agency hoặc travel budget tùy ý định.
-
-Grammar Test 2 · Sức khỏe
-https://aptis.aixstores.com/grammar_test002.html
-Câu 01–05 | will have practised · drank · goes · was examined · since
-Câu 06–10 | gets · gave up · Have · so · had slept
-Câu 11–15 | should be · who · waking · fewer · had
-Câu 16–20 | some · is planning* · shouldn’t · had · cleaner
-Câu 21–25 | just · will · to · prefer · for
-Câu 26 · Gần nghĩa | exhaustion · heal · identify · avoid · cure*
-Câu 27 · Định nghĩa | recover · diet · examine · medicine · exercise
-Câu 28 · Điền từ | prescription · exercise · diet · injury · hydrated
-Câu 29 · Gần nghĩa | drained · lively · healthy · frail · relaxed
-Câu 30 · Ghép cụm | diet · fitness · health* · system · pain*
-Câu 10 giả định về quá khứ để giải thích cảm giác bây giờ. Câu 14 dùng fewer với calories vì đếm được.
-Câu 17 theo phương án cho sẵn, cách tự nhiên hơn là is planning to run. Câu 26 ghép theo nghĩa gần nhất. Treat là điều trị, cure hàm ý chữa khỏi. Câu 30 cũng có thể ghép mental wellbeing và chronic condition.
-
-Grammar Test 3 · Công nghệ
-https://aptis.aixstores.com/grammar_test003.html
-Câu 01–05 | will have transformed · goes · is used · had forgotten · for
-Câu 06–10 | becomes · upgraded · Have · so · had kept
-Câu 11–15 | should be · who · typing on · less · was*
-Câu 16–20 | some · is planning* · mustn’t* · had · faster
-Câu 21–25 | just · will · to · prefer · for
-Câu 26 · Gần nghĩa | send · secure* · recover · surf · communicate
-Câu 27 · Định nghĩa | download · upload · uninstall · router · malware
-Câu 28 · Điền từ | backup* · breach · password · traffic · connection
-Câu 29 · Gần nghĩa | dependable · obsolete · effective · compact* · protected
-Câu 30 · Ghép cụm | media · intelligence · footprint · network* · storage*
-Câu 15 dùng was để nói trạng thái đã cài xong, had cũng có thể dùng khi phần mềm tự cài. Câu 17 thường viết is planning to launch. Câu 18 chọn mustn’t cho quy định cấm và shouldn’t cho lời khuyên.
-Câu 26 chọn secure theo nghĩa gần nhất với encrypt. Câu 28 có phương án backup, nhưng động từ chuẩn viết tách thành back up. Câu 29 compact chỉ kích thước nhỏ, gần nhất với portable trong danh sách. Câu 30 cũng có thể ghép wireless connection và data breach.
-
-Grammar Test 4 · Môi trường
-https://aptis.aixstores.com/grammar_test004.html
-Câu 01–05 | will have risen · used · has been protected · had flooded · since
-Câu 06–10 | continues · introduced · Have · so · had planted*
-Câu 11–15 | should be · whose · seeing · less · had
-Câu 16–20 | some · is planning* · mustn’t* · had · drier
-Câu 21–25 | just · will · to · prefer · for
-Câu 26 · Gần nghĩa | preserve · contaminate · vanished · renewable* · environment
-Câu 27 · Định nghĩa | conserve · habitat · emissions · restore · extinct
-Câu 28 · Điền từ | emissions · deforestation · extinct · sustainable · drought
-Câu 29 · Gần nghĩa | poisonous · threatened · plentiful · delicate · sustainable*
-Câu 30 · Ghép cụm | resources · change · energy · species · footprint*
-Câu 10 dùng had planted khi giả định trước đây đã trồng cây. Câu 14 dùng less với rainfall vì không đếm được. Câu 17 thường viết is planning to build.
-Câu 18 chọn mustn’t nếu là nội quy, shouldn’t nếu là lời khuyên. Câu 26 và 29 ghép sustainable với renewable theo danh sách. Hai từ này khác nghĩa, lần lượt là bền vững và có thể tái tạo. Câu 30 có thể ghép carbon emissions hoặc carbon footprint.
-
-Grammar Test 5 · Ẩm thực
-https://aptis.aixstores.com/grammar_test005.html
-Câu 01–05 | will have prepared · added · has been used · had burned · since
-Câu 06–10 | simmer · tried · Have · so · bought*
-Câu 11–15 | should be · whose · cooking · less · had
-Câu 16–20 | some · is planning* · shouldn’t* · had · cheaper
-Câu 21–25 | just · will · to · prefer · for
-Câu 26 · Gần nghĩa | boil* · decorate · mix · flavor · bake*
-Câu 27 · Định nghĩa | chop · bake · blend · marinate · steam
-Câu 28 · Điền từ | chop · simmer · garnish · marinate · grate
-Câu 29 · Gần nghĩa | tasty · flavorless · crisp · hot · creamy
-Câu 30 · Ghép cụm | diet · meal · dining · food · produce
-Câu 10 dùng bought cho giả định hiện tại, had bought nếu đang nói về lần đi chợ trước. Câu 17 thường viết is planning to open. Câu 18 dùng shouldn’t để khuyên, mustn’t để cấm.
-Câu 26 ghép simmer với boil theo lựa chọn gần nhất, nhưng simmer là đun liu riu. Roast và bake đều có thể dùng lò. Câu 30 đọc liền balanced diet, home-cooked meal, fine dining, fast food và organic produce.

@@ -1,10 +1,11 @@
-import { courseTools } from './design.js';
+import { chessIcon } from './features/chess/pieces.mjs';
+export { chessIcon };
+
 import { icon, esc, toast } from './ui.js';
 import { packs } from './packs.mjs';
 import { freshRun, wrongItems, move } from './journey.mjs';
 import { journey, storeAttempt, recentInfo, togglePin } from './journey.js';
 import { stopVoice } from './media.js';
-import { chessScape } from './scenes.js';
 
 const role = { chess: 'Cờ vua', toeic: 'TOEIC', aptis: 'Aptis', jlpt: 'JLPT', hsk: 'HSK' };
 const jump = {
@@ -54,16 +55,17 @@ export function historyList(count) {
 }
 function collection(page, filter) {
   const d = journey(),
-    chess = page === 'chess',
     saved = page === 'saved';
-  const subject = chess ? 'chess' : page === 'quick' && Object.hasOwn(role, filter) ? filter : '';
+  const subject = page === 'quick' && Object.hasOwn(role, filter) ? filter : '';
   const ids = saved
-    ? d.pins
-    : Object.keys(packs).filter((id) => !subject || packs[id].track === subject);
+    ? d.pins.filter((id) => packs[id]?.track !== 'aptis')
+    : Object.keys(packs).filter(
+        (id) => packs[id].track !== 'aptis' && (!subject || packs[id].track === subject),
+      );
   const filters =
     page !== 'quick'
       ? ''
-      : `<nav class="mentor-prompts pack-filter" aria-label="Lọc bài theo môn">${['', 'toeic', 'aptis', 'hsk', 'jlpt', 'chess'].map((t) => `<a href="#quick${t ? '/' + t : ''}" ${subject === t ? 'aria-current="page"' : ''}>${role[t] || 'Tất cả'}</a>`).join('')}</nav>`;
+      : `<nav class="mentor-prompts pack-filter" aria-label="Lọc bài theo môn">${['', 'toeic', 'aptis', 'hsk', 'jlpt', 'chess'].map((t) => `<a href="#${t === 'aptis' ? 'keys' : 'quick' + (t ? '/' + t : '')}" ${subject === t ? 'aria-current="page"' : ''}>${role[t] || 'Tất cả'}</a>`).join('')}</nav>`;
   if (page === 'activity')
     return (
       head(
@@ -71,11 +73,9 @@ function collection(page, filter) {
         'Mở lại một trong 16 bài gần nhất. Xem một môn khác không làm mất vị trí đã lưu.',
       ) + `<section class="panel all-activity">${historyList(16)}</section>`
     );
-  const start = chess
-    ? `<section class="royal-banner">${chessScape()}<div><span>MEW CHESS</span><h1>Cờ vua</h1><p>Nhận biết đường đi và tìm quân có thể bắt trên bàn cờ.</p></div></section>${courseTools('chess')}<div class="actions chess-actions"><a class="btn primary" href="#board">${icon('chess')} Vào bàn cờ</a><a class="btn" href="#board/italian">${icon('book')} Học khai cuộc</a><a class="btn" href="#mentor/chess">${icon('spark')} Gia sư Mew</a></div><h2 class="fast-heading">Bài tập nhập môn</h2>`
-    : saved
-      ? head('Bài đã lưu', 'Các bài học nhanh bạn đánh dấu để luyện lại.')
-      : head('Học nhanh', 'Chọn một bài ngắn, xem lời giải sau mỗi câu và luyện lại phần còn sai.');
+  const start = saved
+    ? head('Bài đã lưu', 'Các bài học nhanh bạn đánh dấu để luyện lại.')
+    : head('Học nhanh', 'Chọn một bài ngắn, xem lời giải sau mỗi câu và luyện lại phần còn sai.');
   return (
     start +
     filters +
@@ -84,17 +84,6 @@ function collection(page, filter) {
       : `<div class="nothing panel"><p>Chạm biểu tượng dấu trang cạnh một bài để lưu tại đây.</p><a href="#quick" class="btn primary">Chọn bài học</a></div>`)
   );
 }
-// The pieces are drawn here so the board looks identical without a chess font.
-const shapes = {
-  P: '<path d="M13 39v-3c0-5 7-6 7-13a8 8 0 1 1 8 0c0 7 7 8 7 13v3Z"/><path d="M13 34h22"/>',
-  R: '<path d="M9 9h6v6h6V9h6v6h6V9h6v10l-6 4v10l5 6H10l5-6V23l-6-4Z"/><path d="M15 23h18M15 33h18"/>',
-  B: '<path d="M10 39l7-7h14l7 7Z"/><path d="M17 32Q5 24 24 7Q43 24 31 32ZM17 27h14M20 14l6 8"/><circle cx="24" cy="7" r="2.7"/>',
-  N: '<path d="M10 39c1-9 12-11 13-18l-7 5-8-3 10-12V6l7 4Q40 10 37 39Z"/><path d="M14 34h23M30 16q5 6 3 13"/><circle cx="20" cy="16" r="1" fill="currentColor"/>',
-  Q: '<path d="M8 15l8 8 8-12 8 12 8-8-8 17 4 7H12l4-7Z"/><path d="M16 32h16M14 28h20"/><circle cx="8" cy="14" r="3"/><circle cx="24" cy="10" r="3"/><circle cx="40" cy="14" r="3"/>',
-  K: '<path d="M24 5v11m-5-7h10M24 22c-7-14-24-6-9 10l-3 7h24l-3-7c15-16-2-24-9-10Z"/><path d="M15 32h18M24 22v9"/>',
-};
-export const chessIcon = (piece, black) =>
-  `<svg class="chess-man ${black ? 'ebony' : 'ivory'}" viewBox="0 0 48 48" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${shapes[piece]}</svg>`;
 function board(q, vote) {
   let html = '';
   for (let r = 8; r > 0; r--)
@@ -159,7 +148,7 @@ function sprint(id) {
 }
 export function quickPage(page, id) {
   if (page === 'sprint') return sprint(id);
-  if (['chess', 'quick', 'saved', 'activity'].includes(page)) return collection(page, id);
+  if (['quick', 'saved', 'activity'].includes(page)) return collection(page, id);
   return null;
 }
 export function bindQuick({ render, log }) {

@@ -79,6 +79,8 @@ const routeHome = (t) =>
 const getLevel = (t) => (t === 'chess' ? 'ch0' : levelOf(profile(), t));
 
 function card(t) {
+  if (t === 'aptis')
+    return `<a class="panel ac-subject" href="#keys">${icon('book')}<span><b>Aptis Key</b><small>Reading · Listening · Speaking · Writing</small></span>${icon('arrow')}</a>`;
   const g = goals()[t];
   return `<a class="panel ac-subject" href="#goals/${t}">${icon(t === 'chess' ? 'chess' : 'target')}<span><b>${tracks[t]}</b><small>${g ? label(t, g.start) + ' → ' + (t === 'toeic' ? g.target : label(t, g.target)) + ' · ' + g.minutes + ' phút' : 'Tạo lịch học riêng'}</small></span><strong>→</strong></a>`;
 }

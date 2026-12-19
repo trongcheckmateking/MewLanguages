@@ -21,6 +21,7 @@ const campus = [
 ];
 const scoped = ['curriculum', 'workshop', 'goals', 'checkup', 'talk', 'arena', 'mentor', 'stories'];
 export function subjectOf(page, tab, p) {
+  if (['keys', 'studio'].includes(page)) return 'aptis';
   if (campus.includes(page) || (page === 'goals' && !tab)) return null;
   if (['chess', 'board', 'endgame'].includes(page)) return 'chess';
   if (scoped.includes(page) && (tab === 'chess' || Object.hasOwn(courses, tab))) return tab;
@@ -30,6 +31,20 @@ export function subjectOf(page, tab, p) {
 export function pocketItems(page, tab, p, recent) {
   const course = subjectOf(page, tab, p),
     t = course || recent || p.track;
+  if (course === 'aptis')
+    return [
+      ['home', 'home', 'Trang chủ'],
+      ['keys', 'book', 'Aptis Key'],
+      ['keys/round', 'repeat', 'Ôn key'],
+      ['account', 'user', 'Hồ sơ'],
+    ];
+  if (course === 'chess')
+    return [
+      ['home', 'home', 'Trang chủ'],
+      ['chess', 'book', 'Bài học'],
+      ['board', 'chess', 'Bàn cờ'],
+      ['account', 'user', 'Hồ sơ'],
+    ];
   const secondary = !course
     ? ['quick', 'zap', 'Học nhanh']
     : ['curriculum/' + course, 'book', 'Bài học'];
@@ -42,7 +57,8 @@ export function pocketItems(page, tab, p, recent) {
 }
 function selected(page, tab, p) {
   if (page === 'workshop') return 'curriculum/' + subjectOf(page, tab, p);
-  if (page === 'keys' && tab === 'round') return 'keys/round';
+  if (page === 'keys' && tab) return 'keys/' + (tab === 'speak' ? 'speaking' : tab);
+  if (page === 'chess' && tab) return 'chess/' + tab;
   if (page === 'board' && tab) return 'board/italian';
   if (page === 'hsk') {
     const sub = {
@@ -123,7 +139,14 @@ function sections(t, p) {
         'Bài học',
         'book',
         [
-          ['goals/' + t, 'target', 'Mục tiêu'],
+          ['goals/chess', 'target', 'Mục tiêu'],
+          ['chess/squares', 'book', 'Làm quen bàn cờ'],
+          ['chess/rook', 'chess', 'Cách đi và bắt quân'],
+          ['chess/escape', 'flag', 'Luật trong ván đấu'],
+          ['chess/italian', 'book', 'Khai cuộc'],
+          ['chess/fork', 'target', 'Trung cuộc'],
+          ['chess/opposition', 'chess', 'Tàn cuộc'],
+          ['chess/underpromotion', 'target', 'Tính sâu và phân tích'],
           ['board/italian', 'book', 'Học khai cuộc'],
           ['endgame/chess', 'chess', 'Luyện tàn cuộc'],
           ...fast,
@@ -191,6 +214,39 @@ export function buildNavigation(page, tab, p, focus = p.track) {
       ? `<details class="room-nav-group" data-menu-group="${t}-${i}" ${items.some((v) => v[0] === active) ? 'open' : ''}><summary aria-label="${name}" title="${name}">${icon(g)}<span>${name}</span><i aria-hidden="true"></i></summary><div>${items.map((v) => row(v, name)).join('')}</div></details>`
       : '';
   const primary = basics.slice();
+  if (t === 'aptis') {
+    const title = 'Aptis Key';
+    const side =
+      [
+        ...primary,
+        ['keys', 'list', title],
+        ['keys/reading', 'book', 'Reading'],
+        ['keys/listening', 'headphone', 'Listening'],
+        ['keys/speaking', 'mic', 'Speaking'],
+        ['studio', 'edit', 'Writing'],
+      ]
+        .map((v) => row(v))
+        .join('') +
+      '<div class="room-nav-label">Ôn key</div>' +
+      [
+        ['keys/round', 'repeat', 'Ôn 8 key'],
+        ['keys/bank', 'search', 'Tra cứu'],
+        ['keys/saved', 'bookmark', 'Đã lưu'],
+        ['keys/wrong', 'history', 'Cần ôn'],
+        ['keys/tips', 'target', 'Mẹo nhớ'],
+      ]
+        .map((v) => row(v))
+        .join('') +
+      '<div class="room-nav-label">Tiếng Anh</div>' +
+      row(['plan/toeic', 'route', 'TOEIC']);
+    return {
+      side,
+      top: `<a class="where" href="#keys">${icon('book')}<span>${title}</span></a>`,
+      nav,
+      entries,
+      subject: t,
+    };
+  }
   let title;
   if (!t) {
     primary.push(...personal.map((v) => (v[0] === 'mentor' ? ['mentor/' + focus, v[1], v[2]] : v)));
@@ -199,7 +255,7 @@ export function buildNavigation(page, tab, p, focus = p.track) {
     title = chess ? 'Cờ vua' : languageInfo[languageOf(t)].title;
     primary.push(
       [homeOf(t), chess ? 'chess' : 'globe', title],
-      ['curriculum/' + t, 'book', 'Chương trình học'],
+      ...(chess ? [] : [['curriculum/' + t, 'book', 'Chương trình học']]),
       ['mentor/' + t, 'chat', 'Gia sư Mew'],
     );
     primary.push(chess ? ['board', 'chess', 'Bàn cờ tập luyện'] : ['progress', 'chart', 'Tiến độ']);
@@ -211,7 +267,16 @@ export function buildNavigation(page, tab, p, focus = p.track) {
       side +=
         '<div class="room-nav-label">Chứng chỉ</div>' +
         ['toeic', 'aptis']
-          .map((k) => row(['plan/' + k, 'route', courses[k].title], 'Chứng chỉ'))
+          .map((k) =>
+            row(
+              [
+                k === 'aptis' ? 'keys' : 'plan/' + k,
+                'route',
+                k === 'aptis' ? 'Aptis Key' : courses[k].title,
+              ],
+              'Chứng chỉ',
+            ),
+          )
           .join('');
     }
   }

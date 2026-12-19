@@ -44,7 +44,10 @@ test('home, study plans, deep links, settings and sign-in render for each track'
       const plan = page('plan/' + track);
       assert.ok(plan.includes(level.name));
       const html = dashboard(pathway, () => '');
-      assert.ok(html.includes(level.name));
+      if (track === 'aptis') {
+        assert.match(html, /href="#keys"/);
+        assert.doesNotMatch(html, /href="#plan\/aptis"/);
+      } else assert.ok(html.includes(level.name));
       assert.doesNotMatch(html, /NaN|undefined/);
       for (const lang of ['en', 'zh', 'ja']) assert.ok(html.includes('href="#learn/' + lang + '"'));
       const room = languageHome(pathway, () => ''),
@@ -85,7 +88,7 @@ test('each unit, result and correction renders with saved input escaped', () => 
 });
 test('Aptis references, 40 prompts and individual drafts are addressable', () => {
   saveDoc('aptis', { 'club-39': 'last saved note', 'short-1': true });
-  const sheet = page('keys');
+  const sheet = page('keys/bank');
   assert.equal(profile().track, 'aptis');
   assert.equal(sheet.match(/data-ref="/g).length, 8);
   assert.equal(sheet.match(/data-star="/g).length, 210);
@@ -192,7 +195,6 @@ test('Key Aptis hides solutions on entry, exposes selectable options, local audi
     order: 39,
     people: 14,
     headings: 11,
-    grammar: 28,
   })) {
     for (let i = 1; i <= n; i++) assert.match(page('keys/' + g + '/' + i), /data-grade/);
   }
@@ -251,7 +253,7 @@ test('Standalone and mixed Reading tasks display English sentences and hide code
     assert.doesNotMatch(html, /data-pick=|OMWVD|Luyện nhớ mã/);
   }
 });
-test('Aptis memory cards, original samples and Mew tests use distinct paths and progress', async () => {
+test('Aptis memory cards, local models and Mew tests use distinct paths and progress', async () => {
   const { keyData } = await import('../dist/client/key-data.mjs');
   assert.match(page('keys'), /href="#keys\/memo"/);
   saveDoc('aptis', { 'recall-long-0': true, 'recall-pairs-0': false, 'result-short-0': true });
@@ -269,17 +271,36 @@ test('Aptis memory cards, original samples and Mew tests use distinct paths and 
   }
   assert.match(page('keys/memo/long/99'), /data-index="0"/);
   assert.match(page('keys/memo/constructor/1'), /Học thuộc key/);
-  for (let i = 0; i < 40; i++)
-    assert.ok(
-      page('studio/' + i).includes('/writingkey' + String(i + 1).padStart(3, '0') + '.html'),
-    );
-  for (let i = 1; i <= 4; i++)
-    assert.ok(page('keys/speak/' + i).includes('/speaking_question' + i + '.html'));
+  const { writingKey } = await import('../dist/client/writing-keys.mjs');
+  const { clubs } = await import('../dist/client/aptis.js');
+  assert.equal(clubs.length, 40);
+  const examples = new Set();
+  for (const [i, [name, proposal]] of clubs.entries()) {
+    const html = page('studio/' + i),
+      { hook, casual, formal } = writingKey(i, proposal);
+    assert.ok(html.includes(hook) && html.includes(name));
+    assert.doesNotMatch(html, /aixstores|target="_blank"/);
+    assert.equal(html.match(/Nghe thư/g).length, 2);
+    for (const [text, min, max] of [
+      [casual, 40, 55],
+      [formal, 120, 150],
+    ]) {
+      const words = text.split(/\s+/).length;
+      assert.ok(words >= min && words <= max, name + ' ' + words);
+      examples.add(text);
+    }
+  }
+  assert.equal(examples.size, 80);
+  for (let i = 1; i <= 4; i++) {
+    const html = page('keys/speak/' + i);
+    assert.ok(html.includes('aptis-speak-' + i));
+    assert.doesNotMatch(html, /aixstores|target="_blank"/);
+  }
 });
-test('Aptis tips open the matching deck, model and grammar pack', () => {
+test('Aptis has four local skills and no band, external study link or grammar entrance', () => {
   assert.match(page('keys/memo'), /href="#keys\/tips"/);
   const home = page('keys/tips');
-  for (const k of ['reading', 'listening', 'speaking', 'writing', 'grammar']) {
+  for (const k of ['reading', 'listening', 'speaking', 'writing']) {
     assert.ok(home.includes('href="#keys/tips/' + k + '"'));
     assert.doesNotMatch(page('keys/tips/' + k), /undefined|NaN/);
   }
@@ -288,16 +309,28 @@ test('Aptis tips open the matching deck, model and grammar pack', () => {
   assert.match(page('keys/tips/reading'), /href="#keys\/memo\/headings\/11"/);
   assert.equal(page('keys/tips/writing').match(/Nghe mẫu/g).length, 2);
   for (let n = 1; n <= 4; n++) assert.match(page('keys/speak/' + n), /Nghe mẫu/);
-  const index = page('keys/solutions');
-  for (let n = 1; n <= 10; n++) {
-    assert.ok(index.includes('href="#keys/solutions/' + n + '"'));
-    const p = page('keys/solutions/' + n);
-    assert.match(p, /Mew tự giải/);
-    assert.match(p, /aptis\.aixstores\.com\/grammar_(key|test)00[1-5]\.html/);
-    assert.equal(p.match(/class="ak-sol"/g).length, 10);
-    assert.match(p, /Điểm dễ nhầm/);
+  const hub = page('keys');
+  assert.equal(hub.match(/class="lane-/g).length, 4);
+  for (const path of ['keys/solutions', 'keys/solutions/1', 'keys/tips/grammar', 'keys/grammar/1'])
+    assert.equal(page(path), hub);
+  for (const path of [
+    'keys',
+    'keys/reading',
+    'keys/listening',
+    'keys/speaking',
+    'studio',
+    'keys/tips',
+    'keys/bank',
+    'keys/short/1',
+    'keys/order/1',
+  ]) {
+    assert.doesNotMatch(page(path), /aixstores|#plan\/aptis|Grammar|\b(A1|A2|B1|B2|C1)\b/);
   }
-  assert.equal(page('keys/solutions/11'), index);
+  for (const [skill, n] of [
+    ['reading', 109],
+    ['listening', 299],
+  ])
+    assert.equal(page('keys/' + skill).match(/title="[^"]*">\d+<\/a>/g).length, n);
 });
 test('HSK home, study, review and exercise links select Chinese and the requested level', () => {
   for (const l of ['1', '2', '3', '4', '5', '6', '7-9']) {

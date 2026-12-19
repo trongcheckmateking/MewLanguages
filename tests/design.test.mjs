@@ -21,7 +21,7 @@ const { courseState, courseTools, dayBoard } = await import('../dist/client/desi
 const { saveDoc, profile } = await import('../dist/client/features/account/account.js');
 const { languageHome, dashboard, navigation } = await import('../dist/client/shell.js');
 const { hskHome } = await import('../dist/client/hsk.js');
-const { quickPage } = await import('../dist/client/quick.js');
+const { schoolHome } = await import('../dist/client/features/chess/school.js');
 const p = choose(planFor(), 'hsk', '2'),
   today = '2026-12-17';
 
@@ -37,6 +37,16 @@ test('community and administration stay outside any subject, and admin is not a 
 test('desktop, compact search and handsets link to the same course-aware curriculum', () => {
   for (const t of Object.keys(curricula)) {
     const user = t === 'chess' ? p : choose(p, t);
+    if (['aptis', 'chess'].includes(t)) {
+      const home = t === 'aptis' ? 'keys' : 'chess';
+      const { side, subject } = buildNavigation(home, undefined, user);
+      assert.equal(subject, t);
+      assert.ok(side.includes('href="#' + home + '"'));
+      assert.equal(pocketItems(home, undefined, user)[1][0], home);
+      assert.ok(!side.includes('curriculum/' + t));
+      assert.equal((side.match(/aria-current="page"/g) || []).length, 1);
+      continue;
+    }
     for (const page of ['curriculum', 'workshop']) {
       const { side, entries, subject } = buildNavigation(page, t, user, 'chess');
       assert.equal(subject, t);
@@ -92,7 +102,14 @@ test('dashboard, course landing pages and chess offer usable actions and hide fo
   for (const track of Object.keys(curricula)) {
     const user = track === 'chess' ? p : choose(p, track);
     saveDoc('plan', user);
-    const html = track === 'chess' ? quickPage('chess') : languageHome(pathway, () => '');
+    if (track === 'chess') {
+      const html = schoolHome();
+      assert.match(html, /Lộ trình học cờ/);
+      assert.match(html, /href="#chess\/squares"/);
+      assert.match(html, /href="#chess\/smother"/);
+      continue;
+    }
+    const html = languageHome(pathway, () => '');
     for (const route of ['curriculum', 'mentor'])
       assert.ok(html.includes('href="#' + route + '/' + track + '"'));
     assert.match(html, /Chương trình học/);
@@ -135,8 +152,9 @@ test('HSK level changes retain one set of course actions, and chess opens the co
     assert.ok(html.indexOf('class="hz-levels"') < html.indexOf('href="#curriculum/hsk"'));
   }
   saveDoc('goals', { chess: { start: 'ch2', minutes: 15 } });
-  const chess = quickPage('chess');
-  assert.match(chess, /Cờ vua · Tàn cuộc/);
+  const chess = schoolHome({ rook: 1 }, { minutes: 15 });
+  assert.match(chess, /Tàn cuộc/);
+  assert.match(chess, /1\/32 bài/);
   assert.match(chess, /15 phút hôm nay/);
   assert.match(chess, /href="#board"/);
   assert.doesNotMatch(chess, /HSK|JLPT|TOEIC|Aptis/);

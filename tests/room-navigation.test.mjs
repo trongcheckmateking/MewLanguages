@@ -48,6 +48,21 @@ const testGoal = {
 test('mobile and desktop follow the current subject even after a recent chess game', () => {
   for (const t of ['toeic', 'hsk', 'aptis', 'jlpt', 'chess']) {
     const s = t === 'chess' ? p : choose(p, t);
+    if (t === 'aptis') {
+      for (const [page, tab] of [
+        ['keys', 'reading'],
+        ['keys', 'listening'],
+        ['keys', 'speaking'],
+        ['studio'],
+      ]) {
+        const { side, top, subject } = buildNavigation(page, tab, s);
+        assert.equal(subject, t);
+        assert.equal(pocketItems(page, tab, s, 'chess')[2][0], 'keys/round');
+        assert.doesNotMatch(side + top, /mentor|curriculum|A1|A2|B1|B2|Grammar/);
+        assert.equal((side.match(/aria-current="page"/g) || []).length, 1);
+      }
+      continue;
+    }
     for (const page of [
       'goals',
       'mentor',
@@ -57,7 +72,7 @@ test('mobile and desktop follow the current subject even after a recent chess ga
     ]) {
       const { side, subject } = buildNavigation(page, t, s);
       assert.equal(subject, t);
-      assert.equal(pocketItems(page, t, s, 'chess')[2][0], 'mentor/' + t);
+      assert.equal(pocketItems(page, t, s, 'chess')[2][0], t === 'chess' ? 'board' : 'mentor/' + t);
       assert.equal((side.match(/aria-current="page"/g) || []).length, 1, page + '/' + t);
       assert.ok(side.includes('href="#' + page + '/' + t + '"'));
     }

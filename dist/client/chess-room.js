@@ -13,7 +13,8 @@ import {
   names,
   recommend,
 } from './chess-engine.mjs';
-import { chessIcon } from './quick.js';
+import { chessIcon } from './features/chess/pieces.mjs';
+import { bindBoard, colors, animateMove } from './features/chess/board.js';
 import { checkpoint } from './journey.mjs';
 import { journey } from './journey.js';
 import { icon, toast } from './ui.js';
@@ -149,8 +150,8 @@ export function mountBoard(root, log) {
     <div class="game-layout"><section>
      <div class="game-players"><b>${player(reverse ? 1 : -1)}</b>
       <span aria-live="polite" class="move-turn">${title}</span></div>
-     <div role="group" class="mini-board live-board" aria-label="Bàn cờ vua">${cells}</div>
-     <div class="game-players"><b>${player(reverse ? -1 : 1)}</b><button data-board="flip" class="textlink">${icon('repeat')} Xoay bàn</button></div>
+     <div role="group" data-drag class="mini-board live-board" aria-label="Bàn cờ vua">${cells}</div>
+     <div class="game-players"><b>${player(reverse ? -1 : 1)}</b>${colors()}<button data-board="flip" class="textlink">${icon('repeat')} Xoay bàn</button></div>
      ${all.length && !promote && !confirmNew ? control : ''}
     </section><aside class="game-tools">
      ${
@@ -209,6 +210,7 @@ export function mountBoard(root, log) {
     clear();
     persist(own);
     draw();
+    animateMove(root, move);
   }
   function reset(mode, seat) {
     clear();
@@ -217,6 +219,7 @@ export function mountBoard(root, log) {
     persist();
     draw();
   }
+  bindBoard(root);
   root.addEventListener('click', (e) => {
     const el = e.target.closest('button');
     if (!el || el.disabled) return;
@@ -257,6 +260,7 @@ export function mountBoard(root, log) {
         cursor++;
         clear();
         draw();
+        animateMove(root, opt[0]);
         if (cursor === line.moves.length) log('opening:' + slug);
         return;
       }

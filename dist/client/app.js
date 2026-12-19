@@ -1,6 +1,6 @@
 import { hasStudyDay } from './features/study-progress/calendar.mjs';
 import { sentenceHint, usageAdvice, vocabChecks } from './vocab-check.mjs';
-import { bindFinder } from './room-nav.js';
+import { bindFinder, subjectOf } from './room-nav.js';
 import { reminders } from './pocket.js';
 import { quickPage, bindQuick } from './quick.js';
 import { reportView, bindReports, loadReports, bootCompleted } from './report.js';
@@ -337,6 +337,7 @@ function progress() {
   );
 }
 const studios = {
+  chess: () => import('./features/chess/school.js').then((m) => m.mountSchool),
   users: () => import('./features/access/users.js').then((m) => m.mountUsers),
   curriculum: () => import('./features/curriculum/curriculum.js').then((m) => m.mountCurriculum),
   pet: () => import('./features/rewards/rewards.js').then((m) => m.mountRewards),
@@ -461,6 +462,50 @@ function route() {
     return;
   }
   syncTrack(activeRoute);
+  const [screen, subject] = activeRoute;
+  const aptisOnly =
+    subject === 'aptis' &&
+    [
+      'plan',
+      'courses',
+      'curriculum',
+      'checkup',
+      'workshop',
+      'mentor',
+      'goals',
+      'talk',
+      'arena',
+      'stories',
+      'quick',
+    ].includes(screen);
+  const legacy =
+    profile().track === 'aptis' &&
+    [
+      'learn',
+      'start',
+      'vocab',
+      'skills',
+      'exams',
+      'courses',
+      'unit',
+      'quiz',
+      'drill',
+      'coach',
+      'sentences',
+      'plan',
+    ].includes(screen);
+  if (
+    aptisOnly ||
+    (screen === 'sprint' && subjectOf(screen, subject, profile()) === 'aptis') ||
+    legacy ||
+    (screen === 'keys' &&
+      (['grammar', 'solutions'].includes(subject) ||
+        (subject === 'tips' && activeRoute[2] === 'grammar')))
+  ) {
+    activeRoute = ['keys'];
+    history.replaceState(null, '', '#keys');
+    syncTrack(activeRoute);
+  }
   const [page, k, n] = activeRoute;
   if (page === 'lesson' && ['listening', 'reading'].includes(k)) {
     const step = journey().recent.find((item) => item.route === activeRoute.join('/'));

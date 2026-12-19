@@ -41,6 +41,7 @@ export const limits = {
   goals: 24000,
   sentences: 48000,
   chess: 8000,
+  chesspath: 12000,
   mentor: 110000,
   journey: 24000,
   hsklab: 120000,
@@ -65,6 +66,14 @@ export function valid(kind, data, hanzi) {
   if (kind === 'diagnostics') return validDiagnostics(data);
   if (kind === 'goals') return validGoals(data);
   if (kind === 'sentences') return validSentences(data);
+  if (kind === 'chesspath')
+    return (
+      Object.keys(data).length <= 120 &&
+      Object.entries(data).every(
+        ([k, v]) =>
+          /^[a-z][a-z0-9-]{0,35}$/.test(k) && Number.isSafeInteger(v) && v > 0 && v < 9e12,
+      )
+    );
   if (kind === 'chess') return validGame(data);
   if (kind === 'mentor') return validMemory(data);
   if (kind === 'journey') return validJourney(data);
