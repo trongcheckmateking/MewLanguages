@@ -46,5 +46,17 @@ export function writingKey(i, proposal) {
   const [hook, idea, reason] = ideas[i];
   const casual = `Hi Mai,\n\nHave you heard about the plan to ${proposal}? Why don't we ${idea}? I think it would make a difference to everyone here. Could we talk it over after class and send our suggestion together?\n\nCheers,\nLinh`;
   const formal = `Dear Club Manager,\n\nThank you for inviting members to comment on the proposal to ${proposal}. I appreciate your work on this plan and would like to suggest one change.\n\nPerhaps we could ${idea}. ${reason} It would be helpful to find out how many people would be interested before we make a final decision.\n\nCould we discuss this at our next meeting? I would be happy to prepare a short survey for members who cannot attend and share the results with the committee. That would give everyone a chance to contribute while we still have time to make adjustments.\n\nThank you for considering my suggestion. I look forward to hearing from you.\n\nYours faithfully,\nLinh Nguyen`;
-  return { hook, idea, reason, casual, formal };
+  return {
+    hook,
+    idea,
+    reason,
+    casual:
+      casual.split(/\s+/).length > 50
+        ? casual.replace(
+            'I think it would make a difference to everyone here.',
+            'Everyone could benefit from this.',
+          )
+        : casual,
+    formal,
+  };
 }

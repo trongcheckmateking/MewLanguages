@@ -55,8 +55,11 @@ export function pocketItems(page, tab, p, recent) {
     ['account', 'user', 'Hồ sơ'],
   ];
 }
-function selected(page, tab, p) {
+function selected(page, tab, p, part) {
   if (page === 'workshop') return 'curriculum/' + subjectOf(page, tab, p);
+  if (page === 'studio') return 'keys/writing';
+  if (page === 'keys' && tab === 'topics' && part)
+    return part.startsWith('w') ? 'keys/writing' : 'keys/speaking';
   if (page === 'keys' && tab) return 'keys/' + (tab === 'speak' ? 'speaking' : tab);
   if (page === 'chess' && tab) return 'chess/' + tab;
   if (page === 'board' && tab) return 'board/italian';
@@ -198,10 +201,11 @@ function sections(t, p) {
     ['Học nhanh', 'zap', fast],
   ];
 }
-export function buildNavigation(page, tab, p, focus = p.track) {
+export function buildNavigation(page, tab, p, focus = p.track, part) {
   const t = subjectOf(page, tab, p),
     chess = t === 'chess';
-  const active = page === 'exams' && tab === 'mistakes' ? 'exams/mistakes' : selected(page, tab, p);
+  const active =
+    page === 'exams' && tab === 'mistakes' ? 'exams/mistakes' : selected(page, tab, p, part);
   const entries = [];
   const nav = ([key, g, name]) =>
     `<a href="#${key}" data-glyph="${g}" aria-label="${esc(name)}" title="${esc(name)}" ${active === key ? 'class="on" aria-current="page"' : ''}>${navIcon(g)}<span>${esc(name)}</span></a>`;
@@ -223,7 +227,7 @@ export function buildNavigation(page, tab, p, focus = p.track) {
         ['keys/reading', 'book', 'Reading'],
         ['keys/listening', 'headphone', 'Listening'],
         ['keys/speaking', 'mic', 'Speaking'],
-        ['studio', 'edit', 'Writing'],
+        ['keys/writing', 'edit', 'Writing'],
         ['keys/topics', 'list', 'Chỉ mục Nói và Viết'],
       ]
         .map((v) => row(v))

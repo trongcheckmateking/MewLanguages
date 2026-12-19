@@ -5,6 +5,7 @@ import { side, square, legal, names, code, ending, check } from '../../chess-eng
 import { chessIcon } from './pieces.mjs';
 import { bindBoard, colors, animateMove } from './board.js';
 
+import { moveNote, feedback, variation } from './analysis.mjs';
 const url = (l) => '#chess/' + l.id;
 const count = (n) => String(n).padStart(2, '0');
 const bar = (done, total) =>
@@ -51,7 +52,13 @@ export function mountSchool(root, [, id], log) {
     next = lessons[i + 1],
     prev = lessons[i - 1];
   let state, step, selected, hint, promotion, busy, last, msg, correct, timer;
+  let review = -1,
+    branch = null,
+    credited = false;
   function start() {
+    branch = null;
+    review = -1;
+    credited = false;
     clearTimeout(timer);
     state = position(l);
     step = 0;
@@ -64,8 +71,53 @@ export function mountSchool(root, [, id], log) {
     correct = -1;
     draw();
   }
+  function jump(index, replaying) {
+    review = replaying ? index : -1;
+    if (!replaying) step = index === line.length ? l.tasks.length : index / 2;
+    state = index ? line[index - 1].after : position(l);
+    last = line[index - 1]?.move || null;
+    promotion = null;
+    selected = correct = -1;
+    hint = false;
+    msg = '';
+    draw();
+  }
+  function trial() {
+    state = branch.current();
+    last = branch.last?.move ?? null;
+    selected = -1;
+    hint = false;
+    promotion = null;
+    msg = '';
+    draw(last);
+  }
+  function tools(done) {
+    if (branch)
+      return `<button data-trial-undo ${branch.length ? '' : 'disabled'}>↶ Lùi nước</button><button data-return>Về bài học</button>`;
+    if (review >= 0)
+      return `<button data-seek="${review - 1}" ${!review ? 'disabled' : ''}>← Trước</button>
+  <button data-seek="${review + 1}" ${review === line.length ? 'disabled' : ''}>Sau →</button>
+  <button data-trial>Thử biến</button><button data-seek="-1">Xong</button>`;
+    return `<button data-reset>↺ Làm lại</button>
+ ${step && !l.targets ? `<button data-step-back ${busy ? 'disabled' : ''}>Lùi một bước</button>` : ''}
+ ${done ? (line.length ? '<button data-seek="0">Xem lại từng nước</button>' : '') : `<button data-hint ${busy || promotion ? 'disabled' : ''}>${hint ? 'Ẩn gợi ý' : 'Gợi ý'}</button>`}
+ ${!l.targets && !busy && !promotion && !done ? '<button data-trial>Thử biến</button>' : ''}`;
+  }
+  function coaching(done) {
+    if (branch)
+      return `<small>BÀN THỬ · ${branch.length} NƯỚC</small><h3>${branch.result() || (state.turn === 1 ? 'Trắng đi' : 'Đen đi')}</h3>
+ ${branch.last ? moveNote(branch.last) : 'Tự đi cho cả hai bên. Các nước ở đây không ảnh hưởng tới bài học và ván đang chơi.'}
+ ${msg ? `<p>${msg}</p>` : ''}`;
+    if (review >= 0)
+      return `<small>XEM LẠI · ${review} / ${line.length}</small><h3>${review ? moveNote(line[review - 1]) : 'Thế xuất phát'}</h3>
+ ${review === line.length ? l.why : review % 2 ? `Đến lượt đối thủ. Có ${legal(state).length} nước đáp hợp lệ. Thử đoán nước tiếp theo.` : l.tasks[review / 2]}
+ <div class="cb-links">${[0, ...line.map((_, n) => n + 1)].map((n) => `<button data-seek="${n}" aria-pressed="${review === n}">${n ? code(line[n - 1].move) : 'Đầu'}</button>`).join('')}</div>`;
+    return `<small>${done ? '✓ Xong bài' : `BƯỚC ${step + 1} / ${l.tasks.length}`}</small><h3>${done ? ending(state) || 'Chính xác!' : busy ? 'Quan sát nước đáp trả' : l.tasks[step]}</h3>
+ ${done ? l.why : msg}`;
+  }
   function draw(move) {
     const done = step === l.tasks.length,
+      locked = branch ? !!branch.result() : done || busy || review >= 0,
       wanted = line[step * 2]?.move;
     const opts = selected < 0 ? [] : legal(state, selected);
     const cells = state.board
@@ -83,18 +135,22 @@ export function mountSchool(root, [, id], log) {
           j === correct || (last && (j === last.from || j === last.to)) ? 'was-moved' : '',
           side(p) === state.turn && p.toLowerCase() === 'k' && check(state) ? 'in-check' : '',
         ].join(' ');
-        return `<button class="${css}" data-cell="${j}" aria-label="${sq} ${describe(p)}${can ? ', có thể đi tới' : ''}" aria-pressed="${j === selected}" ${done || busy || promotion ? 'disabled' : ''}>${art(p)}${j % 8 ? '' : `<span class="rank">${sq[1]}</span>`}${j < 56 ? '' : `<span class="file">${sq[0]}</span>`}</button>`;
+        return `<button class="${css}" data-cell="${j}" aria-label="${sq} ${describe(p)}${can ? ', có thể đi tới' : ''}" aria-pressed="${j === selected}" ${locked || promotion ? 'disabled' : ''}>${art(p)}${j % 8 ? '' : `<span class="rank">${sq[1]}</span>`}${j < 56 ? '' : `<span class="file">${sq[0]}</span>`}</button>`;
       })
       .join('');
-    const label = done
-      ? 'Hoàn thành'
-      : busy
-        ? 'Đối thủ đang đi…'
-        : l.targets
-          ? 'Chạm ô trên bàn'
-          : state.turn > 0
-            ? 'Trắng đi'
-            : 'Đen đi';
+    const label = branch
+      ? 'Bàn thử'
+      : review >= 0
+        ? 'Xem lại'
+        : done
+          ? 'Hoàn thành'
+          : busy
+            ? 'Đối thủ đang đi…'
+            : l.targets
+              ? 'Chạm ô trên bàn'
+              : state.turn > 0
+                ? 'Trắng đi'
+                : 'Đen đi';
     const hintText = hint
       ? l.targets
         ? state.board
@@ -106,7 +162,7 @@ export function mountSchool(root, [, id], log) {
     root.innerHTML = `<section class="cb-school"><div class="cb-row"><a href="#chess">← Lộ trình cờ vua</a>${colors()}</div>
  <div class="cb-lesson"><div><div class="cb-row"><strong>${label}</strong><small>Bài ${count(i + 1)} / ${lessons.length}</small></div>
  <div class="mini-board live-board" ${l.targets ? '' : 'data-drag'}>${cells}</div>
- <div class="cb-row cb-tools"><button data-reset>↺ Làm lại</button>${done ? '' : `<button data-hint ${busy || promotion ? 'disabled' : ''}>${hint ? 'Ẩn gợi ý' : 'Gợi ý'}</button>`}</div></div>
+ <div class="cb-row cb-tools">${tools(done)}</div></div>
  <article><small>CHẶNG ${count(l.stage + 1)} · ${stages[l.stage][0]}</small><h1>${l.title}</h1>
  ${bar(step, l.tasks.length)}<p>${l.rule}</p>
  <div class="cb-prompt" role="status" data-coach-board="${state.turn > 0 ? 'Trắng' : 'Đen'} đi · ${state.board
@@ -114,11 +170,9 @@ export function mountSchool(root, [, id], log) {
    .filter(Boolean)
    .join(
      ' ',
-   )}" data-coach-rule="${esc(l.rule)}" data-coach-example="${esc(l.why)}"><small>${done ? '✓ Xong bài' : `BƯỚC ${Math.min(l.tasks.length, step + 1)} / ${l.tasks.length}`}</small>
- <h3>${done ? ending(state) || 'Chính xác!' : busy ? 'Quan sát nước đáp trả' : l.tasks[step]}</h3>
- ${done ? l.why : msg}${hint ? `<p>${hintText}</p>` : ''}</div>
+   )}" data-coach-rule="${esc(l.rule)}" data-coach-example="${esc(l.why)}">${coaching(done)}${hint ? `<p>${hintText}</p>` : ''}</div>
  ${promotion ? `<div class="cb-links">${promotion.map((m) => `<button data-promote="${m.promo}">${names[m.promo]}</button>`).join('')}</div>` : ''}
- ${done ? `<a class="cb-go" href="${next ? url(next) : '#board'}">${next ? 'Bài tiếp · ' + next.title : 'Chơi và phân tích ván'} →</a>` : ''}
+ ${done && review < 0 && !branch ? `<a class="cb-go" href="${next ? url(next) : '#board'}">${next ? 'Bài tiếp · ' + next.title : 'Chơi và phân tích ván'} →</a>` : ''}
  <div class="cb-row cb-tools">${prev ? `<a href="${url(prev)}">← Bài trước</a>` : '<a href="#chess">Tất cả bài</a>'}${!done && next ? `<a href="${url(next)}">Bài sau →</a>` : ''}</div></article></div>${extras}</section>`;
     animateMove(root, move);
   }
@@ -127,18 +181,23 @@ export function mountSchool(root, [, id], log) {
     hint = false;
     busy = false;
     selected = -1;
-    msg = 'Đúng rồi. Tiếp tục nhé!';
-    if (step === l.tasks.length) {
+    msg = line[step * 2 - 1] ? moveNote(line[step * 2 - 1]) : 'Đúng rồi. Tiếp tục nhé!';
+    if (step === l.tasks.length && !credited) {
+      credited = true;
       saveDoc('chesspath', { ...readDoc('chesspath'), [l.id]: Date.now() });
       log('chess:school-' + l.id);
     }
   }
   function tryMove(m) {
+    if (branch) {
+      if (branch.push(m)) trial();
+      return;
+    }
     const idx = step * 2;
     promotion = null;
     selected = -1;
     if (code(m) !== l.moves[idx]) {
-      msg = 'Nước này hợp lệ. Hãy thử lại theo mục tiêu của bài.';
+      msg = feedback(state, m);
       draw();
       return;
     }
@@ -166,7 +225,25 @@ export function mountSchool(root, [, id], log) {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     if (b.hasAttribute('data-reset')) return start();
-    if (busy || step === l.tasks.length) return;
+    if (busy) return;
+    if (b.hasAttribute('data-trial')) {
+      branch = variation(state);
+      return trial();
+    }
+    if (b.hasAttribute('data-return')) {
+      branch = null;
+      return jump(review >= 0 ? review : step * 2, review >= 0);
+    }
+    if (b.hasAttribute('data-trial-undo')) {
+      branch.pop();
+      return trial();
+    }
+    if (b.hasAttribute('data-step-back')) return jump((step - 1) * 2, false);
+    if (b.hasAttribute('data-seek')) {
+      const n = Number(b.dataset.seek);
+      return jump(n < 0 ? line.length : n, n >= 0);
+    }
+    if (!branch && (review >= 0 || step === l.tasks.length)) return;
     if (b.hasAttribute('data-hint')) {
       hint = !hint;
       draw();

@@ -11,10 +11,10 @@ import { legal, code, check, ending, side } from '../dist/client/chess-engine.mj
 import { valid } from '../dist/client/progress-schema.mjs';
 import { mergeDocs } from '../dist/client/features/account/transfer-model.mjs';
 
-test('32 lessons advance from reading a board to a forced smothered mate', () => {
+test('56 lessons advance from board coordinates to combinations with both colours', () => {
   assert.equal(stages.length, 7);
-  assert.equal(lessons.length, 32);
-  assert.equal(new Set(lessons.map((l) => l.id)).size, 32);
+  assert.equal(lessons.length, 56);
+  assert.equal(new Set(lessons.map((l) => l.id)).size, 56);
   assert.deepEqual([...new Set(lessons.map((l) => l.stage))], [0, 1, 2, 3, 4, 5, 6]);
   for (const l of lessons) {
     const initial = position(l),
@@ -77,4 +77,39 @@ test('School progress merges per lesson without touching a live game', () => {
     mergeDocs('chesspath', { rook: 140, castle: 90 }, { rook: 20, castle: 130, finish: 180 }),
     { rook: 140, castle: 130, finish: 180 },
   );
+});
+test('Forced lines, review and the variation board preserve the lesson position', async () => {
+  const { variation, moveNote, feedback } = await import(
+    '../dist/client/features/chess/analysis.mjs'
+  );
+  for (const lesson of lessons.filter((l) => !l.targets)) {
+    const initial = position(lesson),
+      snapshot = structuredClone(initial);
+    const branch = variation(initial);
+    for (const row of lineFor(lesson)) {
+      assert.equal(branch.push(row.move), true, lesson.id);
+      assert.deepEqual(branch.current(), row.after);
+      assert.ok(moveNote(row).includes(row.before.turn === 1 ? 'Trắng' : 'Đen'));
+      assert.ok(feedback(row.before, row.move));
+    }
+    if (['opera', 'anastasia', 'boden', 'battery', 'avoid-stalemate'].includes(lesson.id)) {
+      assert.match(branch.result(), /chiếu hết/);
+      for (const [i, row] of lineFor(lesson).entries())
+        if (i % 2) assert.equal(legal(row.before).length, 1);
+    }
+    while (branch.length) branch.pop();
+    assert.deepEqual(branch.current(), snapshot);
+    assert.deepEqual(initial, snapshot);
+  }
+});
+test('Board exploration detects repetition, supports undo and rejects impossible moves', async () => {
+  const { variation } = await import('../dist/client/features/chess/analysis.mjs');
+  const board = variation(position({}));
+  assert.equal(board.push({ from: 1, to: 31 }), false);
+  for (const token of 'g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1 f6g8'.split(' ')) {
+    assert.ok(board.push(legal(board.current()).find((m) => code(m) === token)));
+  }
+  assert.match(board.result(), /lặp thế/);
+  board.pop();
+  assert.equal(board.result(), '');
 });

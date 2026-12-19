@@ -500,5 +500,29 @@ test('Aptis lets learners choose a specific part directly, with one visible numb
       assert.match(page(url), /data-at-tile/);
     }
   assert.match(keyNavigation(['keys', 'order', '1']), /href="#keys\/reading" aria-current="page"/);
-  assert.match(keyNavigation(['keys', 'topics', 'w3']), /href="#studio" aria-current="page"/);
+  assert.match(
+    keyNavigation(['keys', 'topics', 'w3']),
+    /href="#keys\/writing" aria-current="page"/,
+  );
+});
+test('Aptis uses in-place answer buttons, numbered forms, and same-club paging', () => {
+  const hub = page('keys');
+  assert.match(hub, /Học theo bộ đề/);
+  assert.match(hub, /href="#keys\/writing"/);
+  assert.equal(page('keys/writing').match(/data-at-tile/g).length, 40);
+  assert.equal(page('keys/topics/s1').match(/data-answer=/g).length, 58);
+  assert.equal(page('keys/topics/s4').match(/data-answer=/g).length, 53);
+  for (const i of [2, 3]) {
+    const html = page('keys/topics/s' + i + '/1');
+    assert.equal(html.match(/class="ap-scene"/g).length, i - 1);
+    assert.equal(html.match(/data-answer=/g).length, 3);
+    assert.match(html, /data-ap-clock/);
+  }
+  assert.equal(page('keys/pairs/1').match(/<select data-pick/g).length, 4);
+  for (let club = 1; club <= 40; club++)
+    for (let k = 1; k <= 4; k++) {
+      const html = page('keys/topics/w' + k + '/' + club);
+      assert.equal(html.match(/data-answer=/g).length, [5, 1, 3, 2][k - 1]);
+      if (k < 4) assert.ok(html.includes('href="#keys/topics/w' + (k + 1) + '/' + club + '">Next'));
+    }
 });

@@ -43,7 +43,7 @@ const lanes = [
   ['writing', 'edit', 'Writing', '40 chủ đề', 'Luyện từng phần theo câu lạc bộ, đối chiếu thư mẫu'],
 ];
 
-const pathFor = (k) => (k === 'writing' ? '#studio' : '#keys/' + k);
+const pathFor = (k) => '#keys/' + k;
 const labels = {
   writing: ['Thông tin', 'Đoạn văn', 'Trò chuyện', 'Hai email'],
   reading: ['Điền từ', 'Xếp câu', 'Ghép ý', 'Tiêu đề'],
@@ -68,23 +68,24 @@ export function keyNavigation([page, tab, n]) {
             : { read: 'reading', listen: 'listening', speak: 'speaking' }[tab] || tab;
   return `<nav class="key-tabs" aria-label="Kỹ năng Aptis">${lanes.map(([k, g, label]) => `<a href="${pathFor(k)}" ${k === current ? 'aria-current="page"' : ''}>${icon(g)}${label}</a>`).join('')}</nav>`;
 }
-function lane([k, g, label, count, note]) {
+function lane([k, g, label, count]) {
   const items = groupIds[k]?.flatMap((g) => sequence(g));
   return `<article class="lane-${k}">
- <a class="skill-head" href="${pathFor(k)}"><div><span>${icon(g)}</span><h2>${label}</h2><small>${count}</small></div>
- <p>${note}</p></a>
- <nav class="skill-parts" aria-label="${label} theo phần">${[0, 1, 2, 3].map((i) => `<a href="${partUrl(k, i)}"><b>${items ? groups[groupIds[k][i]][0].split(' ')[1] : 'Part ' + (i + 1)}</b><span>${labels[k]?.[i] || captions[(k === 'speaking' ? 0 : 4) + i]}</span></a>`).join('')}</nav>
- <div class="skill-foot">${items ? progress(items) : `<a href="${pathFor(k)}">${k === 'writing' ? 'Nghe thư mẫu' : 'Xem 4 bài nói mẫu'}</a>`}
- <a href="#keys/tips/${k}">${icon('target')} Mẹo</a></div></article>`;
+ <a class="skill-head" href="${pathFor(k)}"><div><span>${icon(g)}</span><h2>${label}</h2><small>${count}</small></div></a>
+ <div class="ap-links"><a href="${pathFor(k)}">${k === 'writing' ? 'Học câu lạc bộ' : 'Học theo câu hỏi'}</a>
+ ${items ? `<a href="#keys/${k === 'reading' ? 'read' : 'listen'}">Học theo bộ đề</a>` : ''}
+ <a href="#keys/tips/${k}">${k === 'writing' ? 'Mẹo viết thư' : 'Mẹo học hay'}</a></div>
+ <details><summary>Danh sách theo phần</summary>
+ <nav class="skill-parts" aria-label="${label} theo phần">${[0, 1, 2, 3].map((i) => `<a href="${partUrl(k, i)}"><b>${items ? groups[groupIds[k][i]][0].split(' ')[1] : 'Part ' + (i + 1)}</b><span>${labels[k]?.[i] || captions[i]}</span></a>`).join('')}</nav>
+ ${items ? progress(items) : ''}</details></article>`;
 }
 export function hub() {
-  return `<section class="key-house key-hub">
- <header class="key-title"><div><small>TIẾNG ANH</small><h1>Aptis Key</h1></div>
+  return `<section class="key-house key-hub"><header class="key-title"><div><small>TIẾNG ANH</small><h1>Aptis Key</h1></div>
  <a class="btn" href="#keys/bank">${icon('search')} Tra nhanh 408 key</a></header>
- <div class="key-lanes">${lanes.map(lane).join('')}</div> <div class="key-fast"><div><small>READING + LISTENING</small><h2>Ôn nhanh 8 key</h2><p>Mỗi dạng một câu. Chọn đáp án rồi nghe lại từ khóa.</p></div><a class="btn primary" href="#keys/round">Ôn ngay</a></div>
- <div class="key-bites">${route('keys/saved', 'Đã lưu · ' + selectedList('saved').length, 'bookmark')}${route('keys/wrong', 'Cần ôn · ' + selectedList('wrong').length, 'repeat')}${route('keys/memo', 'Thẻ nhớ và bản tải', 'cards')}${route('keys/tips', 'Mẹo nhớ key', 'target')}</div>
- <p class="helper">MEW tóm tắt mã và ý từ bộ tự luyện Aptis Free. Câu luyện, giọng đọc và bài mẫu do MEW biên soạn. Hãy nhớ ý khi thứ tự đáp án thay đổi.</p>
- </section>`;
+ <div class="key-lanes">${lanes.map(lane).join('')}
+ <article><h2>${icon('repeat')} Ôn tập</h2><div class="ap-links"><a href="#keys/round">Ôn nhanh 8 key</a><a href="#keys/wrong">Cần ôn · ${selectedList('wrong').length}</a><a href="#keys/saved">Đã lưu · ${selectedList('saved').length}</a></div></article>
+ <article><h2>${icon('cards')} Ghi nhớ</h2><div class="ap-links"><a href="#keys/memo">Thẻ nhớ và bản tải</a><a href="#keys/tips">Mẹo nhớ key</a><a href="#studio">Luyện viết hai thư</a></div></article>
+ </div><p class="helper">MEW tóm tắt mã và ý từ bộ tự luyện Aptis Free. Đề luyện, tranh và bài mẫu do MEW soạn. Âm thanh dùng giọng máy.</p></section>`;
 }
 const model = (
   label,
@@ -175,7 +176,7 @@ function speaking(part) {
 
   return `<section class="key-house key-speech">
   <div class="key-title"><div><a class="ak-back" href="#keys">Aptis Key</a><h1>Speaking</h1></div><small>144 MỤC · 4 PHẦN</small></div>
-  <div class="speech-parts">${prompts.map((_, i) => `<article><a href="#keys/topics/s${i + 1}"><small>PART ${i + 1}</small><div><h2>${captions[i]}</h2><span>${entries['s' + (i + 1)].length} mục</span></div></a><a class="btn" href="#keys/speak/${i + 1}">${icon('mic')} Bài mẫu</a></article>`).join('')}</div>
+  <div class="speech-parts">${prompts.map((_, i) => `<article><a href="#keys/topics/s${i + 1}${i === 1 || i === 2 ? '/1' : ''}"><small>PART ${i + 1}</small><div><h2>${captions[i]}</h2><span>${entries['s' + (i + 1)].length} mục</span></div></a><a class="btn" href="#keys/speak/${i + 1}">${icon('mic')} Bài mẫu</a></article>`).join('')}</div>
   <div class="key-title"><p class="helper">Bản thu chỉ lưu trên thiết bị này. Bài mẫu do MEW soạn.</p><a class="textlink" href="#keys/tips/speaking">Mẹo Speaking</a></div></section>`;
 }
 function shelf(k, raw) {
@@ -184,13 +185,14 @@ function shelf(k, raw) {
     list = gs.flatMap((g) => sequence(g));
   return `<section class="key-house key-shelf">
  <div class="key-title"><div><a class="ak-back" href="#keys">Aptis Key</a><h1>${skillName[k]}</h1></div><div class="actions"><a class="btn" href="#keys/tips/${k}">Mẹo nhớ</a><a class="btn" href="#keys/${k === 'listening' ? 'listen' : 'read'}">Ôn theo bộ</a></div></div>
- <nav class="part-select" aria-label="Dạng bài ${skillName[k]}">${gs.map((g, i) => `<a href="${partUrl(k, i)}" ${g === active ? 'aria-current="page"' : ''}><small>Câu ${groups[g][0].split(' ')[1]}</small><b>${labels[k][i]}</b></a>`).join('')}</nav>
+ ${!raw ? `<div class="ap-options ap-select">${gs.map((g, i) => `<article><a href="#keys/${g}/1"><b>${k === 'reading' ? 'Part' : 'Question'} ${groups[g][0].split(' ')[1]}</b> ${labels[k][i]}</a><a href="${partUrl(k, i)}">Danh sách ${lengths[g]} bài →</a></article>`).join('')}</div>` : ''}
+<nav ${!raw ? 'hidden' : ''} class="part-select"  aria-label="Dạng bài ${skillName[k]}">${gs.map((g, i) => `<a href="${partUrl(k, i)}" ${g === active ? 'aria-current="page"' : ''}><small>Câu ${groups[g][0].split(' ')[1]}</small><b>${labels[k][i]}</b></a>`).join('')}</nav>
  ${gs
    .map((g) => {
      const items = sequence(g),
        next = (items.find((item) => result(item) !== true) || items[0])[1];
      const picked = items.filter((item) => memo()[idOf(item)]).length;
-     return `<article class="panel key-part" ${g === active ? '' : 'hidden'}>
+     return `<article class="panel key-part" ${raw && g === active ? '' : 'hidden'}>
  <div class="key-title"><div><small>${items.length} KEY</small><h2>${groups[g][1]}</h2></div>
  <div class="actions"><a class="btn" href="${cardUrl(g, next)}">${icon('cards')} Thẻ nhớ</a>
  <a class="btn primary" href="#keys/${g}/${next + 1}">${g === 'order' ? 'Xếp câu' : 'Làm bài'} ${next + 1}</a></div></div>
@@ -207,7 +209,7 @@ function shelf(k, raw) {
  </article>`;
    })
    .join('')}
- <p class="helper">${list.length} key · Màu xanh là bài đã làm đúng, màu đỏ là bài cần ôn.</p></section>`;
+ <p class="helper">${list.length} key · ${raw ? 'Màu xanh là bài đã làm đúng, màu đỏ là bài cần ôn.' : 'Chọn dạng để vào bài đầu tiên hoặc mở danh sách để chọn số bài.'}</p></section>`;
 }
 function bindShelf() {
   const root = document.querySelector('.key-shelf .key-part:not([hidden])');
@@ -246,7 +248,7 @@ function sets(mode) {
       name + ' · Luyện theo bộ',
       listen
         ? 'Mỗi bộ gồm 14 câu ngắn, 2 bài ghép và 2 bài nghe dài. Một số bài ghép được ôn lại giữa các bộ.'
-        : 'Mỗi bộ gồm 5 bài luyện từ điền từ đến ghép tiêu đề.',
+        : 'Mỗi bộ gồm 5 bài luyện. Bộ 12–14 dùng lại bài ghép tiêu đề của bộ 1–3 để ôn.',
     ) +
     `<div class="ak-sets">${Array.from({ length: series[mode] }, (_, i) => {
       const list = sequence(mode, i + 1),
@@ -274,6 +276,7 @@ export function lab(mode, n, sub) {
   if (mode === 'listening' || mode === 'reading') return shelf(mode, n);
   if (Object.hasOwn(series, mode) && !n) return sets(mode);
   if (mode === 'wrong' || mode === 'saved') return review(mode);
+  if (mode === 'writing') return topicPage('w1', null, true);
   if (mode === 'topics') return topicPage(n, sub);
   if (mode === 'speaking') return speaking();
   if (mode === 'speak' && /^[1-4]$/.test(n)) return speaking(Number(n));
@@ -307,9 +310,15 @@ export function lab(mode, n, sub) {
   }
   return quiz(current);
 }
-function questionRows(q, picks, checked) {
+function questionRows(q, picks, checked, group) {
   return q.questions
     .map(({ question, choices, code }, j) => {
+      if (group === 'pairs') {
+        const state = picks[j] === code ? 'yes' : 'no';
+        return `<label class="ap-pick ${checked ? state : ''}">${esc(question.replace('Speaker', 'Person'))}
+ <select data-pick="${j}" ${checked ? 'disabled' : ''}><option value="">Chọn đáp án</option>${choices.map(([id, label]) => `<option value="${esc(id)}" ${picks[j] === id ? 'selected' : ''}>${esc(id)}. ${esc(label)}</option>`).join('')}</select>
+ ${checked ? `<strong>${state === 'yes' ? '✓ Đúng' : '✕ ' + esc(code)}</strong>` : ''}</label>`;
+      }
       const wide = choices.some(([, label]) => label.length > 10);
       return `<fieldset class="ak-question ${q.questions.length === 1 ? 'single' : wide ? 'wide' : 'compact'}" ${checked ? 'disabled' : ''}>
   <legend>${q.questions.length > 1 ? `<span>${j + 1}.</span> ` : ''}${esc(question)}</legend>
@@ -337,7 +346,7 @@ function feedback(q, x) {
  ${q.clue ? `<p>${esc(q.clue)}</p>` : ''}${!report.perfect ? '<p>Đã thêm vào mục Ôn câu sai. Chọn lại đúng tất cả để hoàn thành.</p>' : ''}</div>`;
 }
 function actions(q, x) {
-  return `<div class="ak-answers">${q.order ? orderBoard(q, x) : questionRows(q, x.picks, x.checked)}</div>
+  return `<div class="ak-answers">${q.order ? orderBoard(q, x) : questionRows(q, x.picks, x.checked, x.group)}</div>
  <div id="ak-feedback" role="status" tabindex="-1">${x.checked ? feedback(q, x) : ''}</div>
  <div class="ak-buttons"><button class="btn" data-move="-1" ${x.pos <= 1 ? 'disabled' : ''}>Trước</button>
  ${x.checked ? `<button class="btn" data-again>${icon('repeat')} Làm lại</button>` : `<button class="btn primary" data-grade>Kiểm tra</button>`}
@@ -423,7 +432,7 @@ function redrawWork(x) {
     badge.className = result([x.group, x.i]) === false ? 'no' : result([x.group, x.i]) ? 'yes' : '';
 }
 let player,
-  twice = false,
+  twice = true,
   alarm,
   deadline = 0,
   clockPrefix = '';
@@ -559,17 +568,19 @@ document.addEventListener('change', (e) => {
   const index = Number(el.dataset.pick);
   if (['pairs', 'headings'].includes(x.group)) {
     const other = x.picks.indexOf(el.value);
-    if (other >= 0 && other !== index) {
+    if (el.value && other >= 0 && other !== index) {
       x.picks[other] = '';
       const old = document.querySelector('input[name="option-' + other + '"]:checked');
       if (old) old.checked = false;
+      const previous = document.querySelector('select[data-pick="' + other + '"]');
+      if (previous) previous.value = '';
       toast('Đã chuyển lựa chọn từ ý ' + (other + 1) + ' sang ý ' + (index + 1) + '.');
     }
   }
   x.picks[index] = el.value;
   remember(x);
   document.querySelector('#ak-feedback').textContent = '';
-  if (instant && !document.querySelector('.ak-question:not(:has(input:checked))'))
+  if (instant && exercise(x.group, x.i, x.male).questions.every((_, i) => x.picks[i]))
     document.querySelector('[data-grade]').click();
 });
 document.addEventListener('click', (e) => {

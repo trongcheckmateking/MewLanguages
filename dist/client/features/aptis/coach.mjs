@@ -113,6 +113,13 @@ const writingQuiz = [
 export function aptisLesson([page, tab, n, sub], data) {
   const t = tab === 'topics' ? topicFor(n, sub) : null;
   const title = t?.title || '';
+  if (tab === 'writing')
+    return card(
+      'Writing · 40 câu lạc bộ',
+      'Chọn một câu lạc bộ. Đi từ năm câu ngắn đến đoạn văn, ba lượt trò chuyện và hai email.',
+      'Who told you about us? A close friend.',
+      check(...writingQuiz[0]),
+    );
   if (page === 'studio' || t?.k >= 4 || (tab === 'topics' && /^w[1-4]$/.test(n))) {
     const i = page === 'studio' && clubs[Number(tab)] ? Number(tab) : t ? t.index - 1 : 0;
     const [name, proposal] = clubs[i],

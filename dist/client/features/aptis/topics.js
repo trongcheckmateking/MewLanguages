@@ -1,3 +1,5 @@
+import { scene } from './scene.mjs';
+import { practiceFor } from './answers.mjs';
 import { captions, parts, entries, topicFor, topicLink, tipIndexes } from './catalog.mjs';
 import { allowedTypes, prepareFiles } from './materials.mjs';
 import { recordBlock, stopVoice } from '../../media.js';
@@ -76,73 +78,156 @@ function personal(t) {
   if (!slots && !pictures && !get(t, 'prompt') && !get(t, 'tip')) return '';
   return `<article class="panel at-personal"><small>TÀI LIỆU RIÊNG · ${t.id}</small>${text('prompt', 'Đề bài')}<div class="at-pics">${pictures}</div>${slots}${text('tip', 'Mẹo của bạn')}</article>`;
 }
-function indexList(p) {
-  return `<section class="at-index"><label>Tìm trong ${entries[p].length} mục
- <input type="search" data-at-search placeholder="Nhập chủ đề hoặc số bài…" autocomplete="off"></label>
- <div class="at-cards at-rows">${entries[p]
-   .map(
-     (t) => `<div class="at-row" data-at-tile>
- <a href="${topicLink(t)}"><span>${pad(t.index)}</span><strong>${esc(t.title)}</strong><small data-at-badge>${hasFile(t) ? 'Có tệp' : ''}</small></a>
- ${t.phrase ? `<details><summary>Gợi ý</summary><p lang="en">${esc(t.phrase)}</p><button class="btn" data-voice="en-GB" data-text="${esc(t.phrase)}">${icon('volume')} Nghe cụm từ</button></details>` : `<a href="#studio/${t.index - 1}">Thư mẫu</a>`}</div>`,
-   )
-   .join('')}</div>
- <p data-at-empty hidden>Chưa có mục khớp. Thử đổi từ khóa.</p></section>`;
-}
-function training(t) {
-  if (t.k < 4)
-    return `<section class="panel at-practice"><h3>Tự nói theo chủ đề</h3><p>${t.tip}</p>
- <div class="key-phrase"><small>CỤM GỢI NHỚ · MEW</small><h2 lang="en">${esc(t.phrase)}</h2>
- <button class="btn" data-voice="en-GB" data-text="${esc(t.phrase)}">${icon('volume')} Nghe cụm từ · giọng máy</button></div>
- ${recordBlock('aptis-topic-' + t.id)}
- <p class="helper">${t.fields.join(' · ')}</p>
- <a class="textlink" href="#keys/speak/${t.k + 1}">Xem bài minh họa MEW cho Part ${t.k + 1}</a></section>`;
-  return `<section class="panel at-practice"><h3>${captions[t.k]}</h3><p>${t.tip}</p>
- ${t.fields
-   .map((label, j) => {
-     const key = t.id + '-' + (j + 1),
-       value = drafts.get(key) || '';
-     return `<label class="at-answer">${label}<textarea data-at-draft="${key}" maxlength="4000" lang="en" rows="${[2, 4, 3, 6][t.k - 4]}">${esc(value)}</textarea>
- <small>${wordCount(value)} từ</small></label>`;
-   })
-   .join('')}
- <p class="helper">Bản nháp ở đây chỉ giữ trong thẻ này đến khi tải lại. Bản nháp email trong phòng Writing vẫn được lưu riêng.</p>
- <a class="textlink" href="#studio/${t.index - 1}">Mở hai thư mẫu MEW của câu lạc bộ này →</a></section>`;
+
+const hear = (text, label = 'Nghe đề') =>
+  `<button class="btn" data-voice="en-GB" data-text="${esc(text)}">${icon('volume')} ${label}</button>`;
+function reveal(t, i) {
+  return `<button type="button" class="ap-reveal" data-answer="${t.index}" data-model="${i}" aria-haspopup="dialog" aria-label="Xem đáp án ${i + 1} · ${esc(t.title)}">Xem đáp án${t.k === 0 ? ' ' + (i + 1) : ''}</button>`;
 }
 const wordCount = (s) => s.match(/\S+/g)?.length || 0;
-function topic(t) {
-  const set = entries[t.part],
-    prev = set[t.index - 2],
-    next = set[t.index],
-    mapped = tipIndexes(t);
-  return `<div data-at-material>${personal(t)}</div>
- ${training(t)}
- ${mapped.length ? `<p class="helper">Mẹo Part 2 tương ứng số ${mapped.join(' và ')}. ${t.index === 1 ? 'Hai mục đầu có cùng câu hỏi phụ.' : t.index === 27 ? 'Mục mẹo 28 bị trống câu phụ đầu tiên. Chủ đề tặng quà theo bộ luyện 27.' : ''}</p>` : ''}
- <nav class="at-navigate">${prev ? `<a href="${topicLink(prev)}">← Bài trước</a>` : ''}<a href="${locationFor(t.part)}">Danh sách</a>
- ${next ? `<a href="${topicLink(next)}">Bài tiếp →</a>` : ''}</nav>`;
+function indexList(p) {
+  const writing = p.startsWith('w'),
+    two = p === 's1',
+    list = two || p === 's4';
+  return `<section class="at-index"><label>Tìm trong ${entries[p].length} ${writing ? 'câu lạc bộ' : 'chủ đề'}
+<input type="search" data-at-search placeholder="Nhập từ khóa hoặc số bài…" autocomplete="off"></label>
+${
+  list
+    ? `<table class="ap-table ${two ? 'ap-double' : ''}"><thead><tr><th>STT</th><th>Tên câu hỏi</th><th>Đáp án${two ? ' 1' : ''}</th>${two ? '<th>Đáp án 2</th>' : ''}</tr></thead><tbody>
+${entries[p].map((t) => `<tr data-at-tile><td>${pad(t.index)}</td><td><a href="${topicLink(t)}"><b lang="en">${esc(practiceFor(t).questions[0].question)}</b><span>${esc(t.title)} · Luyện nói →</span><small data-at-badge>${hasFile(t) ? 'Có tệp' : ''}</small></a></td><td>${reveal(t, 0)}</td>${two ? `<td>${reveal(t, 1)}</td>` : ''}</tr>`).join('')}</tbody></table>`
+    : `<div class="ap-options">${entries[p].map((t) => `<a data-at-tile href="${topicLink(t)}"><small>${pad(t.index)}</small>${esc(t.title)}<small data-at-badge>${hasFile(t) ? 'Có tệp' : ''}</small></a>`).join('')}</div>`
 }
-export function topicPage(raw, num) {
+<p data-at-empty hidden>Chưa có mục khớp. Thử đổi từ khóa.</p></section>`;
+}
+function field(t, q, i) {
+  const key = t.id + '-' + (i + 1),
+    value = drafts.get(key) || '';
+  const attrs = `data-at-draft="${key}" lang="en" placeholder="Viết câu trả lời…"`;
+  return `<div class="ap-field"><label><b lang="en">${i + 1}. ${esc(q.question)}</b>
+${t.k === 4 ? `<input type="text" ${attrs} maxlength="180" value="${esc(value)}">` : `<textarea ${attrs} maxlength="4000" rows="${[0, 4, 4, 7][t.k - 4]}">${esc(value)}</textarea>`}
+<small>${wordCount(value)} từ</small> <small>· Mục tiêu ${q.range.join('–')}</small></label>${reveal(t, i)}</div>`;
+}
+function training(t) {
+  const { questions, intro, pictures } = practiceFor(t);
+  return `<section class="ap-train">
+ ${intro ? `<p class="ap-instruction" lang="${t.k === 3 ? 'vi' : 'en'}">${esc(intro)}</p>` : ''}
+ ${pictures ? `<div class="ap-scenes">${pictures.map((id, i) => scene(id, 'Tranh ' + (i + 1) + ' · ' + esc(t.title))).join('')}</div>` : ''}
+ ${
+   t.k < 4
+     ? `<table class="ap-table"><thead><tr><th>STT</th><th>Câu hỏi</th><th>Đáp án</th></tr></thead><tbody>
+ ${questions
+   .slice(0, t.k === 0 ? 1 : 3)
+   .map(
+     (q, i) =>
+       `<tr><td>${i + 1}</td><td lang="en">${esc(q.question)}<div>${hear(q.question)}</div></td><td>${reveal(t, i)} ${t.k === 0 ? reveal(t, 1) : ''}</td></tr>`,
+   )
+   .join('')}</tbody></table>`
+     : questions.map((q, j) => field(t, q, j)).join('')
+ }
+ </section>`;
+}
+function topic(t) {
+  const speak = t.k < 4,
+    group = speak ? entries[t.part] : parts.slice(4).map((p) => entries[p][t.index - 1]),
+    idx = speak ? t.index - 1 : t.k - 4;
+  const prev = group[idx - 1],
+    next = group[idx + 1],
+    mapped = tipIndexes(t);
+  return `<div data-at-material>${personal(t)}</div>${training(t)}
+ <nav class="ap-controls"><a class="btn" href="${prev ? topicLink(prev) : speak ? locationFor(t.part) : '#keys/writing'}">← Back</a>
+ <a class="textlink" href="${speak ? locationFor(t.part) : '#keys/writing'}">${speak ? 'Danh sách' : 'Đổi CLB'}</a>
+ <a class="btn primary" href="${next ? topicLink(next) : speak ? locationFor(t.part) : '#keys/writing'}">${next ? 'Next →' : 'Hoàn tất ✓'}</a></nav>
+ <details class="key-hint"><summary>${icon('target')} Mẹo ghi nhớ · ${captions[t.k]}</summary>
+ <p>${t.tip}</p>${speak ? `<strong lang="en">${esc(t.phrase)}</strong> ${hear(t.phrase, 'Nghe cụm từ')}` : ''}
+ ${mapped.length ? `<p>Mẹo Part 2 tương ứng số ${mapped.join(' và ')}. ${t.index === 1 ? 'Hai mục đầu có cùng câu hỏi phụ.' : t.index === 27 ? 'Mục mẹo 28 · Khi kể về một món quà, hãy nói rõ ai tặng, tặng khi nào và vì sao món quà đáng nhớ.' : ''}</p>` : ''}
+ <a class="textlink" href="#keys/tips/${speak ? 'speaking' : 'writing'}">Xem các mẹo khác →</a></details>
+ ${speak ? recordBlock('aptis-topic-' + t.id) : `<p class="helper">Bản nháp được giữ trong thẻ đến khi tải lại trang. <a class="textlink" href="#studio/${t.index - 1}">Mở phòng luyện hai thư →</a></p>`}`;
+}
+export function topicPage(raw, num, clubs = false) {
   scope();
   const p = Object.hasOwn(entries, raw) ? raw : 's1',
     t = topicFor(raw, num),
-    isSpeaking = p[0] === 's';
-  const partLinks = parts
+    talk = p[0] === 's';
+  const links = parts
     .filter((x) => x[0] === p[0])
     .map((v) => {
-      const label = `${v[1]} · ${captions[parts.indexOf(v)]}`;
-      if (t && !isSpeaking && p !== v)
-        return `<a class="at-chip" href="${topicLink(entries[v][t.index - 1])}">${label}</a>`;
-      return chip(v, label, p === v);
+      const label = `Part ${v[1]} · ${captions[parts.indexOf(v)]}`;
+      return t && !talk && p !== v
+        ? `<a class="at-chip" href="${topicLink(entries[v][t.index - 1])}">${label}</a>`
+        : chip(v, label, p === v);
     })
     .join('');
   return `<section class="key-house at-topic" data-at-part="${p}" data-at-num="${t?.index || 0}">
- <a class="ak-back" href="${t ? locationFor(p) : '#keys'}">${t ? 'Danh sách Part ' + p[1] : 'Aptis Key'}</a>
- <div><small>${skill(p).toUpperCase()} · PART ${p[1]} ${t ? ' · ' + pad(t.index) + ' / ' + entries[p].length : ''}</small>
- <h1>${esc(t ? t.title : captions[parts.indexOf(p)])}</h1>
- <p class="helper">${t ? 'Mã bài ' + t.id + ' · ' : ''}Chủ đề Aptis Free · Bài luyện và gợi ý do MEW soạn.</p></div>
- <nav class="at-parts">${partLinks}</nav>
+ <div class="key-title"><a class="ak-back" href="${t ? (talk ? locationFor(p) : '#keys/writing') : talk ? '#keys/speaking' : '#keys'}">${t ? (talk ? 'Danh sách Part ' + p[1] : 'Câu lạc bộ') : talk ? 'Speaking' : 'Aptis Key'}</a>
+ ${t ? `<button type="button" class="btn ap-timer" data-ap-clock aria-pressed="false">${icon('clock')} <span>Bấm giờ · ${talk ? 12 : 50}:00</span></button>` : ''}</div>
+ <header><small>${skill(p)} ${clubs ? '· 40 BỘ ĐỀ' : talk ? '· PART ' + p[1] : '· PART ' + p[1] + (t ? ' · BỘ ĐỀ #' + String(t.index).padStart(3, '0') : '')}</small>
+ <h1>${t ? `Question ${talk ? t.index : p[1]} of ${talk ? entries[p].length : 4} · ${esc(t.title)}` : clubs ? 'Học câu lạc bộ' : captions[parts.indexOf(p)]}</h1></header>
+ ${clubs ? '' : `<nav class="at-parts">${links}</nav>`}
  ${t ? topic(t) : indexList(p)}
+ <p class="helper">${t ? 'Mã bài ' + t.id + ' · ' : ''}Chủ đề Aptis Free · Đề luyện, tranh và mẫu do MEW soạn.</p>
  ${picker((t || entries[p][0]).id)}
+ <dialog class="ap-dialog" aria-labelledby="ap-heading"></dialog>
  </section>`;
+}
+let ticker,
+  deadline = 0,
+  session = '';
+function mountPractice(root, t, p) {
+  clearInterval(ticker);
+  const id = t ? owner + '/' + (t.k < 4 ? p : 'club-' + t.index) : '';
+  if (id !== session) {
+    deadline = 0;
+    session = id;
+  }
+  if (!root) return;
+  const dialog = root.querySelector('dialog');
+  dialog.onclose = () => {
+    stopVoice();
+    dialog.replaceChildren();
+  };
+  dialog.onclick = (e) => {
+    if (e.target === dialog || e.target.closest('[data-dismiss]')) dialog.close();
+  };
+  for (const b of root.querySelectorAll('[data-answer]'))
+    b.onclick = () => {
+      const entry = topicFor(p, b.dataset.answer),
+        i = Number(b.dataset.model);
+      const { question, answer, range } = practiceFor(entry).questions[i];
+      root.querySelectorAll('audio').forEach((a) => a.pause());
+      stopVoice();
+      dialog.innerHTML = `<article><div class="key-title"><small>MẪU MEW · ${entry.fields[i]}${range ? ' · ' + wordCount(answer) + ' từ' : ''}</small><button type="button" class="btn" data-dismiss aria-label="Đóng">✕</button></div>
+<h2 lang="en" id="ap-heading">${esc(question)}</h2>
+<p class="at-verbatim" lang="en">${esc(answer)}</p>
+<div class="actions">${hear(answer, 'Nghe mẫu · giọng máy')}${entry.k < 4 ? `<button class="btn" data-voice="en-GB" data-text="${esc(answer)}" data-slow="true">${icon('clock')} Nghe chậm</button>` : ''} ${!t ? `<a class="btn primary" href="${topicLink(entry)}">Tự nói →</a>` : `<button class="btn" data-dismiss>Quay lại</button>`}</div></article>`;
+      dialog.showModal();
+    };
+  if (!t) return;
+  const btn = root.querySelector('[data-ap-clock]'),
+    mins = t.k < 4 ? 12 : 50;
+  function tick() {
+    const left = Math.ceil((deadline - Date.now()) / 1000),
+      expired = deadline && left <= 0;
+    if (expired) {
+      deadline = 0;
+      clearInterval(ticker);
+    }
+    btn.setAttribute('aria-pressed', String(!!deadline));
+    btn.querySelector('span').textContent = deadline
+      ? `Còn ${pad(Math.floor(left / 60))}:${pad(left % 60)} · Dừng`
+      : expired
+        ? 'Hết giờ · Làm lại'
+        : 'Bấm giờ · ' + mins + ':00';
+  }
+  if (deadline) {
+    ticker = setInterval(tick, 1000);
+    tick();
+  }
+  btn.onclick = () => {
+    clearInterval(ticker);
+    deadline = deadline ? 0 : Date.now() + mins * 60000;
+    if (deadline) ticker = setInterval(tick, 1000);
+    tick();
+  };
 }
 function attach(root, t) {
   if (!t) return;
@@ -167,9 +252,10 @@ export function mountTopics() {
   release();
   scope();
   const root = document.querySelector('.at-topic');
-  if (!root) return;
+  if (!root) return mountPractice(null);
   const p = root.dataset.atPart,
     t = topicFor(p, root.dataset.atNum);
+  mountPractice(root, t, p);
   attach(root, t);
   const input = root.querySelector('[data-private-files]'),
     message = root.querySelector('[data-file-status]'),
@@ -219,7 +305,9 @@ export function mountTopics() {
         const item = entries[p][i];
         a.hidden = /^\d+$/.test(query)
           ? item.index !== Number(query)
-          : !fold([item.id, item.title, item.phrase].join(' ')).includes(query);
+          : !fold(
+              [item.id, item.title, item.phrase, practiceFor(item).questions[0].question].join(' '),
+            ).includes(query);
         if (!a.hidden) shown++;
       });
       root.querySelector('[data-at-empty]').hidden = !!shown;

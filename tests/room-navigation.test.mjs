@@ -156,3 +156,15 @@ test('dialogue drafts resume only the matching topic and level, clearing removes
   assert.equal(latestDraft(p, {}, d), undefined);
   assert.equal(draftStore(null, 'guest').put(key, v), false);
 });
+test('The active Aptis skill follows the route even with another profile track', () => {
+  for (const [part, path] of [
+    ['s1', 'speaking'],
+    ['s3', 'speaking'],
+    ['w1', 'writing'],
+    ['w4', 'writing'],
+    [undefined, 'topics'],
+  ]) {
+    const { side } = buildNavigation('keys', 'topics', p, 'hsk', part);
+    assert.match(side, new RegExp('href="#keys/' + path + '"[^>]*aria-current="page"'));
+  }
+});

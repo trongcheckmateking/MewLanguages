@@ -154,7 +154,7 @@ test('HSK level changes retain one set of course actions, and chess opens the co
   saveDoc('goals', { chess: { start: 'ch2', minutes: 15 } });
   const chess = schoolHome({ rook: 1 }, { minutes: 15 });
   assert.match(chess, /Tàn cuộc/);
-  assert.match(chess, /1\/32 bài/);
+  assert.match(chess, /1\/56 bài/);
   assert.match(chess, /15 phút hôm nay/);
   assert.match(chess, /href="#board"/);
   assert.doesNotMatch(chess, /HSK|JLPT|TOEIC|Aptis/);

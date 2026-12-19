@@ -281,3 +281,19 @@ body[data-page] .cb-room [data-drag] .square:has(svg) {
     padding: 7px 12px;
   }
 }
+.cb-school button[data-seek][aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--accent);
+  border-color: currentColor;
+}
+.cb-school .cb-tools button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.cb-school .cb-prompt .cb-links {
+  gap: 6px;
+}
+.cb-prompt button[data-seek] {
+  font-variant-numeric: tabular-nums;
+  padding: 7px 9px;
+}

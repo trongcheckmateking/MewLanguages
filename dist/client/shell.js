@@ -63,7 +63,7 @@ export function navigation(page, tab, focus, part) {
   // default level is different. Navigation itself must never update the plan.
   const p = profile();
   const current = page === 'curriculum' && part ? choose(p, tab, part) : p;
-  return buildNavigation(page, tab, current, focus);
+  return buildNavigation(page, tab, current, focus, part);
 }
 const railContent = new WeakMap();
 export function shell([page, tab, part], streak) {

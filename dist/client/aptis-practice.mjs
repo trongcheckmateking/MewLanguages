@@ -193,7 +193,7 @@ export function exercise(group, i, male = false) {
   }
   return reading(group, i);
 }
-export const series = { listen: 15, read: 11 };
+export const series = { listen: 15, read: 14 };
 export function sequence(mode, set) {
   if (Object.hasOwn(lengths, mode))
     return Array.from({ length: lengths[mode] }, (_, i) => [mode, i]);
@@ -213,7 +213,7 @@ export function sequence(mode, set) {
     ['order', 2 * n],
     ['order', 2 * n + 1],
     ['people', n],
-    ['headings', n],
+    ['headings', n % lengths.headings],
   ];
 }
 export function gradeExercise({ questions, order, memory }, picks) {

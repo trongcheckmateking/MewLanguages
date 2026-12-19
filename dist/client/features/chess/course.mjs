@@ -381,6 +381,255 @@ add(
   'Thí Hậu vào g8, một ô được Mã h6 bảo vệ. Đen buộc phải dùng Xe bắt Hậu.|Vua h8 đã hết ô. Tìm nước chiếu Mã kết thúc ngay.',
   'Xe đen ở g8 tự bịt lối thoát. Mã f7 chiếu qua hàng Tốt, không quân nào có thể chặn.',
 );
+add(
+  0,
+  'centre',
+  'Bốn ô trung tâm',
+  '',
+  '',
+  'Vẽ một hình vuông nhỏ ở chính giữa bàn cờ. Cột d ở bên trái cột e, hàng 5 ở phía trên hàng 4.',
+  'Chạm d4.|Sang phải một ô tới e4.|Đi thẳng lên e5.|Khép hình vuông ở d5.',
+  'Tốt ở e4 sẽ kiểm soát d5, còn Tốt d4 kiểm soát e5. Hình dung các đường chéo này khi khai cuộc.',
+  { targets: ['d4', 'e4', 'e5', 'd5'] },
+);
+add(
+  0,
+  'diagonal',
+  'Đọc đường chéo dài',
+  '',
+  '',
+  'Mỗi bước chéo đổi cả cột và hàng nhưng luôn giữ nguyên màu ô.',
+  'Xuất phát ở a1.|Tìm ô thứ ba trên đường chéo đó.|Qua d4 đến e5.|Kết thúc ở góc đối diện.',
+  'Tượng trên đường a1–h8 chỉ kiểm soát các ô tối. Thử đọc ngược từ h8 về a1.',
+  { targets: ['a1', 'c3', 'e5', 'h8'] },
+);
+add(
+  1,
+  'blocker',
+  'Quân cản và đường mở',
+  'Kg1 Ra1 Pa3 kh8 ra8 pb4',
+  'a3b4 h8g7 a1a8',
+  'Xe không thể nhảy qua Tốt cùng màu. Tận dụng một nước bắt chéo để mở cột.',
+  'Dùng Tốt a3 bắt quân cản bên phải.|Đen vừa đi Vua. Đi hết cột vừa mở và bắt Xe.',
+  'Khi một quân rời cột, hãy nhìn cả hai đầu cột. Xe ở a1 đã tấn công a8 ngay sau nước bắt Tốt.',
+);
+add(
+  1,
+  'knight-route',
+  'Đổi màu sau mỗi bước Mã',
+  'Ka1 Nb1 kh8 rd6',
+  'b1c3 h8g7 c3e4 g7h6 e4d6',
+  'Mã đổi màu ô ở mỗi nước. Hãy chia đường đi dài thành hai chữ L.',
+  'Nhảy tới c3 để kiểm soát trung tâm.|Đặt Mã lên e4 để tấn công Xe.|Đen bỏ qua lời đe dọa. Nhảy Mã bắt Xe.',
+  'Mã tới e4 sau hai nước. Nước nhảy thứ ba tới d6 lại đổi màu ô.',
+);
+add(
+  2,
+  'long-castle',
+  'Nhập thành xa',
+  'Ke1 Ra1 kh8 pf7',
+  'e1c1',
+  'Muốn nhập thành bên Hậu, ba ô giữa Xe và Vua phải trống. Vua không được đứng, đi qua hoặc đến ô bị tấn công.',
+  'Chọn Vua rồi đi hai ô về phía Xe a1.',
+  'Vua đến c1, Xe qua d1. Ô b1 phải trống nhưng có thể bị tấn công vì Vua không đi qua đó.',
+  { rights: 'Q' },
+);
+add(
+  2,
+  'interpose',
+  'Chặn đường chiếu',
+  'Kg1 Bf1 kh8 rg8 ph7',
+  'f1g2',
+  'Khi Xe chiếu dọc cột, có thể đưa quân vào giữa để ngắt đường chiếu.',
+  'Dùng Tượng chặn ở ô ngay trước Vua trắng.',
+  'Tượng chặn ở g2 và được Vua bảo vệ. Đòn chặn không áp dụng được với chiếu Mã vì Mã có thể nhảy qua quân.',
+);
+add(
+  2,
+  'capture-checker',
+  'Bắt quân đang chiếu',
+  'Ke1 Qd1 kh8 nf3 pg7',
+  'd1f3',
+  'Đòn chiếu bằng Mã không có ô trung gian để chặn. Hãy tìm quân bắt được Mã.',
+  'Dùng Hậu bắt Mã đang chiếu ở f3.',
+  'Đường chéo d1–e2–f3 thông thoáng. Sau khi bắt Mã, Vua e1 không còn bị tấn công.',
+);
+add(
+  2,
+  'black-ep',
+  'Bắt qua đường từ phía Đen',
+  'Ka1 Pd4 kh8 pe4',
+  'e4d3',
+  'Trắng vừa đẩy Tốt từ d2 lên d4. Đen chỉ được bắt qua đường ngay ở lượt này.',
+  'Từ e4, đi chéo xuống ô mà Tốt trắng vừa đi qua.',
+  'Tốt đen đến d3 và Tốt trắng ở d4 biến mất. Nếu Đen đi quân khác, quyền bắt này sẽ mất.',
+  { ep: 'd3', black: true },
+);
+add(
+  3,
+  'spanish',
+  'Tây Ban Nha · gây sức ép',
+  '',
+  'e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4',
+  'Trong khai cuộc Tây Ban Nha, Tượng trắng nhắm vào Mã đang giữ e5.',
+  'Tiến Tốt Vua hai ô.|Dùng Mã cánh Vua tấn công e5.|Đặt Tượng lên b5 để gây sức ép lên Mã.|Bị Tốt a6 đuổi, lùi Tượng về a4.',
+  'Tượng vẫn nhìn về c6. Trắng đã dọn đường nhập thành. Bắt Mã sớm không đồng nghĩa với việc thắng Tốt e5.',
+);
+add(
+  3,
+  'french',
+  'Phòng thủ Pháp · phá trung tâm',
+  '',
+  'e7e6 d2d4 d7d5 e4e5 c7c5',
+  'Cầm Đen, xây chuỗi Tốt vững rồi tấn công chân chuỗi Tốt của đối thủ.',
+  'Chuẩn bị d5 bằng Tốt e6.|Đẩy d5 tranh trung tâm.|Trắng đã tiến e5. Dùng Tốt c công kích d4.',
+  'Tốt d4 giữ e5. Phá chân chuỗi bằng c5 sẽ làm yếu cả trung tâm Trắng.',
+  { start: 'e2e4' },
+);
+add(
+  3,
+  'caro',
+  'Caro–Kann · đưa Tượng ra ngoài',
+  '',
+  'c7c6 d2d4 d7d5 e4e5 c8f5',
+  'Chuẩn bị d5 mà chưa đóng đường chéo của Tượng c8.',
+  'Đỡ ô d5 bằng cách đi c6.|Đẩy Tốt d lên hai ô.|Đưa Tượng c8 đến f5 trước khi chơi e6.',
+  'Tượng ô sáng đã ra ngoài chuỗi Tốt. Đen có thể củng cố d5 bằng e6 mà không nhốt Tượng.',
+  { start: 'e2e4' },
+);
+add(
+  3,
+  'london',
+  'London · dựng tam giác Tốt',
+  '',
+  'd2d4 g8f6 g1f3 d7d5 c1f4 e7e6 e2e3 c7c5 c2c3',
+  'Hệ London phát triển Tượng c1 trước khi dựng chuỗi Tốt c3–d4–e3.',
+  'Chiếm d4 bằng Tốt.|Đưa Mã đến f3.|Phát triển Tượng c1 đến f4.|Đỡ d4 bằng Tốt e.|Đáp lại c5 bằng c3.',
+  'Hai Tốt cùng giữ d4. Khi tình hình cho phép, phát triển Tượng f1 và nhập thành.',
+);
+add(
+  4,
+  'pawn-fork',
+  'Đòn đôi bằng Tốt',
+  'Kg1 Pe4 kh8 rd6 nf6',
+  'e4e5 f6d5 e5d6',
+  'Hai quân ở cùng hàng, cách nhau một ô, có thể bị một Tốt tấn công cùng lúc.',
+  'Tiến Tốt một ô để tấn công cả Mã và Xe.|Mã vừa rời đi, hãy lấy Xe.',
+  'Tốt e5 kiểm soát d6 và f6. Đen đã cứu Mã nên mất Xe trong biến này.',
+);
+add(
+  4,
+  'discovery',
+  'Chiếu mở bắt Hậu',
+  'Kg1 Re1 Ne4 ke8 qd7',
+  'e4f6 e8d8 f6d7',
+  'Mã đang chắn cột của Xe. Rời cột kèm một nước chiếu nữa tạo chiếu đôi.',
+  'Nhảy Mã lên f6 để vừa mở đường Xe vừa chiếu Vua.|Vua đã tránh sang d8. Bắt Hậu bằng Mã.',
+  'Vua buộc phải di chuyển khi bị chiếu đôi. Sau khi bắt Hậu, Mã có thể bị Vua bắt lại nhưng Trắng vẫn lời vật chất.',
+);
+add(
+  4,
+  'guard',
+  'Loại bỏ quân bảo vệ',
+  'Kg1 Qd3 Bg5 kh8 nf6 qe4 pg7',
+  'g5f6 g7f6 d3e4',
+  'Mã f6 đang bảo vệ Hậu e4. Đổi Tượng lấy Mã trước khi nhắm tới Hậu.',
+  'Bắt quân duy nhất đang bảo vệ Hậu e4.|Đen vừa dùng Tốt bắt lại. Dùng Hậu trắng lấy Hậu đen.',
+  'Sau nước gxf6, Tốt đen chỉ kiểm soát e5 và g5. Hậu e4 đã mất người bảo vệ.',
+);
+add(
+  4,
+  'battery',
+  'Phối hợp Hậu và Tượng',
+  'Kg1 Qd3 Bc2 kg8 rf8 pf7 pg7 ph7',
+  'd3h7',
+  'Hậu đứng trước Tượng trên cùng đường chéo có thể tiếp cận Vua mà vẫn được bảo vệ.',
+  'Bắt Tốt chắn Vua ở h7 để chiếu.',
+  'Hậu trên h7 được Tượng c2 bảo vệ dọc đường d3–e4–f5–g6. Xe f8 chặn ô thoát cuối cùng nên Đen bị chiếu hết.',
+);
+add(
+  4,
+  'seventh',
+  'Xe xâm nhập hàng bảy',
+  'Kg1 Rc1 kg8 pa7 pf7 pg7 ph7',
+  'c1c7 g8f8 c7a7',
+  'Hàng bảy thường có nhiều Tốt chưa di chuyển. Hãy đi vào từ cột mở.',
+  'Đưa Xe vào hàng bảy qua cột c.|Vua đen vừa đến f8. Lấy Tốt xa Vua nhất.',
+  'Đến a7, Xe vẫn hoạt động trên hàng bảy. Đừng tự trói Xe vào việc giữ một Tốt nếu còn mục tiêu khác.',
+);
+add(
+  5,
+  'escort',
+  'Hộ tống Tốt thông',
+  'Kc6 Pb6 ke7',
+  'b6b7 e7d8 b7b8q',
+  'Vua đi cùng Tốt giúp ngăn Vua đối phương tiếp cận. Hãy tính xem ô phong cấp có an toàn không.',
+  'Tiến Tốt b đến hàng bảy.|Vua đối phương còn cách hai cột. Phong Hậu và chiếu.',
+  'Khi Vua đen tới d8, b8 vẫn an toàn. Hậu mới buộc Vua đen phải tránh chiếu.',
+);
+add(
+  5,
+  'black-race',
+  'Đua phong cấp với quân Đen',
+  'Ka1 Pa6 kh8 pg4',
+  'g4g3 a6a7 g3g2 a7a8q h8g7',
+  'Hãy đếm cả nước chiếu khi hai bên cùng chạy Tốt.',
+  'Đẩy Tốt g tiến một ô.|Tiến đến hàng hai.|Hậu trắng vừa phong đang chiếu dọc hàng tám. Tránh chiếu ở g7.',
+  'Trắng phong cấp kèm chiếu nên Đen mất một nhịp. So sánh với việc phong cấp ở một ô không chiếu Vua.',
+  { black: true },
+);
+add(
+  5,
+  'behind',
+  'Xe đứng sau Tốt thông',
+  'Kg2 Pa5 Rd1 kh7 pe6',
+  'd1a1 h7g6 a5a6',
+  'Xe đứng phía sau có thể bảo vệ Tốt trên cả hành trình.',
+  'Chuyển Xe tới a1.|Tiến Tốt lên a6 và giữ đường thông.',
+  'Tốt càng tiến, phạm vi hoạt động trên cột a của Xe càng rộng.',
+);
+add(
+  5,
+  'avoid-stalemate',
+  'Thắng thay vì hòa bí',
+  'Kc6 Qc7 ka8',
+  'c7b7',
+  'Vua đen ở góc không còn ô đi. Nếu không chiếu mà vẫn bịt mọi đường, ván đấu sẽ hòa.',
+  'Đưa Hậu sang b7 để chiếu có Vua bảo vệ.',
+  'Hậu b7 khống chế a7, a8 và b8. Vua c6 bảo vệ b7 nên Vua đen không thể bắt Hậu.',
+);
+add(
+  6,
+  'opera',
+  'Đường d mở · đòn kết thúc',
+  'Kc1 Qb3 Rd1 Bg5 ke8 nd7 bf8 rh8 pf7 pg7 ph7',
+  'b3b8 d7b8 d1d8',
+  'Tượng g5 kiểm soát d8. Hãy kéo quân đang chặn cột d ra khỏi đường đi của Xe.',
+  'Thí Hậu ở b8 để buộc Mã bắt.|Cột d đã trống. Dùng Xe kết thúc ngay.',
+  'Mã rời d7 để bắt Hậu, còn Tượng g5 giữ d8 và e7. Vua không thể bắt Xe hoặc trốn xuống e7.',
+);
+add(
+  6,
+  'anastasia',
+  'Đòn chiếu hết Anastasia',
+  'Kb1 Re1 Rh4 Nf5 kg8 rf8 pf7 pg7 ph7',
+  'f5e7 g8h8 h4h7 h8h7 e1h1',
+  'Mã e7 có thể khóa cả g8 và g6. Hãy mở cột h để Xe còn lại xâm nhập.',
+  'Chiếu bằng Mã từ f5.|Thí Xe vào h7 kéo Vua ra khỏi góc.|Đưa Xe còn lại tới h1 chiếu hết.',
+  'Mã chặn hai lối thoát, Tốt g7 tự nhốt Vua đen. Xe chỉ cần kiểm soát cột h.',
+);
+add(
+  6,
+  'boden',
+  'Hai đường chéo của Boden',
+  'Kc1 Rd1 Nd2 Pb2 Nc3 kg8 qa5 bf5 bf8',
+  'a5c3 b2c3 f8a3',
+  'Khi Vua đã nhập thành xa, hãy tìm đường chéo thứ hai cho cặp Tượng. Đen đi.',
+  'Thí Hậu bắt Mã c3 kèm chiếu để kéo Tốt b2 ra khỏi đường chéo.|Đưa Tượng f8 đến a3 kết thúc ván cờ.',
+  'Tượng a3 chiếu qua b2. Tượng f5 khống chế b1 và c2. Xe và Mã trắng chặn nốt d1 và d2.',
+  { black: true },
+);
+rows.sort((a, b) => a.stage - b.stage);
 export const lessons = rows;
 export const isCorrectTarget = (state, token, idx) =>
   token.length === 1 ? state.board[idx] === token : square(idx) === token;

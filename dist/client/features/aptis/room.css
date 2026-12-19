@@ -1,0 +1,354 @@
+.key-house,
+.ap-dialog {
+  --ap-blue: #1657ae;
+  --ap-soft: #edf5ff;
+  --ap-line: #d6e5fa;
+  --ap-hover: #daeaff;
+}
+[data-theme='dark'] :is(.key-house, .ap-dialog) {
+  --ap-blue: #8fcaff;
+  --ap-soft: #101f32;
+  --ap-line: #263b58;
+  --ap-hover: #183454;
+}
+.key-house .key-lanes,
+.ap-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.key-house .key-lanes article,
+.ap-select article,
+.ap-train,
+.ap-table,
+.ap-field,
+.ap-dialog {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.key-house .key-lanes article {
+  padding: 20px;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  --hue: var(--ap-blue);
+}
+.key-house .key-lanes h2 {
+  margin: 0;
+  justify-content: start;
+  font-size: 22px;
+  min-height: 36px;
+}
+.key-house .key-lanes .icon {
+  color: var(--ap-blue);
+}
+.key-house .key-lanes .skill-head span {
+  background: var(--ap-soft);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.key-lanes .skill-parts {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 10px;
+}
+.key-lanes details {
+  color: var(--muted);
+  font-size: 14px;
+}
+.key-lanes summary {
+  cursor: pointer;
+}
+.ap-links,
+.ap-select article {
+  display: grid;
+  gap: 9px;
+}
+.ap-links a,
+.ap-options a {
+  min-height: 46px;
+  padding: 11px 14px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-radius: 10px;
+  background: var(--ap-soft);
+  color: var(--ap-blue);
+  font-weight: 600;
+  line-height: 1.45;
+}
+.ap-options a small:last-child {
+  margin-left: auto;
+}
+.ap-links a:hover,
+.ap-options a:hover,
+.ap-table tbody tr:hover {
+  background: var(--ap-hover);
+}
+.key-shelf .part-select[hidden],
+.at-index [data-at-tile][hidden] {
+  display: none;
+}
+.ap-select article {
+  padding: 16px;
+}
+.ap-select article a:last-child {
+  color: var(--muted);
+  font-size: 14px;
+  background: transparent;
+}
+.ap-select article a:last-child:hover {
+  text-decoration: underline;
+}
+.ap-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  overflow: hidden;
+  text-align: left;
+  line-height: 1.55;
+  font-size: 16px;
+}
+.ap-table :is(td, th) {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.ap-table :is(td, th):first-child {
+  width: 4em;
+  color: var(--muted);
+  text-align: center;
+}
+.ap-table th {
+  font-weight: 600;
+  background: var(--ap-soft);
+  font-size: 14px;
+}
+.ap-table td:nth-child(n + 3),
+.ap-table th:nth-child(n + 3) {
+  width: 11em;
+  text-align: center;
+}
+.ap-table tr:last-child td {
+  border-bottom: none;
+}
+.ap-table td a {
+  display: grid;
+  gap: 4px;
+}
+.ap-table a span,
+.ap-timer,
+.ap-field small {
+  font-size: 14px;
+  color: var(--ap-blue);
+}
+.ap-table td div .btn {
+  background: transparent;
+  color: var(--ap-blue);
+  font-size: 14px;
+  border: 0;
+  padding: 6px 0 0;
+}
+.ap-reveal {
+  background: #3ed3f5;
+  border: 0;
+  border-radius: 8px;
+  color: #052437;
+  font-weight: 600;
+  min-height: 42px;
+  padding: 9px 13px;
+  font-size: 14px;
+  cursor: pointer;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.ap-reveal:hover {
+  background: #80e5ff;
+}
+.ap-reveal + .ap-reveal {
+  margin-top: 6px;
+}
+.ap-dialog {
+  width: min(94vw, 570px);
+  max-height: 84dvh;
+  overflow: auto;
+  margin: auto;
+  padding: 0;
+  box-shadow: 0 20px 65px #0004;
+}
+.ap-dialog::backdrop {
+  background: #060d1db0;
+}
+.ap-dialog article {
+  padding: clamp(18px, 4vw, 30px);
+}
+.ap-dialog .actions {
+  flex-wrap: wrap;
+}
+.ap-dialog h2 {
+  font-size: 20px;
+  margin: 16px 0;
+}
+.ap-dialog p.at-verbatim {
+  white-space: pre-line;
+  line-height: 1.75;
+  color: var(--ink);
+  background: var(--ap-soft);
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+.ap-controls,
+.ap-field,
+.ap-scenes,
+.ap-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.ap-controls {
+  gap: 6px;
+}
+.ap-scenes {
+  justify-content: center;
+  padding: 14px;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+.ap-scenes .ap-scene {
+  width: 100%;
+  max-width: 490px;
+  height: auto;
+  min-width: 0;
+  flex: 1 1 0;
+  border-radius: 12px;
+}
+.ap-train {
+  overflow: hidden;
+}
+.ap-train .ap-table,
+.ap-field {
+  border-radius: 0;
+  border: none;
+}
+.ap-train p.ap-instruction {
+  margin: 0;
+  padding: 18px;
+  color: var(--ink);
+  line-height: 1.65;
+  background: var(--ap-soft);
+}
+.ap-field {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+.ap-field label {
+  flex: 1 1 300px;
+  min-width: 0;
+  line-height: 1.6;
+}
+.ap-field :is(input, textarea) {
+  display: block;
+  margin: 8px 0 2px;
+  width: 100%;
+  padding: 10px;
+  font: inherit;
+  font-size: 16px;
+  min-width: 0;
+}
+.ap-pick select {
+  max-width: 100%;
+  min-width: 0;
+  flex: 1 1 190px;
+  padding: 11px;
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 16px;
+}
+.ap-pick.yes strong {
+  color: var(--accent);
+}
+.ap-pick.no strong {
+  color: #e05856;
+}
+.ap-pick {
+  padding: 8px 0;
+}
+@media (max-width: 650px) {
+  .ap-table,
+  .ap-table tbody {
+    display: block;
+  }
+  .ap-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .ap-table tr {
+    display: grid;
+    grid-template-columns: 23px 1fr 1fr;
+    align-items: start;
+    padding: 14px 12px;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .ap-table tr:last-child {
+    border: none;
+  }
+  .ap-table tr td:nth-child(n) {
+    width: auto;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+  .ap-table td:nth-child(2) {
+    grid-column: 2/4;
+  }
+  .ap-table td:nth-child(3) {
+    grid-column: 2/4;
+  }
+  .ap-table.ap-double td:nth-child(3) {
+    grid-column: 2;
+  }
+  .ap-double .ap-reveal {
+    white-space: normal;
+    padding: 7px;
+    width: 100%;
+  }
+  .ap-reveal + .ap-reveal {
+    margin: 4px 0 0 3px;
+  }
+  .ap-scenes {
+    padding: 8px;
+    display: grid;
+    gap: 6px;
+  }
+  .ap-scenes .ap-scene {
+    max-height: 222px;
+  }
+  .ap-field {
+    gap: 6px;
+  }
+  .ap-controls {
+    font-size: 14px;
+  }
+  .ap-controls .btn {
+    padding: 8px 10px;
+  }
+  .at-topic .key-title {
+    gap: 5px;
+  }
+  .ap-timer {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+}

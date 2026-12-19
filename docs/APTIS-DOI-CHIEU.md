@@ -2,6 +2,12 @@
 
 Đã kiểm tra bằng giao diện tài khoản người học. Số mục dưới đây là kết quả quan sát trong lần kiểm tra này. Dữ liệu trên website có thể thay đổi. Chỉ mục MEW giữ số thứ tự để đối chiếu, kể cả những chủ đề tương tự nhau. Tên gợi nhớ và cụm tiếng Anh trong chỉ mục do MEW viết.
 
+## Cập nhật ngày 20/12/2026
+
+Bố cục luyện trong MEW dựa trên luồng đã quan sát. Trong phần Speaking, mở đáp án theo dòng, xem một tranh ở Part 2 và hai tranh ở Part 3 theo từng bài, nghe bằng giọng tổng hợp của trình duyệt và tự thu âm. Tranh SVG và 297 lượt mẫu do MEW soạn. Part 4 dùng dàn ý nói ngắn để học viên triển khai thêm.
+
+[Chọn câu lạc bộ Writing](https://mew-languages.im-trong-0113.chatgpt.site/#keys/writing) để đi lần lượt qua bốn phần. Có 440 ô đối chiếu mẫu. Các bộ sử dụng chung một số câu hỏi biểu mẫu và khung viết. Bấm giờ tùy chọn theo phần nói hoặc theo câu lạc bộ viết. Tất cả các bài mới là bài luyện của MEW. Số lượng và thứ tự chủ đề không xác nhận lời giải, tranh hoặc bản thu giống trang tham khảo.
+
 ## Speaking
 
 | Phần | Danh sách trên nguồn | Đối chiếu ở MEW |
@@ -11,7 +17,7 @@
 | [3](https://mew-languages.im-trong-0113.chatgpt.site/#keys/topics/s3) | 25 bộ, mỗi bộ hai ảnh và ba câu | 25 mục, có thể mở hai ảnh cho từng bài |
 | [4](https://mew-languages.im-trong-0113.chatgpt.site/#keys/topics/s4) | 53 dòng, gồm khung chung và 52 tình huống | 53 mục theo đúng số thứ tự |
 
-Tổng cộng có 144 mục và 297 vị trí cho đáp án. Chưa xác minh nội dung của từng đáp án. Bốn bài minh họa có sẵn trên MEW được ghi riêng. Các cụm gợi nhớ có giọng đọc tổng hợp. Chưa thấy trình phát hay nút tải audio trong các hộp đáp án Nói và Viết đã mở.
+Tổng cộng có 144 mục và 297 vị trí cho đáp án. Chưa xác minh từng đáp án gốc. Bốn bài minh họa có sẵn trên MEW được ghi riêng. Các cụm gợi nhớ có giọng đọc tổng hợp. Chưa thấy trình phát hay nút tải audio trong các hộp đáp án Nói và Viết đã mở.
 
 Trang mẹo Part 2 có 38 mục. Hai mục đầu cùng câu hỏi phụ với bộ luyện 1. Các bộ luyện 2–37 tương ứng mục mẹo 3–38 khi đối chiếu theo chủ đề. Riêng [bộ 27](https://mew-languages.im-trong-0113.chatgpt.site/#keys/topics/s2/27) về quà tặng, mục mẹo 28 báo thiếu câu hỏi phụ đầu tiên. Đối chiếu câu còn lại với bộ luyện, không tự điền đáp án còn thiếu.
 
@@ -43,7 +49,7 @@ Trang mẹo Viết có hai khung email và hai ví dụ cho câu lạc bộ sác
 
 Tổng số 408 khớp theo tám nhóm. Chưa xác minh từng key, thứ tự lựa chọn hay sự trùng khớp của audio. MEW có 316 MP3 được tạo riêng, bao gồm hai thứ tự giọng ở nhóm 15.
 
-Mục luyện theo bộ trên nguồn liệt kê 14 bộ Đọc và 15 bộ Nghe. MEW ghép 11 bộ Đọc và 15 bộ Nghe từ dữ liệu thực hành của riêng mình. Chênh lệch 3 bộ Đọc không cho biết chính xác số thứ tự nào còn thiếu. Không suy ra hai bài ở cùng số là cùng nội dung.
+Mục luyện theo bộ trên nguồn liệt kê 14 bộ Đọc và 15 bộ Nghe. MEW ghép 14 bộ Đọc và 15 bộ Nghe từ dữ liệu thực hành của riêng mình. Ba bộ Đọc cuối ôn lại bài ghép tiêu đề của bộ 1–3. Tiến độ được tính theo bài nên các câu ôn lại dùng chung kết quả. Không suy ra hai bài ở cùng số là cùng nội dung.
 
 ## Mở tệp riêng
 
