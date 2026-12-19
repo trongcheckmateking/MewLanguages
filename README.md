@@ -120,6 +120,8 @@ Khi phát câu có bản ghi, trình duyệt tải MP3 của học liệu từ `
 
 ### Ôn Aptis
 
+[Xem bảng đối chiếu ngày 19/12/2026](docs/APTIS-DOI-CHIEU.md) và [chỉ mục Nói và Viết](https://mew-languages.im-trong-0113.chatgpt.site/#keys/topics/s1). MEW liệt kê 144 mục Nói và 160 phần Viết. Có thể mở tệp riêng theo mã bài trong bộ nhớ thẻ trình duyệt. Số mục chỉ thể hiện phạm vi chủ đề đã đối chiếu.
+
 [Mở thẻ học thuộc](https://mew-languages.im-trong-0113.chatgpt.site/#keys/memo) · [Bản chữ để ôn ngoại tuyến](https://mew-languages.im-trong-0113.chatgpt.site/assets/Mew-Aptis-408-key.txt)
 
 Đối chiếu ngày 14/12/2026 với màn hình đáp án tự luyện trên Aptis Free. 408 mục gồm 299 mục Listening và 109 mục Reading. Bản chữ chứa mã và các ý tóm tắt Anh – Việt. Mỗi thẻ có ba lựa chọn. **Xem key** chỉ hiện đáp án. Chọn sai sẽ thêm thẻ vào nhóm cần ôn. Trả lời đúng để đưa thẻ khỏi nhóm này. Tiến độ thẻ tách riêng với bài luyện đầy đủ.

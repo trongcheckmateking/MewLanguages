@@ -224,6 +224,7 @@ export function buildNavigation(page, tab, p, focus = p.track) {
         ['keys/listening', 'headphone', 'Listening'],
         ['keys/speaking', 'mic', 'Speaking'],
         ['studio', 'edit', 'Writing'],
+        ['keys/topics', 'list', 'Chỉ mục Nói và Viết'],
       ]
         .map((v) => row(v))
         .join('') +

@@ -1,3 +1,6 @@
+import { writingLinks } from './features/aptis/topics.js';
+import { clubs } from './features/aptis/catalog.mjs';
+export { clubs };
 import { writingKey } from './writing-keys.mjs';
 import { memoryPage, keyRound } from './aptis-recall.js';
 import { cue, shuffledLetters, cardUrl } from './aptis-cues.mjs';
@@ -141,48 +144,6 @@ function bank() {
   <p class="helper">Mã chữ cái chỉ khớp với một thứ tự lựa chọn. Khi ôn hãy đối chiếu ý chính.</p>
   <div id="ref-sheet" class="panel">${sheet()}</div></section>`;
 }
-export const clubs = `Art:display work from first-time painters
-Beautiful homes:redesign a shared garden
-Book:choose a novel for beginners
-Business:invite a small business owner
-Car:arrange a safe driving course
-Cinema:introduce subtitles at every screening
-College:organise a campus tour
-Community:restore an old playground
-Computer:hold a laptop repair session
-Cooking:create a vegetarian menu
-Debate:allow the audience to vote
-English:launch a pronunciation group
-Film:make a documentary about the area
-Fitness Power:replace morning classes with weekend sessions
-Food:reduce food waste at events
-Garden:start a seed exchange
-Healthy:arrange a talk on sleep
-Home living:share tips on saving electricity
-Language:run an exchange evening
-Language II:pair beginners with experienced members
-Movie:replace the monthly screening with an online event
-Museum:offer audio guides in several languages
-Music:perform in a public square
-Nature:organise a river clean-up
-Outdoor:postpone a camping trip
-Photography:collect portraits of local workers
-Reading:start a book swap
-Science:host a robotics challenge
-Social:give newcomers free membership for a month
-Sports:hire an additional coach
-Technology:lend tablets to new students
-Television:record a short news programme
-Travel:plan a budget weekend trip
-Travel II:cancel the summer tour
-Walking:change the route to include hills
-Writing:publish a monthly newsletter
-Fashion:host a second-hand clothing fair
-English II:introduce a no-translation day
-English III:run a storytelling competition
-Nature II:limit visitor numbers in a local park`
-  .split('\n')
-  .map((x) => x.split(':'));
 export function studio(raw) {
   const i = clubs[raw] && /^\d+$/.test(raw) ? Number(raw) : 0;
   const [name, proposal] = clubs[i],
@@ -198,6 +159,7 @@ export function studio(raw) {
   return `<section class="key-house"><a class="ak-back" href="#keys">‹ Aptis Key</a>
   <header class="key-title"><div><small>WRITING · ${i + 1}/${clubs.length}</small><h1>${esc(name)}</h1></div>
   <label for="club">Chọn key <select id="club">${clubs.map(([s], j) => `<option value="${j}" ${i === j ? 'selected' : ''}>${j + 1}. ${s}</option>`).join('')}</select></label></header>
+  ${writingLinks(i)}
   <div class="key-writing"><article class="panel unit-form">
   <small>MẪU MEW · THƯ CÂU LẠC BỘ</small><p lang="en">${esc(prompt)}</p>
   <div class="key-phrase"><small>NHỚ 3 Ý</small><h2 lang="en">${esc(hook)}</h2><b lang="en">${esc(idea)}</b><p lang="en">${esc(reason)}</p>

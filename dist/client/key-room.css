@@ -253,3 +253,201 @@
     transition: none;
   }
 }
+.at-parts,
+.at-navigate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.at-navigate {
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.at-navigate a,
+.at-chip {
+  border: 1px solid var(--border);
+  padding: 11px 15px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  border-radius: 14px;
+}
+.at-chip[aria-current],
+.at-navigate a:hover,
+.at-chip:hover,
+.at-cards a:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+}
+.at-club .at-parts {
+  margin: 10px 0 4px;
+}
+.at-club p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 10px 0 0;
+}
+.at-subhead {
+  margin: 28px 0 14px;
+}
+.at-import {
+  font-size: 14px;
+  border: 1px solid var(--border);
+  padding: 14px 18px;
+  border-radius: 15px;
+}
+.at-import summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.at-import summary .icon {
+  vertical-align: middle;
+  width: 18px;
+  height: 18px;
+}
+.at-import ul {
+  padding-left: 20px;
+}
+.at-import code {
+  font-size: 0.95em;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.at-import[open] summary {
+  margin-bottom: 13px;
+}
+.at-import label.btn {
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+}
+.at-import input[type='file'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.at-import label:focus-within {
+  outline: 2px solid var(--accent);
+}
+.at-import [role='status'] {
+  overflow-wrap: anywhere;
+}
+.at-index label,
+.at-answer {
+  display: grid;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.at-index input,
+.at-answer textarea {
+  width: 100%;
+  border-radius: 12px;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+.at-cards {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr));
+  margin-top: 15px;
+}
+.at-cards a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 75px;
+  padding: 12px 15px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.at-cards a[hidden],
+.at-index [hidden],
+.at-topic [data-at-material]:empty {
+  display: none;
+}
+.at-cards a span {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  width: 35px;
+  height: 35px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+.at-cards small {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.at-practice,
+.at-personal {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.at-practice label small {
+  text-align: right;
+  color: var(--muted);
+}
+.at-practice textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+.at-topic .at-verbatim {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+  color: inherit;
+}
+.at-pics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.at-pics img {
+  width: 100%;
+  max-width: 450px;
+  max-height: 380px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.at-personal audio {
+  width: 100%;
+  display: block;
+  margin-top: 12px;
+}
+@media (max-width: 580px) {
+  .at-parts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .at-chip {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .at-import {
+    padding: 12px;
+  }
+  .at-navigate a {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .at-cards a {
+    min-height: 60px;
+  }
+}

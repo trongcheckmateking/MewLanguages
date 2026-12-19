@@ -461,3 +461,20 @@ test('Aptis starts with an eight-format recall circuit and prioritises missed ke
   assert.ok(page('plan/aptis').includes('href="#keys/round"'));
   assert.ok(!page('plan/jlpt').includes('href="#keys/round"'));
 });
+test('Every Speaking and Writing position opens in MEW. Drafts and recorder IDs belong to a single topic', async () => {
+  const { topics, topicLink } = await import('../dist/client/features/aptis/catalog.mjs');
+  assert.match(page('keys/speaking'), /144 MỤC/);
+  assert.match(page('studio/39'), /href="#keys\/topics\/w4\/40"/);
+  for (const t of topics) {
+    const html = page(topicLink(t).slice(1));
+    assert.ok(html.includes('Mã bài ' + t.id));
+    assert.ok(html.includes(t.title));
+    assert.doesNotMatch(html, /https?:|target="_blank"/);
+    if (t.k < 4) assert.ok(html.includes('data-rec-key="aptis-topic-' + t.id + '"'));
+    else assert.equal((html.match(/data-at-draft=/g) || []).length, t.fields.length);
+  }
+  assert.match(page('keys/topics/s2/27'), /Mục mẹo 28/);
+  assert.match(page('keys/topics/constructor/2'), /data-at-search/);
+  assert.match(page('keys/topics/w3/40'), /href="#keys\/topics\/w4\/40"/);
+  assert.doesNotMatch(page('keys/topics/s3/999'), /data-rec-key/);
+});

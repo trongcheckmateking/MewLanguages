@@ -1,3 +1,4 @@
+import { topicPage, mountTopics, catalogLinks } from './features/aptis/topics.js';
 import { tips, drills, skillName, spoken, letters } from './aptis-guides.mjs';
 import { cue, cardUrl } from './aptis-cues.mjs';
 import {
@@ -37,14 +38,15 @@ const progress = (items) => {
 const lanes = [
   ['reading', 'book', 'Reading', '109 key', 'Điền từ, xếp câu, ghép ý và tiêu đề'],
   ['listening', 'headphone', 'Listening', '299 key', 'Nghe từ khóa, ghép người nói và ý chính'],
-  ['speaking', 'mic', 'Speaking', '4 phần', 'Nghe mẫu, nhớ cụm ý và thu âm'],
-  ['writing', 'edit', 'Writing', '40 chủ đề', 'Xem cặp thư thân mật và trang trọng'],
+  ['speaking', 'mic', 'Speaking', '4 phần', '144 mục theo chủ đề · 4 mẫu MEW'],
+  ['writing', 'edit', 'Writing', '40 chủ đề', '4 phần mỗi bộ · 2 thư mẫu MEW mỗi chủ đề'],
 ];
 export function hub() {
   return `<section class="key-house">
  <header class="key-title"><div><small>TIẾNG ANH</small><h1>Aptis Key</h1></div>
  <a class="btn" href="#keys/bank">${icon('list')} Tra nhanh 408 key</a></header>
  <div class="key-lanes">${lanes.map(([k, g, label, n, note]) => `<a class="lane-${k}" href="${k === 'writing' ? '#studio' : '#keys/' + k}"><div><span>${icon(g)}</span><small>${n}</small></div><h2>${label} <span>↗</span></h2><p>${note}</p>${groupIds[k] ? progress(groupIds[k].flatMap((g) => sequence(g))) : ''}</a>`).join('')}</div>
+ <nav class="at-parts"><a class="at-chip" href="#keys/topics/s1">Chủ đề Speaking →</a><a class="at-chip" href="#keys/topics/w1">Luyện 4 phần Writing →</a></nav>
  <div class="key-fast"><div><small>READING + LISTENING</small><h2>Ôn nhanh 8 key</h2><p>Mỗi dạng một câu. Chọn đáp án rồi nghe lại từ khóa.</p></div><a class="btn primary" href="#keys/round">Ôn ngay →</a></div>
  <div class="key-bites">${route('keys/saved', 'Đã lưu · ' + selectedList('saved').length, 'bookmark')}${route('keys/wrong', 'Cần ôn · ' + selectedList('wrong').length, 'repeat')}${route('keys/memo', 'Thẻ nhớ và bản tải', 'cards')}${route('keys/tips', 'Mẹo nhớ key', 'target')}</div>
  <p class="helper">MEW tóm tắt mã và ý từ bộ tự luyện Aptis Free. Câu luyện, giọng đọc và bài mẫu do MEW biên soạn. Hãy nhớ ý khi thứ tự đáp án thay đổi.</p>
@@ -137,7 +139,11 @@ function speaking(part) {
     );
   }
   return (
-    heading('Speaking', '4 key ý và bài mẫu MEW. Bản thu được giữ trên thiết bị.') +
+    heading(
+      'Speaking',
+      'Bản thu được giữ trên thiết bị. Mở từng phần để tìm chủ đề và nghe cụm từ.',
+    ) +
+    `<div class="key-phrase at-club"><small>CHỈ MỤC · 144 MỤC</small><h2>Học theo chủ đề</h2>${catalogLinks('s')}<p>Part 4 có 1 khung chung và 52 tình huống. Bạn có thể mở tệp riêng theo số bài.</p></div><h2 class="at-subhead">4 bài mẫu do MEW soạn</h2>` +
     `<div class="ak-list">${prompts.map((p, i) => `<section class="panel"><h2>Part ${i + 1}</h2><p lang="en">${p}</p><button class="btn" data-voice="en-GB" data-text="${esc(p)}">${icon('volume')} Nghe đề</button> <a class="textlink" href="#keys/speak/${i + 1}">Xem key và thu âm →</a></section>`).join('')}</div>`
   );
 }
@@ -191,6 +197,7 @@ export function lab(mode, n, sub) {
   if (mode === 'listening' || mode === 'reading') return shelf(mode);
   if (Object.hasOwn(series, mode) && !n) return sets(mode);
   if (mode === 'wrong' || mode === 'saved') return review(mode);
+  if (mode === 'topics') return topicPage(n, sub);
   if (mode === 'speaking') return speaking();
   if (mode === 'speak' && /^[1-4]$/.test(n)) return speaking(Number(n));
 
@@ -368,6 +375,7 @@ function stop() {
   }
 }
 export function mountLab() {
+  mountTopics();
   stop();
   mountOrder();
   const hint = document.querySelector('[data-show-key]');
