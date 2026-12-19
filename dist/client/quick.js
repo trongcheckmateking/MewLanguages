@@ -135,7 +135,7 @@ function sprint(id) {
     has = v != null;
   const heading = `<header class="fast-top"><div><a href="#${jump[pack.track]}" class="textlink">${pack.label}</a><h1>${pack.title}</h1></div>${pin(id, d)}</header>`;
   if (!q) return `<div class="fast-view">${heading}${results(id, pack, run)}</div>`;
-  const progress = `<div class="fast-status"><progress max="${n}" value="${votes.length}" aria-label="Số câu đã trả lời"></progress><span>${isChess ? 'Thế' : 'Câu'} ${at + 1}/${n}</span></div>`;
+  const progress = `<div class="fast-status" data-sprint-item="${order[at]}"><progress max="${n}" value="${votes.length}" aria-label="Số câu đã trả lời"></progress><span>${isChess ? 'Thế' : 'Câu'} ${at + 1}/${n}</span></div>`;
   const response = has
     ? `<div role="status" class="fast-answer ${v === q.right ? 'yes' : 'no'}"><b>${v === q.right ? 'Chính xác!' : isChess ? 'Ô đúng là ' + q.right : 'Đáp án đúng là ' + esc(q.answers[q.right])}</b><p>${esc(q.why)}</p><a href="#mentor/${pack.track}/${id}/${order[at]}" class="textlink">${icon('spark')} Hỏi Mew về câu này</a></div>
  <button class="btn primary fast-next" data-sprint="next">${at === n - 1 ? 'Xem kết quả' : isChess ? 'Thế tiếp theo' : 'Câu tiếp theo'}</button>`

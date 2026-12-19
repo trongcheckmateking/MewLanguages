@@ -226,6 +226,20 @@ async function scene(k) {
   const { book: b, index } = sceneCode(k);
   return (await sceneFile(b, index))[index % 1200];
 }
+export async function hskLookup(input, level, lookup) {
+  const books = new Set([levels.includes(level) ? level : '1', '1']);
+  for (const l of books) {
+    const list = await wordFile(l);
+    const found = lookup(
+      input,
+      list.map(([, word, reading, vi, kind, code]) => ({ word, reading, vi, code })),
+    );
+    if (found) {
+      const line = await scene(found.code);
+      return { ...found, example: line[0], translation: line[2] };
+    }
+  }
+}
 async function corpus(l) {
   const b = book(l),
     n = Math.ceil(listenCounts[b - 1] / 1200);
@@ -546,7 +560,7 @@ function showWord() {
        `<a href="${root(k, l, part)}" ${k === mode ? 'aria-current="page"' : ''}>${name}</a>`,
    )
    .join('')}</nav>
- <section class="hz-card panel"><div class="hz-heading"><span>${stage === undefined ? 'Từ mới' : stage ? 'Đã nhớ · Mốc ' + stage : 'Cần ôn lại'}</span>${star(id)}</div>
+ <section class="hz-card panel" data-tutor-word="${esc(zh)}" data-tutor-reading="${esc(py)}" data-tutor-gloss="${esc(tr)}"><div class="hz-heading"><span>${stage === undefined ? 'Từ mới' : stage ? 'Đã nhớ · Mốc ' + stage : 'Cần ôn lại'}</span>${star(id)}</div>
  <div class="hz-face">
  ${mode === 'ear' ? `<p>Nghe và chọn nghĩa đúng</p><div class="hz-wave">${wave()}</div>` : `<strong lang="zh-Hans">${esc(zh)}</strong>`}
  ${mode !== 'pinyin' ? talk(zh, mode === 'ear' ? 'Nghe từ' : 'Phát âm') : ''}

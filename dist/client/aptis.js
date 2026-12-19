@@ -1,6 +1,7 @@
 import { writingLinks } from './features/aptis/topics.js';
 import { clubs } from './features/aptis/catalog.mjs';
 export { clubs };
+export { aptisLesson } from './features/aptis/coach.mjs';
 import { writingKey } from './writing-keys.mjs';
 import { memoryPage, keyRound } from './aptis-recall.js';
 import { cue, shuffledLetters, cardUrl } from './aptis-cues.mjs';

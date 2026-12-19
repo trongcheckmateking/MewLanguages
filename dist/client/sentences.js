@@ -111,7 +111,7 @@ export function mountSentences(root, routeParts, log) {
       `<div class="line-exercise">
     <section class="panel">
      <div class="line-progress" aria-label="Câu ${idx + 1} trên ${n}">${c.items.map((_, k) => `<i class="${k === idx ? 'active' : test ? (k < idx ? 'past' : '') : data.cards[k] ? 'past' : ''}"></i>`).join('')}</div>
-     <div class="line-question"><small>${test ? 'Ghép theo đúng câu bạn nghe' : esc(q.word)}</small><h1>${esc(q.vi)}</h1>
+     <div class="line-question" data-tutor-idx="${idx}" data-tutor-test="${test}"><small>${test ? 'Ghép theo đúng câu bạn nghe' : esc(q.word)}</small><h1>${esc(q.vi)}</h1>
      <div class="actions">${voice(q, c)}${voice(q, c, true)}</div></div>
      <div class="line-slots" aria-live="polite">${chosen.length ? chosen.map((j, i) => tile(j, i, true)).join('') : '<span>Chạm vào các cụm từ theo thứ tự</span>'}</div>
      ${

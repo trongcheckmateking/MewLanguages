@@ -1,3 +1,4 @@
+import { syncChat, suspendChat } from './features/mentor/chat.js';
 import { hasStudyDay } from './features/study-progress/calendar.mjs';
 import { sentenceHint, usageAdvice, vocabChecks } from './vocab-check.mjs';
 import { bindFinder, subjectOf } from './room-nav.js';
@@ -33,7 +34,7 @@ import {
 } from './dictation.js';
 
 import { icon, esc, sprite, dayKey, fold, toast, skills } from './ui.js';
-import { mountLab, loadAptis, aptisReady } from './aptis-start.js';
+import { keyNavigation, mountLab, loadAptis, aptisReady } from './aptis-start.js';
 import {
   setAudioIndex,
   speak,
@@ -352,6 +353,7 @@ const studios = {
 function render() {
   const needKeys = ['keys', 'studio'].includes(activeRoute[0]) && !aptisReady();
   if (needKeys || (!transferContext && needsToeic(activeRoute))) {
+    suspendChat();
     header();
     main.innerHTML =
       '<section class="panel" id="topic-loading" role="status">Đang mở học liệu…</section>';
@@ -405,12 +407,14 @@ function render() {
       html = lessonPage(k, Number(num));
     else html = home(card);
   }
+  if ((page === 'keys' && k) || page === 'studio') html = keyNavigation(activeRoute) + html;
   main.innerHTML = '<div class="view">' + html + '</div>';
   if (page === 'vocab' && profile().track === 'toeic') wordList();
   if (page === 'dictation') mountDictation();
   mountRecorder();
   mountLab();
   mountHsk();
+  syncChat(activeRoute, words, lessons);
   if (page === 'report') loadReports();
   if (studio) {
     const root = document.getElementById('studio-root'),

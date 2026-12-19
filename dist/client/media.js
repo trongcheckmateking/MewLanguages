@@ -1,6 +1,15 @@
-import { cancelSpeechInput } from './features/speaking/speech-input.mjs';
+import { cancelSpeechInput, listeningForSpeech } from './features/speaking/speech-input.mjs';
 import { voiceDB } from './features/account/account.js';
 import { icon, toast, esc } from './ui.js';
+export function tutorMediaBusy() {
+  return !!(
+    pending ||
+    listeningForSpeech() ||
+    recording?.rec?.state === 'recording' ||
+    (player && !player.paused) ||
+    window.speechSynthesis?.speaking
+  );
+}
 let urls = {},
   player = null,
   utterance = null,

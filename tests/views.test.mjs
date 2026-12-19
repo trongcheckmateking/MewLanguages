@@ -478,3 +478,27 @@ test('Every Speaking and Writing position opens in MEW. Drafts and recorder IDs 
   assert.match(page('keys/topics/w3/40'), /href="#keys\/topics\/w4\/40"/);
   assert.doesNotMatch(page('keys/topics/s3/999'), /data-rec-key/);
 });
+test('Aptis lets learners choose a specific part directly, with one visible number grid', async () => {
+  const { keyNavigation } = await import('../dist/client/aptis-lab.js');
+  const hub = page('keys');
+  for (const skill of ['reading', 'listening']) {
+    for (let i = 1; i <= 4; i++) {
+      const url = 'keys/' + skill + '/' + i;
+      assert.ok(hub.includes('href="#' + url + '"'));
+      const shelf = page(url);
+      assert.equal((shelf.match(/class="panel key-part" hidden/g) || []).length, 3);
+      assert.ok(shelf.includes('href="#' + url + '" aria-current="page"'));
+      assert.match(shelf, /data-find-key/);
+      assert.match(shelf, /data-filter-key="miss"/);
+      assert.match(shelf, /data-filter-key="saved"/);
+    }
+  }
+  for (const letter of ['s', 'w'])
+    for (let i = 1; i <= 4; i++) {
+      const url = 'keys/topics/' + letter + i;
+      assert.ok(hub.includes('href="#' + url + '"'));
+      assert.match(page(url), /data-at-tile/);
+    }
+  assert.match(keyNavigation(['keys', 'order', '1']), /href="#keys\/reading" aria-current="page"/);
+  assert.match(keyNavigation(['keys', 'topics', 'w3']), /href="#studio" aria-current="page"/);
+});

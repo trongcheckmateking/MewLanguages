@@ -220,6 +220,12 @@ Dùng [mẫu xác thực](emails/signin.html) cho **Confirm signup** và **Magic
 
 [Tài liệu Google của Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) · [Mẫu email](https://supabase.com/docs/guides/auth/auth-email-templates) · [SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
 
+### Gia sư Mew trong bài học
+
+Nhấn biểu tượng mèo ở góc phải để hỏi về bài hiện tại. Gợi ý, ví dụ, tra từ và câu đố dùng học liệu MEW. Thử nhập `deadline nghĩa là gì?`, `mẹo Speaking Part 2 Aptis` hoặc `đố mình`. Khi học, Mew có thể nhắn một câu hỏi sau 90 giây hoạt động. Mỗi câu chỉ nhắc một lần trong phiên, cách lần trước ít nhất 8 phút. Tắt **Câu hỏi nhẹ** trong khung chat để lưu tùy chọn trên trình duyệt này.
+
+Chỉ tài khoản đã đăng nhập trên máy chủ có `OPENAI_API_KEY` mới có tùy chọn **Hỏi AI**. Để kiểm thử, bật tùy chọn đó rồi gửi câu hỏi qua `POST /api/mentor`. Chế độ này dùng chung hạn mức AI của dự án. Phần gửi tự động kèm câu hỏi giới hạn ở nội dung giáo trình hiện tại và tối đa hai lượt AI gần nhất trong cùng bài. Không tự đính kèm bản nháp, bản ghi âm hoặc tệp riêng. Nội dung người học tự gõ trong chat sẽ được gửi khi bật AI. Chat ở trong bộ nhớ của tab và được xóa khi tải lại hoặc đổi tài khoản.
+
 ### Chấm bằng AI
 
 Với bản Sites, cấu hình `OPENAI_API_KEY` dưới dạng bí mật máy chủ của dự án. Không đưa khóa vào Git hay HTML và không yêu cầu học viên cung cấp khóa. Với bản Node, giữ khóa trong biến môi trường bên cạnh các biến Supabase. Tùy chọn thay đổi `MEW_TEXT_MODEL` hoặc `MEW_AUDIO_MODEL` khi dự án có quyền truy cập mô hình đó. Giữ các khóa cấu hình `MOCHI_*` cũ nếu đang tự triển khai từ phiên bản trước.

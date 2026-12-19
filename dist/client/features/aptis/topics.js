@@ -79,7 +79,13 @@ function personal(t) {
 function indexList(p) {
   return `<section class="at-index"><label>Tìm trong ${entries[p].length} mục
  <input type="search" data-at-search placeholder="Nhập chủ đề hoặc số bài…" autocomplete="off"></label>
- <div class="at-cards">${entries[p].map((t) => `<a data-at-tile href="${topicLink(t)}"><span>${pad(t.index)}</span><strong>${esc(t.title)}</strong><small data-at-badge>${hasFile(t) ? 'Có tệp' : '→'}</small></a>`).join('')}</div>
+ <div class="at-cards at-rows">${entries[p]
+   .map(
+     (t) => `<div class="at-row" data-at-tile>
+ <a href="${topicLink(t)}"><span>${pad(t.index)}</span><strong>${esc(t.title)}</strong><small data-at-badge>${hasFile(t) ? 'Có tệp' : ''}</small></a>
+ ${t.phrase ? `<details><summary>Gợi ý</summary><p lang="en">${esc(t.phrase)}</p><button class="btn" data-voice="en-GB" data-text="${esc(t.phrase)}">${icon('volume')} Nghe cụm từ</button></details>` : `<a href="#studio/${t.index - 1}">Thư mẫu</a>`}</div>`,
+   )
+   .join('')}</div>
  <p data-at-empty hidden>Chưa có mục khớp. Thử đổi từ khóa.</p></section>`;
 }
 function training(t) {
@@ -129,13 +135,13 @@ export function topicPage(raw, num) {
     })
     .join('');
   return `<section class="key-house at-topic" data-at-part="${p}" data-at-num="${t?.index || 0}">
- <header class="key-title"><a class="ak-back" href="#keys">‹ Aptis Key</a><a class="textlink" href="${locationFor(isSpeaking ? 'w1' : 's1')}">${isSpeaking ? 'Writing' : 'Speaking'} →</a></header>
+ <a class="ak-back" href="${t ? locationFor(p) : '#keys'}">${t ? 'Danh sách Part ' + p[1] : 'Aptis Key'}</a>
  <div><small>${skill(p).toUpperCase()} · PART ${p[1]} ${t ? ' · ' + pad(t.index) + ' / ' + entries[p].length : ''}</small>
  <h1>${esc(t ? t.title : captions[parts.indexOf(p)])}</h1>
- <p>${t ? 'Mã bài ' + t.id + ' · ' : ''}Chỉ mục theo chủ đề Aptis Free. Phần luyện và gợi ý do MEW soạn. Bản gốc chỉ hiện khi bạn mở tệp riêng.</p></div>
+ <p class="helper">${t ? 'Mã bài ' + t.id + ' · ' : ''}Chủ đề Aptis Free · Bài luyện và gợi ý do MEW soạn.</p></div>
  <nav class="at-parts">${partLinks}</nav>
- ${picker((t || entries[p][0]).id)}
  ${t ? topic(t) : indexList(p)}
+ ${picker((t || entries[p][0]).id)}
  </section>`;
 }
 function attach(root, t) {
@@ -176,7 +182,7 @@ export function mountTopics() {
       attach(root, t);
     } else
       root.querySelectorAll('[data-at-badge]').forEach((tag, i) => {
-        tag.textContent = hasFile(entries[p][i]) ? 'Có tệp' : '→';
+        tag.textContent = hasFile(entries[p][i]) ? 'Có tệp' : '';
       });
   };
   input.onchange = async () => {
@@ -211,7 +217,9 @@ export function mountTopics() {
       let shown = 0;
       root.querySelectorAll('[data-at-tile]').forEach((a, i) => {
         const item = entries[p][i];
-        a.hidden = !fold([item.id, item.title, item.phrase].join(' ')).includes(query);
+        a.hidden = /^\d+$/.test(query)
+          ? item.index !== Number(query)
+          : !fold([item.id, item.title, item.phrase].join(' ')).includes(query);
         if (!a.hidden) shown++;
       });
       root.querySelector('[data-at-empty]').hidden = !!shown;

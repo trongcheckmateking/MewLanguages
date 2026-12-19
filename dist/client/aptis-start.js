@@ -3,8 +3,10 @@ import { readDoc } from './features/account/account.js';
 let tools;
 export async function loadAptis() {
   const [keys, lab] = await Promise.all([import('./aptis.js'), import('./aptis-lab.js')]);
-  tools = { ...keys, mount: lab.mountLab };
+  tools = { ...keys, mount: lab.mountLab, nav: lab.keyNavigation };
 }
+export const keyNavigation = (route) => tools?.nav(route) || '';
+export const keyLesson = (...args) => tools?.aptisLesson(...args);
 export const aptisReady = () => !!tools;
 export const references = (...args) => tools.references(...args);
 export const studio = (...args) => tools.studio(...args);

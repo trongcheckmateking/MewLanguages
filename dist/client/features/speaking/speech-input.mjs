@@ -1,6 +1,7 @@
 // Some browsers send recognition audio to their own service. Recognition runs
 // only after explicit interaction, and the draft is never submitted here.
 let active;
+export const listeningForSpeech = () => !!active;
 
 export const recognitionType = (host = globalThis) =>
   host.SpeechRecognition || host.webkitSpeechRecognition;

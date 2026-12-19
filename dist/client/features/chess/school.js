@@ -1,3 +1,4 @@
+import { esc } from '../../ui.js';
 import { lessons, stages, lineFor, position, isCorrectTarget } from './course.mjs';
 import { readDoc, saveDoc } from '../account/account.js';
 import { side, square, legal, names, code, ending, check } from '../../chess-engine.mjs';
@@ -108,7 +109,12 @@ export function mountSchool(root, [, id], log) {
  <div class="cb-row cb-tools"><button data-reset>↺ Làm lại</button>${done ? '' : `<button data-hint ${busy || promotion ? 'disabled' : ''}>${hint ? 'Ẩn gợi ý' : 'Gợi ý'}</button>`}</div></div>
  <article><small>CHẶNG ${count(l.stage + 1)} · ${stages[l.stage][0]}</small><h1>${l.title}</h1>
  ${bar(step, l.tasks.length)}<p>${l.rule}</p>
- <div class="cb-prompt" role="status"><small>${done ? '✓ Xong bài' : `BƯỚC ${Math.min(l.tasks.length, step + 1)} / ${l.tasks.length}`}</small>
+ <div class="cb-prompt" role="status" data-coach-board="${state.turn > 0 ? 'Trắng' : 'Đen'} đi · ${state.board
+   .map((piece, j) => (piece === '.' ? '' : piece + square(j)))
+   .filter(Boolean)
+   .join(
+     ' ',
+   )}" data-coach-rule="${esc(l.rule)}" data-coach-example="${esc(l.why)}"><small>${done ? '✓ Xong bài' : `BƯỚC ${Math.min(l.tasks.length, step + 1)} / ${l.tasks.length}`}</small>
  <h3>${done ? ending(state) || 'Chính xác!' : busy ? 'Quan sát nước đáp trả' : l.tasks[step]}</h3>
  ${done ? l.why : msg}${hint ? `<p>${hintText}</p>` : ''}</div>
  ${promotion ? `<div class="cb-links">${promotion.map((m) => `<button data-promote="${m.promo}">${names[m.promo]}</button>`).join('')}</div>` : ''}

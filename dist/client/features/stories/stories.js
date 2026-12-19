@@ -112,7 +112,7 @@ export function mountStories(el, t, requested, log) {
     const done = row.step === 3,
       map = book(),
       count = levels.filter((l) => map[l.id]?.last).length;
-    el.innerHTML = `<header class="tale-head"><div><small>GIẢI CỨU MEW · ${count}/${levels.length} dấu</small><h1>${esc(s.title)}</h1></div>
+    el.innerHTML = `<header class="tale-head" data-story-level="${level}"><div><small>GIẢI CỨU MEW · ${count}/${levels.length} dấu</small><h1>${esc(s.title)}</h1></div>
     <select aria-label="Chọn tập theo trình độ">${levels.map((l) => `<option value="${l.id}" ${l.id === level ? 'selected' : ''}>${esc(course.title)} · ${esc(l.name)} ${dueStory(map[l.id], dayKey()) ? '· Đến hạn' : map[l.id]?.last ? '✓' : ''}</option>`).join('')}</select></header>
     <div class="tale-meter">${['Chọn câu', 'Ghép lại', 'Ứng biến'].map((title, i) => `<span class="${i <= row.step ? 'lit' : ''}" ${row.step === i ? 'aria-current="step"' : ''}>${i < row.step ? '✓' : i + 1} ${title}</span>`).join('')}</div>
     <div class="tale-grid"><section class="tale-scene">${cat(s.art, won || done ? 'win' : feedback ? 'oops' : 'ask')}
