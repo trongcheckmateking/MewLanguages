@@ -143,6 +143,7 @@ function sections(t, p) {
         'book',
         [
           ['goals/chess', 'target', 'Mục tiêu'],
+          ['chess/book', 'book', 'Sách cờ vua'],
           ['chess/squares', 'book', 'Làm quen bàn cờ'],
           ['chess/rook', 'chess', 'Cách đi và bắt quân'],
           ['chess/escape', 'flag', 'Luật trong ván đấu'],

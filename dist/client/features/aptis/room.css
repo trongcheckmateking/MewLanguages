@@ -352,3 +352,65 @@
     font-size: 13px;
   }
 }
+.ap-source-bar {
+  display: flex;
+  gap: 5px;
+  background: var(--ap-soft);
+  border-radius: 12px;
+  padding: 5px;
+  margin: 14px 0;
+}
+.ap-source-bar button {
+  flex: 1;
+  padding: 10px 6px;
+  min-height: 44px;
+  font-size: 1rem;
+  color: var(--ap-blue);
+  font-weight: 600;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.ap-source-bar button[aria-pressed='true'] {
+  background: var(--surface);
+  border-color: var(--ap-line);
+  color: var(--ink);
+}
+.ap-dialog .ap-private audio,
+.ap-private :is(textarea, input[type='file']) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  font-size: 1rem;
+  margin: 8px 0 14px;
+}
+.ap-private summary {
+  cursor: pointer;
+  color: var(--ap-blue);
+  padding: 12px 0;
+  font-weight: 600;
+}
+.ap-private label {
+  display: block;
+  margin: 12px 0 0;
+}
+.ap-private label:has(input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ap-private label input[type='checkbox'] {
+  width: auto;
+}
+.ap-private p {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.ap-private [data-slot-message]:not(:empty) {
+  color: var(--ap-blue);
+  padding-block: 10px;
+}
+.ap-reveal {
+  white-space: normal;
+}

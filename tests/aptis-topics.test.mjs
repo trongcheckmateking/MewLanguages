@@ -83,3 +83,53 @@ test('Only files for real prompts can be opened. Invalid or conflicting selectio
   await assert.rejects(prepareFiles([make('s1-01-tip.txt', 'a\0b')], batch), /UTF-8/);
   assert.equal(batch.size, 4);
 });
+test('A private answer replays the selected file bytes and never falls back to generated speech', async () => {
+  const { slotFor, updateSlot } = await import('../dist/client/features/aptis/materials.mjs');
+  const { privateAnswer } = await import('../dist/client/features/aptis/source-dialog.js');
+  const first = topicFor('s1', 1),
+    other = topicFor('w1', 1),
+    file = new File([new Uint8Array([73, 68, 51, 4, 0])], 'My recording.MP3');
+  const initial = new Map();
+  const next = await updateSlot(initial, first, 0, {
+    file,
+    prompt: '<script>alert(1)</script>',
+    answer: '<audio onplay=alert(1)>',
+    tip: 'Listen once.',
+  });
+  const row = slotFor(next, first, 0);
+  assert.equal(initial.size, 0);
+  assert.equal(row.audio.type, 'audio/mpeg');
+  assert.deepEqual(await row.audio.arrayBuffer(), await file.arrayBuffer());
+  assert.equal(slotFor(next, first, 1).audio, undefined);
+  assert.equal(slotFor(next, other, 0).active, false);
+  const view = privateAnswer(row, first, 0);
+  assert.match(view, /<audio controls/);
+  assert.match(view, /Listen once/);
+  assert.doesNotMatch(view, /data-voice|speechSynthesis|<script>|<audio onplay/);
+  const cleared = await updateSlot(next, first, 0, { ...row, removeAudio: true });
+  const textOnly = privateAnswer(slotFor(cleared, first, 0), first, 0);
+  assert.match(textOnly, /Chưa có bản thu riêng/);
+  assert.doesNotMatch(textOnly, /<audio controls|data-voice/);
+  await assert.rejects(
+    updateSlot(next, first, 0, { file: new File(['x'], 'demo.html') }),
+    /Chọn MP3/,
+  );
+  await assert.rejects(updateSlot(next, first, 0, { file: new File([], 'empty.wav') }), /trống/);
+  assert.equal(slotFor(next, first, 0).audio, row.audio);
+});
+test('A batch upload is available in the same Writing answer slot as one-at-a-time edits', async () => {
+  const { slotFor } = await import('../dist/client/features/aptis/materials.mjs');
+  const data = await prepareFiles(
+    [
+      new File(['a'], 'w4-40-2.txt'),
+      new File(['b'], 'w4-40-2.m4a'),
+      new File(['c'], 'w4-40-tip.txt'),
+    ],
+    new Map(),
+  );
+  const item = slotFor(data, topicFor('w4', 40), 1);
+  assert.equal(item.answer, 'a');
+  assert.equal(item.tip, 'c');
+  assert.equal(await item.audio.text(), 'b');
+  assert.equal(slotFor(data, topicFor('w4', 39), 1).active, false);
+});

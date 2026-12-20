@@ -53,6 +53,10 @@ Mục luyện theo bộ trên nguồn liệt kê 14 bộ Đọc và 15 bộ Nghe
 
 ## Mở tệp riêng
 
+Từ ngày 20/12, Speaking và Writing có thêm thao tác **Xem đáp án** rồi **Tài liệu của tôi**. Dán văn bản hoặc chọn một tệp âm thanh có tên tùy ý rồi nhấn **Áp dụng cho thẻ này**. Mỗi đáp án có mẫu và bản thu riêng. Đề và mẹo dùng chung trong một mã bài. Khi mở lại, hộp thoại ưu tiên phần tài liệu riêng đã thêm. Trình duyệt phát âm thanh từ tệp người học chọn. Nếu thiếu tệp, giao diện báo rõ. Muốn nghe giọng tổng hợp cần chọn **Mẫu MEW**.
+
+Cách đặt tên dưới đây áp dụng cho nhập theo lô.
+
 Vào một chủ đề, mở **Tài liệu riêng** và chọn một hoặc nhiều tệp bạn được phép sử dụng. Có thể chọn tệp của nhiều bài một lượt. Tệp chỉ nằm trong bộ nhớ thẻ trình duyệt, được gỡ khi đổi phiên người học hoặc tải lại. File gốc trên máy giữ nguyên. Bản thu bằng mic dùng cơ chế lưu trên thiết bị của MEW. Nháp ở chỉ mục tách biệt với nháp thư trong trang Writing.
 
 | Ví dụ | Vị trí |

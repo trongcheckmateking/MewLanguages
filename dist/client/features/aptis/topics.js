@@ -1,3 +1,4 @@
+import { bindAnswers } from './source-dialog.js';
 import { scene } from './scene.mjs';
 import { practiceFor } from './answers.mjs';
 import { captions, parts, entries, topicFor, topicLink, tipIndexes } from './catalog.mjs';
@@ -6,6 +7,7 @@ import { recordBlock, stopVoice } from '../../media.js';
 import { esc, fold, icon } from '../../ui.js';
 import { voiceDB } from '../account/account.js';
 
+let closeAnswers;
 let owner = null,
   materials = new Map(),
   drafts = new Map(),
@@ -46,7 +48,7 @@ export function writingLinks(i) {
 }
 function picker(id) {
   return `<details class="at-import"><summary>${icon('book')} Tài liệu riêng · <span data-file-count>${materials.size}</span> tệp</summary>
- <p>Chọn bản mẫu, mẹo, ảnh hoặc giọng đọc bạn được phép sử dụng. Tệp chỉ mở trong bộ nhớ của thẻ này. Tải lại trang sẽ đóng tệp. MEW không đưa tệp lên máy chủ.</p>
+ <p>Để thêm nhanh từng đáp án, chọn “Xem đáp án” rồi “Tài liệu của tôi”. Nếu có nhiều tệp đề, mẹo, ảnh hay bản thu được phép sử dụng, mở chúng cùng lúc ở đây. Tệp chỉ mở trong bộ nhớ của thẻ này. Tải lại trang sẽ đóng tệp. MEW không đưa tệp lên máy chủ.</p>
  <p>Đặt tên theo mã bài. Ví dụ với <b>${id}</b></p>
  <ul>
  <li>Đề và mẹo dùng <code>${id}-prompt.txt</code>, <code>${id}-tip.txt</code>.</li>
@@ -164,7 +166,7 @@ export function topicPage(raw, num, clubs = false) {
  <h1>${t ? `Question ${talk ? t.index : p[1]} of ${talk ? entries[p].length : 4} · ${esc(t.title)}` : clubs ? 'Học câu lạc bộ' : captions[parts.indexOf(p)]}</h1></header>
  ${clubs ? '' : `<nav class="at-parts">${links}</nav>`}
  ${t ? topic(t) : indexList(p)}
- <p class="helper">${t ? 'Mã bài ' + t.id + ' · ' : ''}Chủ đề Aptis Free · Đề luyện, tranh và mẫu do MEW soạn.</p>
+ <p class="helper">${t ? 'Mã bài ' + t.id + ' · ' : ''}Chủ đề tham khảo Aptis Free · Mẫu MEW dùng giọng máy. Để nghe đúng bản thu bạn có, mở Xem đáp án rồi chọn Tài liệu của tôi.</p>
  ${picker((t || entries[p][0]).id)}
  <dialog class="ap-dialog" aria-labelledby="ap-heading"></dialog>
  </section>`;
@@ -180,27 +182,6 @@ function mountPractice(root, t, p) {
     session = id;
   }
   if (!root) return;
-  const dialog = root.querySelector('dialog');
-  dialog.onclose = () => {
-    stopVoice();
-    dialog.replaceChildren();
-  };
-  dialog.onclick = (e) => {
-    if (e.target === dialog || e.target.closest('[data-dismiss]')) dialog.close();
-  };
-  for (const b of root.querySelectorAll('[data-answer]'))
-    b.onclick = () => {
-      const entry = topicFor(p, b.dataset.answer),
-        i = Number(b.dataset.model);
-      const { question, answer, range } = practiceFor(entry).questions[i];
-      root.querySelectorAll('audio').forEach((a) => a.pause());
-      stopVoice();
-      dialog.innerHTML = `<article><div class="key-title"><small>MẪU MEW · ${entry.fields[i]}${range ? ' · ' + wordCount(answer) + ' từ' : ''}</small><button type="button" class="btn" data-dismiss aria-label="Đóng">✕</button></div>
-<h2 lang="en" id="ap-heading">${esc(question)}</h2>
-<p class="at-verbatim" lang="en">${esc(answer)}</p>
-<div class="actions">${hear(answer, 'Nghe mẫu · giọng máy')}${entry.k < 4 ? `<button class="btn" data-voice="en-GB" data-text="${esc(answer)}" data-slow="true">${icon('clock')} Nghe chậm</button>` : ''} ${!t ? `<a class="btn primary" href="${topicLink(entry)}">Tự nói →</a>` : `<button class="btn" data-dismiss>Quay lại</button>`}</div></article>`;
-      dialog.showModal();
-    };
   if (!t) return;
   const btn = root.querySelector('[data-ap-clock]'),
     mins = t.k < 4 ? 12 : 50;
@@ -249,6 +230,8 @@ function attach(root, t) {
   }
 }
 export function mountTopics() {
+  closeAnswers?.();
+  closeAnswers = null;
   release();
   scope();
   const root = document.querySelector('.at-topic');
@@ -260,7 +243,20 @@ export function mountTopics() {
   const input = root.querySelector('[data-private-files]'),
     message = root.querySelector('[data-file-status]'),
     clear = root.querySelector('[data-release-files]');
+  const contextOwner = owner;
+  const answers = bindAnswers(root, t, p, {
+    files: () => materials,
+    stopVoice,
+    replace(next) {
+      if (!root.isConnected || contextOwner !== voiceDB()) return false;
+      materials = next;
+      refresh();
+      return true;
+    },
+  });
+  closeAnswers = answers.cleanup;
   const refresh = () => {
+    answers.refresh();
     release();
     root.querySelector('[data-file-count]').textContent = String(materials.size);
     if (t) {

@@ -1,6 +1,6 @@
-import { esc } from '../../ui.js';
+import { esc, icon } from '../../ui.js';
 import { lessons, stages, lineFor, position, isCorrectTarget } from './course.mjs';
-import { readDoc, saveDoc } from '../account/account.js';
+import { readDoc, saveDoc, voiceDB } from '../account/account.js';
 import { side, square, legal, names, code, ending, check } from '../../chess-engine.mjs';
 import { chessIcon } from './pieces.mjs';
 import { bindBoard, colors, animateMove } from './board.js';
@@ -28,6 +28,7 @@ export function schoolHome(done = {}, goal) {
  <a class="cb-go" href="${url(next)}">${total === lessons.length ? 'Ôn lại' : total ? 'Học tiếp' : 'Bắt đầu học'} &nbsp; →</a>
  <div class="cb-progress">${bar(total, lessons.length)}<small>${total}/${lessons.length} bài</small></div>
  </div><div class="mini-board cb-preview" aria-hidden="true">${preview}</div></header>
+ <a class="bk-entry" href="#chess/book"><span>${icon('book')}</span><div><strong>Sách cờ vua · Đọc thế cờ</strong><p>16 chương có bàn cờ minh họa, lời bình và câu hỏi tự kiểm tra.</p></div><b>Mở sách</b></a>
  ${extras}
  ${Number.isInteger(goal?.minutes) ? `<a href="#goals/chess">Mục tiêu · ${goal.minutes} phút hôm nay →</a>` : ''}
  <h2>Lộ trình học cờ</h2><div class="cb-stages">
@@ -40,9 +41,13 @@ export function schoolHome(done = {}, goal) {
    })
    .join('')}</div></section>`;
 }
-export function mountSchool(root, [, id], log) {
+export function mountSchool(root, [, id, chapter], log) {
   const l = lessons.find((row) => row.id === id);
   bindBoard(root);
+  if (id === 'book')
+    return import('./book.js').then(({ mountBook }) => {
+      if (root.isConnected) mountBook(root, chapter, voiceDB());
+    });
   if (!l) {
     root.innerHTML = schoolHome(readDoc('chesspath') || {}, readDoc('goals')?.chess);
     return;
