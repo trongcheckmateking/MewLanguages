@@ -7,10 +7,13 @@ def prepare():
     output = ROOT / "dist" / "client"
     count = 0
     for archive in sorted((ROOT / "media").glob("*.zip")):
+        # Aptis uses transcripts. Keep legacy packs outside the public client.
+        if archive.name.startswith("aptis-"):
+            continue
         with ZipFile(archive) as bundle:
             for item in bundle.infolist():
                 path = Path(item.filename)
-                if len(path.parts) != 2 or path.parts[0] not in {"audio", "audio-exam", "audio-aptis"} or path.suffix != ".mp3":
+                if len(path.parts) != 2 or path.parts[0] not in {"audio", "audio-exam"} or path.suffix != ".mp3":
                     raise ValueError(f"Unexpected media path: {item.filename}")
                 target = output / path
                 content = bundle.read(item)

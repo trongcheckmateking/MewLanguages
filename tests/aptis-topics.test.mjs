@@ -34,7 +34,7 @@ test('Topic IDs follow the numbered catalog including repeated prompts and the g
     assert.equal(topicLink(t), '#keys/topics/' + t.part + '/' + t.index);
     assert.ok(fileSlot(t.id + '-prompt.txt'));
     assert.ok(fileSlot(t.id + '-tip.txt'));
-    t.fields.forEach((_, i) => assert.ok(fileSlot(t.id + '-' + (i + 1) + '.mp3')));
+    t.fields.forEach((_, i) => assert.ok(fileSlot(t.id + '-' + (i + 1) + '.txt')));
   }
   for (const [k, i] of [
     ['constructor', 1],
@@ -52,7 +52,7 @@ test('Only files for real prompts can be opened. Invalid or conflicting selectio
   const batch = await prepareFiles(
     [
       make('S1-01-1.TXT', text),
-      make('s1-01-1.mp3'),
+      make('s1-01-2.txt', 'second'),
       make('s2-10-img1.jpeg'),
       make('w4-40-tip.txt'),
     ],
@@ -60,7 +60,7 @@ test('Only files for real prompts can be opened. Invalid or conflicting selectio
   );
   assert.equal(batch.size, 4);
   assert.equal(batch.get('s1-01/1/text'), text);
-  assert.equal(batch.get('s1-01/1/audio').type, 'audio/mpeg');
+  assert.equal(batch.get('s1-01/2/text'), 'second');
   assert.equal(batch.get('s2-10/img1/image').type, 'image/jpeg');
   for (const name of [
     'w1-99-1.txt',
@@ -77,59 +77,57 @@ test('Only files for real prompts can be opened. Invalid or conflicting selectio
     assert.equal(fileSlot(name), null, name);
   }
   await assert.rejects(prepareFiles([make('w3-01-2.txt'), make('s1-01-1.txt')], batch), /Đã có/);
-  await assert.rejects(prepareFiles([make('w3-01-2.mp3'), make('w3-01-2.wav')], batch), /Trùng/);
+  await assert.rejects(prepareFiles([make('w3-01-2.txt'), make('W3-01-2.TXT')], batch), /Trùng/);
   await assert.rejects(prepareFiles([make('w1-02-1.txt', '')], batch), /trống/);
-  await assert.rejects(prepareFiles([make('s1-01-2.txt', 'x'.repeat(64001))], batch), /quá lớn/);
+  await assert.rejects(prepareFiles([make('s1-02-2.txt', 'x'.repeat(64001))], batch), /quá lớn/);
   await assert.rejects(prepareFiles([make('s1-01-tip.txt', 'a\0b')], batch), /UTF-8/);
   assert.equal(batch.size, 4);
 });
-test('A private answer replays the selected file bytes and never falls back to generated speech', async () => {
+test('Private text keys remain isolated, escaped and free of audio controls', async () => {
   const { slotFor, updateSlot } = await import('../dist/client/features/aptis/materials.mjs');
   const { privateAnswer } = await import('../dist/client/features/aptis/source-dialog.js');
   const first = topicFor('s1', 1),
-    other = topicFor('w1', 1),
-    file = new File([new Uint8Array([73, 68, 51, 4, 0])], 'My recording.MP3');
-  const initial = new Map();
+    initial = new Map();
   const next = await updateSlot(initial, first, 0, {
-    file,
     prompt: '<script>alert(1)</script>',
     answer: '<audio onplay=alert(1)>',
-    tip: 'Listen once.',
+    tip: 'Recall the key.',
   });
-  const row = slotFor(next, first, 0);
+  const row = slotFor(next, first, 0),
+    view = privateAnswer(row, first, 0);
   assert.equal(initial.size, 0);
-  assert.equal(row.audio.type, 'audio/mpeg');
-  assert.deepEqual(await row.audio.arrayBuffer(), await file.arrayBuffer());
-  assert.equal(slotFor(next, first, 1).audio, undefined);
-  assert.equal(slotFor(next, other, 0).active, false);
-  const view = privateAnswer(row, first, 0);
-  assert.match(view, /<audio controls/);
-  assert.match(view, /Listen once/);
-  assert.doesNotMatch(view, /data-voice|speechSynthesis|<script>|<audio onplay/);
-  const cleared = await updateSlot(next, first, 0, { ...row, removeAudio: true });
-  const textOnly = privateAnswer(slotFor(cleared, first, 0), first, 0);
-  assert.match(textOnly, /Chưa có bản thu riêng/);
-  assert.doesNotMatch(textOnly, /<audio controls|data-voice/);
-  await assert.rejects(
-    updateSlot(next, first, 0, { file: new File(['x'], 'demo.html') }),
-    /Chọn MP3/,
-  );
-  await assert.rejects(updateSlot(next, first, 0, { file: new File([], 'empty.wav') }), /trống/);
-  assert.equal(slotFor(next, first, 0).audio, row.audio);
+  assert.equal(slotFor(next, first, 1).answer, undefined);
+  assert.equal(slotFor(next, topicFor('w1', 1), 0).active, false);
+  assert.match(view, /Recall the key/);
+  assert.match(view, /&lt;audio/);
+  assert.doesNotMatch(view, /data-voice|speechSynthesis|<script>|<audio|type="file"/);
+  for (const ext of ['mp3', 'ogg', 'webm', 'wav', 'm4a']) {
+    const name = 's1-01-1.' + ext;
+    assert.equal(fileSlot(name), null);
+    await assert.rejects(prepareFiles([new File(['x'], name)], next), /chưa hợp lệ/);
+  }
+  await assert.rejects(updateSlot(next, first, 0, { answer: 'x'.repeat(64001) }), /64 KB/);
+  assert.equal(slotFor(await updateSlot(next, first, 0, {}), first, 0).active, false);
 });
 test('A batch upload is available in the same Writing answer slot as one-at-a-time edits', async () => {
   const { slotFor } = await import('../dist/client/features/aptis/materials.mjs');
   const data = await prepareFiles(
-    [
-      new File(['a'], 'w4-40-2.txt'),
-      new File(['b'], 'w4-40-2.m4a'),
-      new File(['c'], 'w4-40-tip.txt'),
-    ],
+    [new File(['a'], 'w4-40-2.txt'), new File(['c'], 'w4-40-tip.txt')],
     new Map(),
   );
   const item = slotFor(data, topicFor('w4', 40), 1);
   assert.equal(item.answer, 'a');
   assert.equal(item.tip, 'c');
-  assert.equal(await item.audio.text(), 'b');
+  assert.equal(item.active, true);
   assert.equal(slotFor(data, topicFor('w4', 39), 1).active, false);
+});
+
+test('Each of the 737 answer positions has a recall cue and a tip', async () => {
+  const { keyHint } = await import('../dist/client/features/aptis/source-dialog.js');
+  for (const t of topics)
+    for (const [i] of t.fields.entries()) {
+      const key = keyHint(t, i);
+      assert.ok(key?.trim() && t.tip, t.id);
+      assert.doesNotMatch(key, /undefined|NaN/);
+    }
 });

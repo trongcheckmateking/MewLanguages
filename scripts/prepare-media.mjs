@@ -18,7 +18,6 @@ if (existsSync(restore)) {
 for (const [name, count] of Object.entries({
   audio: 1234,
   'audio-exam': 182,
-  'audio-aptis': 316,
 })) {
   const dir = new URL('../dist/client/' + name + '/', import.meta.url);
   if (!existsSync(dir) || readdirSync(dir).filter((x) => x.endsWith('.mp3')).length < count)

@@ -50,7 +50,7 @@ export function orderResult(q, report) {
  <p>${esc(q.why)}</p>
  ${report.perfect ? '' : '<button class="btn" data-fix-order>Chỉnh lại bài vừa làm</button>'}
  </div>
- <div class="ao-solution"><div><b>Đoạn văn đúng</b><button data-voice="en-GB" data-text="${esc([q.intro, ...q.sentences].join(' '))}">${icon('volume')} Nghe cả đoạn</button></div>
+ <div class="ao-solution"><div><b>Đoạn văn đúng</b></div>
  <p lang="en">${esc([q.intro, ...q.sentences].join(' '))}</p>
  <details><summary>Xem key theo từng câu</summary><ol>${q.questions.map(({ code }, i) => `<li><code>${esc(code)}</code> <span lang="en">${esc(q.sentences[i])}</span></li>`).join('')}</ol></details>
  </div>`;

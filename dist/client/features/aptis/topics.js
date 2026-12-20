@@ -3,11 +3,9 @@ import { scene } from './scene.mjs';
 import { practiceFor } from './answers.mjs';
 import { captions, parts, entries, topicFor, topicLink, tipIndexes } from './catalog.mjs';
 import { allowedTypes, prepareFiles } from './materials.mjs';
-import { recordBlock, stopVoice } from '../../media.js';
 import { esc, fold, icon } from '../../ui.js';
 import { voiceDB } from '../account/account.js';
 
-let closeAnswers;
 let owner = null,
   materials = new Map(),
   drafts = new Map(),
@@ -48,14 +46,14 @@ export function writingLinks(i) {
 }
 function picker(id) {
   return `<details class="at-import"><summary>${icon('book')} Tài liệu riêng · <span data-file-count>${materials.size}</span> tệp</summary>
- <p>Để thêm nhanh từng đáp án, chọn “Xem đáp án” rồi “Tài liệu của tôi”. Nếu có nhiều tệp đề, mẹo, ảnh hay bản thu được phép sử dụng, mở chúng cùng lúc ở đây. Tệp chỉ mở trong bộ nhớ của thẻ này. Tải lại trang sẽ đóng tệp. MEW không đưa tệp lên máy chủ.</p>
+ <p>Để thêm nhanh từng đáp án, chọn “Xem đáp án” rồi “Tài liệu của tôi”. Nếu có nhiều tệp đề, mẹo hay ảnh được phép sử dụng, mở chúng cùng lúc ở đây. Tệp chỉ mở trong bộ nhớ của thẻ này. Tải lại trang sẽ đóng tệp. MEW không đưa tệp lên máy chủ.</p>
  <p>Đặt tên theo mã bài. Ví dụ với <b>${id}</b></p>
  <ul>
  <li>Đề và mẹo dùng <code>${id}-prompt.txt</code>, <code>${id}-tip.txt</code>.</li>
- <li>Mẫu thứ nhất dùng <code>${id}-1.txt</code> và <code>${id}-1.mp3</code>. Đổi số cuối cho các ô tiếp theo.</li>
+ <li>Mẫu thứ nhất dùng <code>${id}-1.txt</code>. Đổi số cuối cho các ô tiếp theo.</li>
  <li>Ảnh Part 2–3 dùng <code>s2-01-img1.jpg</code> hoặc cặp <code>s3-01-img1.jpg</code>, <code>s3-01-img2.jpg</code>.</li>
  </ul>
- <p>Chọn nhiều bài cùng lúc. Giới hạn mỗi tệp là 64 KB với TXT, 6 MB với ảnh và 20 MB với âm thanh.</p>
+ <p>Chọn nhiều bài cùng lúc. Giới hạn mỗi tệp là 64 KB với TXT và 6 MB với ảnh.</p>
  <div class="actions"><label class="btn">Chọn tệp <input type="file" multiple data-private-files accept="${allowedTypes}"></label>
  <button class="btn" data-release-files>Gỡ tệp khỏi thẻ</button></div>
  <p role="status" data-file-status></p></details>`;
@@ -71,18 +69,16 @@ function personal(t) {
   const slots = t.fields
     .map((field, i) => {
       const n = i + 1;
-      if (!get(t, n) && !get(t, n, 'audio')) return '';
+      if (!get(t, n)) return '';
       return `<details class="key-hint"><summary>${n} · ${field} · Tệp riêng</summary>
-  ${get(t, n) ? `<p class="at-verbatim" lang="en">${esc(get(t, n))}</p>` : ''}
-  ${get(t, n, 'audio') ? `<audio data-local="${n}" aria-label="Âm thanh riêng · ${field}" preload="none" controls></audio>` : ''}</details>`;
+  <p class="at-verbatim" lang="en">${esc(get(t, n))}</p>
+</details>`;
     })
     .join('');
   if (!slots && !pictures && !get(t, 'prompt') && !get(t, 'tip')) return '';
   return `<article class="panel at-personal"><small>TÀI LIỆU RIÊNG · ${t.id}</small>${text('prompt', 'Đề bài')}<div class="at-pics">${pictures}</div>${slots}${text('tip', 'Mẹo của bạn')}</article>`;
 }
 
-const hear = (text, label = 'Nghe đề') =>
-  `<button class="btn" data-voice="en-GB" data-text="${esc(text)}">${icon('volume')} ${label}</button>`;
 function reveal(t, i) {
   return `<button type="button" class="ap-reveal" data-answer="${t.index}" data-model="${i}" aria-haspopup="dialog" aria-label="Xem đáp án ${i + 1} · ${esc(t.title)}">Xem đáp án${t.k === 0 ? ' ' + (i + 1) : ''}</button>`;
 }
@@ -96,7 +92,7 @@ function indexList(p) {
 ${
   list
     ? `<table class="ap-table ${two ? 'ap-double' : ''}"><thead><tr><th>STT</th><th>Tên câu hỏi</th><th>Đáp án${two ? ' 1' : ''}</th>${two ? '<th>Đáp án 2</th>' : ''}</tr></thead><tbody>
-${entries[p].map((t) => `<tr data-at-tile><td>${pad(t.index)}</td><td><a href="${topicLink(t)}"><b lang="en">${esc(practiceFor(t).questions[0].question)}</b><span>${esc(t.title)} · Luyện nói →</span><small data-at-badge>${hasFile(t) ? 'Có tệp' : ''}</small></a></td><td>${reveal(t, 0)}</td>${two ? `<td>${reveal(t, 1)}</td>` : ''}</tr>`).join('')}</tbody></table>`
+${entries[p].map((t) => `<tr data-at-tile><td>${pad(t.index)}</td><td><a href="${topicLink(t)}"><b lang="en">${esc(practiceFor(t).questions[0].question)}</b><span>${esc(t.title)} · Xem key</span><small data-at-badge>${hasFile(t) ? 'Có tệp' : ''}</small></a></td><td>${reveal(t, 0)}</td>${two ? `<td>${reveal(t, 1)}</td>` : ''}</tr>`).join('')}</tbody></table>`
     : `<div class="ap-options">${entries[p].map((t) => `<a data-at-tile href="${topicLink(t)}"><small>${pad(t.index)}</small>${esc(t.title)}<small data-at-badge>${hasFile(t) ? 'Có tệp' : ''}</small></a>`).join('')}</div>`
 }
 <p data-at-empty hidden>Chưa có mục khớp. Thử đổi từ khóa.</p></section>`;
@@ -121,7 +117,7 @@ function training(t) {
    .slice(0, t.k === 0 ? 1 : 3)
    .map(
      (q, i) =>
-       `<tr><td>${i + 1}</td><td lang="en">${esc(q.question)}<div>${hear(q.question)}</div></td><td>${reveal(t, i)} ${t.k === 0 ? reveal(t, 1) : ''}</td></tr>`,
+       `<tr><td>${i + 1}</td><td lang="en">${esc(q.question)}</td><td>${reveal(t, i)} ${t.k === 0 ? reveal(t, 1) : ''}</td></tr>`,
    )
    .join('')}</tbody></table>`
      : questions.map((q, j) => field(t, q, j)).join('')
@@ -140,10 +136,10 @@ function topic(t) {
  <a class="textlink" href="${speak ? locationFor(t.part) : '#keys/writing'}">${speak ? 'Danh sách' : 'Đổi CLB'}</a>
  <a class="btn primary" href="${next ? topicLink(next) : speak ? locationFor(t.part) : '#keys/writing'}">${next ? 'Next →' : 'Hoàn tất ✓'}</a></nav>
  <details class="key-hint"><summary>${icon('target')} Mẹo ghi nhớ · ${captions[t.k]}</summary>
- <p>${t.tip}</p>${speak ? `<strong lang="en">${esc(t.phrase)}</strong> ${hear(t.phrase, 'Nghe cụm từ')}` : ''}
+ <p>${t.tip}</p>${speak ? `<strong lang="en">${esc(t.phrase)}</strong>` : ''}
  ${mapped.length ? `<p>Mẹo Part 2 tương ứng số ${mapped.join(' và ')}. ${t.index === 1 ? 'Hai mục đầu có cùng câu hỏi phụ.' : t.index === 27 ? 'Mục mẹo 28 · Khi kể về một món quà, hãy nói rõ ai tặng, tặng khi nào và vì sao món quà đáng nhớ.' : ''}</p>` : ''}
  <a class="textlink" href="#keys/tips/${speak ? 'speaking' : 'writing'}">Xem các mẹo khác →</a></details>
- ${speak ? recordBlock('aptis-topic-' + t.id) : `<p class="helper">Bản nháp được giữ trong thẻ đến khi tải lại trang. <a class="textlink" href="#studio/${t.index - 1}">Mở phòng luyện hai thư →</a></p>`}`;
+ ${speak ? '' : `<p class="helper">Bản nháp được giữ trong thẻ đến khi tải lại trang. <a class="textlink" href="#studio/${t.index - 1}">Mở phòng luyện hai thư →</a></p>`}`;
 }
 export function topicPage(raw, num, clubs = false) {
   scope();
@@ -166,7 +162,7 @@ export function topicPage(raw, num, clubs = false) {
  <h1>${t ? `Question ${talk ? t.index : p[1]} of ${talk ? entries[p].length : 4} · ${esc(t.title)}` : clubs ? 'Học câu lạc bộ' : captions[parts.indexOf(p)]}</h1></header>
  ${clubs ? '' : `<nav class="at-parts">${links}</nav>`}
  ${t ? topic(t) : indexList(p)}
- <p class="helper">${t ? 'Mã bài ' + t.id + ' · ' : ''}Chủ đề tham khảo Aptis Free · Mẫu MEW dùng giọng máy. Để nghe đúng bản thu bạn có, mở Xem đáp án rồi chọn Tài liệu của tôi.</p>
+ <p class="helper">${t ? 'Mã bài ' + t.id + ' · ' : ''}Chủ đề tham khảo Aptis Free · Bài mẫu do MEW soạn. Để dùng key riêng, mở Xem đáp án rồi chọn Tài liệu của tôi.</p>
  ${picker((t || entries[p][0]).id)}
  <dialog class="ap-dialog" aria-labelledby="ap-heading"></dialog>
  </section>`;
@@ -213,25 +209,17 @@ function mountPractice(root, t, p) {
 function attach(root, t) {
   if (!t) return;
   for (const el of root.querySelectorAll('[data-local]')) {
-    const audio = el.tagName === 'AUDIO',
-      blob = get(t, el.dataset.local, audio ? 'audio' : 'image');
+    const blob = get(t, el.dataset.local, 'image');
     if (!blob) continue;
     const url = URL.createObjectURL(blob);
     urls.push(url);
     el.addEventListener('error', () => {
       el.replaceWith(document.createTextNode('Không đọc được tệp. Kiểm tra định dạng.'));
     });
-    if (audio)
-      el.addEventListener('play', () => {
-        stopVoice();
-        for (const a of root.querySelectorAll('audio')) if (a !== el) a.pause();
-      });
     el.src = url;
   }
 }
 export function mountTopics() {
-  closeAnswers?.();
-  closeAnswers = null;
   release();
   scope();
   const root = document.querySelector('.at-topic');
@@ -246,7 +234,6 @@ export function mountTopics() {
   const contextOwner = owner;
   const answers = bindAnswers(root, t, p, {
     files: () => materials,
-    stopVoice,
     replace(next) {
       if (!root.isConnected || contextOwner !== voiceDB()) return false;
       materials = next;
@@ -254,7 +241,6 @@ export function mountTopics() {
       return true;
     },
   });
-  closeAnswers = answers.cleanup;
   const refresh = () => {
     answers.refresh();
     release();

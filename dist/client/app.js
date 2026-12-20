@@ -485,8 +485,6 @@ function route() {
   const legacy =
     profile().track === 'aptis' &&
     [
-      'learn',
-      'start',
       'vocab',
       'skills',
       'exams',

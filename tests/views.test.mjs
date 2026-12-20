@@ -55,7 +55,11 @@ test('home, study plans, deep links, settings and sign-in render for each track'
       const content = room + menu.side + menu.top + plan;
       for (const [key, option] of Object.entries(courses)) {
         const allowed = option.language === course.language;
-        assert.equal(content.includes('href="#plan/' + key + '"'), allowed, track + ' link ' + key);
+        assert.equal(
+          content.includes(key === 'aptis' ? 'href="#keys"' : 'href="#plan/' + key + '"'),
+          allowed,
+          track + ' link ' + key,
+        );
         if (!allowed) assert.ok(!content.includes(option.language), track + ' label ' + key);
       }
       if (track !== 'toeic') {
@@ -145,7 +149,7 @@ test('languages stay isolated, including every skill, coach, drill and course sw
   syncTrack(['learn', 'zh']);
   assert.equal(profile().track, 'hsk');
   syncTrack(['learn', 'en']);
-  assert.equal(profile().track, 'aptis');
+  assert.equal(profile().track, 'toeic');
   page('plan/toeic');
   syncTrack(['learn', 'zh']);
   syncTrack(['learn', 'en']);
@@ -161,7 +165,7 @@ test('A2 vocabulary has its own filter and links to practice for each of the twe
   assert.doesNotMatch(vocab, /href="#unit\/b11/);
   assert.match(page('vocab/all'), /href="#unit\/b11/);
 });
-test('Key Aptis hides solutions on entry, exposes selectable options, local audio and transcripts', () => {
+test('Key Aptis hides solutions on entry, exposes selectable options, transcripts without audio', () => {
   for (const path of [
     'keys/reading',
     'keys/listening',
@@ -182,8 +186,7 @@ test('Key Aptis hides solutions on entry, exposes selectable options, local audi
   }
   const one = page('keys/short/1');
   assert.equal(one.match(/type="radio"/g).length, 3);
-  assert.match(one, /audio-aptis\/short-1\.mp3/);
-  assert.match(one, /Xem lời thoại/);
+  assert.match(one, /<details open class="ak-transcript"/);
   assert.match(one, /Kiểm tra/);
   assert.doesNotMatch(one, /Chính xác!|Key A<|Chưa đúng/);
   for (const [g, n] of Object.entries({
@@ -196,9 +199,17 @@ test('Key Aptis hides solutions on entry, exposes selectable options, local audi
     people: 14,
     headings: 11,
   })) {
-    for (let i = 1; i <= n; i++) assert.match(page('keys/' + g + '/' + i), /data-grade/);
+    for (let i = 1; i <= n; i++) {
+      const html = page('keys/' + g + '/' + i);
+      assert.match(html, /data-grade/);
+      assert.doesNotMatch(html, /<audio|data-voice|data-rec-key|data-replay|data-twice|\.mp3/);
+      assert.equal(
+        html.includes('ak-transcript'),
+        ['short', 'pairs', 'speakers', 'long'].includes(g),
+      );
+    }
   }
-  assert.match(page('keys/listen/1/15'), /pairs-1.mp3/);
+  assert.match(page('keys/listen/1/15'), /<strong>Speaker 4<\/strong>/);
   assert.match(page('keys/read/1/5'), /Luyện nhớ mã/);
   assert.doesNotMatch(page('keys/short/%3Cimg%3E'), /%3Cimg|<img/);
 });
@@ -280,7 +291,8 @@ test('Aptis memory cards, local models and Mew tests use distinct paths and prog
       { hook, casual, formal } = writingKey(i, proposal);
     assert.ok(html.includes(hook) && html.includes(name));
     assert.doesNotMatch(html, /aixstores|target="_blank"/);
-    assert.equal(html.match(/Nghe thư/g).length, 2);
+    assert.equal(html.match(/class="key-letter"/g).length, 2);
+    assert.doesNotMatch(html, /data-voice|Nghe thư|<audio/);
     for (const [text, min, max] of [
       [casual, 40, 55],
       [formal, 120, 150],
@@ -293,7 +305,7 @@ test('Aptis memory cards, local models and Mew tests use distinct paths and prog
   assert.equal(examples.size, 80);
   for (let i = 1; i <= 4; i++) {
     const html = page('keys/speak/' + i);
-    assert.ok(html.includes('aptis-speak-' + i));
+    assert.ok(html.includes('Bài nói mẫu MEW · Part ' + i));
     assert.doesNotMatch(html, /aixstores|target="_blank"/);
   }
 });
@@ -307,8 +319,9 @@ test('Aptis has four local skills and no band, external study link or grammar en
   assert.equal(page('keys/tips/listening').match(/href="#keys\/memo\/speakers\/\d+"/g).length, 18);
   assert.match(page('keys/tips/listening'), /W · B · M · B \(2010\)/);
   assert.match(page('keys/tips/reading'), /href="#keys\/memo\/headings\/11"/);
-  assert.equal(page('keys/tips/writing').match(/Nghe mẫu/g).length, 2);
-  for (let n = 1; n <= 4; n++) assert.match(page('keys/speak/' + n), /Nghe mẫu/);
+  assert.equal(page('keys/tips/writing').match(/class="ak-example"/g).length, 2);
+  for (let n = 1; n <= 4; n++)
+    assert.doesNotMatch(page('keys/speak/' + n), /Nghe mẫu|data-voice|<audio|data-rec-key/);
   const hub = page('keys');
   assert.equal(hub.match(/class="lane-/g).length, 4);
   for (const path of ['keys/solutions', 'keys/solutions/1', 'keys/tips/grammar', 'keys/grammar/1'])
@@ -461,7 +474,7 @@ test('Aptis starts with an eight-format recall circuit and prioritises missed ke
   assert.ok(page('plan/aptis').includes('href="#keys/round"'));
   assert.ok(!page('plan/jlpt').includes('href="#keys/round"'));
 });
-test('Every Speaking and Writing position opens in MEW. Drafts and recorder IDs belong to a single topic', async () => {
+test('Every Speaking and Writing position opens in MEW. Drafts stay on the topic without voice controls', async () => {
   const { topics, topicLink } = await import('../dist/client/features/aptis/catalog.mjs');
   assert.match(page('keys/speaking'), /144 MỤC/);
   assert.match(page('studio/39'), /href="#keys\/topics\/w4\/40"/);
@@ -470,8 +483,8 @@ test('Every Speaking and Writing position opens in MEW. Drafts and recorder IDs 
     assert.ok(html.includes('Mã bài ' + t.id));
     assert.ok(html.includes(t.title));
     assert.doesNotMatch(html, /https?:|target="_blank"/);
-    if (t.k < 4) assert.ok(html.includes('data-rec-key="aptis-topic-' + t.id + '"'));
-    else assert.equal((html.match(/data-at-draft=/g) || []).length, t.fields.length);
+    assert.doesNotMatch(html, /data-voice|data-rec-key|<audio|\.mp3|Giọng đọc|bản thu/);
+    if (t.k >= 4) assert.equal((html.match(/data-at-draft=/g) || []).length, t.fields.length);
   }
   assert.match(page('keys/topics/s2/27'), /Mục mẹo 28/);
   assert.match(page('keys/topics/constructor/2'), /data-at-search/);
@@ -525,4 +538,29 @@ test('Aptis uses in-place answer buttons, numbered forms, and same-club paging',
       assert.equal(html.match(/data-answer=/g).length, [5, 1, 3, 2][k - 1]);
       if (k < 4) assert.ok(html.includes('href="#keys/topics/w' + (k + 1) + '/' + club + '">Next'));
     }
+});
+
+test('English always offers TOEIC after Aptis, preserving the existing score band and exam links', () => {
+  saveDoc('plan', choose(profile(), 'toeic', 't600'));
+  page('keys');
+  assert.equal(profile().track, 'aptis');
+  const home = dashboard(pathway, () => '');
+  assert.match(home, /class="key-direct"[^]*#plan\/toeic[^]*#keys/);
+  assert.match(page('keys'), /href="#plan\/toeic"/);
+  syncTrack(['learn', 'en']);
+  assert.equal(profile().track, 'toeic');
+  assert.equal(profile().path, 't600');
+  const room = languageHome(pathway, () => '');
+  assert.match(room, /#plan\/toeic/);
+  assert.match(room, /#keys/);
+  assert.doesNotMatch(room, /Aptis · C1|C1 · Mở lộ trình|#plan\/aptis/);
+  const view = page('plan/toeic');
+  for (const route of ['skills', 'vocab', 'exams/toeic', 'keys'])
+    assert.ok(view.includes('href="#' + route + '"'));
+  page('keys');
+  syncTrack(['exams', 'toeic']);
+  assert.equal(profile().track, 'toeic');
+  page('keys');
+  syncTrack(['start', 'en']);
+  assert.equal(profile().track, 'toeic');
 });

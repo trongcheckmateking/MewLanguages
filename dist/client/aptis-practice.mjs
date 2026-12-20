@@ -1,6 +1,6 @@
 import { story } from './aptis-stories.mjs';
 import { keyData } from './key-data.mjs';
-import { audioName, listening, listeningGroups } from './aptis-audio.mjs';
+import { listening, listeningGroups } from './aptis-audio.mjs';
 import { modules } from './modules.mjs';
 import { questionsFor } from './drills.mjs';
 
@@ -8,10 +8,10 @@ const grammar = modules
   .filter((m) => m.track === 'aptis')
   .flatMap((m) => questionsFor(m.id, 'grammar'));
 export const groups = {
-  short: ['Listening 1–13', 'Nghe và chọn đáp án', 'listening_question1_13'],
+  short: ['Listening 1–13', 'Đọc lời thoại và chọn đáp án', 'listening_question1_13'],
   pairs: ['Listening 14', 'Ghép bốn người nói', 'listening_question14'],
   speakers: ['Listening 15', 'Ai đồng ý với nhận định?', 'listening_meo_cau15_method2'],
-  long: ['Listening 16–17', 'Nghe và chọn hai ý', 'listening_question16_17'],
+  long: ['Listening 16–17', 'Đọc lời thoại và chọn hai ý', 'listening_question16_17'],
   gaps: ['Reading 1', 'Chọn từ điền vào chỗ trống', 'reading_question1'],
   order: ['Reading 2–3', 'Sắp xếp câu thành đoạn văn', 'reading_question2'],
   people: ['Reading 4', 'Ghép ý với người viết', 'reading_question4'],
@@ -180,8 +180,7 @@ function reading(g, i) {
 export function exercise(group, i, male = false) {
   if (!Object.hasOwn(lengths, group) || !Number.isInteger(i) || i < 0 || i >= lengths[group])
     return null;
-  if (listeningGroups.includes(group))
-    return { ...listening(group, i, male), audio: '/audio-aptis/' + audioName(group, i, male) };
+  if (listeningGroups.includes(group)) return listening(group, i, male);
   if (group === 'grammar') {
     const { label, choices, answer, why } = grammar[i];
     return {

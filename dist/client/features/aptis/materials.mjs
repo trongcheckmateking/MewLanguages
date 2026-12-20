@@ -2,11 +2,6 @@
 import { byTopic } from './catalog.mjs';
 const acceptMap = {
   txt: 'text/plain',
-  mp3: 'audio/mpeg',
-  m4a: 'audio/mp4',
-  wav: 'audio/wav',
-  ogg: 'audio/ogg',
-  webm: 'audio/webm',
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg',
   png: 'image/png',
@@ -41,10 +36,7 @@ export async function prepareFiles(files, previous) {
     if (incoming.has(meta.key)) throw Error('Trùng vị trí trong cùng lần mở · ' + file.name);
     if (previous.has(meta.key))
       throw Error('Đã có tài liệu ở vị trí này. Gỡ tài liệu đã mở trước khi đổi · ' + file.name);
-    if (
-      !file.size ||
-      file.size > (meta.type === 'text' ? 64000 : meta.type === 'image' ? 6000000 : 20000000)
-    )
+    if (!file.size || file.size > (meta.type === 'text' ? 64000 : 6000000))
       throw Error('Tệp trống hoặc quá lớn · ' + file.name);
     bytes += file.size;
     if (bytes > 512000000) throw Error('Tối đa 512 MB mỗi lần mở.');
@@ -61,26 +53,14 @@ export async function prepareFiles(files, previous) {
   }
   return data;
 }
-export const audioTypes = Object.entries(acceptMap)
-  .filter(([, mime]) => mime.startsWith('audio/'))
-  .map(([ext]) => '.' + ext)
-  .join(',');
-
-// Keep an attached answer isolated from the built-in material, including its spoken track.
 export function slotFor(materials, topic, index) {
   const get = (slot, type = 'text') => materials.get([topic.id, slot, type].join('/'));
   const answer = get(index + 1),
-    audio = get(index + 1, 'audio'),
     tip = get('tip'),
     prompt = get('prompt');
-  return { answer, audio, tip, prompt, active: !!(answer || audio || tip || prompt) };
+  return { answer, tip, prompt, active: !!(answer || tip || prompt) };
 }
-export async function updateSlot(
-  materials,
-  topic,
-  index,
-  { answer, prompt, tip, file, removeAudio },
-) {
+export async function updateSlot(materials, topic, index, { answer, prompt, tip }) {
   if (!byTopic.has(topic.id) || !Number.isInteger(index) || !topic.fields[index])
     throw Error('Chưa chọn đúng ô đáp án.');
   const next = new Map(materials);
@@ -97,15 +77,6 @@ export async function updateSlot(
     if (/[\0\uFFFD]/.test(value) || new Blob([value]).size > 64000)
       throw Error('Văn bản cần ở dạng UTF-8 và dưới 64 KB mỗi ô.');
     next.set(key, value);
-  }
-  const key = topic.id + '/' + (index + 1) + '/audio';
-  if (removeAudio) next.delete(key);
-  if (file) {
-    const ext = file.name.split('.').at(-1).toLowerCase();
-    if (!Object.hasOwn(acceptMap, ext) || !acceptMap[ext].startsWith('audio/'))
-      throw Error('Chọn MP3, M4A, WAV, OGG hoặc WebM.');
-    if (!file.size || file.size > 20000000) throw Error('Âm thanh trống hoặc vượt quá 20 MB.');
-    next.set(key, file.slice(0, file.size, acceptMap[ext]));
   }
   return next;
 }

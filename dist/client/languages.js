@@ -43,10 +43,14 @@ function plan(pathway, t, l, here) {
     next = track.levels[index + 1];
   const tabs = `<section class="pick"><div class="modes">${Object.entries(courses)
     .filter(([key]) => languageOf(key) === languageOf(t))
-    .map(([k, x]) => `<a href="#plan/${k}" ${k === t ? 'aria-current="page"' : ''}>${x.title}</a>`)
+    .map(
+      ([k, x]) =>
+        `<a href="#${k === 'aptis' ? 'keys' : 'plan/' + k}" ${k === t ? 'aria-current="page"' : ''}>${k === 'aptis' ? 'Aptis Key' : x.title}</a>`,
+    )
     .join('')}</div>
  <p class="helper">${track.intro || toeicBands[index].focus + '.' + (toeicBands[index].extension ? ' Đây là phần luyện mở rộng. Hãy làm thêm đề mới để đánh giá trình độ.' : '')}</p>
  <a class="textlink" href="#start/${languageOf(t)}">Học từ đầu · ${{ en: 'ABC và IPA', zh: 'Pinyin và thanh điệu', ja: 'Hiragana và Katakana' }[languageOf(t)]}</a>
+ ${t === 'toeic' ? `<nav class="toeic-tools" aria-label="Học TOEIC"><a href="#vocab">${icon('cards')}Từ vựng</a><a href="#skills">${icon('book')}Bốn kỹ năng</a><a href="#exams/toeic">${icon('flag')}Luyện đề</a></nav>` : ''}
  <div class="levels modes">${track.levels.map((x) => `<button data-level="${x.id}" aria-pressed="${l === x.id}"><b>${x.name}</b><span>${t === 'toeic' ? x.goal : group(t, x.id).length + ' bài'}</span></button>`).join('')}</div></section>`;
   const extra = units[t + '/' + l];
   const body =
@@ -173,8 +177,8 @@ export function syncTrack([page, id, num, part]) {
   }
   if ((page === 'learn' || page === 'start') && Object.hasOwn(languageInfo, id)) {
     const options = languageInfo[id].tracks;
-    if (!options.includes(p.track))
-      saveDoc('plan', choose(p, id === 'en' && p.english === 'aptis' ? 'aptis' : options[0]));
+    // The English landing page always exposes TOEIC. Aptis has its own #keys route.
+    if (p.track !== options[0]) saveDoc('plan', choose(p, options[0]));
     return;
   }
   const toeic =

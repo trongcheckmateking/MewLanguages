@@ -24,7 +24,7 @@ const sources = {
   speakers: [
     'Listening 15',
     'listening_meo_cau15_method2',
-    '1 là nam, 2 là nữ, 0 là cả hai. Chọn giọng mở đầu đúng với phiên bản đang nghe.',
+    '1 là nam, 2 là nữ, 0 là cả hai. Chọn người nói trước để xem đúng mã.',
   ],
   long: [
     'Listening 16–17',
@@ -156,7 +156,7 @@ export function studio(raw) {
     label,
     text,
   ) => `<details class="key-hint"><summary>${label} · ${text.trim().split(/\s+/).length} từ</summary>
-   <p class="key-letter" lang="en">${esc(text)}</p><button class="btn" data-voice="en-GB" data-text="${esc(text)}">${icon('volume')} Nghe thư</button></details>`;
+   <p class="key-letter" lang="en">${esc(text)}</p></details>`;
   return `<section class="key-house"><a class="ak-back" href="#keys">‹ Aptis Key</a>
   <header class="key-title"><div><small>WRITING · ${i + 1}/${clubs.length}</small><h1>${esc(name)}</h1></div>
   <label for="club">Chọn key <select id="club">${clubs.map(([s], j) => `<option value="${j}" ${i === j ? 'selected' : ''}>${j + 1}. ${s}</option>`).join('')}</select></label></header>
@@ -164,12 +164,12 @@ export function studio(raw) {
   <div class="key-writing"><article class="panel unit-form">
   <small>MẪU MEW · THƯ CÂU LẠC BỘ</small><p lang="en">${esc(prompt)}</p>
   <div class="key-phrase"><small>NHỚ 3 Ý</small><h2 lang="en">${esc(hook)}</h2><b lang="en">${esc(idea)}</b><p lang="en">${esc(reason)}</p>
-  <button class="btn" data-voice="en-GB" data-text="${esc([hook, idea, reason].join('. '))}">${icon('volume')} Nghe key</button></div>
+  </div>
   ${sample('Thư cho bạn', casual)}${sample('Thư cho quản lý', formal)}
   </article><section class="panel unit-form"><label for="club-note">Viết lại từ trí nhớ</label><p class="helper">Che hai mẫu thư, nhớ chủ đề rồi viết một đề nghị và lý do.</p>
   <textarea rows="10" lang="en" maxlength="2500" id="club-note" data-note="${id}">${esc(saved)}</textarea>
   <small><span id="club-count">${saved.match(/\S+/g)?.length || 0}</span> từ · Tự lưu bản nháp</small>
-  <div class="actions"><button class="btn" data-read="club-note" data-voice="en-GB">Nghe bài viết</button><a class="btn primary" href="#studio/${(i + 1) % clubs.length}">Key tiếp theo →</a></div></section></div></section>`;
+  <div class="actions"><a class="btn primary" href="#studio/${(i + 1) % clubs.length}">Key tiếp theo →</a></div></section></div></section>`;
 }
 document.addEventListener('submit', (e) => {
   if (e.target.id !== 'check-key') return;

@@ -80,6 +80,7 @@ function selected(page, tab, p, part) {
   if (page === 'vocab' && p.track === 'hsk') return 'hsk/vocab';
   if (['learn', 'start'].includes(page)) return page + '/' + languageOf(p.track);
   if (page === 'sentences' || page === 'sprint') return page + '/' + tab;
+  if (page === 'exams' && tab === 'toeic') return 'exams';
   if (page === 'plan' && ['aptis', 'toeic'].includes(tab)) return 'plan/' + tab;
   if (scoped.includes(page) || page === 'endgame') {
     const course = subjectOf(page, tab, p);
@@ -224,6 +225,7 @@ export function buildNavigation(page, tab, p, focus = p.track, part) {
     const side =
       [
         ...primary,
+        ['plan/toeic', 'route', 'TOEIC'],
         ['keys', 'list', title],
         ['keys/reading', 'book', 'Reading'],
         ['keys/listening', 'headphone', 'Listening'],
@@ -242,9 +244,7 @@ export function buildNavigation(page, tab, p, focus = p.track, part) {
         ['keys/tips', 'target', 'Mẹo nhớ'],
       ]
         .map((v) => row(v))
-        .join('') +
-      '<div class="room-nav-label">Tiếng Anh</div>' +
-      row(['plan/toeic', 'route', 'TOEIC']);
+        .join('');
     return {
       side,
       top: `<a class="where" href="#keys">${icon('book')}<span>${title}</span></a>`,
@@ -255,6 +255,7 @@ export function buildNavigation(page, tab, p, focus = p.track, part) {
   }
   let title;
   if (!t) {
+    primary.push(['plan/toeic', 'route', 'TOEIC'], ['keys', 'cards', 'Aptis Key']);
     primary.push(...personal.map((v) => (v[0] === 'mentor' ? ['mentor/' + focus, v[1], v[2]] : v)));
     title = primary.find(([k]) => k === page)?.[2] || other[page] || 'MEW';
   } else {

@@ -85,7 +85,8 @@ export function recentInfo(s, data = journey()) {
     stage === null
       ? null
       : Object.values(paths).find((path) => stage >= path.start && stage < path.end)?.range;
-  const detail = course.title + ' · ' + (range || name);
+  const detail =
+    s.track === 'aptis' ? 'Tiếng Anh · Ôn key' : course.title + ' · ' + (range || name);
   if (page === 'stories') {
     const row = data.stories?.[s.level],
       done = row?.step === 3;

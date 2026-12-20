@@ -205,6 +205,10 @@ export function dashboard(pathway, weeklyCard, card = homeCard()) {
  <div class="study-stage"><section class="journey-hero">${mascot()}${copy}</section>${dayBoard()}</div>
  ${paused}${strip}
  <div class="hub-section"><h2>Chọn môn học</h2></div>
+ <nav class="key-direct" aria-label="Chọn kỳ thi tiếng Anh">
+ <a href="#plan/toeic">${icon('route')}<span><b>TOEIC</b><small>Lộ trình 0–990</small></span></a>
+ <a href="#keys">${icon('cards')}<span><b>Aptis Key</b><small>Ôn 4 kỹ năng</small></span></a>
+ </nav>
  <div class="subject-grid">${tiles
    .map(
      (
@@ -215,7 +219,6 @@ export function dashboard(pathway, weeklyCard, card = homeCard()) {
  <div class="tile-label"><h3>${title}${icon('arrow')}</h3><p>${label}</p></div></a>`,
    )
    .join('')}</div>
- <div class="key-direct"><a href="#plan/toeic">TOEIC →</a><a href="#keys">Aptis Key →</a></div>
  ${focus === 'chess' || focus === 'aptis' ? '' : storyRibbon(focus, practiceLevel)}
  ${focus === 'aptis' ? keyStart() : courseTools(focus, activity)}
  ${communityLink()}
@@ -256,20 +259,23 @@ export function languageHome(pathway, weeklyCard) {
             : ['exams', 'flag', 'Kiểm tra', '7 câu mỗi bài'],
         ];
   return `<section class="postcard language-banner c${info.art} room-cover">${print(info.art)}<span lang="${lang}">${info.native}</span><h1>${info.title}</h1>
- <div><a class="room-start" href="#start/${lang}">${icon('play')} ${{ zh: 'Bắt đầu với Pinyin', ja: 'Bắt đầu với Hiragana', en: 'Bắt đầu với ABC' }[lang]}</a>${info.tracks.map((k) => `<a href="#plan/${k}">${courses[k].title}</a>`).join('')}</div></section>
+ <div><a class="room-start" href="#start/${lang}">${icon('play')} ${{ zh: 'Bắt đầu với Pinyin', ja: 'Bắt đầu với Hiragana', en: 'Bắt đầu với ABC' }[lang]}</a>${info.tracks.map((k) => `<a href="#${k === 'aptis' ? 'keys' : 'plan/' + k}">${k === 'aptis' ? 'Aptis Key' : courses[k].title}</a>`).join('')}</div></section>
  ${courseTools(t)}
  ${t === 'aptis' ? keyStart() : ''}
  ${continuation(pathway, weeklyCard, p)}
  ${levelOf(p) === courses[t].levels[0].id ? beginnerPath(lang) : `<details class="foundation-review"><summary>Ôn lại ${lang === 'ja' ? 'Kana' : 'bảng chữ cái'}, âm và câu cơ bản</summary>${beginnerPath(lang)}</details>`}
  ${storyRibbon(t, levelOf(p))}
  <div class="room-title"><h2>Lộ trình luyện thi</h2><a href="#home" class="textlink">Đổi ngôn ngữ</a></div>
- <section class="path-options">${info.tracks.map((k) => `<a href="#${k === 'aptis' ? 'keys' : 'plan/' + k}" class="panel"><b>${k === 'aptis' ? 'Aptis Key' : courses[k].title}</b><span>${{ toeic: '0 đến 990 · 5 khoảng điểm', aptis: 'Reading · Listening · Speaking · Writing', hsk: 'HSK 1 đến 6 và nhóm 7–9', jlpt: 'N5 đến N1' }[k]}</span><small>${currentTitle(p, k).split(' · ').pop()} · Mở lộ trình</small></a>`).join('')}
+ <section class="path-options">${info.tracks.map((k) => `<a href="#${k === 'aptis' ? 'keys' : 'plan/' + k}" class="panel"><b>${k === 'aptis' ? 'Aptis Key' : courses[k].title}</b><span>${{ toeic: '0 đến 990 · 5 khoảng điểm', aptis: 'Reading · Listening · Speaking · Writing', hsk: 'HSK 1 đến 6 và nhóm 7–9', jlpt: 'N5 đến N1' }[k]}</span><small>${k === 'aptis' ? 'Mở kho key' : currentTitle(p, k).split(' · ').pop() + ' · Mở lộ trình'}</small></a>`).join('')}
  <a class="panel tutor-link" href="#coach"><b>${icon('target')} Luyện theo mục tiêu</b><span>${lang === 'en' ? 'Nói, viết và từ vựng theo cấp A1–C1' : 'Nói, viết và đặt câu theo cấp đang học'}</span><small>Chọn kỹ năng và nhận gợi ý</small></a></section>
  <section class="quick"><h2>Luyện nhanh</h2><div>${shortcuts.map(([url, g, title, desc]) => `<a href="#${url}"><i>${icon(g)}</i><span><b>${title}</b><small>${desc}</small></span></a>`).join('')}</div></section>
  <div class="actions section"><a class="btn" href="#sentences/${levelOf(p)}">${icon('headphone')} Nghe và ghép câu</a>${Object.entries(
    packs,
  )
-   .filter(([, v]) => info.tracks.includes(v.track) && v.level === levelOf(p, v.track))
+   .filter(
+     ([, v]) =>
+       v.track !== 'aptis' && info.tracks.includes(v.track) && v.level === levelOf(p, v.track),
+   )
    .map(
      ([key, v]) => `<a class="btn" href="#sprint/${key}">${icon('zap')}${v.label} · ${v.title}</a>`,
    )

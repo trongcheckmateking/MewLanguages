@@ -12,7 +12,6 @@ import {
 import { esc, icon, toast, fold } from './ui.js';
 import { readDoc, saveDoc } from './features/account/account.js';
 import { exercise, gradeExercise, groups, lengths, sequence, series } from './aptis-practice.mjs';
-import { recordBlock, stopVoice } from './media.js';
 
 const memo = () => readDoc('aptis') || {};
 const save = (id, value) => saveDoc('aptis', { ...memo(), [id]: value });
@@ -38,8 +37,8 @@ const progress = (items) => {
 };
 const lanes = [
   ['reading', 'book', 'Reading', '109 key', 'Điền từ, xếp câu, ghép ý và tiêu đề'],
-  ['listening', 'headphone', 'Listening', '299 key', 'Nghe từ khóa, ghép người nói và ý chính'],
-  ['speaking', 'mic', 'Speaking', '144 mục', 'Nghe cụm từ, xem gợi ý và thu âm theo chủ đề'],
+  ['listening', 'headphone', 'Listening', '299 key', 'Đọc lời thoại, ghép người nói và ý chính'],
+  ['speaking', 'mic', 'Speaking', '144 mục', 'Nhớ ý và đối chiếu câu trả lời theo chủ đề'],
   ['writing', 'edit', 'Writing', '40 chủ đề', 'Luyện từng phần theo câu lạc bộ, đối chiếu thư mẫu'],
 ];
 
@@ -81,17 +80,17 @@ function lane([k, g, label, count]) {
 }
 export function hub() {
   return `<section class="key-house key-hub"><header class="key-title"><div><small>TIẾNG ANH</small><h1>Aptis Key</h1></div>
- <a class="btn" href="#keys/bank">${icon('search')} Tra nhanh 408 key</a></header>
+ <div class="actions"><a class="btn" href="#plan/toeic">${icon('route')} TOEIC</a><a class="btn" href="#keys/bank">${icon('search')} Tra nhanh 408 key</a></div></header>
  <div class="key-lanes">${lanes.map(lane).join('')}
  <article><h2>${icon('repeat')} Ôn tập</h2><div class="ap-links"><a href="#keys/round">Ôn nhanh 8 key</a><a href="#keys/wrong">Cần ôn · ${selectedList('wrong').length}</a><a href="#keys/saved">Đã lưu · ${selectedList('saved').length}</a></div></article>
  <article><h2>${icon('cards')} Ghi nhớ</h2><div class="ap-links"><a href="#keys/memo">Thẻ nhớ và bản tải</a><a href="#keys/tips">Mẹo nhớ key</a><a href="#studio">Luyện viết hai thư</a></div></article>
- </div><p class="helper">MEW tóm tắt mã và ý từ bộ tự luyện Aptis Free. Đề luyện, tranh và bài mẫu do MEW soạn. Âm thanh dùng giọng máy.</p></section>`;
+ </div><p class="helper">MEW tóm tắt mã và ý từ bộ tự luyện Aptis Free. Đề luyện, tranh và bài mẫu do MEW soạn.</p></section>`;
 }
 const model = (
   label,
   text,
 ) => `<details class="ak-example"><summary>${label} · ${text.trim().split(/\s+/).length} từ</summary><p lang="en">${esc(text)}</p>
- <button type="button" class="btn" data-voice="en-GB" data-text="${esc(text)}">${icon('volume')} Nghe mẫu</button></details>`;
+ </details>`;
 function guideIndex() {
   return (
     heading(
@@ -100,7 +99,7 @@ function guideIndex() {
     ) +
     `<div class="ak-list">
  ${[
-   ['listening', 'Listening · 17 mẹo nhớ giọng nói', 'headphone'],
+   ['listening', 'Listening · 17 mẹo nhớ ý kiến', 'headphone'],
    ['reading', 'Reading · 11 câu chuyện nhớ tiêu đề', 'book'],
    ['speaking', 'Speaking · 4 khung nói và bài mẫu', 'mic'],
    ['writing', 'Writing · Hai email cho cùng một đề', 'edit'],
@@ -168,8 +167,7 @@ function speaking(part) {
     return (
       heading('Speaking · Part ' + part, 'Key ý · Mẫu MEW', '/speaking', 'Speaking') +
       `<div class="ak-list"><section class="panel"><h2>${hooks[part - 1]}</h2><p lang="en">${prompt}</p>
-  <button class="btn" data-voice="en-GB" data-text="${prompt}">${icon('volume')} Nghe đề</button>
-  <p>${tips.speaking[part - 1][1]}</p>${model('Bài nói mẫu MEW · Part ' + part, spoken[part - 1])}${recordBlock('aptis-speak-' + part)}</section>
+  <p>${tips.speaking[part - 1][1]}</p>${model('Bài nói mẫu MEW · Part ' + part, spoken[part - 1])}</section>
   ${route('keys/speak/' + ((part % 4) + 1), 'Part ' + ((part % 4) + 1), 'mic')}</div>`
     );
   }
@@ -177,7 +175,7 @@ function speaking(part) {
   return `<section class="key-house key-speech">
   <div class="key-title"><div><a class="ak-back" href="#keys">Aptis Key</a><h1>Speaking</h1></div><small>144 MỤC · 4 PHẦN</small></div>
   <div class="speech-parts">${prompts.map((_, i) => `<article><a href="#keys/topics/s${i + 1}${i === 1 || i === 2 ? '/1' : ''}"><small>PART ${i + 1}</small><div><h2>${captions[i]}</h2><span>${entries['s' + (i + 1)].length} mục</span></div></a><a class="btn" href="#keys/speak/${i + 1}">${icon('mic')} Bài mẫu</a></article>`).join('')}</div>
-  <div class="key-title"><p class="helper">Bản thu chỉ lưu trên thiết bị này. Bài mẫu do MEW soạn.</p><a class="textlink" href="#keys/tips/speaking">Mẹo Speaking</a></div></section>`;
+  <div class="key-title"><p class="helper">Đọc đề, nhẩm câu trả lời rồi xem key và mẹo. Bài mẫu do MEW soạn.</p><a class="textlink" href="#keys/tips/speaking">Mẹo Speaking</a></div></section>`;
 }
 function shelf(k, raw) {
   const gs = groupIds[k],
@@ -247,7 +245,7 @@ function sets(mode) {
     heading(
       name + ' · Luyện theo bộ',
       listen
-        ? 'Mỗi bộ gồm 14 câu ngắn, 2 bài ghép và 2 bài nghe dài. Một số bài ghép được ôn lại giữa các bộ.'
+        ? 'Mỗi bộ gồm 14 câu ngắn, 2 bài ghép và 2 đoạn thoại dài. Một số bài ghép được ôn lại giữa các bộ.'
         : 'Mỗi bộ gồm 5 bài luyện. Bộ 12–14 dùng lại bài ghép tiêu đề của bộ 1–3 để ôn.',
     ) +
     `<div class="ak-sets">${Array.from({ length: series[mode] }, (_, i) => {
@@ -261,12 +259,10 @@ function review(mode) {
   const items = selectedList(mode);
   return (
     heading(mode === 'wrong' ? 'Ôn câu sai' : 'Câu đã lưu', items.length + ' mục') +
-    `<div class="ak-list">${items.map(([g, i]) => route('keys/' + g + '/' + (i + 1) + '/' + mode, groups[g][0] + ' · Mục ' + (i + 1), 'repeat')).join('') || '<p>Chưa có câu nào trong danh sách này.</p>' + route('keys/short/1', 'Bắt đầu nghe', 'headphone')}</div>`
+    `<div class="ak-list">${items.map(([g, i]) => route('keys/' + g + '/' + (i + 1) + '/' + mode, groups[g][0] + ' · Mục ' + (i + 1), 'repeat')).join('') || '<p>Chưa có câu nào trong danh sách này.</p>' + route('keys/short/1', 'Học key đầu tiên', 'headphone')}</div>`
   );
 }
 let current = null,
-  speed = 1,
-  volume = 1,
   instant = false;
 const sessions = new Map();
 const memoKey = (x) => x.prefix + x.pos + (x.male ? '/m' : '');
@@ -332,12 +328,22 @@ function questionRows(q, picks, checked, group) {
     })
     .join('');
 }
-function audio(q, x) {
-  return `<div class="ak-player">
- <audio controls preload="metadata" aria-label="Bài nghe số ${x.i + 1}" src="${q.audio}"></audio>
- <select data-rate aria-label="Tốc độ nghe">${[0.65, 0.8, 1, 1.15, 1.3].map((rate) => `<option value="${rate}" ${rate === speed ? 'selected' : ''}>${rate}×</option>`).join('')}</select>
- <button data-replay aria-label="Nghe lại từ đầu" title="Nghe lại từ đầu">${icon('repeat')}</button></div>
- <div class="ak-source"><span>Giọng Mew · <span id="ak-plays">Nghe không giới hạn</span></span></div>`;
+function transcript(q, group) {
+  if (!q.lines) return '';
+  return `<details open class="ak-transcript"><summary>${icon('book')} Lời thoại · ${q.lines.length === 1 ? 'Đọc và chọn đáp án' : 'Đối chiếu từng người nói'}</summary>
+  ${q.lines
+    .map(([speaker, line], i) => {
+      const label =
+        group === 'speakers'
+          ? speaker === 'slt'
+            ? 'Woman'
+            : 'Man'
+          : group === 'pairs'
+            ? 'Speaker ' + (i + 1)
+            : '';
+      return `<p lang="en">${label ? `<strong>${label}</strong> ` : ''}${esc(line)}</p>`;
+    })
+    .join('')}</details>`;
 }
 function feedback(q, x) {
   const report = gradeExercise(q, x.picks);
@@ -354,7 +360,6 @@ function actions(q, x) {
  <div class="ak-aids">
  ${x.group === 'grammar' ? '' : `<a class="textlink" href="#keys/memo/${x.group}/${x.i + 1}">Ôn bằng thẻ · ${groups[x.group][0]}</a>`}
  ${['pairs', 'long'].includes(x.group) ? '<p class="helper">Aptis Free có đảo đáp án. Chữ cái chỉ đúng với thứ tự trên bài Mew này. Dùng thẻ để nhớ theo nghĩa.</p>' : ''}
- ${q.lines ? `<details><summary>${icon('book')} Xem lời thoại</summary>${q.lines.map(([v, line]) => `<p lang="en">${x.group === 'speakers' ? `<strong>${v === 'slt' ? 'Nữ' : 'Nam'} · </strong>` : ''}${esc(line)}</p>`).join('')}</details>` : ''}
  <details><summary>${icon('target')} Mẹo làm bài</summary><p>${tips[skill(x.group)][groupIds[skill(x.group)].indexOf(x.group)][1]}</p></details>
  </div>
 `;
@@ -381,14 +386,14 @@ function quiz(x) {
  <details class="ak-index"><summary>${icon('grid')} Danh sách</summary><div>${list.map((item, j) => `<a class="${result(item) === true ? 'yes' : result(item) === false ? 'no' : ''}" href="${x.prefix}${j + 1}" ${pos === j + 1 ? 'aria-current="step"' : ''}>${j + 1}</a>`).join('')}</div></details></div>
  <div class="ak-line"><i style="width:${(100 * pos) / list.length}%"></i></div>
  ${g === 'speakers' ? `<div class="ak-switch"><button data-first="f" aria-pressed="${!male}">Nữ nói trước</button><button data-first="m" aria-pressed="${male}">Nam nói trước</button></div>` : ''}
- ${q.audio ? audio(q, x) : `<div class="ak-source"><span>${q.order ? 'Bài luyện Mew · ' + esc(groups[g][0]) + ' · ' + (i + 1) : q.memory ? 'Luyện nhớ mã theo thứ tự' : 'Bài luyện Mew'}</span></div>`}
+ ${q.lines ? '' : `<div class="ak-source"><span>${q.order ? 'Bài luyện Mew · ' + esc(groups[g][0]) + ' · ' + (i + 1) : q.memory ? 'Luyện nhớ mã theo thứ tự' : 'Bài luyện Mew'}</span></div>`}
  ${q.title ? `<h1>${esc(q.title)}</h1>` : ''}
  ${q.questions.length > 1 ? `<p class="ak-task">${q.order ? 'Sắp xếp 5 câu sau thành một đoạn văn có nghĩa.' : task}${g === 'pairs' ? ' · Hai phương án không dùng' : ''}${q.memory ? ' · Mỗi mã dùng một lần' : ''}</p>` : ''}
  ${q.passage ? `<section class="ak-passage" lang="en">${q.passage.map((p) => `<p>${esc(p)}</p>`).join('')}</section>` : ''}
+ ${transcript(q, g)}
  <div id="ak-work">${actions(q, x)}</div>
  <details class="key-hint" data-show-key><summary>Xem key và mẹo nhớ</summary><div></div></details>
  <div class="ak-settings">${q.order ? '<span class="ao-shortcut">Alt + ↑ / ↓ để di chuyển câu</span>' : `<label><input type="checkbox" data-instant ${instant ? 'checked' : ''}> Chấm ngay khi chọn đủ</label>`}
- ${q.audio ? `<label><input type="checkbox" data-twice ${twice ? 'checked' : ''}> Nghe tối đa 2 lượt</label>` : ''}
  <button type="button" data-clock>${icon('clock')} <span>Hẹn giờ ${minutes(x)} phút</span></button></div></section>
  <div class="ak-progress-foot">${progress(list)}</div>
  </div>`;
@@ -431,13 +436,10 @@ function redrawWork(x) {
   if (badge)
     badge.className = result([x.group, x.i]) === false ? 'no' : result([x.group, x.i]) ? 'yes' : '';
 }
-let player,
-  twice = true,
-  alarm,
+let alarm,
   deadline = 0,
   clockPrefix = '';
 const minutes = (x) => (skill(x.group) === 'reading' ? 35 : 40);
-const counts = new Map();
 function tick() {
   const label = document.querySelector('[data-clock] span');
   if (!label) return;
@@ -457,10 +459,6 @@ function tick() {
 }
 function stop() {
   clearInterval(alarm);
-  if (player) {
-    player.pause();
-    player = null;
-  }
 }
 export function mountLab() {
   bindShelf();
@@ -474,7 +472,7 @@ export function mountLab() {
       if (!hint.open) return;
       const c = cue(group, i, male);
       hint.querySelector('div').innerHTML =
-        `<h3>${esc(c.answer)}</h3><p>${esc(c.tip)}</p><div class="actions"><button class="btn" data-voice="en-GB" data-text="${esc(c.voice)}">${icon('volume')} Nghe key</button><a class="textlink" href="${cardUrl(group, i)}">Thử nhớ lại →</a></div>`;
+        `<h3>${esc(c.answer)}</h3><p>${esc(c.tip)}</p><div class="actions"><a class="textlink" href="${cardUrl(group, i)}">Thử nhớ lại →</a></div>`;
     };
   }
   if (!document.querySelector('[data-clock]')) {
@@ -486,64 +484,6 @@ export function mountLab() {
     tick();
     alarm = setInterval(tick, 1000);
   }
-  const el = document.querySelector('#ak-quiz audio');
-  if (!el) return;
-  player = el;
-  el.defaultPlaybackRate = el.playbackRate = speed;
-  el.volume = volume;
-  const key = memoKey(current),
-    note = document.querySelector('#ak-plays');
-  const replay = document.querySelector('[data-replay]');
-  let started = false;
-  const update = () => {
-    const plays = counts.get(key) || 0;
-    const locked = twice && plays >= 2;
-    note.textContent = twice
-      ? 'Còn ' + Math.max(0, 2 - plays) + '/2 lượt'
-      : plays
-        ? 'Đã nghe ' + plays + ' lượt'
-        : 'Nghe không giới hạn';
-    replay.disabled = locked;
-    el.controls = !(locked && !started);
-    if (!el.controls) note.textContent = 'Hết lượt · bỏ giới hạn để nghe tiếp';
-  };
-  document.querySelector('[data-twice]').onchange = (e) => {
-    twice = e.target.checked;
-    if (twice) counts.set(key, started ? 1 : 0);
-    update();
-  };
-  el.onplaying = () => {
-    if (started) return;
-    const plays = counts.get(key) || 0;
-    if (twice && plays >= 2) {
-      el.pause();
-      update();
-      return;
-    }
-    started = true;
-    counts.set(key, plays + 1);
-    update();
-  };
-  el.onended = () => {
-    started = false;
-    update();
-  };
-  replay.onclick = () => {
-    if (started && !el.paused) el.pause();
-    started = false;
-    el.currentTime = 0;
-    el.play().catch(() => toast('Hãy mở lời thoại nếu âm thanh chưa tải được.'));
-  };
-  update();
-  el.onvolumechange = () => {
-    volume = el.volume;
-  };
-  el.onratechange = () => {
-    if (el.playbackRate > 0 && el.playbackRate <= 2) speed = el.playbackRate;
-  };
-  el.onerror = () => {
-    note.textContent = 'Không tải được âm thanh. Hãy mở lời thoại bên dưới.';
-  };
 }
 window.addEventListener('pagehide', stop);
 document.addEventListener('submit', (e) => {
@@ -557,11 +497,6 @@ document.addEventListener('change', (e) => {
   if (!x || !el.closest('#ak-quiz')) return;
   if (el.matches('[data-instant]')) {
     instant = el.checked;
-    return;
-  }
-  if (el.matches('[data-rate]') && player) {
-    speed = Number(el.value);
-    player.playbackRate = speed;
     return;
   }
   if (!el.matches('[data-pick]') || x.checked) return;
@@ -631,7 +566,6 @@ document.addEventListener('click', (e) => {
   } else if ('again' in d || 'mix' in d || 'fixOrder' in d) {
     x.checked = false;
     if (x.group === 'order') {
-      stopVoice();
       if (!('fixOrder' in d)) x.picks = shuffledOrder(exercise('order', x.i).questions, x.picks);
     } else x.picks = [];
     remember(x);
@@ -641,12 +575,6 @@ document.addEventListener('click', (e) => {
       document.querySelector('#ao-status').textContent =
         'Đã trộn lại 5 câu. Chạm hai câu để đổi chỗ.';
       return;
-    }
-    if (player) {
-      player.pause();
-      player.currentTime = 0;
-      counts.delete(memoKey(x));
-      mountLab();
     }
     document.querySelector('#ak-quiz').scrollIntoView();
   } else if ('move' in d) {
@@ -662,8 +590,7 @@ document.addEventListener('click', (e) => {
       window.scrollTo(0, 0);
     }
   } else if ('restart' in d) {
-    for (const map of [sessions, counts])
-      for (const k of map.keys()) if (k.startsWith(x.prefix)) map.delete(k);
+    for (const k of sessions.keys()) if (k.startsWith(x.prefix)) sessions.delete(k);
     deadline = 0;
     if (location.hash === x.prefix + '1') {
       document.querySelector('#ak-quiz').outerHTML = lab(x.mode, x.set || 1, 1);

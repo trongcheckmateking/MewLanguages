@@ -377,8 +377,7 @@
   border-color: var(--ap-line);
   color: var(--ink);
 }
-.ap-dialog .ap-private audio,
-.ap-private :is(textarea, input[type='file']) {
+.ap-private textarea {
   display: block;
   width: 100%;
   min-width: 0;
@@ -413,4 +412,31 @@
 }
 .ap-reveal {
   white-space: normal;
+}
+
+.ap-key-note {
+  background: var(--ap-soft);
+  color: var(--ap-blue);
+  padding: 13px 16px;
+  border-radius: 12px;
+  margin-top: 16px;
+  line-height: 1.5;
+}
+.ap-key-note strong {
+  font-size: 0.875rem;
+}
+.ap-key-note p {
+  margin: 3px 0 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.ap-answer-tip summary {
+  cursor: pointer;
+  color: var(--ap-blue);
+  font-weight: 600;
+  padding: 10px 0;
+}
+.ap-answer-tip p {
+  margin: 0 0 12px;
+  line-height: 1.55;
 }

@@ -1,6 +1,5 @@
 import { readDoc, saveDoc } from './features/account/account.js';
 import { esc, icon, dayKey } from './ui.js';
-import { stopVoice } from './media.js';
 import { keyData } from './key-data.mjs';
 import { names, directions, cue, cardUrl, shuffledLetters, alternatives } from './aptis-cues.mjs';
 
@@ -29,7 +28,7 @@ function recap() {
     wrong = misses(),
     next = ids.find(([g, i]) => result(g, i) !== true) || ids[0];
   return `<div class="mem-wrap">${back}
- <div class="page-head"><div><h1>Học thuộc key</h1><p>Nhẩm đáp án, chọn một thẻ rồi nghe lại từ khóa.</p></div><div class="actions"><a class="btn" href="#keys/tips">${icon('target')} Mẹo và bài mẫu</a>${download()}<a class="textlink" target="_blank" rel="noopener" href="/assets/Mew-Aptis-408-key.txt">Xem bản chữ</a></div></div>
+ <div class="page-head"><div><h1>Học thuộc key</h1><p>Nhẩm đáp án, chọn một thẻ rồi đối chiếu từ khóa và nghĩa.</p></div><div class="actions"><a class="btn" href="#keys/tips">${icon('target')} Mẹo và bài mẫu</a>${download()}<a class="textlink" target="_blank" rel="noopener" href="/assets/Mew-Aptis-408-key.txt">Xem bản chữ</a></div></div>
  <section class="panel mem-overview"><div><strong>${done} / ${ids.length} mục đã nhớ</strong><progress aria-label="Số mục đã nhớ" max="${ids.length}" value="${done}"></progress></div>
  <div class="actions"><a class="btn primary" href="${cardUrl(...next)}">${done ? 'Học tiếp' : 'Bắt đầu'}</a>${wrong.length ? `<a class="btn" href="${cardUrl(...wrong[0])}">Ôn lại ${wrong.length} mục sai</a>` : ''}</div></section>
  ${[keys.slice(0, 4), keys.slice(4)]
@@ -47,7 +46,7 @@ function recap() {
  <p class="helper">${sourceNote}</p><a class="textlink" href="#keys/bank">Mở bảng tra cứu</a></div>`;
 }
 function answer(c, show) {
-  const { g, i, code, terms, translations, tip, voice } = c;
+  const { g, i, code, terms, translations, tip } = c;
   const shortCode = shuffledLetters(g)
     ? 'Ghi nhớ theo ý'
     : g === 'speakers'
@@ -59,7 +58,7 @@ function answer(c, show) {
  <div class="mem-head"><strong>${show === 'check' ? 'Chính xác' : show === 'miss' ? 'Đã thêm vào nhóm cần ôn' : 'Đáp án'}</strong><span>${esc(shortCode)}</span></div>
  ${!['order', 'people'].includes(g) ? `<ol>${terms.map((s, n) => `<li><b lang="en">${esc(s)}</b> ${translations[n] ? `<span>${esc(translations[n])}</span>` : ''}</li>`).join('')}</ol>` : ''}
  <p>${esc(tip)}</p><p><a class="textlink" href="#keys/tips/${keys.indexOf(g) < 4 ? 'listening' : 'reading'}">Mẹo theo dạng bài →</a></p>
- <div class="actions"><button type="button" class="btn" data-voice="en-GB" data-text="${esc(voice)}">${icon('volume')} Nghe ${g === 'people' || g === 'order' ? 'mã' : 'từ khóa'}</button>
+ <div class="actions">
  <button class="btn" data-try-card>Thử lại</button>
  ${nextWrong ? `<a class="btn" href="${cardUrl(...nextWrong)}">Ôn mục sai tiếp theo</a>` : ''}</div></div>`;
 }
@@ -83,7 +82,7 @@ export function memoryPage(g, number) {
  <div class="mem-pick"><label>Nhóm<select data-mem-kind>${keys.map((k) => `<option value="${k}" ${k === g ? 'selected' : ''}>${names[k]}</option>`).join('')}</select></label>
  <label>Mục<select data-mem-index>${keyData[g].map(([label], n) => `<option value="${n}" ${n === i ? 'selected' : ''}>${chosen(n + 1)}${g === 'short' || g === 'gaps' ? '' : ' · ' + esc(label)}${result(g, n) === true ? ' ✓' : result(g, n) === false ? ' · ôn' : ''}</option>`).join('')}</select></label></div>
  <section class="panel mem-card">
- ${g === 'speakers' ? `<div class="modes"><button data-mem-voice="0" aria-pressed="${!male}">Nữ trước</button><button data-mem-voice="1" aria-pressed="${male}">Nam trước</button></div>` : ''}
+ ${g === 'speakers' ? `<div class="modes"><button data-mem-first="0" aria-pressed="${!male}">Nữ trước</button><button data-mem-first="1" aria-pressed="${male}">Nam trước</button></div>` : ''}
  <p>${prompt}</p><h1>${esc(c.prompt)}</h1>
  <div class="mem-picks">${alternatives(g, i, male)
    .map(
@@ -112,7 +111,6 @@ document.addEventListener('click', (e) => {
   const root = b.closest('#aptis-card');
   if (!root) return;
   if (b.hasAttribute('data-next-round') || b.hasAttribute('data-new-round')) {
-    stopVoice();
     if (run) run.pos++;
     root.outerHTML = keyRound(b.hasAttribute('data-new-round'));
     document.querySelector('#aptis-card h1')?.focus();
@@ -121,9 +119,8 @@ document.addEventListener('click', (e) => {
   const circuit = root.hasAttribute('data-circuit');
   const g = root.dataset.kind,
     i = Number(root.dataset.index);
-  if ('memVoice' in b.dataset || 'tryCard' in b.dataset) {
-    if ('memVoice' in b.dataset) male = b.dataset.memVoice === '1';
-    stopVoice();
+  if ('memFirst' in b.dataset || 'tryCard' in b.dataset) {
+    if ('memFirst' in b.dataset) male = b.dataset.memFirst === '1';
     root.outerHTML = memoryPage(g, String(i + 1));
     document.querySelector('#aptis-card h1')?.scrollIntoView({ block: 'nearest' });
     return;

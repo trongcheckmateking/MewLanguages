@@ -27,11 +27,10 @@ test('Every selectable Aptis exercise validates the existing reference code and 
         }
         if (ex.lines) {
           assert.ok(ex.lines.every(([v, t]) => v && t));
-          assert.ok(!tracks.has(ex.audio));
-          tracks.add(ex.audio);
-          const bytes = readFileSync(new URL('../dist/client' + ex.audio, import.meta.url));
-          assert.ok(bytes.length > 3500);
-          assert.equal(bytes.toString('ascii', 0, 3), 'ID3');
+          assert.ok(ex.lines.length > 0);
+          assert.equal(ex.audio, undefined);
+          tracks.add(JSON.stringify([group, i, male]));
+          if (group === 'pairs') assert.equal(ex.lines.length, 4);
         }
       }
     }
