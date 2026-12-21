@@ -232,11 +232,17 @@ export function dailyPlan(t, p, d, day, now = Date.now()) {
   const results = curriculum?.attempts > 0;
   const url = 'curriculum/' + t + '/' + band;
   const week = goal?.reports?.find((r) => r.kind === 'weekly' && r.stage === band);
-  const mistakes =
-    t === 'aptis'
-      ? Object.entries(d.aptis || {}).filter(([key, v]) => key.startsWith('recall-') && v === false)
-          .length
-      : 0;
+  const missedKeys = new Set();
+  let practiceErrors = false;
+  if (t === 'aptis') {
+    for (const [key, done] of Object.entries(d.aptis || {})) {
+      const match = /^(result|recall)-([a-z0-9]+-\d+)$/.exec(key);
+      if (!match || done !== false) continue;
+      missedKeys.add(match[2]);
+      if (match[1] === 'result') practiceErrors = true;
+    }
+  }
+  const mistakes = missedKeys.size;
   const interrupted = t === 'toeic' && d.exams?.active?.deadline > now;
   const explicit = !auto;
   const queue = [];
@@ -285,8 +291,10 @@ export function dailyPlan(t, p, d, day, now = Date.now()) {
     offer(
       push(
         'Ôn lại key Aptis',
-        'keys/round',
-        'Nghe hoặc đọc trước khi mở mẹo. Mỗi dạng sẽ ưu tiên thẻ bạn từng nhầm.',
+        practiceErrors ? 'keys/wrong' : 'keys/round',
+        practiceErrors
+          ? 'Làm lại câu sai trong bài luyện, sau đó ôn thẻ còn nhầm.'
+          : 'Nhớ lại từ khóa trước khi mở mẹo. Ưu tiên các thẻ bạn từng nhầm.',
       ),
       'Kho Aptis còn ' + mistakes + ' key bạn đã chọn sai.',
     );

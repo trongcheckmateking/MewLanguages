@@ -1,3 +1,4 @@
+import { solutionHtml } from './features/aptis/solution.mjs';
 import { entries, captions } from './features/aptis/catalog.mjs';
 import { topicPage, mountTopics } from './features/aptis/topics.js';
 import { tips, drills, skillName, spoken, letters } from './aptis-guides.mjs';
@@ -11,7 +12,15 @@ import {
 } from './aptis-order.js';
 import { esc, icon, toast, fold } from './ui.js';
 import { readDoc, saveDoc } from './features/account/account.js';
-import { exercise, gradeExercise, groups, lengths, sequence, series } from './aptis-practice.mjs';
+import {
+  exercise,
+  gradeExercise,
+  groups,
+  lengths,
+  sequence,
+  series,
+  standardSets,
+} from './aptis-practice.mjs';
 
 const memo = () => readDoc('aptis') || {};
 const save = (id, value) => saveDoc('aptis', { ...memo(), [id]: value });
@@ -239,20 +248,38 @@ function bindShelf() {
     };
 }
 function sets(mode) {
-  const listen = mode === 'listen',
-    name = listen ? 'Listening' : 'Reading';
+  const listen = mode === 'listen';
+  const count = standardSets[mode];
+  const name = listen ? 'Listening' : 'Reading';
+  const missing = Array.from(
+    { length: series[mode] - count },
+    (_, i) => sequence(mode, count + 1 + i).length,
+  ).reduce((sum, n) => sum + n, 0);
+  const total = groupIds[listen ? 'listening' : 'reading'].reduce((sum, g) => sum + lengths[g], 0);
+  const listOfSets = (first, size) =>
+    '<div class="ak-sets">' +
+    Array.from({ length: size }, (_, i) => {
+      const set = first + i;
+      const list = sequence(mode, set);
+      const next = list.findIndex((x) => result(x) === undefined);
+      const wrong = list.findIndex((x) => result(x) === false);
+      const pos = next >= 0 ? next + 1 : wrong >= 0 ? wrong + 1 : 1;
+      return `<a class="panel" href="#keys/${mode}/${set}/${pos}"><h2>Bộ ${String(set).padStart(2, '0')}</h2>${progress(list)}</a>`;
+    }).join('') +
+    '</div>';
   return (
     heading(
       name + ' · Luyện theo bộ',
-      listen
-        ? 'Mỗi bộ gồm 14 câu ngắn, 2 bài ghép và 2 đoạn thoại dài. Một số bài ghép được ôn lại giữa các bộ.'
-        : 'Mỗi bộ gồm 5 bài luyện. Bộ 12–14 dùng lại bài ghép tiêu đề của bộ 1–3 để ôn.',
+      'Hoàn thành cả hai nhóm để luyện đủ ' +
+        total +
+        ' bài. Một số bài trong các bộ chính được lặp lại để ôn tập.',
     ) +
-    `<div class="ak-sets">${Array.from({ length: series[mode] }, (_, i) => {
-      const list = sequence(mode, i + 1),
-        n = list.findIndex((x) => result(x) === undefined);
-      return `<a class="panel" href="#keys/${mode}/${i + 1}/${n + 1 || 1}"><h2>Bộ ${String(i + 1).padStart(2, '0')} <span>→</span></h2>${progress(list)}</a>`;
-    }).join('')}</div>`
+    '<h2>Bộ chính</h2>' +
+    listOfSets(1, count) +
+    '<h2 id="ak-extra">Bộ bổ sung</h2><p class="helper">' +
+    missing +
+    ' bài chưa có trong các bộ chính. Tiến độ được tính chung với phần luyện theo câu hỏi.</p>' +
+    listOfSets(count + 1, series[mode] - count)
   );
 }
 function review(mode) {
@@ -358,8 +385,8 @@ function actions(q, x) {
  ${x.checked ? `<button class="btn" data-again>${icon('repeat')} Làm lại</button>` : `<button class="btn primary" data-grade>Kiểm tra</button>`}
  <button class="btn ${x.checked ? 'primary' : ''}" data-move="1">${x.from ? 'Danh sách' : x.pos === x.list.length ? 'Tổng kết' : 'Tiếp'}</button></div>
  <div class="ak-aids">
- ${x.group === 'grammar' ? '' : `<a class="textlink" href="#keys/memo/${x.group}/${x.i + 1}">Ôn bằng thẻ · ${groups[x.group][0]}</a>`}
- ${['pairs', 'long'].includes(x.group) ? '<p class="helper">Aptis Free có đảo đáp án. Chữ cái chỉ đúng với thứ tự trên bài Mew này. Dùng thẻ để nhớ theo nghĩa.</p>' : ''}
+ ${x.group === 'grammar' ? '' : `<a class="textlink" href="#keys/memo/${x.group}/${x.i + 1}">Thẻ tham khảo · ${groups[x.group][0]}</a>`}
+ ${['pairs', 'long'].includes(x.group) ? '<p class="helper">Xem key bên dưới để đối chiếu theo đúng thứ tự phương án của bài này.</p>' : ''}
  <details><summary>${icon('target')} Mẹo làm bài</summary><p>${tips[skill(x.group)][groupIds[skill(x.group)].indexOf(x.group)][1]}</p></details>
  </div>
 `;
@@ -470,9 +497,7 @@ export function mountLab() {
     const { group, i, male } = current;
     hint.ontoggle = () => {
       if (!hint.open) return;
-      const c = cue(group, i, male);
-      hint.querySelector('div').innerHTML =
-        `<h3>${esc(c.answer)}</h3><p>${esc(c.tip)}</p><div class="actions"><a class="textlink" href="${cardUrl(group, i)}">Thử nhớ lại →</a></div>`;
+      hint.querySelector('div').innerHTML = solutionHtml(group, i, male);
     };
   }
   if (!document.querySelector('[data-clock]')) {

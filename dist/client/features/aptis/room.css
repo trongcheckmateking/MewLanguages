@@ -440,3 +440,44 @@
   margin: 0 0 12px;
   line-height: 1.55;
 }
+
+.ap-reference {
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  background: var(--ap-soft);
+  color: var(--ink);
+  border-radius: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.ap-reference > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.25rem;
+  justify-content: space-between;
+}
+.ap-reference .textlink {
+  font-size: 1rem;
+  line-height: 1.5;
+  padding-block: 0.4rem;
+  color: var(--ap-blue);
+}
+.ap-reference p {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.ak-solution {
+  padding-inline-start: 1.5rem;
+  line-height: 1.65;
+  font-size: 1rem;
+}
+.ak-solution li {
+  margin-block: 0.4rem;
+}
+.ak-solution b {
+  color: var(--accent);
+  margin-inline-end: 0.4rem;
+}
+.ak-solution strong {
+  font-weight: 650;
+}

@@ -21,7 +21,7 @@ const download = () =>
   `<a class="btn" href="/assets/Mew-Aptis-408-key.txt" download="Mew-Aptis-408-key.txt">${icon('cards')} Tải 408 key (.txt)</a>`;
 const back = `<a class="ak-back" href="#keys">‹ Key Aptis</a>`;
 const sourceNote =
-  'Mew tóm tắt ý và mã theo bộ tự luyện Aptis Free. Đọc nội dung trước khi chọn vì phiên bản và thứ tự phương án có thể thay đổi.';
+  'Thẻ tham khảo tóm tắt bộ Aptis Free. Để xem đáp án của bài MEW, mở “Xem key và mẹo nhớ” trong bài đó.';
 let male = false;
 function recap() {
   const done = sum(),
@@ -57,7 +57,7 @@ function answer(c, show) {
   return `<div class="mem-explain" tabindex="-1">
  <div class="mem-head"><strong>${show === 'check' ? 'Chính xác' : show === 'miss' ? 'Đã thêm vào nhóm cần ôn' : 'Đáp án'}</strong><span>${esc(shortCode)}</span></div>
  ${!['order', 'people'].includes(g) ? `<ol>${terms.map((s, n) => `<li><b lang="en">${esc(s)}</b> ${translations[n] ? `<span>${esc(translations[n])}</span>` : ''}</li>`).join('')}</ol>` : ''}
- <p>${esc(tip)}</p><p><a class="textlink" href="#keys/tips/${keys.indexOf(g) < 4 ? 'listening' : 'reading'}">Mẹo theo dạng bài →</a></p>
+ <p>${esc(tip)}</p><p class="helper">Đây là thẻ tham khảo. Bài luyện MEW cùng số có thể khác nội dung.</p><p><a class="textlink" href="#keys/tips/${keys.indexOf(g) < 4 ? 'listening' : 'reading'}">Mẹo theo dạng bài →</a></p>
  <div class="actions">
  <button class="btn" data-try-card>Thử lại</button>
  ${nextWrong ? `<a class="btn" href="${cardUrl(...nextWrong)}">Ôn mục sai tiếp theo</a>` : ''}</div></div>`;

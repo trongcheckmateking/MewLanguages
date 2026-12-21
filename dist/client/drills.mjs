@@ -1,3 +1,4 @@
+import { jlptDrills } from './jlpt-context.mjs';
 import { byId } from './modules.mjs';
 import { nativeTracks, targetFor } from './targets.mjs';
 
@@ -84,7 +85,7 @@ export const optionsFor = (t) =>
 export function questionsFor(id, key) {
   const u = byId.get(id);
   if (!u || !nativeTracks.includes(u.track) || !optionsFor(u.track).includes(key)) return [];
-  const rows = extra[id],
+  const rows = jlptDrills.get(id) ?? extra[id],
     seed = id.charCodeAt(id.length - 1);
   if (key === 'script')
     return u.words.map(([term, meaning, reading], i) =>

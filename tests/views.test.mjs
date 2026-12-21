@@ -448,7 +448,7 @@ test('a completed N5 lesson is not labelled as a finished certificate level', ()
   saveDoc('plan', choose(profile(), 'jlpt', 'n5'));
   saveDoc('languages', { j5: { done: true, best: 5 } });
   const partial = languageHome(pathway, () => '');
-  assert.match(partial, /1\/4 bài/);
+  assert.match(partial, /1\/9 bài/);
   assert.match(partial, /Mua trái cây/);
   saveDoc('languages', {
     j5: { done: true, best: 5 },
@@ -456,9 +456,19 @@ test('a completed N5 lesson is not labelled as a finished certificate level', ()
     j5c: { done: true, best: 5 },
     j5d: { done: true, best: 5 },
   });
+  const existing = languageHome(pathway, () => '');
+  assert.match(existing, /4\/9 bài/);
+  assert.match(existing, /Bữa sáng ở nhà/);
+  const finished = Object.fromEntries(
+    ['j5', 'j5b', 'j5c', 'j5d', 'j5e', 'j5f', 'j5g', 'j5h', 'j5i'].map((id) => [
+      id,
+      { done: true, best: 5 },
+    ]),
+  );
+  saveDoc('languages', finished);
   const room = languageHome(pathway, () => '');
   assert.match(room, /Đã học xong các bài hiện có/);
-  assert.match(room, /4\/4 bài/);
+  assert.match(room, /9\/9 bài/);
   assert.doesNotMatch(room, /Đã xong cấp độ này/);
 });
 test('Aptis starts with an eight-format recall circuit and prioritises missed keys', async () => {
@@ -482,7 +492,18 @@ test('Every Speaking and Writing position opens in MEW. Drafts stay on the topic
     const html = page(topicLink(t).slice(1));
     assert.ok(html.includes('Mã bài ' + t.id));
     assert.ok(html.includes(t.title));
-    assert.doesNotMatch(html, /https?:|target="_blank"/);
+    const referenceUrls = [...html.matchAll(/href="(https?:[^"]+)"/g)].map((m) => m[1]);
+    const pageName =
+      t.k < 4 ? 'speaking_question' + t.part[1] : 'writingkey' + String(t.index).padStart(3, '0');
+    assert.deepEqual(referenceUrls, [
+      'https://aptis.aixstores.com/' + pageName + '.html',
+      'https://aptis.aixstores.com/' + (t.k < 4 ? 'speaking' : 'writing') + '_meo.html',
+    ]);
+    assert.equal(
+      (html.match(/target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"/g) || [])
+        .length,
+      2,
+    );
     assert.doesNotMatch(html, /data-voice|data-rec-key|<audio|\.mp3|Giọng đọc|bản thu/);
     if (t.k >= 4) assert.equal((html.match(/data-at-draft=/g) || []).length, t.fields.length);
   }

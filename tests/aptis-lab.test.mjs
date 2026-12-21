@@ -50,7 +50,7 @@ test('The listening sets cover all 210 short questions once. Set routes stay in 
   ]) {
     assert.ok(exercise(g, i));
   }
-  for (const input of [NaN, -1, 0, 1.2, Infinity, 16])
+  for (const input of [NaN, -1, 0, 1.2, Infinity, 20])
     assert.deepEqual(sequence('listen', input), []);
   assert.equal(exercise('short', 210), null);
   assert.equal(exercise('constructor', 1), null);
@@ -126,7 +126,14 @@ test('All 408 retrieval cards have distinct alternatives, bilingual cues and a m
     }
   }
   assert.equal(total, 408);
-  assert.equal(cue('short', 8).voice, "three o'clock");
+  for (const [i, hours] of [
+    [8, 'three'],
+    [69, 'seven'],
+    [191, 'three'],
+  ]) {
+    assert.equal(cue('short', i).voice, hours + ' hours');
+    assert.match(cue('short', i).prompt, /Kéo dài/);
+  }
   assert.equal(cue('speakers', 0, true).code, '1020');
   assert.equal(cue('speakers', 13).code, '0021');
   assert.equal(cue('long', 0).terms[1], 'experience through travel');

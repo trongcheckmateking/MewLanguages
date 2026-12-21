@@ -1,3 +1,4 @@
+import { topicSources } from './source-links.mjs';
 import { bindAnswers } from './source-dialog.js';
 import { scene } from './scene.mjs';
 import { practiceFor } from './answers.mjs';
@@ -131,14 +132,14 @@ function topic(t) {
   const prev = group[idx - 1],
     next = group[idx + 1],
     mapped = tipIndexes(t);
-  return `<div data-at-material>${personal(t)}</div>${training(t)}
- <nav class="ap-controls"><a class="btn" href="${prev ? topicLink(prev) : speak ? locationFor(t.part) : '#keys/writing'}">← Back</a>
+  return `${topicSources(t)}<div data-at-material>${personal(t)}</div>${training(t)}
+ <nav class="ap-controls"><a class="btn" href="${prev ? topicLink(prev) : speak ? locationFor(t.part) : '#keys/writing'}">Quay lại</a>
  <a class="textlink" href="${speak ? locationFor(t.part) : '#keys/writing'}">${speak ? 'Danh sách' : 'Đổi CLB'}</a>
- <a class="btn primary" href="${next ? topicLink(next) : speak ? locationFor(t.part) : '#keys/writing'}">${next ? 'Next →' : 'Hoàn tất ✓'}</a></nav>
+ <a class="btn primary" href="${next ? topicLink(next) : speak ? locationFor(t.part) : '#keys/writing'}">${next ? 'Next · Tiếp' : 'Hoàn tất'}</a></nav>
  <details class="key-hint"><summary>${icon('target')} Mẹo ghi nhớ · ${captions[t.k]}</summary>
  <p>${t.tip}</p>${speak ? `<strong lang="en">${esc(t.phrase)}</strong>` : ''}
  ${mapped.length ? `<p>Mẹo Part 2 tương ứng số ${mapped.join(' và ')}. ${t.index === 1 ? 'Hai mục đầu có cùng câu hỏi phụ.' : t.index === 27 ? 'Mục mẹo 28 · Khi kể về một món quà, hãy nói rõ ai tặng, tặng khi nào và vì sao món quà đáng nhớ.' : ''}</p>` : ''}
- <a class="textlink" href="#keys/tips/${speak ? 'speaking' : 'writing'}">Xem các mẹo khác →</a></details>
+ <a class="textlink" href="#keys/tips/${speak ? 'speaking' : 'writing'}">Xem các mẹo khác</a></details>
  ${speak ? '' : `<p class="helper">Bản nháp được giữ trong thẻ đến khi tải lại trang. <a class="textlink" href="#studio/${t.index - 1}">Mở phòng luyện hai thư →</a></p>`}`;
 }
 export function topicPage(raw, num, clubs = false) {

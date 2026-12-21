@@ -1,3 +1,4 @@
+import { clubForm, clubReason, remoteReply } from './club-practice.mjs';
 import { clubs } from './catalog.mjs';
 import { writingKey } from '../../writing-keys.mjs';
 // Original practice material, keyed by the stable item number in catalog.mjs.
@@ -160,7 +161,7 @@ returning to a familiar place|I visited my old primary school|the playground loo
 missing a goal|I entered a writing competition|my story did not reach the final round|I asked for feedback and rewrote the ending for the school magazine|a setback can give a project a second life|I felt disappointed when I read the results. Getting a second chance to share the story gave me a reason to keep writing.
 visiting a friend|I travelled to see a friend in Can Tho|she surprised me with a dawn trip to the floating market|we had breakfast on a boat and bought fruit for her family|a local friend can show you things a guidebook misses|I felt sleepy when we set off, but the colours and sounds of the market soon made me forget how early it was.
 `);
-const interests = `mix watercolours without making them muddy
+export const interests = `mix watercolours without making them muddy
 design a small balcony garden
 discover writers from other countries
 start a small family café
@@ -200,18 +201,6 @@ give old clothes a second life
 think in English during conversations
 tell stories to an audience
 protect the birds in our park`.split('\n');
-const form = rows(`
-What is your first name?|Linh
-Which city do you live in?|Ho Chi Minh City
-What do you do?|I'm a student.
-How do you travel to meetings?|By bus.
-When can you join us?|On Saturday mornings.
-Who told you about us?|A close friend.
-What is your favourite season?|Early summer.
-How often are you free?|Twice a week.
-Where did you grow up?|In Da Nang.
-Which language do you speak at home?|Vietnamese.
-`);
 const item = (question, answer, range) => ({ question, answer, range });
 const upper = (s) => s[0].toUpperCase() + s.slice(1);
 export function practiceFor(t) {
@@ -266,20 +255,13 @@ export function practiceFor(t) {
     case 'w1':
       return {
         intro: `You want to join the ${t.title}. Complete the form. Write one to five words for each answer.`,
-        questions: Array.from({ length: 5 }, (_, j) => {
-          const [q, a] = form[(i + j) % form.length];
-          return item(q, a, [1, 5]);
-        }),
+        questions: clubForm(i).map(([q, a]) => item(q, a, [1, 5])),
       };
     case 'w2':
       return {
         intro: 'The club would like to know a little more about you. Write 20–30 words.',
         questions: [
-          item(
-            `Why would you like to join the ${t.title}?`,
-            `I’d like to ${goal}. I’ve tried on my own, but I think I’d make more progress with other members.`,
-            [20, 30],
-          ),
+          item(`Why would you like to join the ${t.title}?`, clubReason(i, goal), [20, 30]),
         ],
       };
     case 'w3':
@@ -298,7 +280,7 @@ export function practiceFor(t) {
           ),
           item(
             'Alex · Some of us can’t attend the next meeting. How can we still have a say?',
-            `Hi Alex! Why don’t we send everyone a short survey before the meeting? You could add your ideas at home and I could read them out to the rest of the group on Saturday.`,
+            remoteReply(i),
             [30, 40],
           ),
         ],

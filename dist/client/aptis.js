@@ -80,10 +80,10 @@ function rows() {
         return '';
       return `<div class="ref-row"><button data-star="${id}" aria-pressed="${starred}" aria-label="Đánh dấu mục ${i + 1}">${icon('bookmark')}</button>
       <details><summary><span>${number}</span> ${esc(selected === 'short' ? 'Câu nghe ' + (i + 1) : meaning)}</summary>
-      <p>${shuffledLetters(selected) ? '<small>Vị trí trong bài Mew </small>' : ''}<b>${esc(key)}</b> ${esc(selected === 'short' ? meaning : extra || '')}</p>
+      <p>${shuffledLetters(selected) ? '<small>Mã vị trí trong bài MEW </small>' : ''}<b>${esc(key)}</b> ${esc(selected === 'short' ? meaning : extra || '')}</p>
       ${!['order', 'people'].includes(selected) ? `<p lang="en">${esc(info.terms.join(' · '))}</p>` : ''}
       ${selected === 'long' ? `<p>${esc(info.translations.join(' · '))}</p>` : ''}
-      <a class="textlink" href="${cardUrl(selected, i)}">Ôn bằng thẻ</a></details><a class="ak-launch" href="#keys/${selected}/${i + 1}">Luyện câu này</a></div>`;
+      <p class="helper">Từ khóa trên thẻ thuộc bộ tham khảo. Bài luyện MEW có lời giải riêng.</p><a class="textlink" href="${cardUrl(selected, i)}">Ôn bằng thẻ</a></details><a class="ak-launch" href="#keys/${selected}/${i + 1}">Luyện câu này</a></div>`;
     })
     .filter(Boolean);
   return (

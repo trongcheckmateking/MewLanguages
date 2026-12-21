@@ -56,6 +56,13 @@ test('11,000 word entries resolve to the correct level and an example containing
       assert.ok(Number.isInteger(id) && id > 0 && id <= 11000 && !seen.has(id));
       seen.add(id);
       assert.equal(wordLevel(id), level);
+      assert.doesNotMatch(
+        vi,
+        /^(?:biến thể (?:cũ|er hoá) của|viết tắt của)\s*\p{Script=Han}+$/iu,
+        id + ' ' + zh,
+      );
+      if (id === 1095) assert.equal(vi, 'cửa sổ');
+      if (id === 6682) assert.ok(pos === 'Phó từ' && code[0].includes('概不'));
       assert.ok([zh, py, vi, pos].every(filled), String(id));
       const ref = Array.isArray(code) ? null : sceneCode(code);
       const example = ref ? listen[ref.book - 1][ref.index] : code;

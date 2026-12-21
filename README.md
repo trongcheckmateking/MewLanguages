@@ -23,7 +23,7 @@ Trang chủ có hai lối vào tiếng Anh. [TOEIC](https://mew-languages.im-tro
 
 Aptis ôn key bằng chữ. Listening hiện lời thoại ngay trên câu hỏi. Speaking và Writing có cụm gợi nhớ, đáp án mẫu và mẹo trong **Xem đáp án**. Có thể chọn **Tài liệu của tôi** để dùng văn bản riêng. Tài liệu này chỉ tồn tại trong thẻ đến khi tải lại hoặc đổi tài khoản.
 
-[Mở Aptis Key](https://mew-languages.im-trong-0113.chatgpt.site/#keys) để chọn trực tiếp một trong bốn kỹ năng. Reading và Listening có 14 và 15 bộ ghép từ kho MEW. [Speaking](https://mew-languages.im-trong-0113.chatgpt.site/#keys/speaking) có 297 lượt xem mẫu trong 144 mục. [Writing](https://mew-languages.im-trong-0113.chatgpt.site/#keys/writing) có 40 câu lạc bộ, mỗi bộ đi từ Part 1 tới Part 4. Học viên mở đáp án theo từng dòng. Xem [phạm vi đối chiếu và nội dung MEW tự soạn](docs/APTIS-DOI-CHIEU.md). Dữ liệu những bài theo band trước đây vẫn được giữ để bảo toàn lịch sử.
+[Mở Aptis Key](https://mew-languages.im-trong-0113.chatgpt.site/#keys) để chọn trực tiếp một trong bốn kỹ năng. Reading có 14 bộ chính và 6 bộ bổ sung. Listening có 15 bộ chính và 4 bộ bổ sung. Hai nhóm bao phủ 408 bài. [Speaking](https://mew-languages.im-trong-0113.chatgpt.site/#keys/speaking) có 297 lượt xem mẫu trong 144 mục. [Writing](https://mew-languages.im-trong-0113.chatgpt.site/#keys/writing) có 40 câu lạc bộ, mỗi bộ đi từ Part 1 tới Part 4. Học viên mở đáp án theo từng dòng. Xem [phạm vi đối chiếu và nội dung MEW tự soạn](docs/APTIS-DOI-CHIEU.md). Dữ liệu những bài theo band trước đây vẫn được giữ để bảo toàn lịch sử.
 
 [Mở lớp cờ vua](https://mew-languages.im-trong-0113.chatgpt.site/#chess) để học 56 bài qua 7 chặng. Làm quen bàn cờ, cách đi và bắt quân, luật chơi, khai cuộc, trung cuộc, tàn cuộc rồi tính biến bắt buộc. Chạm hoặc kéo quân, chọn màu bàn, thử gợi ý và xem nước đáp. Nút **Thử biến** cho phép tự cầm cả hai bên, lùi từng nước và trở lại đúng vị trí. Sau khi hoàn tất bài di chuyển, chọn **Xem lại từng nước** để phân tích cả hai bên. Bộ quân và bốn bảng màu được chuyển từ [ChessBeats](https://github.com/trongcheckmateking/ChessBeats/tree/5129e7d) của Trọng. Mỗi bài hoàn thành ghi thời điểm vào tài liệu `chesspath`. Khi hợp nhất bản sao lưu, từng bài giữ mốc gần nhất. Ván đang chơi trong `chess` được lưu riêng.
 
@@ -40,7 +40,7 @@ Aptis ôn key bằng chữ. Listening hiện lời thoại ngay trên câu hỏi
 - Kết quả đầu vào cho biết số câu đúng và mốc đề xuất. Người học có thể mở lại đáp án trước khi lưu lịch.
 - Sổ từ kiểm tra sự có mặt của từ mục tiêu và ngữ cảnh trước khi cộng tiến độ. Phản hồi cơ bản vẫn có thể bỏ sót lỗi ngữ nghĩa.
 - Hai đề TOEIC có 200 câu mỗi đề, tách riêng mã câu hỏi. Đề 02 dùng lại 6 ảnh với lựa chọn mới và giữ 46 câu từ phiên bản cũ. Bảng điểm tách câu gặp lần đầu theo lịch sử đã nộp.
-- Lộ trình tiếng Nhật có 20 bài từ N5 đến N1. Mỗi bài gồm 5 từ trong tình huống, cách đọc, ngữ pháp, luyện kỹ năng và bài kiểm tra 7 câu.
+- Lộ trình tiếng Nhật có 45 bài, mỗi cấp từ N5 đến N1 có 9 bài. Trong 225 lượt từ có 218 từ và cụm từ khác nhau. Mỗi bài gồm 5 từ trong tình huống, cách đọc, ngữ pháp, luyện kỹ năng và bài kiểm tra 7 câu.
 
 Các phiên bản dưới đây mô tả lịch sử phát triển. Các liên kết web phụ thuộc vào phiên bản được triển khai riêng.
 
@@ -95,9 +95,9 @@ Tham khảo [Yangdexin](https://www.youtube.com/watch?v=RDb12NKX0wk), [SenMandar
 | [TOEIC](https://mew-languages.im-trong-0113.chatgpt.site/#plan/toeic) | 0 đến 990 | 600 từ, 48 bài bốn kỹ năng, 17 đề ngắn, hai đề 200 câu, ba bài mở rộng |
 | [Aptis Key](https://mew-languages.im-trong-0113.chatgpt.site/#keys) | Chọn kỹ năng | 109 key Reading, 299 key Listening, 4 phần nói và 40 tình huống viết có mẫu MEW |
 | [HSK](https://mew-languages.im-trong-0113.chatgpt.site/#plan/hsk) | 1 đến 6 và nhóm 7–9 | 11.000 mục từ, 9.931 câu nghe chép, 56 bài ngữ pháp và 14 bài theo cấp trong thư viện chung |
-| [JLPT](https://mew-languages.im-trong-0113.chatgpt.site/#plan/jlpt) | N5, N4, N3, N2, N1 | 20 bài theo cấp có cách đọc và một bài bổ sung N5 |
+| [JLPT](https://mew-languages.im-trong-0113.chatgpt.site/#plan/jlpt) | N5, N4, N3, N2, N1 | 45 bài theo cấp có cách đọc và một bài bổ sung N5 |
 
-Trong 51 bài theo cấp độ, người học học năm từ, đặt câu, nghe đoạn mẫu, nghe lại câu của mình, ghi âm và viết câu trả lời. Mỗi bài có bảy câu trắc nghiệm kèm giải thích. Hoàn thành phần thực hành và đạt ít nhất 5/7 để đánh dấu hoàn tất. Các bài mới dùng giọng đọc có trên thiết bị. Nói và viết của những bài này được tự đối chiếu. Đây là học liệu khởi đầu, đặc biệt ở cấp cao, chưa phải giáo trình đầy đủ cho từng kỳ thi.
+Ở mỗi bài trong 76 bài theo cấp độ, học viên luyện năm từ, đặt câu, nghe đoạn mẫu, nghe lại câu của mình, ghi âm và viết câu trả lời. Mỗi bài có bảy câu trắc nghiệm kèm giải thích. Hoàn thành phần thực hành và đạt ít nhất 5/7 để đánh dấu hoàn tất. Các bài mới dùng giọng đọc có trên thiết bị. Nói và viết của những bài này được tự đối chiếu. Đây là học liệu khởi đầu, đặc biệt ở cấp cao, chưa phải giáo trình đầy đủ cho từng kỳ thi.
 
 ### Phòng tiếng Trung
 
@@ -149,8 +149,8 @@ Khi phát câu có bản ghi, trình duyệt tải MP3 của học liệu từ `
 
 [Mở Key Aptis](https://mew-languages.im-trong-0113.chatgpt.site/#keys) hoặc [mở lời thoại câu 1](https://mew-languages.im-trong-0113.chatgpt.site/#keys/short/1). Chạm vào dòng đáp án, chọn **Kiểm tra** hoặc bật **Chấm ngay khi chọn đủ**. Sau khi chấm, đáp án đúng có dấu ✓ và lựa chọn sai có dấu ×. **Làm lại** cho phép tự kiểm tra lần nữa. Nhập số câu rồi nhấn Enter hoặc chọn từ danh sách.
 
-- **Listening** có 210 câu ngắn, 13 bài ghép, 17 hội thoại với hai thứ tự người nói và 59 đoạn dài có hai câu hỏi. Đọc lời thoại rồi chọn đáp án. 15 bộ luyện tập bao phủ toàn bộ câu ngắn. Các bài dài còn lại có trong mục học theo dạng câu.
-- **Reading** có 45 bài điền từ theo mẫu, 39 bài [xếp câu Reading 2–3](https://mew-languages.im-trong-0113.chatgpt.site/#keys/order/1), 14 bài ghép người và 11 bài nhớ mã tiêu đề. Có 14 bộ luyện kết hợp. Đọc câu mở đầu và kéo năm câu tiếp theo cho thành đoạn có nghĩa. Trên màn hình cảm ứng, kéo bằng tay nắm hoặc chạm hai câu để đổi chỗ. Dùng Alt + ↑/↓ khi tập bằng bàn phím. Sau khi chấm, xem điểm theo vị trí, lời giải tiếng Việt và key, sửa thứ tự hoặc trộn lại. Các đoạn do Mew viết theo mã của từng câu.
+- **Listening** có 210 câu ngắn, 13 bài ghép, 17 hội thoại với hai thứ tự người nói và 59 đoạn dài có hai câu hỏi. Đọc lời thoại rồi chọn đáp án. 15 bộ chính và 4 bộ bổ sung bao phủ cả 299 bài.
+- **Reading** có 45 bài điền từ theo mẫu, 39 bài [xếp câu Reading 2–3](https://mew-languages.im-trong-0113.chatgpt.site/#keys/order/1), 14 bài ghép người và 11 bài nhớ mã tiêu đề. Có 14 bộ chính và 6 bộ bổ sung, bao phủ cả 109 bài. Đọc câu mở đầu và kéo năm câu tiếp theo cho thành đoạn có nghĩa. Trên màn hình cảm ứng, kéo bằng tay nắm hoặc chạm hai câu để đổi chỗ. Dùng Alt + ↑/↓ khi tập bằng bàn phím. Sau khi chấm, xem điểm theo vị trí, lời giải tiếng Việt và key, sửa thứ tự hoặc trộn lại. Các đoạn do Mew viết theo mã của từng câu.
 - **Ôn tập** có mục đã lưu, câu sai, mẹo theo từng câu và [bảng tra cứu](https://mew-languages.im-trong-0113.chatgpt.site/#keys/bank). Các đường dẫn cũ tới Grammar và lộ trình Aptis theo band mở lại trang chọn kỹ năng.
 - [Speaking](https://mew-languages.im-trong-0113.chatgpt.site/#keys/speaking) có bốn phần với câu hỏi và mẫu trả lời bằng chữ. [Writing](https://mew-languages.im-trong-0113.chatgpt.site/#studio) có 40 chủ đề, mỗi chủ đề gồm ba gợi ý, hai thư mẫu dùng chung khung và chỗ lưu nháp riêng.
 - **Nguồn học liệu** gồm các mã và ý chính đã tổng hợp trước đây từ bài tự luyện Aptis Free. MEW soạn các bài luyện và mẫu nói, viết. Chưa xác nhận đủ nội dung của kho gốc. Các mẫu Speaking và Writing được tính riêng với 408 key.

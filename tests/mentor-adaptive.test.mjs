@@ -270,3 +270,23 @@ test('guest recommendations are usable without a provider and show no private fi
   assert.match(html, /&lt;script&gt;/);
   assert.doesNotMatch(html, /class="ai-chat"|<script>|href="#admin"/);
 });
+test('Aptis practice and recall errors count once per item and lead to the right retry page', () => {
+  const docs = {
+    aptis: {
+      'result-long-0': false,
+      'recall-long-0': false,
+      'recall-short-1': false,
+      'result-short-2': true,
+    },
+  };
+  let plan = personalPlan('aptis', a2, docs, day);
+  assert.equal(plan.mistakes, 2);
+  assert.equal(plan.next.url, 'keys/wrong');
+  docs.aptis['result-long-0'] = true;
+  plan = personalPlan('aptis', a2, docs, day);
+  assert.equal(plan.mistakes, 2);
+  assert.equal(plan.next.url, 'keys/round');
+  docs.aptis['recall-long-0'] = true;
+  docs.aptis['recall-short-1'] = true;
+  assert.equal(personalPlan('aptis', a2, docs, day).mistakes, 0);
+});

@@ -192,12 +192,8 @@ export function exercise(group, i, male = false) {
   }
   return reading(group, i);
 }
-export const series = { listen: 15, read: 14 };
-export function sequence(mode, set) {
-  if (Object.hasOwn(lengths, mode))
-    return Array.from({ length: lengths[mode] }, (_, i) => [mode, i]);
-  if (!Object.hasOwn(series, mode) || !Number.isInteger(set) || set < 1 || set > series[mode])
-    return [];
+export const standardSets = { listen: 15, read: 14 };
+function standardSequence(mode, set) {
   const n = set - 1;
   if (mode === 'listen')
     return [
@@ -215,6 +211,38 @@ export function sequence(mode, set) {
     ['headings', n % lengths.headings],
   ];
 }
+// Keep every existing set and position stable. Only new review sets draw
+// from the complement, so opening an old bookmark still targets the same item.
+function extraSets(mode, groups, size) {
+  const seen = new Set();
+  for (let set = 1; set <= standardSets[mode]; set++) {
+    for (const [g, i] of standardSequence(mode, set)) seen.add(g + '-' + i);
+  }
+  const remaining = groups.flatMap((g) =>
+    Array.from({ length: lengths[g] }, (_, i) => [g, i]).filter(([, i]) => !seen.has(g + '-' + i)),
+  );
+  return Array.from({ length: Math.ceil(remaining.length / size) }, (_, i) =>
+    remaining.slice(i * size, (i + 1) * size),
+  );
+}
+const extra = {
+  listen: extraSets('listen', listeningGroups, 8),
+  read: extraSets('read', ['gaps', 'order', 'people', 'headings'], 7),
+};
+export const series = {
+  listen: standardSets.listen + extra.listen.length,
+  read: standardSets.read + extra.read.length,
+};
+export function sequence(mode, set) {
+  if (Object.hasOwn(lengths, mode))
+    return Array.from({ length: lengths[mode] }, (_, i) => [mode, i]);
+  if (!Object.hasOwn(series, mode) || !Number.isInteger(set) || set < 1 || set > series[mode])
+    return [];
+  return set <= standardSets[mode]
+    ? standardSequence(mode, set)
+    : extra[mode][set - standardSets[mode] - 1].map((item) => [...item]);
+}
+
 export function gradeExercise({ questions, order, memory }, picks) {
   const marks = questions.map(({ code }, i) => picks[i] === code);
   const correct = marks.filter(Boolean).length;

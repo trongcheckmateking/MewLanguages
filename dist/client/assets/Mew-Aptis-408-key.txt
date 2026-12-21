@@ -1,5 +1,5 @@
 Mew Languages · Aptis · 408 mục
-Bản ôn tập ngày 14/12/2026. Mã và gợi nhớ được đối chiếu với các bài tự luyện. Từ khóa Anh – Việt do Mew tóm tắt.
+Bản ôn tập ngày 22/12/2026. Đây là thẻ nhớ tham khảo. Đề luyện MEW có thể dùng câu và lựa chọn khác. Xem đáp án ngay trong từng bài.
 Học bằng thẻ tại https://mew-languages.im-trong-0113.chatgpt.site/#keys/memo
 Mã của bài luyện chỉ áp dụng cho đúng thứ tự lựa chọn. Với phần Nghe 14 và 16–17, dùng chuỗi ý thay cho chữ cái.
 MEW tóm tắt ý và mã từ bộ tự luyện Aptis Free. Câu luyện và mẹo do MEW biên soạn.
@@ -14,7 +14,7 @@ Từ nghĩa tiếng Việt, chọn từ khóa tiếng Anh. Nhớ cả đơn vị
 6. bóng đá  |  C  |  football
 7. 35 phút  |  B  |  35 minutes
 8. sáng thứ Năm  |  A  |  Thursday morning
-9. 3 giờ  |  C  |  three o'clock
+9. Kéo dài 3 giờ  |  C  |  three hours
 10. đỏ  |  B  |  red
 11. chơi bóng đá  |  C  |  play football
 12. nghệ thuật  |  A  |  art
@@ -75,7 +75,7 @@ Từ nghĩa tiếng Việt, chọn từ khóa tiếng Anh. Nhớ cả đơn vị
 67. ngắn  |  C  |  short
 68. trà  |  A  |  tea
 69. bên ngoài cửa hàng  |  C  |  outside the shop
-70. 7 giờ  |  B  |  seven o'clock
+70. Kéo dài 7 giờ  |  B  |  seven hours
 71. phát biểu ở hội nghị  |  B  |  conference speaker
 72. lớp lịch sử  |  B  |  history lessons
 73. phía nam  |  C  |  south
@@ -197,7 +197,7 @@ Từ nghĩa tiếng Việt, chọn từ khóa tiếng Anh. Nhớ cả đơn vị
 189. trong nhà phố  |  B  |  townhouse
 190. tòa thị chính  |  A  |  town hall
 191. trong tòa thị chính  |  C  |  inside the town hall
-192. 3 giờ  |  C  |  three o'clock
+192. Kéo dài 3 giờ  |  C  |  three hours
 193. đến nước khác  |  B  |  another country
 194. tám  |  C  |  eight
 195. có hẹn khác  |  A  |  another appointment

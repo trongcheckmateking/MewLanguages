@@ -30,9 +30,10 @@ t6x|toeic|t600|Thời hạn và ngoại lệ|By chỉ hạn cuối. Unless mở 
 t8x|toeic|t800|Đối chiếu hợp đồng|Tách khoản phí cố định khỏi khoản tính theo số khách xác nhận trước hạn.|Contract: The venue charges $40 per confirmed guest plus a flat $120 for equipment. Reductions within 48 hours are nonrefundable. Email sent 24 hours before the event: Of the 30 guests confirmed last week, three cannot attend.|Hợp đồng tính 40 đô mỗi khách xác nhận cộng 120 đô thiết bị. Giảm khách trong 48 giờ không được hoàn tiền. Email trước 24 giờ báo ba trong 30 khách vắng.|Viết phản hồi giải thích tổng tiền và dẫn lại điều khoản.|venue:địa điểm,confirmed:đã xác nhận,flat:cố định,reductions:các khoản giảm,nonrefundable:không hoàn tiền|How much remains payable?/$1,320/$1,200/$1,080/Thông báo muộn nên vẫn tính 30 × 40 cộng 120.|What would lower the bill?/Reporting cancellations three days earlier/Giving notice at check-in/Splitting the group into two tables/Ba ngày sớm hơn nằm ngoài khoảng 48 giờ.
 t8y|toeic|t800|Suy luận từ biên bản|Only after đặt đầu câu kéo theo đảo trợ động từ. Kiểm tra điều kiện chưa đáp ứng.|Minutes: Only after the legal team clears the revised terms may procurement issue a purchase order. Memo: The supplier has accepted our amendments. Counsel will resume the review on Thursday, when the missing annex is due.|Chỉ được đặt hàng khi pháp chế duyệt. Nhà cung cấp đã chấp thuận. Luật sư sẽ xem tiếp vào thứ Năm khi có phụ lục còn thiếu.|Báo cáo tiến độ và phân biệt việc đã xong với việc đang chờ.|procurement:thu mua,revised:đã sửa,amendments:sửa đổi,counsel:cố vấn pháp lý,annex:phụ lục|What is delaying the order?/Pending legal clearance/Rejected prices/Stock shortage/Nhà cung cấp đồng ý nhưng pháp chế chưa phê duyệt.|Only after approval ___ the order./may the team issue/the team may issue/may issue the team/Đảo trợ động từ lên trước chủ ngữ.
 `;
+import { jlptContext } from './jlpt-context.mjs';
 import { jlptLessons } from './jlpt-lessons.mjs';
 import { fieldLessons, japanLessons } from './field-lessons.mjs';
-export const modules = (entries + jlptLessons + fieldLessons + japanLessons)
+export const modules = (entries + jlptLessons + fieldLessons + japanLessons + jlptContext)
   .trim()
   .split('\n')
   .filter(Boolean)

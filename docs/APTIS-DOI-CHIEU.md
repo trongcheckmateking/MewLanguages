@@ -2,6 +2,13 @@
 
 Đã kiểm tra bằng giao diện tài khoản người học. Số mục dưới đây là kết quả quan sát trong lần kiểm tra này. Dữ liệu trên website có thể thay đổi. Chỉ mục MEW giữ số thứ tự để đối chiếu, kể cả những chủ đề tương tự nhau. Tên gợi nhớ và cụm tiếng Anh trong chỉ mục do MEW viết.
 
+## Cập nhật ngày 22/12/2026
+
+- **Xem key và mẹo nhớ** hiển thị lựa chọn của chính bài đang chấm. Kiểm thử đối chiếu 1.043 đáp án thành phần trên 109 bài Đọc và 299 bài Nghe. Thẻ tham khảo dùng để ôn riêng và có thể khác đề luyện. Đã sửa thời lượng trên các thẻ Nghe ngắn 9, 70 và 192, kể cả trong bản tải xuống.
+- 14 bộ Đọc và 15 bộ Nghe ban đầu giữ nguyên số thứ tự. Mục **Bộ bổ sung** có thêm [6 bộ Đọc](https://mew-languages.im-trong-0113.chatgpt.site/#keys/read) cho 42 bài và [4 bộ Nghe](https://mew-languages.im-trong-0113.chatgpt.site/#keys/listen) cho 31 bài. Có thể ôn đủ 408 bài theo bộ.
+- 40 câu lạc bộ Writing có 440 câu trả lời mẫu khác nhau, đã kiểm tra giới hạn từ theo từng phần. Một số câu hỏi và bố cục email dùng chung. Speaking vẫn có 297 lượt mẫu. Người học có thể che đáp án để tự luyện rồi mở lại theo từng câu.
+- Các mẫu tích hợp do MEW soạn. Để xem bản gốc, chọn **Đối chiếu Aptis Free**. Writing mở bộ của câu lạc bộ, Speaking mở đúng phần và ghi số mục cần chọn. Bài Đọc và Nghe có liên kết theo dạng câu. Trang nguồn có thể yêu cầu đăng nhập. Chưa xác nhận từng câu trùng nguyên văn với trang nguồn.
+
 ## Cập nhật ngày 20/12/2026
 
 Bố cục luyện trong MEW dựa trên luồng đã quan sát. Trong phần Speaking, mở đáp án theo dòng, xem một tranh ở Part 2 và hai tranh ở Part 3 theo từng bài. Tranh SVG và 297 lượt mẫu do MEW soạn. Part 4 dùng dàn ý nói ngắn để học viên triển khai thêm.
@@ -49,7 +56,7 @@ Trang mẹo Viết có hai khung email và hai ví dụ cho câu lạc bộ sác
 
 Tổng số 408 khớp theo tám nhóm. Chưa xác minh từng key hoặc từng lựa chọn. Kể từ bản 20, Listening hiển thị lời thoại. Trình dựng bỏ qua các gói MP3 Aptis cũ. Thứ tự người nói ở nhóm 15 vẫn đổi được để ôn cả hai mã.
 
-Mục luyện theo bộ trên nguồn liệt kê 14 bộ Đọc và 15 bộ Nghe. MEW ghép 14 bộ Đọc và 15 bộ Nghe từ dữ liệu thực hành của riêng mình. Ba bộ Đọc cuối ôn lại bài ghép tiêu đề của bộ 1–3. Tiến độ được tính theo bài nên các câu ôn lại dùng chung kết quả. Không suy ra hai bài ở cùng số là cùng nội dung.
+Mục luyện theo bộ trên nguồn liệt kê 14 bộ Đọc và 15 bộ Nghe. Đây cũng là số bộ chính MEW ghép từ dữ liệu thực hành của riêng mình, chưa tính các bộ bổ sung. Ba bộ Đọc cuối ôn lại bài ghép tiêu đề của bộ 1–3. Tiến độ được tính theo bài nên các câu ôn lại dùng chung kết quả. Không suy ra hai bài ở cùng số là cùng nội dung.
 
 ## Mở tệp riêng
 

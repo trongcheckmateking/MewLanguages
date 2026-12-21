@@ -102,13 +102,13 @@ definition|feeling|publicity|wrong priority|relevance|stability|close relationsh
 `);
 // Short bilingual retrieval cues, independent of wording in Mew's audio tracks.
 const short =
-  `furniture|transfer request|6:30 pm|new mall|theatre|football|35 minutes|Thursday morning|three o'clock|red
+  `furniture|transfer request|6:30 pm|new mall|theatre|football|35 minutes|Thursday morning|three hours|red
 play football|art|two weeks|Thursday the 13th|iced tea|afternoons|train|visit family|photography|big rock
 Wednesday afternoon|2000|teacher|meet without him|10:15|offer a drink|eggs|10:00|work late|action movie
 town hall|bus|morning|quiet time|drive to work|clothing|university area|convince family|1,500 years|first floor
 £250|town hall|food|10,000|park|black|business|Saturday|computer|mountain views
 ending|thanks|over 300,000 copies|market|glasses|girls’ team|15 minutes|a walk|long and red|bathroom
-at home|kitchen|cold and wet|three|on foot|9:15|short|tea|outside the shop|seven o'clock
+at home|kitchen|cold and wet|three|on foot|9:15|short|tea|outside the shop|seven hours
 conference speaker|history lessons|south|words|rural fires|£3,250|room 301|21|ill|9:30
 plan later|mountains|main hotel entrance|riverboat|city's favourite group|201030|phone|7:45|camping|£1.50
 where to buy a table|east|bad weather|platform 2|Sunday 9 am|20 minutes|too few people|cycling|opposite the hotel|practical
@@ -121,7 +121,7 @@ a walk|history lessons|words|9:15|alike in character|transfer request|40 minutes
 running|7 pm|ask for more money|surprise act|drawer|coffee|shared hobbies|commute|left of the square|public transport
 £2.50|city tour|outside the station|5:30|bank|front door|10 minutes|6:40|beside the park|traffic lights
 £135|department store|electrician|help others|bag|Miss Brown|size|slow service|townhouse|town hall
-inside the town hall|three o'clock|another country|eight|another appointment|meeting room|£10|railway station|5:30 pm|second floor
+inside the town hall|three hours|another country|eight|another appointment|meeting room|£10|railway station|5:30 pm|second floor
 three days|eat something|7:30 pm|$20|land|report writing|games|cold place|historian|submit work on time`.split(
     /[|\n]/,
   );
@@ -185,8 +185,12 @@ export function cue(g, i, male = false) {
     case 'short':
       terms = [short[i]];
       translations = [title];
+      if ([8, 69, 191].includes(i)) {
+        prompt = 'Kéo dài ' + title;
+        translations = [prompt];
+      }
       tip = [8, 69, 191].includes(i)
-        ? 'O’clock chỉ giờ trên đồng hồ. Hours diễn tả khoảng thời gian.'
+        ? 'How long hỏi khoảng thời gian. Dùng hours cho số giờ kéo dài, o’clock cho thời điểm.'
         : 'Đọc lại từ tiếng Anh, che đáp án rồi nhớ lại từ nghĩa tiếng Việt.';
       break;
     case 'long':
@@ -250,7 +254,7 @@ export function alternatives(g, i, male = false, rand = Math.random) {
 export function studyText() {
   const lines = [
     'Mew Languages · Aptis · 408 mục',
-    'Bản ôn tập ngày 14/12/2026. Mã và gợi nhớ được đối chiếu với các bài tự luyện. Từ khóa Anh – Việt do Mew tóm tắt.',
+    'Bản ôn tập ngày 22/12/2026. Đây là thẻ nhớ tham khảo. Đề luyện MEW có thể dùng câu và lựa chọn khác. Xem đáp án ngay trong từng bài.',
     'Học bằng thẻ tại https://mew-languages.im-trong-0113.chatgpt.site/#keys/memo',
     'Mã của bài luyện chỉ áp dụng cho đúng thứ tự lựa chọn. Với phần Nghe 14 và 16–17, dùng chuỗi ý thay cho chữ cái.',
     'MEW tóm tắt ý và mã từ bộ tự luyện Aptis Free. Câu luyện và mẹo do MEW biên soạn.',
@@ -266,7 +270,7 @@ export function studyText() {
           : c.code;
       lines.push(
         [
-          i + 1 + '. ' + c.title,
+          i + 1 + '. ' + (g === 'short' ? c.prompt : c.title),
           raw,
           ['order', 'people'].includes(g) ? '' : c.terms.join(' · '),
           g === 'short' ? '' : c.translations.join(' · '),
