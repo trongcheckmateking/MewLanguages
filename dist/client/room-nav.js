@@ -9,6 +9,8 @@ const campus = [
   'admin',
   'quick',
   'pet',
+  'today',
+  'dictionary',
   'offline',
   'saved',
   'activity',
@@ -21,7 +23,7 @@ const campus = [
 ];
 const scoped = ['curriculum', 'workshop', 'goals', 'checkup', 'talk', 'arena', 'mentor', 'stories'];
 export function subjectOf(page, tab, p) {
-  if (['keys', 'studio'].includes(page)) return 'aptis';
+  if (['keys', 'studio', 'compare'].includes(page)) return 'aptis';
   if (campus.includes(page) || (page === 'goals' && !tab)) return null;
   if (['chess', 'board', 'endgame'].includes(page)) return 'chess';
   if (scoped.includes(page) && (tab === 'chess' || Object.hasOwn(courses, tab))) return tab;
@@ -102,6 +104,8 @@ function selected(page, tab, p, part) {
 const nameFor = { en: 'ABC và ghép âm', zh: 'Pinyin và ghép chữ', ja: 'Kana và ghép chữ' };
 const basics = [['home', 'home', 'Trang chủ']];
 const personal = [
+  ['today', 'clock', 'Buổi học hôm nay'],
+  ['dictionary', 'book', 'Tra từ'],
   ['goals', 'target', 'Mục tiêu'],
   ['quick', 'zap', 'Học nhanh'],
   ['mentor', 'chat', 'Gia sư Mew'],
@@ -144,6 +148,7 @@ function sections(t, p) {
         'book',
         [
           ['goals/chess', 'target', 'Mục tiêu'],
+          ['today/chess', 'clock', 'Buổi học hôm nay'],
           ['chess/book', 'book', 'Sách cờ vua'],
           ['chess/squares', 'book', 'Làm quen bàn cờ'],
           ['chess/rook', 'chess', 'Cách đi và bắt quân'],
@@ -195,6 +200,7 @@ function sections(t, p) {
       ['hsk/review', 'repeat', 'Ôn tập và từ đã lưu'],
     );
   if (aptis) content.unshift(['keys', 'list', 'Key Aptis'], ['keys/round', 'repeat', 'Ôn 8 key']);
+  if (!chess) review.push(['today/' + t, 'clock', 'Buổi học hôm nay']);
   if (t === 'toeic') review.push(['exams/mistakes', 'repeat', 'Sổ câu sai TOEIC']);
   return [
     ['Kiến thức', 'grid', content],
@@ -239,6 +245,8 @@ export function buildNavigation(page, tab, p, focus = p.track, part) {
       [
         ['keys/round', 'repeat', 'Ôn 8 key'],
         ['keys/bank', 'search', 'Tra cứu'],
+        ['compare', 'list', 'Sổ đối chiếu'],
+        ['today/aptis', 'clock', 'Buổi học hôm nay'],
         ['keys/saved', 'bookmark', 'Đã lưu'],
         ['keys/wrong', 'history', 'Cần ôn'],
         ['keys/tips', 'target', 'Mẹo nhớ'],

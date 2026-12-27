@@ -1,3 +1,4 @@
+import { validRecap } from './features/daily/schedule.mjs';
 import { validCurriculum } from './features/curriculum/curriculum-model.mjs';
 import { validWorkshop } from './features/curriculum/workshop-model.mjs';
 import { validRewards } from './features/rewards/rewards-model.mjs';
@@ -34,6 +35,7 @@ function validAptisKey(k) {
   );
 }
 export const limits = {
+  recap: 2100000,
   curriculum: 26000,
   workshop: 140000,
   rewards: 64000,
@@ -60,6 +62,7 @@ export const limits = {
 export function valid(kind, data, hanzi) {
   if (!Object.hasOwn(limits, kind)) return false;
   if (!record(data)) return false;
+  if (kind === 'recap') return validRecap(data);
   if (kind === 'curriculum') return validCurriculum(data);
   if (kind === 'workshop') return validWorkshop(data);
   if (kind === 'rewards') return validRewards(data);

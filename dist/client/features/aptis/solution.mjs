@@ -67,5 +67,5 @@ export function solutionHtml(group, i, male = false) {
     <ol class="ak-solution" lang="${group === 'headings' ? 'vi' : 'en'}">${items}</ol>
     <p>${esc(tip)}</p>
     <p class="helper">Mã chỉ áp dụng cho bài MEW này. Thẻ tham khảo có thể dùng đề và từ khóa khác.</p>
-    <div class="actions"><a class="textlink" href="${cardUrl(group, i)}">Thẻ tham khảo</a>${sourceLink(group, i)}</div>`;
+    <div class="actions"><a class="textlink" href="${cardUrl(group, i)}">Thẻ tham khảo</a>${sourceLink(group, i)}<a class="textlink" href="#compare/${group}-${i}">Sổ đối chiếu</a></div>`;
 }

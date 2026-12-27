@@ -36,7 +36,18 @@ export function trackLearning(getRoute) {
       [page] = route;
     if (
       !page ||
-      ['sprint', 'stories', 'curriculum', 'workshop', 'community', 'pet', 'admin'].includes(page) ||
+      [
+        'today',
+        'compare',
+        'dictionary',
+        'sprint',
+        'stories',
+        'curriculum',
+        'workshop',
+        'community',
+        'pet',
+        'admin',
+      ].includes(page) ||
       ['feedback', 'rewards'].includes(kind)
     )
       return;

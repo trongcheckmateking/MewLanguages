@@ -2,6 +2,9 @@
 
 | Việc cần làm | Bắt đầu tại |
 | --- | --- |
+| Sửa lượt học, lịch ôn, từ điển hoặc ghi chú | `dist/client/features/daily/` và `tests/daily.test.mjs` |
+| Sửa sổ đối chiếu hoặc lời giải Aptis | `dist/client/features/aptis/compare.js` và `dist/client/features/aptis/solution.mjs` |
+| Sửa danh sách tải và bài tập ngoại tuyến | `dist/client/reader-worker.js` và `dist/client/pocket-practice.js` |
 | Sửa giao diện phòng thi hoặc cách điều hướng trong lượt | `dist/client/features/exams/exams.js` |
 | Sửa thứ tự đáp án, đồng hồ hoặc tính điểm | `dist/client/features/exams/exam-engine.mjs` |
 | Sửa dữ liệu đề và nội dung nghe | `dist/client/features/exams/`, `dist/client/data/`, `media/` |

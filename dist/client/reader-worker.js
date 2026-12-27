@@ -1,5 +1,14 @@
-const name = 'mew-pocket-v1';
-const files = ['/pocket.html', '/pocket.css', '/pocket-practice.js', '/phrases.mjs'];
+const name = 'mew-pocket-v2';
+const files = [
+  '/pocket.html',
+  '/pocket.css',
+  '/pocket-practice.js',
+  '/phrases.mjs',
+  '/features/daily/part-five.mjs',
+  '/aptis-cues.mjs',
+  '/aptis-guides.mjs',
+  '/key-data.mjs',
+];
 self.addEventListener('install', (event) =>
   event.waitUntil(
     (async () => {
@@ -30,7 +39,9 @@ self.addEventListener('install', (event) =>
     })(),
   ),
 );
-self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
+self.addEventListener('activate', (event) =>
+  event.waitUntil(Promise.all([self.clients.claim(), caches.delete('mew-pocket-v1')])),
+);
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== location.origin || url.search) return;

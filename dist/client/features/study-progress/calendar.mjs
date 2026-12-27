@@ -14,6 +14,8 @@ const basics = new Map([
 ]);
 export function activityTrack(event) {
   if (typeof event !== 'string') return undefined;
+  const daily = /^daily:(toeic|aptis|hsk|jlpt|chess):[a-z][a-z0-9-]{0,32}:\d{1,3}$/.exec(event);
+  if (daily) return daily[1];
   const sprint = /^sprint:([^:]+):\d+$/.exec(event);
   if (sprint) return Object.hasOwn(packs, sprint[1]) ? packs[sprint[1]].track : undefined;
   const courseUnit = /^(?:practice|quiz|drill|coach):([^.]+)(?:\.|$)/.exec(event);

@@ -53,3 +53,34 @@ small,
 p {
   color: #bac0be;
 }
+.picks {
+  display: grid;
+  gap: 8px;
+}
+.picks button {
+  background: #101516;
+  color: #f8fbfa;
+  line-height: 1.4;
+  text-align: left;
+  margin: 0;
+}
+.picks button:hover,
+.picks button.hit {
+  border-color: #84ebc3;
+  color: #84ebc3;
+  background: #152b23;
+}
+.picks button.miss {
+  border-color: #eea291;
+  color: #eea291;
+  background: #34201b;
+}
+.picks button:disabled {
+  opacity: 1;
+}
+[role='status'] {
+  white-space: pre-line;
+}
+select {
+  width: 100%;
+}

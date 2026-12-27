@@ -91,8 +91,8 @@ export function hub() {
   return `<section class="key-house key-hub"><header class="key-title"><div><small>TIẾNG ANH</small><h1>Aptis Key</h1></div>
  <div class="actions"><a class="btn" href="#plan/toeic">${icon('route')} TOEIC</a><a class="btn" href="#keys/bank">${icon('search')} Tra nhanh 408 key</a></div></header>
  <div class="key-lanes">${lanes.map(lane).join('')}
- <article><h2>${icon('repeat')} Ôn tập</h2><div class="ap-links"><a href="#keys/round">Ôn nhanh 8 key</a><a href="#keys/wrong">Cần ôn · ${selectedList('wrong').length}</a><a href="#keys/saved">Đã lưu · ${selectedList('saved').length}</a></div></article>
- <article><h2>${icon('cards')} Ghi nhớ</h2><div class="ap-links"><a href="#keys/memo">Thẻ nhớ và bản tải</a><a href="#keys/tips">Mẹo nhớ key</a><a href="#studio">Luyện viết hai thư</a></div></article>
+ <article><h2>${icon('repeat')} Ôn tập</h2><div class="ap-links"><a href="#today/aptis">Buổi học hôm nay</a><a href="#keys/round">Ôn nhanh 8 key</a><a href="#keys/wrong">Cần ôn · ${selectedList('wrong').length}</a><a href="#keys/saved">Đã lưu · ${selectedList('saved').length}</a></div></article>
+ <article><h2>${icon('cards')} Ghi nhớ</h2><div class="ap-links"><a href="#compare">Sổ đối chiếu 4 kỹ năng</a><a href="#keys/memo">Thẻ nhớ và bản tải</a><a href="#keys/tips">Mẹo nhớ key</a><a href="#studio">Luyện viết hai thư</a></div></article>
  </div><p class="helper">MEW tóm tắt mã và ý từ bộ tự luyện Aptis Free. Đề luyện, tranh và bài mẫu do MEW soạn.</p></section>`;
 }
 const model = (

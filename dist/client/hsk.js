@@ -49,6 +49,17 @@ function update(patch) {
   saveDoc('hsk', next);
   return true;
 }
+export function toggleHskPin(id) {
+  const pins = { ...store().pins };
+  if (pins[id]) delete pins[id];
+  else pins[id] = true;
+  if (!update({ pins })) return false;
+  document.querySelectorAll('[data-h-pin="' + id + '"]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(!!pins[id]));
+    b.setAttribute('aria-label', pins[id] ? 'Bỏ lưu' : 'Lưu từ');
+  });
+  return true;
+}
 const mark = (key, id) => update({ [key]: { ...store()[key], [id]: true } });
 const nfmt = (x) => x.toLocaleString('vi-VN');
 const levelIndex = (l) => levels.indexOf(l);
@@ -826,11 +837,9 @@ export function setupHsk(log) {
     if (!b || b.disabled || !view) return;
     const v = view;
     if (b.dataset.hPin) {
-      const id = b.dataset.hPin,
-        pins = { ...store().pins };
-      if (pins[id]) delete pins[id];
-      else pins[id] = true;
-      if (update({ pins })) {
+      const id = b.dataset.hPin;
+      if (toggleHskPin(id)) {
+        const pins = store().pins;
         if (v.mode === 'review') {
           v.text = '';
           v.sub = 'all';

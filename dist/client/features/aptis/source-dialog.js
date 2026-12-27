@@ -117,6 +117,7 @@ export function bindAnswers(root, t, p, { files, replace }) {
   <div class="ap-source-bar" role="group" aria-label="Chọn nguồn đáp án"><button data-source="mew" aria-pressed="${!local}">Mẫu MEW</button><button data-source="own" aria-pressed="${local}">Tài liệu của tôi</button></div>
   ${local ? privateAnswer(slot, entry, index) : builtin(entry, index)}
   ${topicSources(entry)}
+  <a class="textlink" href="#compare/${entry.id}-${index + 1}">Ghi vào sổ đối chiếu</a>
   <div class="actions">${!t ? `<a class="btn primary" href="${topicLink(entry)}">Mở bài</a>` : ''}<button class="btn" data-dismiss>Quay lại</button></div></article>`;
     dialog.scrollTop = 0;
     if (dialog.open) dialog.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });

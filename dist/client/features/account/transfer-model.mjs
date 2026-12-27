@@ -1,3 +1,4 @@
+import { mergeRecap } from '../daily/schedule.mjs';
 import { mergeCurriculum } from '../curriculum/curriculum-model.mjs';
 import { mergeWorkshop } from '../curriculum/workshop-model.mjs';
 import { mergeRewards } from '../rewards/rewards-model.mjs';
@@ -6,6 +7,7 @@ import { mergeSentences } from '../../sentence-model.mjs';
 import { valid, limits } from '../../progress-schema.mjs';
 
 export const labels = {
+  recap: 'Buổi học, ghi chú và đối chiếu Aptis',
   curriculum: 'Bài theo mốc',
   workshop: 'Bài từ giáo viên',
   rewards: 'Mew, nhiệm vụ và tủ đồ',
@@ -314,6 +316,8 @@ function mergeExam(a, b) {
 export function mergeDocs(kind, a, b) {
   if (!a) return b;
   switch (kind) {
+    case 'recap':
+      return mergeRecap(a, b);
     case 'curriculum':
       return mergeCurriculum(a, b);
     case 'workshop':

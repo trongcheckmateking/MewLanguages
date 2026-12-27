@@ -27,15 +27,15 @@ export async function pocket(el) {
   const supported = 'serviceWorker' in navigator && 'caches' in window;
   const enabled =
     supported &&
-    (await caches.has('mew-pocket-v1')) &&
+    (await caches.has('mew-pocket-v2')) &&
     (await navigator.serviceWorker.getRegistration())?.active;
   let hour = '';
   try {
     hour = localStorage.getItem(reminder) || '';
   } catch {}
   el.innerHTML = `<header><small>Trên thiết bị này</small><h1>Học ngoại tuyến và nhắc giờ</h1></header>
- <div class="ac-split"><section class="panel ac-tint"><h2>88 thẻ câu · 22 chủ đề</h2><p>${enabled ? 'Gói ôn đã được lưu.' : 'Tải câu mẫu, cách đọc và giải thích để ôn khi mất mạng.'} Gói không chứa hồ sơ, tiến độ hay bản thu. Âm thanh cần giọng ngoại tuyến của thiết bị.</p>
- <div class="actions"><a class="btn" href="/pocket.html">Mở bộ thẻ</a><button class="btn primary" data-cache ${supported ? '' : 'disabled'}>${!supported ? 'Chưa hỗ trợ lưu' : enabled ? 'Gỡ gói đã tải' : 'Tải để học ngoại tuyến'}</button></div><p role="status"></p><small>Trên trình duyệt hỗ trợ, chọn “Thêm vào màn hình chính” trong trình đơn để mở Mew như ứng dụng.</small></section>
+ <div class="ac-split"><section class="panel ac-tint"><h2>68 thẻ câu · 50 câu TOEIC · 408 thẻ Aptis</h2><p>${enabled ? 'Gói ôn đã được lưu.' : 'Tải thẻ câu, Part 5 và các thẻ tham khảo Aptis để ôn khi mất mạng.'} Gói không chứa hồ sơ, tiến độ hay bản thu. Chỉ thẻ câu dùng giọng đọc ngoại tuyến của thiết bị. Aptis dùng văn bản.</p>
+ <div class="actions"><a class="btn" href="/pocket.html">Mở gói học</a><button class="btn primary" data-cache ${supported ? '' : 'disabled'}>${!supported ? 'Chưa hỗ trợ lưu' : enabled ? 'Gỡ gói đã tải' : 'Tải để học ngoại tuyến'}</button></div><p role="status"></p><small>Trên trình duyệt hỗ trợ, chọn “Thêm vào màn hình chính” trong trình đơn để mở Mew như ứng dụng.</small></section>
  <section class="panel ac-form"><h2>Nhắc học mỗi ngày</h2><label>Giờ địa phương<input type="time" value="${/^\d\d:\d\d$/.test(hour) ? hour : '19:00'}"></label>
  <small>${hour ? 'Đã bật. ' : ''}Nhắc trong lúc trang MEW còn mở. Trình duyệt có thể tạm dừng tab nền. Cài đặt này dùng chung cho thiết bị.</small>
  <div class="actions"><button class="btn primary" data-remind>Lưu giờ nhắc</button><button class="btn" data-stop>Tắt nhắc</button></div></section></div>`;
@@ -46,7 +46,7 @@ export async function pocket(el) {
       if (enabled) {
         if (enabled.scriptURL === location.origin + '/reader-worker.js')
           await (await navigator.serviceWorker.getRegistration()).unregister();
-        await caches.delete('mew-pocket-v1');
+        await caches.delete('mew-pocket-v2');
       } else {
         const reg = await navigator.serviceWorker.register('/reader-worker.js');
         const worker = reg.installing || reg.waiting || reg.active;
@@ -61,7 +61,7 @@ export async function pocket(el) {
               }
             };
           });
-        if (!(await caches.match('/pocket.html', { cacheName: 'mew-pocket-v1' }))) throw Error();
+        if (!(await caches.match('/pocket.html', { cacheName: 'mew-pocket-v2' }))) throw Error();
       }
       if (el.isConnected) await pocket(el);
     } catch {

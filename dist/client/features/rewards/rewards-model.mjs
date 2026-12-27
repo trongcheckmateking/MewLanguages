@@ -72,7 +72,7 @@ export function validRewards(row) {
 }
 
 const isChallenge = (event) =>
-  /^(?:story-|curriculum-|workshop-|mentor-recall-|ending-|opening:|exam:|quiz:|lesson:|drill:|sentences:|hsk:(?:check|write):|check-|weekly-|arena-|talk-|review:|dictation:|aptis:)/.test(
+  /^(?:daily:|story-|curriculum-|workshop-|mentor-recall-|ending-|opening:|exam:|quiz:|lesson:|drill:|sentences:|hsk:(?:check|write):|check-|weekly-|arena-|talk-|review:|dictation:|aptis:)/.test(
     event,
   );
 function missionProgress(days, today, bits) {

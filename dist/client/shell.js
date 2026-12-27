@@ -1,3 +1,4 @@
+import { dailyLink } from './features/daily/home.js';
 import { keyStart } from './aptis-start.js';
 import { storyRibbon } from './features/stories/story-link.js';
 import { dayBoard, courseTools, communityLink } from './design.js';
@@ -203,6 +204,7 @@ export function dashboard(pathway, weeklyCard, card = homeCard()) {
   ];
   return `<div class="mew-hub">
  <div class="study-stage"><section class="journey-hero">${mascot()}${copy}</section>${dayBoard()}</div>
+ ${dailyLink(focus, p.minutes)}
  ${paused}${strip}
  <div class="hub-section"><h2>Chọn môn học</h2></div>
  <nav class="key-direct" aria-label="Chọn kỳ thi tiếng Anh">

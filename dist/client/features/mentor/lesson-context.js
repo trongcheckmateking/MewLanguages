@@ -1,3 +1,4 @@
+import { questionContext } from '../daily/guide.js';
 import { stories } from '../stories/story-content.mjs';
 import { lessons as beginner } from '../../intro-words.mjs';
 import { byId } from '../../modules.mjs';
@@ -12,6 +13,7 @@ export function lessonContext(route, track, words, lessons, main) {
   const [page, id, k, n] = route;
   const title = tracks[track],
     base = basic(track, title);
+  if (page === 'today') return questionContext(main.querySelector('[data-daily-question]')) || base;
   if (page === 'keys' || page === 'studio') {
     const memory = main.querySelector('#aptis-card[data-kind]')?.dataset;
     const data = memory

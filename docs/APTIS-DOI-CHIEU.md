@@ -2,6 +2,12 @@
 
 Đã kiểm tra bằng giao diện tài khoản người học. Số mục dưới đây là kết quả quan sát trong lần kiểm tra này. Dữ liệu trên website có thể thay đổi. Chỉ mục MEW giữ số thứ tự để đối chiếu, kể cả những chủ đề tương tự nhau. Tên gợi nhớ và cụm tiếng Anh trong chỉ mục do MEW viết.
 
+## Cập nhật ngày 27/12/2026
+
+[Sổ đối chiếu](https://mew-languages.im-trong-0113.chatgpt.site/#compare) có 1.145 mục, gồm 109 bài Đọc, 299 bài Nghe, 297 lượt mẫu Nói và 440 lượt mẫu Viết. Lọc theo kỹ năng, tìm một chủ đề rồi chọn **Chưa xem**, **Đã đối chiếu** hoặc **Cần xem lại**. Thử [Writing 3, bài 40, lượt 3](https://mew-languages.im-trong-0113.chatgpt.site/#compare/w3-40-3).
+
+Dấu này do từng học viên đặt, tách khỏi điểm bài làm và xác nhận của người biên tập. Buổi học hằng ngày có thể chọn trong 1.043 câu thành phần của 408 bài Đọc và Nghe. Mỗi câu giữ đáp án của bài MEW tương ứng. Gói ngoại tuyến dùng thẻ tham khảo riêng. Các mẫu tích hợp vẫn do MEW soạn.
+
 ## Cập nhật ngày 22/12/2026
 
 - **Xem key và mẹo nhớ** hiển thị lựa chọn của chính bài đang chấm. Kiểm thử đối chiếu 1.043 đáp án thành phần trên 109 bài Đọc và 299 bài Nghe. Thẻ tham khảo dùng để ôn riêng và có thể khác đề luyện. Đã sửa thời lượng trên các thẻ Nghe ngắn 9, 70 và 192, kể cả trong bản tải xuống.

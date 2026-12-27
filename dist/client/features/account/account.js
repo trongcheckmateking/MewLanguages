@@ -10,6 +10,7 @@ let session = { signedIn: false };
 const docs = new Map();
 const revisions = new Map();
 const kinds = [
+  'recap',
   'diagnostics',
   'study',
   'plan',
@@ -67,6 +68,7 @@ const syncNames = {
   diagnostics: 'bài đầu vào',
   exams: 'bài thi',
   plan: 'lộ trình',
+  recap: 'sổ ôn tập',
   study: 'tiến độ',
   goals: 'mục tiêu',
   feedback: 'nhận xét',
@@ -295,7 +297,8 @@ export function saveDoc(kind, value) {
     timer = setTimeout(flush, 450);
   }
   showStatus();
-  if (!['plan', 'journey', 'mentor', 'chess', 'rewards'].includes(kind)) learningListener?.(kind);
+  if (!['plan', 'journey', 'mentor', 'chess', 'rewards', 'recap'].includes(kind))
+    learningListener?.(kind);
   return signedIn() || issue !== storageWarning;
 }
 

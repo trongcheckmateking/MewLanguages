@@ -1,4 +1,14 @@
-# MEW · Beta 1
+# MEW Languages · Beta 1
+
+## Bản 22 · Buổi học hằng ngày
+
+[Chọn buổi học](https://mew-languages.im-trong-0113.chatgpt.site/#today) · [Tra từ](https://mew-languages.im-trong-0113.chatgpt.site/#dictionary) · [Đối chiếu Aptis](https://mew-languages.im-trong-0113.chatgpt.site/#compare) · [Học ngoại tuyến](https://mew-languages.im-trong-0113.chatgpt.site/#offline) · [Lộ trình A–Z và tiêu chí nghiệm thu](docs/LO-TRINH-A-Z.md)
+
+Chọn môn, chọn 15, 30 hoặc 45 phút rồi bấm **Bắt đầu**. Sau mỗi câu có lời giải, ghi chú và ngày ôn. Dùng **Sổ ôn tập** để xem lại lỗi và **Phân tích** để xem lịch tuần. Hết giờ có thể học tiếp. Kho dùng cho buổi học có 1.588 câu và thế cờ, gồm 50 câu TOEIC Part 5 mới.
+
+Trên bản công khai, khách có thể học trong thẻ đang mở. Đăng nhập để lưu tiến độ vào tài khoản. Sổ đối chiếu Aptis ghi nhận lựa chọn cá nhân ở 1.145 mục. Các mẫu MEW được ghi nguồn riêng. Gói ngoại tuyến chỉ có học liệu, không đồng bộ kết quả.
+
+## Hướng dẫn vận hành
 
 **[Beta 1 · Tài khoản, Google, email và quản trị](docs/BETA.md)** · [Bản trước](docs/CLOUD.md) — [Thử các thay đổi](docs/MEW-ALPHA.md) · [Thiết kế](docs/THIET_KE.md) · [API](docs/API.md) · [Phạm vi kiểm thử](docs/MEW-STABILITY.md).
 

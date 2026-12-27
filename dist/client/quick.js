@@ -1,3 +1,4 @@
+import { captureQuick } from './features/daily/store.js';
 import { chessIcon } from './features/chess/pieces.mjs';
 export { chessIcon };
 
@@ -120,7 +121,7 @@ function results(id, pack, run) {
       return `<details class="answer-card" ${right ? '' : 'open'}><summary><span class="${right ? 'yes' : 'no'}">${right ? 'Đúng' : 'Sai'}</span> ${q.piece ? q.text + ' ' + q.from : esc(q.text)}</summary><p>${right ? '' : 'Bạn chọn ' + esc(pick(run.votes[i])) + ' · '}Đáp án đúng <b>${esc(pick(q.right))}</b></p><p>${esc(q.why)}</p></details>`;
     })
     .join('');
-  return `<div class="fast-summary panel"><span>${n === pack.questions.length ? 'Kết quả bài luyện' : 'Kết quả ôn lỗi'}</span><h2>${n - wrong.length}/${n} câu đúng</h2><p>${wrong.length ? 'Mở từng câu bên dưới để xem giải thích.' : 'Bạn đã trả lời đúng tất cả câu trong lượt này.'}</p><div class="actions">${wrong.length ? `<button class="btn primary" data-sprint="wrong">Ôn ${wrong.length} câu sai</button>` : ''}<button class="btn" data-sprint="again">${icon('repeat')}Làm lại toàn bài</button><a href="#${jump[pack.track]}" class="btn">${groupTitle(pack.track)}</a></div></div>${review}`;
+  return `<div class="fast-summary panel"><span>${n === pack.questions.length ? 'Kết quả bài luyện' : 'Kết quả ôn lỗi'}</span><h2>${n - wrong.length}/${n} câu đúng</h2><p>${wrong.length ? 'Mở từng câu bên dưới để xem giải thích.' : 'Bạn đã trả lời đúng tất cả câu trong lượt này.'}</p><div class="actions">${wrong.length ? `<button class="btn primary" data-sprint="wrong">Ôn ${wrong.length} câu sai</button>` : ''}<button class="btn" data-sprint="again">${icon('repeat')}Làm lại toàn bài</button><a href="#today/${pack.track}/book" class="btn">Sổ ôn tập</a><a href="#${jump[pack.track]}" class="btn">${groupTitle(pack.track)}</a></div></div>${review}`;
 }
 function sprint(id) {
   if (!Object.hasOwn(packs, id)) return collection('quick');
@@ -175,7 +176,11 @@ export function bindQuick({ render, log }) {
     if (next === old) return;
     stopVoice();
     storeAttempt(id, next);
-    if (b.dataset.sprint === 'answer') log('sprint:' + id + ':' + old.order[old.at]);
+    if (b.dataset.sprint === 'answer') {
+      const index = old.order[old.at];
+      captureQuick(pack.track, id, index, pack.questions[index], next.votes[old.at]);
+      log('sprint:' + id + ':' + index);
+    }
     render();
     const root = document.querySelector('.fast-view');
     const el = root.querySelector('.fast-next') || root.querySelector('[data-sprint]') || root;

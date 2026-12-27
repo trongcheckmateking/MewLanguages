@@ -22,6 +22,7 @@ const quietPages = new Set([
   'board',
   'offline',
   'overview',
+  'compare',
 ]);
 const studyPages = new Set([
   'keys',
@@ -417,7 +418,10 @@ function create() {
       words = wordList;
       lessons = exercises;
       const p = profile();
-      const subject = subjectOf(route[0], route[1], p) || p.track;
+      const subject =
+        route[0] === 'today' && ['toeic', 'aptis', 'hsk', 'jlpt', 'chess'].includes(route[1])
+          ? route[1]
+          : subjectOf(route[0], route[1], p) || p.track;
       if (track && track !== subject) {
         log.replaceChildren();
         input.value = '';

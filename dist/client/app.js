@@ -1,3 +1,4 @@
+import { bindLookup } from './features/daily/lookup.js';
 import { syncChat, suspendChat } from './features/mentor/chat.js';
 import { hasStudyDay } from './features/study-progress/calendar.mjs';
 import { sentenceHint, usageAdvice, vocabChecks } from './vocab-check.mjs';
@@ -338,6 +339,9 @@ function progress() {
   );
 }
 const studios = {
+  dictionary: () => import('./features/daily/dictionary.js').then((m) => m.mountDictionary),
+  today: () => import('./features/daily/today.js').then((m) => m.mountToday),
+  compare: () => import('./features/aptis/compare.js').then((m) => m.mountCompare),
   chess: () => import('./features/chess/school.js').then((m) => m.mountSchool),
   users: () => import('./features/access/users.js').then((m) => m.mountUsers),
   curriculum: () => import('./features/curriculum/curriculum.js').then((m) => m.mountCurriculum),
@@ -461,6 +465,7 @@ function route() {
   if (location.search.includes('auth=error') && activeRoute[0] === 'account' && !signedIn())
     activeRoute = ['login'];
   if (activeRoute[0] === 'vocab-due') {
+    syncTrack(['plan', 'toeic']);
     filter = { text: '', topic: '', tab: 'due', page: 1 };
     location.replace('#vocab');
     return;
@@ -729,6 +734,19 @@ async function init() {
     await loadAccount();
     state = { ...emptyState(), ...readDoc('study') };
     bindFinder();
+    bindLookup(main, {
+      saved: (key) => !!state.saved[key],
+      toggle: (key) => {
+        if (state.saved[key]) delete state.saved[key];
+        else state.saved[key] = true;
+        save();
+        const i = words.findIndex((w) => wordKey(w) === key);
+        if (i >= 0) {
+          const el = main.querySelector('[data-do="bookmark"][data-id="' + i + '"]');
+          if (el) el.outerHTML = saveButton(i);
+        }
+      },
+    });
     reminders();
     setupLanguages({ log, route });
     setupIntro(log);
