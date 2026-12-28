@@ -1,5 +1,13 @@
 # MEW Languages · Beta 1
 
+## Bản 23 · Học trên điện thoại và giữ thay đổi khi mất kết nối
+
+[Học hôm nay](https://mew-languages.im-trong-0113.chatgpt.site/#today) · [Lọc sổ TOEIC](https://mew-languages.im-trong-0113.chatgpt.site/#today/toeic/book) · [So sánh hai tuần](https://mew-languages.im-trong-0113.chatgpt.site/#today/toeic/stats)
+
+Trên điện thoại, dùng thanh dưới để vào sổ ôn hoặc xem phân tích của môn đang học. Chọn **Câu trước** để đọc lại mà không tính thêm lượt. Sau khi trả lời, bấm **Ghi chú**, nhập nội dung rồi chọn **Xong**. Sổ ôn có thể lọc theo chủ đề và luyện các câu đã lọc sau khi kết thúc lượt đang làm.
+
+Với tài khoản đã đăng nhập, thay đổi sổ ôn chờ đồng bộ được giữ tạm theo tài khoản trong thẻ hiện tại nếu trình duyệt cho phép. Khi hai nơi cùng sửa, chọn **Kiểm tra sổ ôn** để quyết định bản cần giữ. Chờ **Đã đồng bộ** trước khi đóng thẻ. Chức năng này không áp dụng cho lượt trong gói ngoại tuyến.
+
 ## Bản 22 · Buổi học hằng ngày
 
 [Chọn buổi học](https://mew-languages.im-trong-0113.chatgpt.site/#today) · [Tra từ](https://mew-languages.im-trong-0113.chatgpt.site/#dictionary) · [Đối chiếu Aptis](https://mew-languages.im-trong-0113.chatgpt.site/#compare) · [Học ngoại tuyến](https://mew-languages.im-trong-0113.chatgpt.site/#offline) · [Lộ trình A–Z và tiêu chí nghiệm thu](docs/LO-TRINH-A-Z.md)

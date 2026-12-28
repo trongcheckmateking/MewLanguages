@@ -15,6 +15,12 @@
 | Sửa đường dẫn chung hoặc dựng khung trang | `dist/client/app.js`, `dist/client/shell.js`, `dist/client/room-nav.js` |
 | Sửa API, lược đồ hoặc kiểm thử | `server/`, `drizzle/`, `tests/` |
 
+## Dựng giao diện từ bản 23
+
+- `dist/client/styles.css` giữ thứ tự các tệp giao diện. Mã nguồn trong từng tính năng vẫn là nơi chỉnh sửa chính.
+- `npm run build` chạy `scripts/prepare-client.mjs` để tạo CSS và các mô-đun trong `dist/client/assets/packed/`. Thư mục này do công cụ sinh ra. Khi sửa giao diện trong lúc máy chủ thử đang mở, chạy `node scripts/prepare-client.mjs` và tải lại trang.
+- Kiểm tra đường dẫn và kích thước bằng `tests/feature-layout.test.mjs` và `tests/mobile-recap.test.mjs`. Số yêu cầu khi mở trang chỉ tính CSS và JavaScript có liên kết tĩnh, bỏ qua tải động, hình ảnh, phông chữ và API.
+
 ## Cách làm việc
 
 - Nghiệp vụ riêng để trong thư mục của tính năng. Tiện ích dùng chung chỉ tách

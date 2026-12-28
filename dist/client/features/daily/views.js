@@ -2,7 +2,7 @@ import { esc, icon } from '../../ui.js';
 import { subjects, summary, dueItems, plusDays, choiceOrder } from './schedule.mjs';
 import { heading, insight } from './deck.mjs';
 import { chessIcon } from '../chess/pieces.mjs';
-import { activityTrack } from '../study-progress/calendar.mjs';
+import { activityWeek, compareWeeks, topicStats } from './review.mjs';
 
 const escapeDate = (s) => s.split('-').reverse().join('/');
 export const titleFor = (t, level) => esc(heading(t, level));
@@ -18,7 +18,7 @@ export const top = (
 ]
   .map(([id, label]) => tab('today/' + t + (id ? '/' + id : ''), label, view === id))
   .join('')}</nav></header>
-<nav class="dy-pills" aria-label="Chọn môn">${Object.entries(subjects)
+<nav class="dy-pills dy-subjects" aria-label="Chọn môn">${Object.entries(subjects)
   .map(([k, v]) => tab('today/' + k + (view ? '/' + view : ''), v, t === k))
   .join('')}</nav>`;
 const dateLabel = (day) =>
@@ -29,13 +29,7 @@ const dateLabel = (day) =>
     timeZone: 'UTC',
   }).format(new Date(day));
 export function week(t, days, today) {
-  const rows = Array.from({ length: 7 }, (_, i) => {
-    const date = plusDays(today, i - 6);
-    const n = Object.entries(days?.[date] || {}).filter(
-      ([k, v]) => v === true && activityTrack(k) === t,
-    ).length;
-    return { n, date };
-  });
+  const rows = activityWeek(t, days, today);
   const max = Math.max(1, ...rows.map((r) => r.n));
   return `<section class="dy-panel dy-week"><div class="dy-between"><h2>7 ngày gần đây</h2><b>${rows.filter((r) => r.n).length}/7 ngày</b></div>
   <ol aria-label="Hoạt động theo ngày">${rows
@@ -129,6 +123,44 @@ export function planner({ t, level, minutes, day, doc, bank, run, plan, docs, ea
     ${t === 'toeic' && !run ? `<section class="dy-panel"><h2>TOEIC Part 5</h2><p class="dy-muted">10 câu hoàn thành câu theo chặng điểm. Mỗi câu có giải thích bằng tiếng Việt.</p><button data-begin="grammar" class="btn">Luyện riêng Part 5</button></section>` : ''}
     ${guest ? '<p class="dy-muted">Khách chỉ lưu tiến độ trong thẻ này. <a class="textlink" href="#login">Đăng nhập để đồng bộ</a></p>' : ''}</aside></div>`;
 }
+function trends(t, days, day, doc, bank) {
+  const { now, previous } = compareWeeks(t, days, day);
+  const topics = topicStats(bank, doc);
+  const difference = now.total - previous.total;
+  const line = !previous.total
+    ? 'Chưa ghi nhận hoạt động trong 7 ngày trước đó.'
+    : difference === 0
+      ? 'Số hoạt động bằng 7 ngày trước.'
+      : (difference > 0 ? 'Tăng ' : 'Giảm ') +
+        Math.abs(difference) +
+        ' hoạt động so với 7 ngày trước.';
+  return `<div class="dy-layout dy-trends">
+ <section class="dy-panel"><h2>So sánh hai tuần</h2>
+ ${[
+   [now, '7 ngày gần đây'],
+   [previous, '7 ngày trước đó'],
+ ]
+   .map(
+     ([
+       period,
+       title,
+     ]) => `<div class="dy-period"><div class="dy-between"><strong>${title}</strong><span>${period.active} ngày học</span></div>
+ <progress aria-label="${title} · ${period.total} hoạt động" value="${period.total}" max="${Math.max(1, now.total, previous.total)}"></progress><small>${period.total} hoạt động</small></div>`,
+   )
+   .join('')}
+ <p class="dy-muted">${line}</p></section>
+ <section class="dy-panel"><h2>Ôn theo chủ đề</h2>${
+   topics.length
+     ? topics
+         .slice(0, 5)
+         .map(
+           ({ tag, wrong, total, hits, tries }) =>
+             `<a class="dy-step" href="#today/${t}/book/${encodeURIComponent(tag)}"><div><strong>${esc(tag)}</strong><small>${total} câu · ${hits}/${tries} lượt đúng${wrong ? ' · ' + wrong + ' câu cần sửa' : ''}</small></div>${icon('book')}</a>`,
+         )
+         .join('')
+     : '<p class="dy-muted">Trả lời câu đầu tiên để xem chủ đề cần ôn.</p>'
+ }</section></div>`;
+}
 export function analytics({ doc, t, bank, day, docs, run }) {
   const s = summary(doc, t),
     rate = s.tries ? Math.round((s.hits * 100) / s.tries) + '%' : '—';
@@ -153,6 +185,7 @@ export function analytics({ doc, t, bank, day, docs, run }) {
       return `<div class="dy-between dy-next"><span>${escapeDate(date)}</span><b>${n} câu</b></div>`;
     })
     .join('')}</section></div>
+  ${trends(t, docs.study?.days, day, doc, bank)}
   ${run ? '' : advice(t, doc, bank)}
   <div class="actions"><a class="btn primary" href="#today/${t}">Mở buổi học</a><a class="btn" href="#today/${t}/book">Xem sổ ôn</a></div>`;
 }
@@ -185,7 +218,7 @@ function board(c, choice) {
 export function noteEditor(c, doc) {
   return `<details class="dy-note" ${doc.notes[c.id]?.text ? 'open' : ''}><summary>${icon('edit')} Ghi chú của tôi</summary>
   <label>Điểm dễ nhầm<textarea maxlength="240" data-note="${c.id}" rows="2" placeholder="Ghi lại dấu hiệu giúp bạn nhớ…">${esc(doc.notes[c.id]?.text)}</textarea></label>
-  <small role="status" data-note-status></small></details>`;
+  <div class="dy-between dy-note-foot"><small role="status" data-note-status></small><small data-length>${doc.notes[c.id]?.text?.length || 0}/240</small><button type="button" class="textlink" data-note-done>Xong</button></div></details>`;
 }
 const voice = (c) =>
   c.sound
@@ -215,14 +248,14 @@ export function question(c, run, doc, day, index, hint) {
     ? `<section tabindex="-1" data-feedback class="dy-feedback ${correct ? '' : 'dy-retry'}" role="status">
       <div class="dy-between"><h3>${correct ? 'Chính xác' : 'Cùng xem lại'}</h3><span>${when(doc.items[c.id], day)}</span></div>
       ${reviewText(c, choice)}<a class="textlink" href="#${esc(c.link)}">${c.track === 'aptis' ? 'Mở bài đầy đủ' : 'Xem bài cùng chủ đề'}</a>
-    </section><button class="btn primary dy-next-btn" data-forward>${last ? 'Xem kết quả' : 'Câu tiếp theo'}</button>${noteEditor(c, doc)}`
+    </section><div class="dy-forward"><button class="btn" data-add-note>${icon('edit')} Ghi chú</button><button class="btn primary dy-next-btn" data-forward>${last ? 'Xem kết quả' : 'Câu tiếp theo'}</button></div>${noteEditor(c, doc)}`
     : `<details class="dy-hint"><summary>Gợi ý từ Mew</summary><p>${esc(hint)}</p></details>`;
   const lines = c.body
     ? `<div class="dy-passage">${esc(c.body)}${c.reading ? `<small>${esc(c.reading)}</small>` : ''}</div>`
     : '';
   return `<div class="dy-lab"><div class="dy-between"><a href="#today/${c.track}" class="textlink">${icon('clock')} Buổi học</a>
     <div class="dy-clock"><time></time><button class="textlink" data-clock>Bấm giờ</button><span role="status"></span></div></div>
-    <div class="dy-between"><strong>${titleFor(c.track, c.level)}</strong><span>Câu ${index + 1}/${run.ids.length}</span></div>
+    <div class="dy-between"><strong>${titleFor(c.track, c.level)}</strong><div class="dy-position">${index > 0 ? '<button class="textlink" data-previous>‹ Câu trước</button>' : ''}<span>Câu ${index + 1}/${run.ids.length}</span></div></div>
     <progress value="${run.picks.length}" max="${run.ids.length}" aria-label="Số câu đã trả lời"></progress>
     <section class="dy-panel dy-question" data-daily-question><div class="dy-dateline">${esc(c.from)}${c.part ? ' · Ý ' + c.part : ''}</div>
     ${lines}<h1 tabindex="-1">${esc(c.ask)}</h1>${voice(c)}

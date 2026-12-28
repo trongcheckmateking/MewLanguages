@@ -16,7 +16,7 @@
     "check:alpha": "npm run build && node scripts/alpha-check.mjs",
     "test": "node --test tests/*.mjs",
     "start": "node --env-file-if-exists=.env scripts/dev.mjs",
-    "build": "node scripts/prepare-media.mjs && node scripts/engine.mjs && node scripts/prepare-hanzi.mjs && esbuild server/api.mjs --format=esm --bundle --platform=browser --target=es2022 --outfile=dist/server/index.js",
+    "build": "node scripts/prepare-media.mjs && node scripts/engine.mjs && node scripts/prepare-hanzi.mjs && node scripts/prepare-client.mjs && esbuild server/api.mjs --format=esm --bundle --platform=browser --target=es2022 --outfile=dist/server/index.js",
     "pretest": "npm run build",
     "prestart": "npm run build",
     "predev": "npm run build",

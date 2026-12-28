@@ -1,6 +1,8 @@
 import { examWireLimit } from '../exams/exam-storage.mjs';
 import { examChange } from '../exams/changes.mjs';
 import { validDiagnostics } from '../../goals-model.mjs';
+import { emptyRecap, validRecap } from '../daily/schedule.mjs';
+import { changesSince, recapJournal, reconcile } from './recap-recovery.mjs';
 import { syncQueue } from './sync-queue.mjs';
 import { draftStore } from '../../return-point.js';
 import { planFor, courses } from '../../course.mjs';
@@ -33,6 +35,58 @@ const kinds = [
   'workshop',
   'rewards',
 ];
+let journal,
+  baseRecap,
+  otherRecap,
+  checkpointFailed = false;
+function checkpoint() {
+  if (!journal) return;
+  checkpointFailed = !journal.keep(baseRecap, readDoc('recap') || emptyRecap());
+}
+function recoverRecap() {
+  const current = readDoc('recap') || emptyRecap();
+  if (!signedIn() || !validRecap(current) || !session.namespace) return;
+  let storage;
+  try {
+    storage = sessionStorage;
+  } catch {}
+  journal = recapJournal(storage, session.namespace);
+  baseRecap = current;
+  try {
+    const plan = journal.recover(current);
+    if (!plan) return;
+    docs.set('recap', plan.proposed);
+    queue.mark('recap');
+    if (plan.conflicts.length) {
+      baseRecap = plan.original;
+      otherRecap = { data: current, revision: revisions.get('recap') };
+      issues.set('recap', 409);
+    } else {
+      checkpoint();
+      timer = setTimeout(flush, 450);
+    }
+  } catch {
+    issue = 'Chưa khôi phục được bản tạm của sổ ôn. Kiểm tra sổ trước khi tiếp tục.';
+  }
+}
+async function reviewConflict() {
+  const { showRecapDialog } = await import('./recap-dialog.js');
+  const remote = otherRecap,
+    local = readDoc('recap');
+  if (!remote || queue.stopped) return;
+  const plan = reconcile(changesSince(baseRecap, local), remote.data);
+  showRecapDialog(plan, (next) => {
+    if (otherRecap !== remote || readDoc('recap') !== local || queue.stopped) return false;
+    baseRecap = remote.data;
+    revisions.set('recap', remote.revision);
+    issues.delete('recap');
+    otherRecap = null;
+    saveDoc('recap', next);
+    window.dispatchEvent(new Event('mew-recap-merged'));
+    void flush();
+    return true;
+  });
+}
 let examBaseline = null;
 let timer,
   issue = '',
@@ -54,8 +108,27 @@ const queue = syncQueue({
       keepalive: new Blob([body]).size < 55000,
       signal: AbortSignal.timeout(12000),
     });
+    if (kind === 'recap' && response.status === 409 && journal) {
+      const remote = await response.json();
+      if (
+        Number.isSafeInteger(remote.revision) &&
+        remote.revision > revision &&
+        validRecap(remote.data)
+      )
+        otherRecap = remote;
+    }
     if (!response.ok) return { status: response.status };
     const result = await response.json();
+    if (
+      kind === 'recap' &&
+      journal &&
+      Number.isSafeInteger(result.revision) &&
+      result.revision > revision
+    ) {
+      const current = readDoc('recap');
+      baseRecap = JSON.stringify(current) === data ? current : JSON.parse(data);
+      checkpoint();
+    }
     if (exams && result.revision === revision + 1) examBaseline = exams.history;
     return { status: 200, ...result };
   },
@@ -75,7 +148,10 @@ const syncNames = {
 };
 function syncIssue() {
   if (queue.stopped) return 'Phiên đăng nhập đã thay đổi. Tải bản sao ở Hồ sơ rồi đăng nhập lại.';
-  if (!issues.size) return issue;
+  if (!issues.size)
+    return checkpointFailed && dirty.has('recap')
+      ? 'Chưa giữ được bản tạm của sổ ôn. Hãy giữ thẻ mở tới khi đồng bộ xong.'
+      : issue;
   const names = [...issues.keys()].map((k) => syncNames[k] || 'nhóm học tập');
   const messages = [
     'Chưa đồng bộ: ' + [...new Set(names)].join(', ') + '. Các nhóm khác vẫn tiếp tục lưu.',
@@ -84,7 +160,8 @@ function syncIssue() {
     messages.push(
       'Dữ liệu có thể vượt giới hạn hoặc không hợp lệ. Tải bản sao ở Hồ sơ để giữ các thay đổi.',
     );
-  if ([...issues.values()].includes(409))
+  if (otherRecap) messages.push('Kiểm tra các thay đổi trong sổ ôn trước khi gộp.');
+  if ([...issues].some(([k, v]) => v === 409 && !(k === 'recap' && otherRecap)))
     messages.push('Có bản mới từ thiết bị khác. Tải bản sao ở Hồ sơ trước khi tải lại.');
   if ([...issues.values()].some((n) => n !== 409 && n !== 413 && n !== 400))
     messages.push('Giữ tab mở và thử lại.');
@@ -186,13 +263,33 @@ const status = () =>
       ? 'Lưu trên thiết bị'
       : 'Học thử · Lưu trong tab này');
 
+export function recapStatus() {
+  if (!signedIn())
+    return issue === storageWarning
+      ? 'Chưa lưu được. Hãy tải bản sao.'
+      : isLocal()
+        ? 'Đã lưu trên thiết bị'
+        : 'Đã lưu trong thẻ này';
+  if (queue.stopped) return 'Phiên đã thay đổi. Tải bản sao trước khi thoát.';
+  if (otherRecap) return 'Chờ bạn kiểm tra hai bản.';
+  if (!dirty.has('recap')) return 'Đã đồng bộ';
+  if (checkpointFailed) return 'Chưa lưu được bản tạm. Hãy giữ thẻ mở.';
+  if (issues.has('recap')) return 'Đã giữ trong thẻ này · Chưa đồng bộ';
+  return 'Đã giữ trong thẻ này · Đang đồng bộ…';
+}
 function showStatus() {
+  document.querySelectorAll('[data-recap-status]').forEach((el) => {
+    const text = recapStatus();
+    if (el.textContent !== text) el.textContent = text;
+  });
   document.querySelectorAll('[data-sync-status]').forEach((label) => {
     label.textContent = status();
   });
   const message = document.querySelector('#sync-error');
   if (message) {
     const warning = syncIssue();
+    const check = message.querySelector('[data-account="review-recap"]');
+    if (check) check.hidden = !otherRecap || queue.stopped;
     message.hidden = !warning;
     message.querySelector('span').textContent = warning;
     message.querySelector('button').hidden =
@@ -231,6 +328,7 @@ export async function loadAccount() {
   examBaseline = null;
   examHistoryIncomplete = session.docs?.exams?.historyIncomplete === true;
   delete session.docs;
+  recoverRecap();
   showStatus();
 }
 
@@ -293,6 +391,7 @@ export function saveDoc(kind, value) {
     }
   } else {
     queue.mark(kind);
+    if (kind === 'recap') checkpoint();
     clearTimeout(timer);
     timer = setTimeout(flush, 450);
   }
@@ -610,7 +709,8 @@ document.addEventListener('click', async (e) => {
   if (!button) return;
   const action = button.dataset.account;
   try {
-    if (action === 'retry') await flush();
+    if (action === 'review-recap') await reviewConflict();
+    else if (action === 'retry') await flush();
     else if (action === 'google') {
       button.disabled = true;
       try {

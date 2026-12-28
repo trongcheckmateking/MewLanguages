@@ -1,3 +1,6 @@
+import { preferredTrack } from './features/daily/home.js';
+import { subjects } from './features/daily/schedule.mjs';
+import { recap } from './features/daily/store.js';
 import { bindLookup } from './features/daily/lookup.js';
 import { syncChat, suspendChat } from './features/mentor/chat.js';
 import { hasStudyDay } from './features/study-progress/calendar.mjs';
@@ -454,6 +457,10 @@ function route() {
   shownModel = false;
   reviewShown = false;
   activeRoute = (location.hash.slice(1) || 'home').split('/');
+  if (activeRoute[0] === 'today' && !Object.hasOwn(subjects, activeRoute[1])) {
+    activeRoute = ['today', preferredTrack(recap(), dayKey(), profile().track)];
+    history.replaceState(null, '', '#' + activeRoute.join('/'));
+  }
   if (activeRoute[0] === 'resume') {
     activeRoute = restore(Number(activeRoute[1]));
     history.replaceState(null, '', '#' + activeRoute.join('/'));
@@ -764,6 +771,9 @@ async function init() {
       history.replaceState(null, '', '#goals');
     bootCompleted();
     window.addEventListener('hashchange', route);
+    window.addEventListener('mew-recap-merged', () => {
+      if (['home', 'today', 'dictionary', 'compare', 'account'].includes(activeRoute[0])) route();
+    });
     window.addEventListener('pagehide', leaveMedia);
     window.addEventListener('pagehide', leaveDictation);
     route();

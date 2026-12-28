@@ -152,9 +152,10 @@ export function currentRun(doc, t, day) {
   const r = doc.runs[t];
   return r?.day === day && r.picks.length < r.ids.length ? r : null;
 }
+export const slotLimit = (minutes) => ({ 15: 5, 30: 10, 45: 15 })[minutes] || 5;
 export function beginRun(doc, bank, t, level, day, minutes, at, only = [], legacy = []) {
   const list = [...bank.values()].filter((c) => c.track === t && c.level === level);
-  const size = { 15: 5, 30: 10, 45: 15 }[minutes] || 5;
+  const size = slotLimit(minutes);
   const due = dueItems(doc, t, day);
   const rotate = Math.floor(Date.parse(day) / 86400000) % Math.max(1, list.length);
   const ordered = [...list.slice(rotate), ...list.slice(0, rotate)].map((c) => c.id);

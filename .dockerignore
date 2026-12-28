@@ -25,3 +25,4 @@ dist/client/data/hanzi/
 **/.local/
 **/.git/
 **/node_modules/
+dist/client/assets/packed/

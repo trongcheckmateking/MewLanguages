@@ -93,24 +93,30 @@ export function shell([page, tab, part], streak) {
   const pocket = $('#pocket');
   if (pocket) {
     const routes = pocketItems(page, tab, profile(), focus);
+    const isCurrent = (url) =>
+      page === 'today'
+        ? url === 'today/' + tab + (['book', 'stats'].includes(part) ? '/' + part : '')
+        : url.split('/')[0] === (page === 'workshop' ? 'curriculum' : page);
     pocket.innerHTML = routes
       .map(
         ([url, g, title]) =>
-          `<a href="#${url}" ${url.split('/')[0] === (page === 'workshop' ? 'curriculum' : page) ? 'aria-current="page"' : ''}>${icon(g)}<span>${title}</span></a>`,
+          `<a href="#${url}" ${isCurrent(url) ? 'aria-current="page"' : ''}>${icon(g)}<span>${title}</span></a>`,
       )
       .join('');
-    pocket.hidden = [
-      'exams',
-      'dictation',
-      'lesson',
-      'drill',
-      'quiz',
-      'transfer',
-      'login',
-      'checkup',
-      'arena',
-      'endgame',
-    ].includes(page);
+    pocket.hidden =
+      (page === 'today' && part === 'run') ||
+      [
+        'exams',
+        'dictation',
+        'lesson',
+        'drill',
+        'quiz',
+        'transfer',
+        'login',
+        'checkup',
+        'arena',
+        'endgame',
+      ].includes(page);
   }
   $('#base').innerHTML =
     nav(['report', 'chat', 'Góp ý']) +

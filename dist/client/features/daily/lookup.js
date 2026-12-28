@@ -20,6 +20,14 @@ export function bindLookup(main, adapter) {
   document.body.append(trigger, dialog);
   let selected = '',
     lang = '';
+  let returnPoint;
+  function fitKeyboard() {
+    const view = window.visualViewport;
+    if (dialog.open && view) {
+      dialog.style.setProperty('--lookup-height', Math.floor(view.height * 0.88) + 'px');
+      dialog.style.setProperty('--lookup-y', Math.round(view.offsetTop + view.height / 2) + 'px');
+    }
+  }
   function hide() {
     trigger.hidden = true;
   }
@@ -30,7 +38,14 @@ export function bindLookup(main, adapter) {
     dialog.replaceChildren();
   }
   window.addEventListener('hashchange', clear);
-  dialog.onclose = clear;
+  dialog.onclose = () => {
+    if (dialog.open) return;
+    window.visualViewport?.removeEventListener('resize', fitKeyboard);
+    window.visualViewport?.removeEventListener('scroll', fitKeyboard);
+    if (returnPoint?.isConnected) returnPoint.focus({ preventScroll: true });
+    returnPoint = null;
+    clear();
+  };
   dialog.onclick = (e) => {
     if (e.target === dialog || e.target.closest('[data-close-lookup]')) clear();
   };
@@ -43,6 +58,9 @@ export function bindLookup(main, adapter) {
     dialog.innerHTML = `<div class="dy"><button class="btn" data-close-lookup>Đóng</button><section role="region" aria-label="Từ điển"><p role="status">Đang tra từ…</p></section></div>`;
     const el = dialog.querySelector('section');
     dialog.showModal();
+    fitKeyboard();
+    window.visualViewport?.addEventListener('resize', fitKeyboard);
+    window.visualViewport?.addEventListener('scroll', fitKeyboard);
     try {
       const { lookup } = await import('./dictionary.js');
       if (el.isConnected) lookup(el, locale, seed);
@@ -92,6 +110,10 @@ export function bindLookup(main, adapter) {
       return;
     const value = selection.toString().trim();
     if (!value || value.length > 72 || value.includes('\n')) return;
+    returnPoint =
+      parent.closest('button,a,summary,[tabindex]') ||
+      parent.closest('article,section')?.querySelector('[tabindex="-1"]') ||
+      main;
     selected = value;
     lang = localeFor(page === 'today' ? t : profile().track, selected);
     trigger.hidden = false;

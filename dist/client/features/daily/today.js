@@ -1,14 +1,22 @@
-import { profile, readDoc, tabStore, signedIn, localMode } from '../account/account.js';
-import { dayKey, fold, esc, toast } from '../../ui.js';
-import { subjects, answer, beginRun, currentRun, dueItems } from './schedule.mjs';
+import {
+  profile,
+  readDoc,
+  tabStore,
+  signedIn,
+  localMode,
+  recapStatus,
+} from '../account/account.js';
+import { dayKey, esc, toast } from '../../ui.js';
+import { matchBook, topicStats } from './review.mjs';
+import { slotLimit, subjects, answer, beginRun, currentRun, dueItems } from './schedule.mjs';
 import { band, deck, ready, earlierErrors, insight } from './deck.mjs';
 import { top, extraLinks, planner, analytics, bookRow, question, result } from './views.js';
 import { bindGuide, guideFor } from './guide.js';
 import { preferredTrack } from './home.js';
-import { persist, recap } from './store.js';
+import { persist, recap, saveNote } from './store.js';
 import { focusClock } from './timer.mjs';
 
-function book(root, ctx) {
+function book(root, ctx, tag, setList) {
   const { t, run, doc, day, bank } = ctx;
   let filter = 'all',
     limit = 12;
@@ -25,35 +33,29 @@ function book(root, ctx) {
     fixed: 'Đã sửa',
     notes: 'Ghi chú',
   };
+  const topics = topicStats(bank, doc);
   root.innerHTML = `<div class="dy-between"><h1>Sổ ôn · ${subjects[t]}</h1>
    ${run ? `<a class="btn" href="#today/${t}/run">Học tiếp</a>` : dueItems(doc, t, day).some((k) => bank.has(k)) ? '<button class="btn primary" data-begin="due">Ôn câu đến hạn</button>' : ''}</div>
    <p class="dy-muted">Gồm các câu trong buổi học và Học nhanh. Các mốc ôn sau khi trả lời đúng là 1, 3, 7, 14 và 30 ngày. Trả lời sai sẽ đưa câu về hôm nay.</p>
    <div class="dy-pills" role="group" aria-label="Lọc sổ ôn">${Object.entries(filters)
      .map(([k, v]) => `<button data-filter="${k}" aria-pressed="${k === 'all'}">${v}</button>`)
      .join('')}</div>
-   <input type="search" class="dy-search" placeholder="Tìm câu hỏi, chủ đề hoặc ghi chú" aria-label="Tìm trong sổ ôn">
-   <p class="dy-muted" data-total role="status"></p><div data-rows></div>`;
-  const search = root.querySelector('input');
+   <div class="dy-book-tools"><input type="search" class="dy-search" placeholder="Tìm câu hỏi hoặc ghi chú" aria-label="Tìm trong sổ ôn">
+   <select aria-label="Lọc theo chủ đề"><option value="">Tất cả chủ đề</option>${topics.map(({ tag: name, total }) => `<option value="${esc(name)}" ${tag === encodeURIComponent(name) ? 'selected' : ''}>${esc(name)} (${total})</option>`).join('')}</select></div>
+   <div class="dy-between dy-matches"><p class="dy-muted" data-total role="status"></p>${run ? '' : '<button class="btn" data-begin="filtered" hidden></button>'}</div><div data-rows></div>`;
+  const search = root.querySelector('input'),
+    topic = root.querySelector('select');
+  const find = () => matchBook(rows, bank, recap(), day, filter, topic.value, search.value);
+  const subset = (matching) => matching.slice(0, slotLimit(ctx.minutes)).map(([id]) => id);
+  setList(() => subset(find()));
   function list() {
-    const query = fold(search.value.trim());
-    const current = recap();
-    const matching = rows.filter(([id, r]) => {
-      const c = bank.get(id),
-        note = current.notes[id]?.text || '';
-      const hit =
-        filter === 'all' ||
-        (filter === 'wrong' && !r.stage) ||
-        (filter === 'fixed' && r.stage && r.miss !== null) ||
-        (filter === 'due' && r.due <= day) ||
-        (filter === 'notes' && note);
-      return (
-        hit &&
-        (!query ||
-          fold(
-            [c.body, c.ask, c.sound, c.from, c.tag, c.why, ...c.choices, note].join(' '),
-          ).includes(query))
-      );
-    });
+    const current = recap(),
+      matching = find();
+    const start = root.querySelector('[data-begin="filtered"]');
+    if (start) {
+      start.hidden = !matching.length;
+      start.textContent = 'Luyện ' + subset(matching).length + ' câu này';
+    }
     root.querySelector('[data-total]').textContent = matching.length + ' câu';
     root.querySelector('[data-rows]').innerHTML = matching.length
       ? matching
@@ -63,7 +65,7 @@ function book(root, ctx) {
         (matching.length > limit ? '<button class="btn" data-more>Xem thêm</button>' : '')
       : `<section class="dy-panel"><h2>${!rows.length ? 'Sổ của bạn đang trống' : 'Chưa có câu phù hợp'}</h2><p>Trả lời một câu để xem lại lời giải và ngày ôn tại đây.</p><a class="btn" href="#today/${t}">Mở buổi học</a></section>`;
   }
-  search.oninput = () => {
+  topic.onchange = search.oninput = () => {
     limit = 12;
     list();
   };
@@ -102,7 +104,8 @@ export async function mountToday(root, route, log) {
   const url = '#today/' + t + '/run';
   const wrap = (s) => `<div class="dy">${s}</div>`;
   const guest = !signedIn() && !localMode();
-  let response = null;
+  let response = null,
+    filtered = () => [];
   const pending = () => {
     const r = currentRun(recap(), t, day);
     return ready(r, bank) ? r : null;
@@ -139,8 +142,10 @@ export async function mountToday(root, route, log) {
         focusClock(root.querySelector('.dy-clock'), r, store);
         const point = root.querySelector(response === null ? 'h1' : '[data-feedback]');
         point.focus({ preventScroll: true });
-        if (response !== null) point.scrollIntoView({ block: 'nearest' });
-        else window.scrollTo(0, 0);
+        if (response !== null) {
+          if (response + 1 < r.picks.length) window.scrollTo(0, 0);
+          else point.scrollIntoView({ block: 'nearest' });
+        } else window.scrollTo(0, 0);
         return;
       }
     }
@@ -152,27 +157,60 @@ export async function mountToday(root, route, log) {
           ? '<div data-book></div>'
           : planner({ ...ctx, plan });
     root.innerHTML = wrap(top(t, mode) + body + extraLinks(t, docs));
-    if (mode === 'book') book(root.querySelector('[data-book]'), ctx);
+    const currentTab = root.querySelector('.dy-subjects [aria-current]');
+    if (currentTab) {
+      const bar = currentTab.parentElement;
+      const shift = currentTab.getBoundingClientRect().left - bar.getBoundingClientRect().left;
+      if (shift + currentTab.offsetWidth > bar.clientWidth)
+        bar.scrollLeft = shift - (bar.clientWidth - currentTab.offsetWidth) / 2;
+    }
+    if (mode === 'book')
+      book(
+        root.querySelector('[data-book]'),
+        ctx,
+        route[3],
+        (readFiltered) => (filtered = readFiltered),
+      );
   }
   root.oninput = (e) => {
     const id = e.target.dataset.note;
     if (!id || !bank.has(id)) return;
-    const doc = recap();
-    const saved = persist({
-      ...doc,
-      notes: { ...doc.notes, [id]: { text: e.target.value.slice(0, 240), at: Date.now() } },
-    });
-    e.target.closest('.dy-note').querySelector('[data-note-status]').textContent = saved
-      ? guest
-        ? 'Đã ghi trong thẻ này'
-        : 'Đã ghi nhận'
-      : 'Bộ nhớ đầy. Hãy tải bản sao trong Hồ sơ.';
+    saveNote(id, e.target.value);
+    const editor = e.target.closest('.dy-note');
+    editor.querySelector('[data-length]').textContent = e.target.value.length + '/240';
+    const status = editor.querySelector('[data-note-status]');
+    status.setAttribute('data-recap-status', '');
+    if (status.textContent !== recapStatus()) status.textContent = recapStatus();
   };
   root.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
+    if (b.hasAttribute('data-add-note')) {
+      const note = b.closest('.dy-question').querySelector('.dy-note');
+      note.open = true;
+      const input = note.querySelector('textarea');
+      input.focus({ preventScroll: true });
+      input.scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (b.hasAttribute('data-note-done')) {
+      const note = b.closest('.dy-note');
+      note.open = false;
+      (
+        note.closest('.dy-question')?.querySelector('[data-forward]') ||
+        note.querySelector('summary')
+      ).focus({ preventScroll: true });
+      return;
+    }
     const { minutes: mins, begin, select } = b.dataset;
-    if (!mins && !begin && select === undefined && !b.hasAttribute('data-forward')) return;
+    if (
+      !mins &&
+      !begin &&
+      select === undefined &&
+      !b.hasAttribute('data-forward') &&
+      !b.hasAttribute('data-previous')
+    )
+      return;
     if (dayKey() !== day) {
       if (location.hash === '#today/' + t) location.reload();
       else location.replace('#today/' + t);
@@ -191,6 +229,13 @@ export async function mountToday(root, route, log) {
       if (!pending()) {
         let only = [],
           duration = minutes;
+        if (begin === 'filtered') {
+          only = filtered();
+          if (!only.length) {
+            show();
+            return;
+          }
+        }
         if (begin === 'grammar') {
           only = [...bank.values()]
             .filter((c) => c.level === level && c.id.startsWith('toeic:p-'))
@@ -215,8 +260,17 @@ export async function mountToday(root, route, log) {
       else location.hash = url;
       return;
     }
+    if (b.hasAttribute('data-previous')) {
+      const position = response ?? recap().runs[t].picks.length;
+      if (position > 0) {
+        response = position - 1;
+        show();
+      }
+      return;
+    }
     if (b.hasAttribute('data-forward')) {
-      response = null;
+      response =
+        response !== null && response + 1 < recap().runs[t].picks.length ? response + 1 : null;
       show();
       return;
     }

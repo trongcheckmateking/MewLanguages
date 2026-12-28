@@ -1,8 +1,15 @@
 # MEW Languages · Lộ trình phát triển A–Z
 
-Cập nhật ngày 27/12/2026. Mục tiêu đầu tiên là để người học mở MEW, biết hôm nay nên học gì, làm được một lượt ngắn và tự sửa lỗi khi quay lại. Mốc TOEIC 650 là ví dụ thử xuyên suốt. Mỗi môn giữ chương trình và lịch ôn riêng.
+Cập nhật ngày 28/12/2026. Mục tiêu đầu tiên là để người học mở MEW, biết hôm nay nên học gì, làm được một lượt ngắn và tự sửa lỗi khi quay lại. Mốc TOEIC 650 là ví dụ thử xuyên suốt. Mỗi môn giữ chương trình và lịch ôn riêng.
 
 [Mở buổi học](https://mew-languages.im-trong-0113.chatgpt.site/#today/toeic) · [Sổ ôn](https://mew-languages.im-trong-0113.chatgpt.site/#today/toeic/book) · [Phân tích](https://mew-languages.im-trong-0113.chatgpt.site/#today/toeic/stats) · [Sổ Aptis](https://mew-languages.im-trong-0113.chatgpt.site/#compare) · [Tra từ](https://mew-languages.im-trong-0113.chatgpt.site/#dictionary)
+
+## Bản 23 · Tiến độ ngày 28/12
+
+- [x] J · Thêm điều hướng dưới theo môn, nút ghi chú và chuyển câu, quay lại câu trước. Trong lần kiểm tra giao diện ở ba chiều rộng mô phỏng 320, 390 và 430 px, các trang được thử không tràn ngang. Còn kiểm tra trên Android thật.
+- [x] M · So sánh hai khoảng bảy ngày liên tiếp. Bấm một chủ đề để mở sổ ôn đã lọc. Danh sách tính theo từng môn. Thống kê từng kỹ năng thi vẫn là việc riêng.
+- [x] N · Bổ sung bản tạm theo tài khoản trong thẻ đang mở cho nhóm `recap`. Giữ các mục khác nhau và cho chọn khi trùng mục. Đã có kiểm thử mô phỏng mất mạng, hai phiên sửa cùng câu và đổi tài khoản. Vẫn cần nghiệm thu trên hai máy thật. Không đóng thẻ khi còn chờ đồng bộ.
+- [x] Tốc độ mở trang · Gộp CSS và chia mã JavaScript theo phần cần tải. Chạy lại phép đo cùng mỗi lần dựng ứng dụng.
 
 ## Thứ tự làm
 
@@ -193,7 +200,7 @@ MEW_SPLIT_ENGINE=1 npm run build
 
 **Bằng chứng của bản 22**. Bộ kiểm thử đạt 299/299, gồm 15 kiểm thử mới trong [daily.test.mjs](../tests/daily.test.mjs). Bài thử SQLite lớn nhất dùng 10.000 tài khoản giả, 20 tác vụ đồng thời và 50.000 yêu cầu. Kết quả này chưa xác định sức tải của D1 hay máy chủ thật.
 
-**Đợt tiếp theo**. Ưu tiên J và N để kiểm tra thiết bị và bảo toàn tiến độ. Song song với việc rà D3, bổ sung từng nhóm câu TOEIC còn thiếu ở C3. Ghi kết quả theo mẫu dưới đây khi đóng từng mục, tránh đưa thông tin cá nhân vào báo cáo.
+**Đợt tiếp theo**. Tiếp tục nghiệm thu J và N trên thiết bị thật, đặc biệt khi có bàn phím ảo và khi hai máy cùng chỉnh ghi chú. Song song với việc rà D3, bổ sung từng nhóm câu TOEIC còn thiếu ở C3. Ghi kết quả theo mẫu dưới đây khi đóng từng mục, tránh đưa thông tin cá nhân vào báo cáo.
 
 | Mã việc | Môi trường | Thao tác | Kết quả mong đợi | Kết quả quan sát | Trạng thái |
 | --- | --- | --- | --- | --- | --- |

@@ -12,6 +12,17 @@ export function recap() {
   return d;
 }
 export const persist = (d) => saveDoc('recap', d);
+export function saveNote(id, text) {
+  const d = recap();
+  if (!Object.hasOwn(d.items, id)) return false;
+  const updated = {
+    ...d,
+    notes: { ...d.notes, [id]: { text: text.slice(0, 240), at: Date.now() } },
+  };
+  // Only a bounded note on a validated card changed. Skip a full scan on each keystroke.
+  if (Object.hasOwn(d.notes, id) || Object.keys(d.notes).length < 1700) checked.add(updated);
+  return persist(updated);
+}
 export function captureQuick(track, key, index, q, vote) {
   if (track === 'aptis') return;
   const d = recap(),

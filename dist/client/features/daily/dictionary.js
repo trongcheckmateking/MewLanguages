@@ -52,24 +52,25 @@ export async function dictionary(lang, load = data) {
       label: w.topic + ' · ' + w.pos,
       path: 'word/' + i,
     }));
-  return words.map((w) => ({ ...w, keys: [w.word, w.reading, w.vi].map(normalized) }));
+  return words.map((w) => {
+    const keys = [w.word, w.reading, w.vi].map(normalized);
+    return { ...w, keys, compactReading: keys[1].replaceAll(' ', '') };
+  });
 }
 export function findWords(rows, query) {
   const value = normalized(query);
   if (!value) return rows;
   const hit = [[], [], [], []];
-  const compact = value.replaceAll(' ', '');
+  const compact = value.replaceAll(' ', ''),
+    phrase = ' ' + value + ' ';
   for (const w of rows) {
     const [term, reading, vi] = w.keys;
-    if (term === value || reading === value || vi === value) hit[0].push(w);
+    if (term === value || reading === value || vi === value || w.compactReading === compact)
+      hit[0].push(w);
     else if (term.startsWith(value) || reading.startsWith(value)) hit[1].push(w);
-    else if (
-      term.includes(value) ||
-      reading.replaceAll(' ', '').includes(compact) ||
-      vi.includes(value)
-    )
+    else if (term.includes(value) || w.compactReading.includes(compact) || vi.includes(value))
       hit[2].push(w);
-    else if (value.length >= 3 && term.length > 1 && (' ' + value + ' ').includes(' ' + term + ' '))
+    else if (value.length >= 3 && term.length > 1 && phrase.includes(' ' + term + ' '))
       hit[3].push(w);
   }
   return hit.flat();
@@ -159,10 +160,17 @@ export function lookup(root, initial, query = '') {
       }
     }
   }
-  search.oninput = () => {
+  let frame;
+  function searchNow(e) {
+    if (e.isComposing) return;
     count = 12;
-    render();
-  };
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      if (root.isConnected) render();
+    });
+  }
+  search.oninput = searchNow;
+  search.oncompositionend = searchNow;
   root.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;

@@ -18,7 +18,15 @@ function* modules(dir) {
 test('index styles and nested feature imports point to files that exist', () => {
   const html = readFileSync(new URL('index.html', client), 'utf8');
   const links = [...html.matchAll(stylesheet)].map(([, path]) => path);
-  assert.ok(links.length > 15);
+  assert.deepEqual(links, ['/assets/packed/ui.css']);
+  const manifest = readFileSync(new URL('styles.css', client), 'utf8');
+  const layers = [...manifest.matchAll(/@import ['"]([^'"]+)['"]/g)].map((m) => m[1]);
+  assert.ok(layers.length > 15);
+  assert.equal(new Set(layers).size, layers.length);
+  for (const path of layers) assert.ok(existsSync(new URL(path, client)), path);
+  assert.equal(layers.at(-1), './features/daily/daily.css');
+  assert.ok(html.includes('src="/assets/packed/app.js"'));
+  assert.ok(existsSync(new URL('assets/packed/app.js', client)));
   for (const path of links) assert.ok(existsSync(new URL('.' + path, client)), path);
   let count = 0;
   for (const file of modules(folder)) {

@@ -31,6 +31,15 @@ export function subjectOf(page, tab, p) {
   return p.track;
 }
 export function pocketItems(page, tab, p, recent) {
+  if (page === 'today') {
+    const target = 'today/' + (tab === 'chess' || Object.hasOwn(courses, tab) ? tab : p.track);
+    return [
+      ['home', 'home', 'Trang chủ'],
+      [target, 'clock', 'Hôm nay'],
+      [target + '/book', 'book', 'Sổ ôn'],
+      [target + '/stats', 'chart', 'Phân tích'],
+    ];
+  }
   const course = subjectOf(page, tab, p),
     t = course || recent || p.track;
   if (course === 'aptis')
