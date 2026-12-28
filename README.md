@@ -1,5 +1,15 @@
 # MEW Languages · Beta 1
 
+## Bản 24 · Chữa câu sai theo kỹ năng
+
+[Ôn buổi học](https://mew-languages.im-trong-0113.chatgpt.site/#today/toeic/book) · [Câu sai trong đề TOEIC](https://mew-languages.im-trong-0113.chatgpt.site/#exams/mistakes) · [Lọc Part 5](https://mew-languages.im-trong-0113.chatgpt.site/#exams/mistakes/5) · [Lộ trình A–Z](docs/LO-TRINH-A-Z.md)
+
+Nếu vừa học nhanh hoặc làm bài hằng ngày, mở **Sổ ôn buổi học** để sửa câu và xem lịch ôn. Với đề đã nộp, vào **Câu sai trong đề**, chọn Nghe, Đọc hoặc Part 1–7. Mỗi lượt sửa có tối đa 20 câu, ưu tiên lỗi gần đây. Khi bạn làm đúng, câu đó rời sổ. Kết quả cũ vẫn nằm trong lịch sử. Hai khoảng bảy ngày tính cả lượt làm lại và câu bỏ trống.
+
+Khi hai nơi sửa các mục khác nhau trong sổ ôn, MEW thử gộp một lần. Nếu cùng sửa một ghi chú, bạn có thể chọn một bản hoặc giữ cả hai khi tổng độ dài kể cả xuống dòng không vượt 240 ký tự. Nếu đang nhập liệu, đang trả lời câu liên quan hoặc hai bản vẫn khác nhau, mở **Kiểm tra sổ ôn**. Đợi báo đã đồng bộ trước khi đóng thẻ.
+
+Sau khi đăng nhập trong cùng thẻ, MEW có thể quay lại mục vừa học. Dùng **Hồ sơ học tập → Chuyển tiến độ** để xem trước và chọn dữ liệu muốn chuyển từ lượt học thử. [Cách kiểm tra đăng nhập trên máy chủ riêng](docs/BETA.md).
+
 ## Bản 23 · Học trên điện thoại và giữ thay đổi khi mất kết nối
 
 [Học hôm nay](https://mew-languages.im-trong-0113.chatgpt.site/#today) · [Lọc sổ TOEIC](https://mew-languages.im-trong-0113.chatgpt.site/#today/toeic/book) · [So sánh hai tuần](https://mew-languages.im-trong-0113.chatgpt.site/#today/toeic/stats)

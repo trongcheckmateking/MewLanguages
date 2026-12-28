@@ -10,6 +10,13 @@
 
 Các nơi này có định danh riêng. Không tự nối hai tài khoản chỉ dựa vào email. Muốn chuyển bài, giữ bản gốc rồi dùng **Hồ sơ học tập → Tải bản sao → Chuyển tiến độ** và xem trước. Bản thu, quyền, mật khẩu và phiên đăng nhập không đi theo tệp. Xem [giới hạn nhập lịch sử thi](EXAM_HISTORY.md). PostgreSQL vẫn là bước diễn tập của [bản hạ tầng](CLOUD.md).
 
+## Kiểm tra quay lại mục học từ bản 24
+
+1. Trong thẻ khách, mở [câu sai Part 5](https://mew-languages.im-trong-0113.chatgpt.site/#exams/mistakes/5) hoặc mục tương ứng trên máy riêng. Bấm Đăng nhập, sau đó bấm Quay lại bài học. Bộ lọc Part 5 vẫn được chọn.
+2. Làm lại và hoàn tất đăng nhập trên cùng thẻ trong vòng 30 phút. Kiểm tra ứng dụng trở về đúng mục. Khi bắt đầu đăng nhập từ màn hình làm đề hay lượt học, mở phòng thi hoặc trang buổi học của tài khoản. Tách riêng mã lượt thi và câu trả lời của khách.
+3. Trong Hồ sơ, mở Chuyển tiến độ, kiểm tra bản xem trước của khách và hủy. Lịch sử tài khoản phải giữ nguyên. Kiểm tra cả khi hủy Google, đổi tài khoản và khi trình duyệt chặn lưu trữ. Khi thẻ không lưu được địa chỉ, sử dụng Hồ sơ như trước.
+4. Chạy `node --test tests/weekly-review.test.mjs tests/self-host-auth.test.mjs tests/beta-users.test.mjs` sau khi dựng dự án để kiểm tra mô phỏng. Việc nhận thư, xác minh Google và cấp quyền quản trị trên máy riêng vẫn cần môi trường thật.
+
 ## Đăng nhập Google và khôi phục mật khẩu trên máy chủ riêng
 
 1. Chuẩn bị một tên miền HTTPS cho Node và dự án Supabase dùng riêng cho Beta. Sao lưu SQLite trước khi nâng cấp. Chạy `npm ci` với Node 24 và Python 3.

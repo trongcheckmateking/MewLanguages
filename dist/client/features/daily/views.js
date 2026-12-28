@@ -43,14 +43,14 @@ export function week(t, days, today) {
     .join('')}</ol>
   <p class="dy-muted">Số hoạt động ${subjects[t]} riêng biệt mỗi ngày, gồm cả các bài ngoài buổi học.</p></section>`;
 }
-export function extraLinks(t, d) {
+export function extraLinks(t, d, view = '') {
   const count = Object.keys(d.exams?.mistakes || {}).length;
   const aptis = Object.entries(d.aptis || {}).filter(
     ([k, v]) => k.startsWith('result-') && !v,
   ).length;
   const route = {
     toeic: [
-      ['exams/mistakes', 'Sổ câu sai TOEIC · ' + count],
+      ['exams/mistakes', 'Câu sai trong đề TOEIC' + (count ? ' · ' + count : '')],
       ['vocab-due', 'Từ đến lịch ôn'],
       ['exams/toeic', 'Phòng thi'],
     ],
@@ -75,7 +75,12 @@ export function extraLinks(t, d) {
       ['board', 'Bàn cờ'],
     ],
   };
-  return `<nav class="dy-tools" aria-label="Luyện thêm">${t !== 'chess' ? `<a class="textlink" href="#dictionary/${t}">Tra từ</a>` : ''}${route[t].map(([href, label]) => `<a class="textlink" href="#${href}">${esc(label)}</a>`).join('')}</nav>`;
+  return `<nav class="dy-tools" aria-label="Luyện thêm">${t !== 'chess' ? `<a class="textlink" href="#dictionary/${t}">Tra từ</a>` : ''}${route[
+    t
+  ]
+    .filter(([href]) => view !== 'book' || href !== 'exams/mistakes')
+    .map(([href, label]) => `<a class="textlink" href="#${href}">${esc(label)}</a>`)
+    .join('')}</nav>`;
 }
 function advice(t, doc, bank) {
   const s = insight(doc, bank, t);
@@ -186,6 +191,7 @@ export function analytics({ doc, t, bank, day, docs, run }) {
     })
     .join('')}</section></div>
   ${trends(t, docs.study?.days, day, doc, bank)}
+  ${t === 'toeic' ? '<a class="dy-step dy-panel" href="#exams/mistakes"><div><strong>Phân tích đề TOEIC</strong><small>So sánh hai tuần theo Nghe, Đọc và từng Part</small></div>' + icon('arrow') + '</a>' : ''}
   ${run ? '' : advice(t, doc, bank)}
   <div class="actions"><a class="btn primary" href="#today/${t}">Mở buổi học</a><a class="btn" href="#today/${t}/book">Xem sổ ôn</a></div>`;
 }
@@ -267,9 +273,9 @@ export function result({ t, run, bank, doc, day }) {
   const wrong = run.ids.filter((id, i) => bank.get(id).right !== run.picks[i]);
   return `<div class="dy-lab"><section class="dy-panel dy-lead">
     <div class="dy-dateline">${icon('check')} Hoàn thành · ${subjects[t]}</div><h1 tabindex="-1">${run.ids.length - wrong.length}/${run.ids.length} câu đúng</h1>
-    <p>${wrong.length ? 'Xem lời giải và thử lại những câu còn nhầm.' : 'Đã lên lịch ôn. Bạn có thể xem ngày ôn của từng câu trong sổ.'}</p>
+    <p>${wrong.length ? 'Các câu sai trong buổi học đã vào sổ ôn. Xem lời giải rồi làm lại.' : 'Đã lên lịch ôn. Bạn có thể xem ngày ôn của từng câu trong sổ.'}</p>
     <div class="actions">${wrong.length ? `<button data-begin="retry" class="btn primary">Sửa ${wrong.length} câu sai</button>` : ''}
-    <a class="btn" href="#today/${t}/book">Sổ ôn tập</a><a class="btn" href="#today/${t}">Về buổi học</a></div></section>
+    <a class="btn" href="#today/${t}/book">Sổ ôn buổi học</a><a class="btn" href="#today/${t}">Về buổi học</a></div></section>
     ${run.ids.map((id, i) => bookRow(bank.get(id), doc, day, run.picks[i])).join('')}</div>`;
 }
 export function bookRow(c, doc, day, choice = doc.items[c.id].pick) {

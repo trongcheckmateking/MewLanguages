@@ -28,15 +28,16 @@ function book(root, ctx, tag, setList) {
     );
   const filters = {
     all: 'Tất cả',
-    wrong: 'Cần sửa',
+    wrong: 'Cần sửa · ' + rows.filter(([, r]) => r.stage === 0).length,
     due: 'Đến hạn',
     fixed: 'Đã sửa',
     notes: 'Ghi chú',
   };
   const topics = topicStats(bank, doc);
-  root.innerHTML = `<div class="dy-between"><h1>Sổ ôn · ${subjects[t]}</h1>
+  root.innerHTML = `<div class="dy-between"><h1>Sổ ôn buổi học · ${subjects[t]}</h1>
    ${run ? `<a class="btn" href="#today/${t}/run">Học tiếp</a>` : dueItems(doc, t, day).some((k) => bank.has(k)) ? '<button class="btn primary" data-begin="due">Ôn câu đến hạn</button>' : ''}</div>
    <p class="dy-muted">Gồm các câu trong buổi học và Học nhanh. Các mốc ôn sau khi trả lời đúng là 1, 3, 7, 14 và 30 ngày. Trả lời sai sẽ đưa câu về hôm nay.</p>
+   ${t === 'toeic' ? '<a class="textlink" href="#exams/mistakes">Xem riêng câu sai trong đề TOEIC</a>' : ''}
    <div class="dy-pills" role="group" aria-label="Lọc sổ ôn">${Object.entries(filters)
      .map(([k, v]) => `<button data-filter="${k}" aria-pressed="${k === 'all'}">${v}</button>`)
      .join('')}</div>
@@ -156,7 +157,7 @@ export async function mountToday(root, route, log) {
         : mode === 'book'
           ? '<div data-book></div>'
           : planner({ ...ctx, plan });
-    root.innerHTML = wrap(top(t, mode) + body + extraLinks(t, docs));
+    root.innerHTML = wrap(top(t, mode) + body + extraLinks(t, docs, mode));
     const currentTab = root.querySelector('.dy-subjects [aria-current]');
     if (currentTab) {
       const bar = currentTab.parentElement;

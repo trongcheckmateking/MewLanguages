@@ -210,7 +210,7 @@ function sections(t, p) {
     );
   if (aptis) content.unshift(['keys', 'list', 'Key Aptis'], ['keys/round', 'repeat', 'Ôn 8 key']);
   if (!chess) review.push(['today/' + t, 'clock', 'Buổi học hôm nay']);
-  if (t === 'toeic') review.push(['exams/mistakes', 'repeat', 'Sổ câu sai TOEIC']);
+  if (t === 'toeic') review.push(['exams/mistakes', 'repeat', 'Câu sai trong đề']);
   return [
     ['Kiến thức', 'grid', content],
     ['Kỹ năng', 'headphone', skills],

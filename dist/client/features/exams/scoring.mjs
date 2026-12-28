@@ -5,8 +5,8 @@ export function answerSnapshot(ids, bank) {
   return key.every(Number.isInteger) ? key : undefined;
 }
 
-export function answerFor(attempt, item) {
-  const i = attempt?.ids.indexOf(item.id);
+export function answerFor(attempt, item, index) {
+  const i = index ?? attempt?.ids.indexOf(item.id);
   return attempt?.answerKey?.[i] ?? item.q.answer;
 }
 

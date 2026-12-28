@@ -52,10 +52,27 @@ export function reconcile(rows, remote) {
   if (!validRecap(proposed)) throw Error('draft');
   return { proposed, original, conflicts };
 }
+export function combinedNote({ field, local, remote }) {
+  if (
+    field !== 'notes' ||
+    !local?.text?.trim() ||
+    !remote?.text?.trim() ||
+    local.text === remote.text
+  )
+    return null;
+  const text = local.text + '\n' + remote.text;
+  return text.length <= 240 ? text : null;
+}
 export function resolveRecap(plan, choices) {
   const result = copy(plan.proposed);
   for (const [i, row] of plan.conflicts.entries()) {
     const use = choices[i];
+    if (use === 'both') {
+      const text = combinedNote(row);
+      if (!text) throw Error('choice');
+      set(result, row.field, row.id, { text, at: Date.now() });
+      continue;
+    }
     if (use !== 'local' && use !== 'remote') throw Error('choice');
     set(result, row.field, row.id, row[use]);
   }
@@ -73,9 +90,7 @@ export function recapJournal(storage, scope) {
         else storage.setItem(key, JSON.stringify(rows));
         return true;
       } catch {
-        try {
-          storage.removeItem(key);
-        } catch {}
+        // setItem is atomic. Leave the last recoverable snapshot intact on quota errors.
         return false;
       }
     },

@@ -272,3 +272,104 @@ test('two live clients editing the same note block overwrite after 409 even afte
   assert.equal(me.docs.recap.data.notes[first.id].text, 'Từ máy tính');
   assert.equal(me.docs.recap.revision, 1);
 });
+
+test('two signed-in clients merge separate answers and notes on the first 409 without repeating either change', async (t) => {
+  const f = fixture(t),
+    seed = await f.load();
+  seed.saveDoc('recap', answered());
+  assert.ok(await seed.flush());
+  const phone = await f.load(),
+    desktop = await f.load();
+  const other = answer(desktop.readDoc('recap'), second, second.right, day, 25);
+  desktop.saveDoc('recap', other);
+  assert.ok(await desktop.flush());
+  const mine = note(phone.readDoc('recap'), 'Ghi chú từ điện thoại', 36);
+  phone.saveDoc('recap', mine);
+  assert.ok(await phone.flush());
+  const expected = note(other, 'Ghi chú từ điện thoại', 36);
+  assert.equal(phone.snapshot().revisions.recap, 3);
+  assert.deepEqual(phone.readDoc('recap'), expected);
+  assert.deepEqual((await f.load()).readDoc('recap'), expected);
+  assert.equal(f.storage.data.size, 0);
+});
+
+test('a second race in a single flush is bounded and visible, including a later retry and reload', async (t) => {
+  const f = fixture(t),
+    one = await f.load(),
+    two = await f.load();
+  one.saveDoc('recap', answered());
+  assert.ok(await one.flush());
+  const send = globalThis.fetch;
+  let n = 0;
+  globalThis.fetch = async (path, opts) => {
+    const response = await send(path, opts);
+    if (opts?.method === 'PUT' && ++n === 1) {
+      const third = await f.load();
+      third.saveDoc('recap', note(third.readDoc('recap'), 'Bản mới', 58));
+      await third.flush();
+    }
+    return response;
+  };
+  const saved = emptyRecap();
+  saved.japanese['j5-0'] = { at: 50, on: true };
+  two.saveDoc('recap', saved);
+  assert.equal(await two.flush(), false);
+  assert.equal(n, 3);
+  assert.match(two.recapStatus(), /kiểm tra/);
+  assert.equal(await two.flush(), false);
+  assert.equal(n, 3);
+  const again = await f.load();
+  assert.ok(await again.flush());
+  assert.equal(again.readDoc('recap').notes[first.id].text, 'Bản mới');
+  assert.equal(again.readDoc('recap').japanese['j5-0'].on, true);
+});
+
+test('a learner can explicitly keep both short notes while clears and oversized combinations require a choice', () => {
+  const base = answered(),
+    mine = note(base, 'Dấu hiệu A', 7);
+  function change(other) {
+    return reconcile(changesSince(base, mine), note(base, other, 11));
+  }
+  const plan = change('Dấu hiệu B');
+  assert.match(conflictOptions(plan.conflicts[0], 0), /value="both"/);
+  assert.equal(resolveRecap(plan, ['both']).notes[first.id].text, 'Dấu hiệu A\nDấu hiệu B');
+  for (const other of ['', 'a'.repeat(240), 'Dấu hiệu A']) {
+    const different = change(other);
+    assert.doesNotMatch(conflictOptions(different.conflicts[0], 0), /value="both"/);
+    assert.throws(() => resolveRecap(different, ['both']));
+  }
+});
+
+test('storage quota failure preserves the last recoverable note', () => {
+  const storage = memory(),
+    j = recapJournal(storage, 'student');
+  const original = answered(),
+    draft = note(original, 'Dữ liệu tạm');
+  assert.ok(j.keep(original, draft));
+  storage.setItem = () => {
+    throw Error('quota');
+  };
+  assert.equal(j.keep(original, note(original, 'Bản cập nhật')), false);
+  assert.deepEqual(j.recover(original).proposed, draft);
+});
+
+test('incoming review updates never replace an active editor and the local draft stays available', async (t) => {
+  const f = fixture(t),
+    a = await f.load(),
+    b = await f.load();
+  a.saveDoc('recap', answered());
+  await a.flush();
+  const d = emptyRecap();
+  d.japanese['j5-0'] = { at: 80, on: true };
+  document.activeElement = { matches: () => true };
+  b.saveDoc('recap', d);
+  assert.equal(await b.flush(), false);
+  assert.deepEqual(b.readDoc('recap'), d);
+  assert.match(b.recapStatus(), /kiểm tra/);
+  assert.equal(f.storage.data.size, 1);
+  document.activeElement = null;
+  const next = await f.load();
+  assert.ok(await next.flush());
+  assert.deepEqual(next.readDoc('recap').items, answered().items);
+  assert.ok(next.readDoc('recap').japanese['j5-0'].on);
+});

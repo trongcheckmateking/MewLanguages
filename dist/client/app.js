@@ -12,6 +12,7 @@ import { reportView, bindReports, loadReports, bootCompleted } from './report.js
 import { journey, restore, trackLearning, chooseAnswer } from './journey.js';
 import { mountHsk, setupHsk } from './hsk.js';
 import { setupIntro } from './intro.js';
+import { afterLogin, rememberLesson } from './features/account/login-return.mjs';
 import { setupPractice } from './practice.js';
 import { shell, dashboard, languageHome } from './shell.js';
 import { syncTrack, languages, setupLanguages } from './languages.js';
@@ -456,6 +457,11 @@ function route() {
   checked = false;
   shownModel = false;
   reviewShown = false;
+  if (activeRoute.length && !signedIn()) {
+    if (location.hash === '#login' && activeRoute[0] !== 'login')
+      rememberLesson('#' + activeRoute.join('/'));
+    else if (activeRoute[0] === 'login' && location.hash !== '#login') rememberLesson('');
+  }
   activeRoute = (location.hash.slice(1) || 'home').split('/');
   if (activeRoute[0] === 'today' && !Object.hasOwn(subjects, activeRoute[1])) {
     activeRoute = ['today', preferredTrack(recap(), dayKey(), profile().track)];
@@ -763,6 +769,8 @@ async function init() {
     bindReports();
     trackLearning(() => activeRoute);
     if (readDoc('exams')?.active?.deadline) loadToeic().catch(() => {});
+    const lesson = afterLogin(signedIn(), location.hash, location.search);
+    if (lesson) history.replaceState(null, '', lesson);
     if (
       !location.search &&
       ['', '#home', '#account', '#login'].includes(location.hash) &&

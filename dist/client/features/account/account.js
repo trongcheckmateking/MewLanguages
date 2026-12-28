@@ -1,3 +1,4 @@
+import { pendingLesson } from './login-return.mjs';
 import { examWireLimit } from '../exams/exam-storage.mjs';
 import { examChange } from '../exams/changes.mjs';
 import { validDiagnostics } from '../../goals-model.mjs';
@@ -69,12 +70,51 @@ function recoverRecap() {
     issue = 'Chưa khôi phục được bản tạm của sổ ôn. Kiểm tra sổ trước khi tiếp tục.';
   }
 }
+function mergeIndependent(kind) {
+  if (kind !== 'recap' || !otherRecap || !journal || queue.stopped) return null;
+  const { data: remote, revision } = otherRecap;
+  const local = readDoc('recap');
+  let plan;
+  try {
+    plan = reconcile(changesSince(baseRecap, local), remote);
+  } catch {
+    return null;
+  }
+  if (plan.conflicts.length) return null;
+  const incoming = changesSince(local, plan.proposed);
+  // Do not replace the live question or an editor under the user's fingers.
+  const route = globalThis.location?.hash?.split('/') || [];
+  if (
+    incoming.length &&
+    (document.activeElement?.matches?.('input,textarea,select,[contenteditable]') ||
+      (route[0] === '#today' &&
+        route[2] === 'run' &&
+        incoming.some(
+          ([field, id]) => (field === 'runs' && id === route[1]) || id.startsWith(route[1] + ':'),
+        )))
+  )
+    return null;
+  otherRecap = null;
+  baseRecap = remote;
+  docs.set('recap', plan.proposed);
+  checkpoint();
+  if (incoming.length && !(route[0] === '#today' && route[2] === 'run')) {
+    queueMicrotask(() => window.dispatchEvent?.(new Event('mew-recap-merged')));
+  }
+  return { revision, synced: !changesSince(remote, plan.proposed).length };
+}
 async function reviewConflict() {
   const { showRecapDialog } = await import('./recap-dialog.js');
   const remote = otherRecap,
     local = readDoc('recap');
   if (!remote || queue.stopped) return;
-  const plan = reconcile(changesSince(baseRecap, local), remote.data);
+  let plan;
+  try {
+    plan = reconcile(changesSince(baseRecap, local), remote.data);
+  } catch {
+    toast('Chưa thể gộp hai bản. Tải bản sao ở Hồ sơ để giữ bài trên máy này.');
+    return;
+  }
   showRecapDialog(plan, (next) => {
     if (otherRecap !== remote || readDoc('recap') !== local || queue.stopped) return false;
     baseRecap = remote.data;
@@ -94,6 +134,7 @@ let timer,
   examHistoryLoading = null;
 const queue = syncQueue({
   revisions,
+  rebase: mergeIndependent,
   snapshot: (kind) => JSON.stringify(readDoc(kind)),
   put: async (kind, revision, data) => {
     const exams = kind === 'exams' && session.examChanges === true ? JSON.parse(data) : null;
@@ -109,6 +150,7 @@ const queue = syncQueue({
       signal: AbortSignal.timeout(12000),
     });
     if (kind === 'recap' && response.status === 409 && journal) {
+      otherRecap = null;
       const remote = await response.json();
       if (
         Number.isSafeInteger(remote.revision) &&
@@ -160,7 +202,8 @@ function syncIssue() {
     messages.push(
       'Dữ liệu có thể vượt giới hạn hoặc không hợp lệ. Tải bản sao ở Hồ sơ để giữ các thay đổi.',
     );
-  if (otherRecap) messages.push('Kiểm tra các thay đổi trong sổ ôn trước khi gộp.');
+  if (otherRecap)
+    messages.push('Sổ ôn có thay đổi từ thiết bị khác. Kiểm tra hai bản trước khi gộp.');
   if ([...issues].some(([k, v]) => v === 409 && !(k === 'recap' && otherRecap)))
     messages.push('Có bản mới từ thiết bị khác. Tải bản sao ở Hồ sơ trước khi tải lại.');
   if ([...issues.values()].some((n) => n !== 409 && n !== 413 && n !== 400))
@@ -520,10 +563,12 @@ function loginBox() {
 }
 
 export function authPage() {
+  const lesson = pendingLesson();
   return `<section class="mew-signin"><img src="/assets/mew.svg" width="44" height="44" alt="">
     <h1>${signedIn() ? 'Tài khoản của bạn' : 'Đăng nhập vào MEW'}</h1>
     ${loginBox()}
-    <a class="btn" href="#home">Về trang học</a></section>`;
+    ${lesson ? '<p class="helper">Sau khi đăng nhập, bạn sẽ trở về mục đang học. Để mang theo bài học thử, mở Hồ sơ và chọn Chuyển tiến độ.</p>' : ''}
+    <a class="btn" href="${lesson ? esc(lesson) : '#home'}">${lesson ? 'Quay lại bài học' : 'Về trang học'}</a></section>`;
 }
 
 export function accountPage() {
@@ -609,6 +654,7 @@ document.addEventListener('submit', async (e) => {
     await authCall(mode, fields);
     if (!form.isConnected || mode !== form.dataset.mode) return;
     if (mode === 'password' || mode === 'verify') {
+      history.replaceState(null, '', location.pathname + '#account');
       location.reload();
     } else if (mode === 'reset') {
       setMode('password');

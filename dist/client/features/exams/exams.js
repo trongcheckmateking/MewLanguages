@@ -1,4 +1,5 @@
 import { answerFor, answerSnapshot, recordedScore } from './scoring.mjs';
+import { mistakesFor, examWeeks, reviewHeader } from './review.mjs';
 import { firstEncounter } from './exam-engine.mjs';
 import { examSummary, timeLeft } from '../../return-point.js';
 import { supplement, paperTwo } from './paper-two.mjs';
@@ -212,7 +213,7 @@ function historyRow(attempt) {
 }
 function hub() {
   const m = miniIds(groups, baseBank, data.mini),
-    n = Object.keys(data.mistakes).length;
+    n = mistakesFor(data.mistakes, bank).counts.all;
   return `<div class="exam-hero"><div><span class="eyebrow">LISTENING &amp; READING</span><h1>Phòng luyện đề</h1><p>Chọn một buổi luyện ngắn, tập trung vào Part còn yếu hoặc thử sức với đề 200 câu.</p></div><div class="exam-hero-art" aria-hidden="true">${sprite('reading', 82)}${sprite('writing', 48)}</div></div>
  ${data.active ? `<section class="exam-resume"><div><b>Đang làm · ${esc(data.active.title)}</b><small>Đã trả lời ${nums(data.active)}/${data.active.ids.length} câu. Đồng hồ có giới hạn vẫn chạy khi rời trang.</small></div>${a('exams/run', 'Tiếp tục làm bài', 'btn primary', 'play')}</section>` : ''}
  ${
@@ -231,7 +232,7 @@ function hub() {
  <article class="mode-card full"><div class="mode-icon">${glyph('flag')}</div><span class="word-type">120 phút · 200 câu</span><h2>Đề tổng hợp 01</h2><p>100 câu Listening trong 45 phút, sau đó 100 câu Reading trong 75 phút. Cậu chủ động phát audio.</p>${b('full', 'Làm đề 200 câu', 'btn', '', 'flag', data.active ? 'disabled' : '')}</article></div>
  <section class="panel section"><h2>Đề luyện 02 · 200 câu</h2><p class="helper">45 phút Nghe · 75 phút Đọc. Bộ câu hỏi riêng, dùng lại 6 ảnh từ đề 01 và 46 câu Part 5–6 từ đề 02 cũ. Giọng đọc tổng hợp. Part 4 có 10 bài nói, mỗi bài 3 câu hỏi.</p><p class="helper">${firstEncounter(paperTwo(), data.history).length}/200 câu chưa có trong lịch sử làm bài.</p>${b('second', 'Làm đề 02', 'btn', '', 'flag', data.active ? 'disabled' : '')}</section>
  <section class="panel section"><h2>Đề luyện 03 · 200 câu mới</h2><p class="helper">45 phút Nghe · 75 phút Đọc. Bộ câu hỏi và âm thanh biên soạn riêng, không lấy từ đề cũ. Giọng đọc tổng hợp; Phần 1 dùng hình minh họa thay ảnh chụp. Đây là đề luyện, không phải đề chính thức.</p><p class="helper">${firstEncounter(paperThreeIds(), data.history).length}/200 câu chưa có trong lịch sử làm bài.</p>${b('third', 'Làm đề 03', 'btn', '', 'flag', data.active ? 'disabled' : '')}</section>
- ${setGrid(stages, data, profile().path)}<div class="dashboard-bottom"><section class="panel"><div class="widget-head"><h2>${glyph('repeat')}Sổ câu sai</h2>${a('exams/mistakes', 'Mở sổ', '', '')}</div><p class="helper">${n ? n + ' câu đang cần ôn. Làm đúng lại để đưa câu ra khỏi sổ.' : 'Câu trả lời sai sẽ được lưu ở đây cùng đáp án và lời giải.'}</p></section><section class="panel"><div class="widget-head"><h2>${glyph('chart')}Lịch sử làm đề</h2>${a('exams/history', 'Xem lịch sử', 'subtle-link')}</div>${data.history.length ? historyRow(data.history[0]) : '<p class="helper">Kết quả từng lần luyện sẽ xuất hiện sau khi cậu nộp bài.</p>'}</section></div>`;
+ ${setGrid(stages, data, profile().path)}<div class="dashboard-bottom"><section class="panel"><div class="widget-head"><h2>${glyph('repeat')}Câu sai trong đề</h2>${a('exams/mistakes', 'Mở sổ', '', '')}</div><p class="helper">${n ? n + ' câu đang cần ôn. Làm đúng lại để đưa câu ra khỏi sổ.' : 'Câu trả lời sai sẽ được lưu ở đây cùng đáp án và lời giải.'}</p></section><section class="panel"><div class="widget-head"><h2>${glyph('chart')}Lịch sử làm đề</h2>${a('exams/history', 'Xem lịch sử', 'subtle-link')}</div>${data.history.length ? historyRow(data.history[0]) : '<p class="helper">Kết quả từng lần luyện sẽ xuất hiện sau khi cậu nộp bài.</p>'}</section></div>`;
 }
 function paperIds() {
   if (paper === 3) return paperThreeIds();
@@ -318,7 +319,7 @@ function reviewCard(item, answer, flagged = false, attempt) {
       (' ' + text.replace(/[^a-z -]/g, ' ') + ' ').includes(' ' + w.word.toLowerCase() + ' '),
     )
     .slice(0, 3);
-  return `<article class="exam-review-card"><div class="row-between"><span class="word-type">${g.audio ? 'Nghe' : 'Part ' + g.part} · ${esc(q.tag)}</span>${flagged ? glyph('flag') : ''}</div><details><summary lang="en">${esc(q.prompt)} <span class="reader-label">· ${esc(g.title)}</span></summary>${promptPane(item, true)}<ol type="A" class="review-options">${order.map((i) => `<li class="${i === correct ? 'right' : i === answer ? 'miss' : ''}">${esc(q.choices[i])} ${i === correct ? '✓' : ''}</li>`).join('')}</ol></details><p class="review-answer">Cậu chọn <b>${answer === undefined ? 'bỏ trống' : String.fromCharCode(65 + order.indexOf(answer))}</b> · Đáp án <b>${String.fromCharCode(65 + order.indexOf(correct))}</b></p><p>${correct === q.answer ? esc(q.explanation) : 'Đáp án của lượt này khác lời giải hiện tại.'}</p>${vs.length ? `<div class="vocab-chips">Tra từ ${vs.map(({ w, i }) => a('word/' + i, w.word, 'word-type')).join(' ')}</div>` : ''}<label class="exam-note">Ghi chú của bạn<input data-ex-note="${esc(id)}" value="${esc(data.notes[id] || '')}" maxlength="1000" placeholder="Ghi lại điều dễ nhầm…"></label></article>`;
+  return `<article class="exam-review-card"><div class="row-between"><span class="word-type">${g.audio ? 'Part ' + g.part + ' · Nghe' : 'Part ' + g.part} · ${esc(q.tag)}</span>${flagged ? glyph('flag') : ''}</div><details><summary lang="en">${esc(q.prompt)} <span class="reader-label">· ${esc(g.title)}</span></summary>${promptPane(item, true)}<ol type="A" class="review-options">${order.map((i) => `<li class="${i === correct ? 'right' : i === answer ? 'miss' : ''}">${esc(q.choices[i])} ${i === correct ? '✓' : ''}</li>`).join('')}</ol></details><p class="review-answer">Cậu chọn <b>${answer === undefined ? 'bỏ trống' : String.fromCharCode(65 + order.indexOf(answer))}</b> · Đáp án <b>${String.fromCharCode(65 + order.indexOf(correct))}</b></p><p>${correct === q.answer ? esc(q.explanation) : 'Đáp án của lượt này khác lời giải hiện tại.'}</p>${vs.length ? `<div class="vocab-chips">Tra từ ${vs.map(({ w, i }) => a('word/' + i, w.word, 'word-type')).join(' ')}</div>` : ''}<label class="exam-note">Ghi chú của bạn<input data-ex-note="${esc(id)}" value="${esc(data.notes[id] || '')}" maxlength="1000" placeholder="Ghi lại điều dễ nhầm…"></label></article>`;
 }
 function reviewList(ids, renderItem) {
   const pageSize = 8,
@@ -372,7 +373,7 @@ function result(id) {
       })
       .join(
         '',
-      )}</div><small data-exam-status="${esc(a0.id)}">${!a0.answerKey && recordedScore(a0, s.correct) !== s.correct ? 'Giữ điểm đã lưu. Phần chữa và số câu sai tham chiếu đáp án hiện hành vì lượt này không có bản khóa cũ.' : a0.verified ? 'Đã đối chiếu với đáp án trên máy chủ.' : 'Kết quả đã lưu; chưa xác minh độc lập trên máy chủ.'}</small></section><section class="panel section"><div class="widget-head"><h2>Chữa từng câu</h2>${a('exams/mistakes', 'Sổ câu sai', 'subtle-link', 'repeat')}</div>${partTabs}<div class="tabs">${Object.entries(
+      )}</div><small data-exam-status="${esc(a0.id)}">${!a0.answerKey && recordedScore(a0, s.correct) !== s.correct ? 'Giữ điểm đã lưu. Phần chữa và số câu sai tham chiếu đáp án hiện hành vì lượt này không có bản khóa cũ.' : a0.verified ? 'Đã đối chiếu với đáp án trên máy chủ.' : 'Kết quả đã lưu; chưa xác minh độc lập trên máy chủ.'}</small></section><section class="panel section"><div class="widget-head"><h2>Chữa từng câu</h2>${a('exams/mistakes', 'Câu sai trong đề', 'subtle-link', 'repeat')}</div>${partTabs}<div class="tabs">${Object.entries(
       labels,
     )
       .map(([key, label]) => b('filter', label, 'tab ' + (tab === key ? 'chosen' : ''), key))
@@ -381,27 +382,33 @@ function result(id) {
       )}</div><div class="actions">${b('practice-filter', 'Luyện lại ' + filtered.length + ' câu đang lọc', 'btn primary', a0.id, 'repeat', data.active || !filtered.length ? 'disabled' : '')}</div>${reviewList(filtered, (id) => reviewCard(bank.get(id), a0.answers[id], a0.flags[id], a0))}</section>`
   );
 }
-function mistakes() {
-  const ids = Object.keys(data.mistakes)
-    .filter((id) => bank.has(id))
-    .sort((a, b) => data.mistakes[b].last - data.mistakes[a].last);
+function mistakes(scope) {
+  const selection = mistakesFor(data.mistakes, bank, scope);
+  const { ids, retry, counts, label } = selection;
+  const periods = examWeeks(data.history, bank, selection.key);
   return (
     top(
-      'Sổ câu sai',
-      ids.length + ' câu cần ôn. Làm đúng trong lần luyện tiếp theo để đưa câu ra khỏi sổ.',
+      'Câu sai trong đề TOEIC',
+      'Gồm các câu trả lời sai khi nộp đề. Nghe gồm Part 1–4, Đọc gồm Part 5–7.',
     ) +
-    `<section class="panel">${ids.length ? b('retry-wrong', 'Luyện lại ' + Math.min(20, ids.length) + ' câu', 'btn primary', '', 'repeat', data.active ? 'disabled' : '') : '<p class="helper">Sau khi nộp đề, các câu trả lời sai sẽ tự xuất hiện ở đây.</p>'}${data.active ? a('exams/run', 'Tiếp tục bài đang làm', 'subtle-link') : ''}${
-      ids.length
-        ? reviewList(ids, (id) =>
-            reviewCard(
-              bank.get(id),
-              data.mistakes[id].answer,
-              false,
-              data.history.find((a) => a.end === data.mistakes[id].last && a.ids.includes(id)),
-            ),
-          )
-        : ''
-    }</section>`
+    a('today/toeic/book', 'Mở sổ ôn của buổi học', 'subtle-link', 'book') +
+    reviewHeader(selection, periods) +
+    `<section class="panel section"><div class="widget-head"><h2>${label} · ${ids.length} câu cần sửa</h2>
+      ${ids.length ? b('retry-wrong', 'Luyện lại ' + retry.length + ' câu', 'btn primary', '', 'repeat', data.active ? 'disabled' : '') : ''}</div>
+      ${ids.length > retry.length ? '<p class="helper">Mỗi lượt gồm 20 câu sai gần nhất trong nhóm đã chọn.</p>' : ''}
+      ${!ids.length ? (counts.all ? '<p class="helper">Nhóm này đã hết câu cần sửa.</p>' + a('exams/mistakes', 'Xem tất cả câu cần sửa', 'subtle-link') : '<p class="helper">Bạn không còn câu sai cần ôn. Để làm lại câu bỏ trống, hãy mở kết quả của từng đề.</p>' + a('exams/history', 'Xem lịch sử làm đề', 'subtle-link')) : ''}
+      ${data.active ? a('exams/run', 'Tiếp tục bài đang làm', 'subtle-link') : ''}${
+        ids.length
+          ? reviewList(ids, (id) =>
+              reviewCard(
+                bank.get(id),
+                data.mistakes[id].answer,
+                false,
+                data.history.find((a) => a.end === data.mistakes[id].last && a.ids.includes(id)),
+              ),
+            )
+          : ''
+      }</section>`
   );
 }
 function history(requested = 0) {
@@ -437,7 +444,7 @@ export function examPage(route) {
     case 'history':
       return history(route[2]);
     case 'mistakes':
-      return mistakes();
+      return mistakes(route[2]);
     case 'result':
       return result(route[2]);
     default:
@@ -541,16 +548,10 @@ document.addEventListener('click', (e) => {
       'custom',
       timeChoice,
     );
-  if (cmd === 'retry-wrong')
-    return start(
-      Object.keys(data.mistakes)
-        .filter((id) => bank.has(id))
-        .sort((a, b) => data.mistakes[b].last - data.mistakes[a].last)
-        .slice(0, 20),
-      'Ôn lại câu sai',
-      'retry',
-      0,
-    );
+  if (cmd === 'retry-wrong') {
+    const { retry, label } = mistakesFor(data.mistakes, bank, strip()[2]);
+    return start(retry, 'Ôn câu sai trong đề · ' + label, 'retry', 0);
+  }
   if (cmd === 'filter') {
     tab = v;
     detailPage = 0;

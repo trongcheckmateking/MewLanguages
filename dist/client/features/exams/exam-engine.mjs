@@ -51,9 +51,13 @@ export function advanceClock(a, bank, now = Date.now()) {
   if (now >= a.deadline) a.end = a.deadline;
   return true;
 }
-export function outcome(a, item) {
+export function outcome(a, item, index) {
   const choice = a.answers[item.id];
-  return choice === undefined ? 'blank' : choice === answerFor(a, item) ? 'correct' : 'wrong';
+  return choice === undefined
+    ? 'blank'
+    : choice === answerFor(a, item, index)
+      ? 'correct'
+      : 'wrong';
 }
 export function summarize(a, bank) {
   const total = { correct: 0, wrong: 0, blank: 0 };

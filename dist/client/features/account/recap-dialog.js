@@ -1,6 +1,6 @@
 import { esc, toast } from '../../ui.js';
 import { subjects } from '../daily/schedule.mjs';
-import { resolveRecap } from './recap-recovery.mjs';
+import { combinedNote, resolveRecap } from './recap-recovery.mjs';
 const section = {
   notes: 'Ghi chú',
   marks: 'Đối chiếu Aptis',
@@ -27,6 +27,7 @@ function describe(field, item) {
 }
 export function conflictOptions({ field, id, local, remote }, i) {
   const title = field === 'runs' ? subjects[id] : id;
+  const both = combinedNote({ field, local, remote });
   return `<fieldset><legend>${section[field]} · ${esc(title)}</legend>${[
     ['local', 'Thẻ này', local],
     ['remote', 'Trên tài khoản', remote],
@@ -37,7 +38,9 @@ export function conflictOptions({ field, id, local, remote }, i) {
  <span><b>${name}</b> ${record ? `<small>${esc(new Date(record.at).toLocaleString('vi-VN'))}</small>` : ''}<br>${esc(describe(field, record))}</span>
  </label>`,
     )
-    .join('')}</fieldset>`;
+    .join(
+      '',
+    )}${both ? `<label><input type="radio" required name="edit-${i}" value="both"><span><b>Giữ cả hai ghi chú</b><br><small>Ghép thành hai đoạn · ${both.length}/240 ký tự</small></span></label>` : ''}</fieldset>`;
 }
 export function showRecapDialog(plan, apply) {
   const dialog = document.createElement('dialog');

@@ -4,6 +4,13 @@ Cập nhật ngày 28/12/2026. Mục tiêu đầu tiên là để người học
 
 [Mở buổi học](https://mew-languages.im-trong-0113.chatgpt.site/#today/toeic) · [Sổ ôn](https://mew-languages.im-trong-0113.chatgpt.site/#today/toeic/book) · [Phân tích](https://mew-languages.im-trong-0113.chatgpt.site/#today/toeic/stats) · [Sổ Aptis](https://mew-languages.im-trong-0113.chatgpt.site/#compare) · [Tra từ](https://mew-languages.im-trong-0113.chatgpt.site/#dictionary)
 
+## Bản 24 · Tiến độ ngày 28/12
+
+- [x] M · Tách sổ ôn buổi học khỏi [câu sai trong đề TOEIC](https://mew-languages.im-trong-0113.chatgpt.site/#exams/mistakes). Chọn Nghe, Đọc hoặc Part để so sánh kết quả nộp trong hai khoảng bảy ngày và luyện lại tối đa 20 câu cùng nhóm. Mỗi câu sai trong sổ chỉ tính một lần. Số liệu của từng tuần giữ các lượt làm lại và câu bỏ trống.
+- [x] N · Thử gộp thay đổi khác mục trong sổ ôn tối đa một lần khi lưu gặp bản mới hơn. Nếu đang nhập, đang làm bài có liên quan hoặc vẫn xung đột, cho người học kiểm tra trước. Có thể giữ hai ghi chú khác nhau nếu ghép vừa 240 ký tự. Kiểm tra với hai phiên giả lập qua API và SQLite. Còn thử hai thiết bị thật.
+- [x] R · Ghi nhớ địa chỉ mục học được hỗ trợ trong cùng thẻ trong 30 phút. Chỉ quay lại sau khi xác nhận đã đăng nhập. Bài thử của khách cần xem trước khi chuyển. Còn thử nhà cung cấp thật.
+- [x] J · Đo vùng lọc và thẻ phân tích với dữ liệu mẫu ở ba khung 320, 390 và 430 px. Mười bộ lọc có vùng bấm cao ít nhất 44 px và không tràn ngang. Còn kiểm thử Android, bàn phím ảo và TalkBack.
+
 ## Bản 23 · Tiến độ ngày 28/12
 
 - [x] J · Thêm điều hướng dưới theo môn, nút ghi chú và chuyển câu, quay lại câu trước. Trong lần kiểm tra giao diện ở ba chiều rộng mô phỏng 320, 390 và 430 px, các trang được thử không tràn ngang. Còn kiểm tra trên Android thật.
@@ -95,7 +102,8 @@ Xem [phạm vi đối chiếu Aptis](APTIS-DOI-CHIEU.md) và [chương trình h�
 
 - [x] Tách số lượt trả lời khỏi số hoạt động riêng biệt. Hiển thị bảy ngày gần nhất, lịch sắp tới và nhóm lỗi nên học.
 - [x] Làm năm câu, đúng bốn, sau đó sửa đúng một. Kết quả kiểm tra là 5/6 lượt đúng, 5 hoạt động riêng biệt và 1 lỗi đã sửa.
-- [ ] Thêm so sánh hai tuần và bộ lọc theo kỹ năng khi có đủ lịch sử. Kiểm tra tuần trống, đổi múi giờ và trường hợp chỉ ôn lại câu cũ. Không suy ra điểm thi từ tỷ lệ này.
+- [x] So sánh hai khoảng bảy ngày theo Nghe, Đọc và Part 1–7 tại Phòng luyện đề. Dùng ngày nộp theo giờ địa phương. Các lượt từng lưu đáp án dùng lại đáp án thời điểm nộp. Đề cũ thiếu đáp án được đánh dấu khi tham chiếu đáp án hiện hành.
+- [ ] Thử đổi múi giờ trên thiết bị khi đang làm bài, đối chiếu lại mốc ngày nộp. Không suy ra điểm thi từ tỷ lệ đúng.
 
 ### N · Sao lưu và hai thiết bị
 
@@ -207,5 +215,7 @@ MEW_SPLIT_ENGINE=1 npm run build
 | H | Trình duyệt thử | Sai câu đầu, ghi chú, tải lại và sửa bài | Mở đúng câu kế, giữ ghi chú và hẹn lại | Lượt 4/5, sửa 1/1, năm câu hẹn ngày mai | Đạt |
 | D2 | Trình duyệt thử | Đánh dấu Writing 3, bài 40, lượt 3 rồi tải lại | Mở đúng lượt và giữ cờ riêng | Hiện “Cần xem lại” | Đạt |
 | I | Trình duyệt thử | Chọn Tra từ trong buổi HSK | Tự mở kho tiếng Trung | Hiện 11.000 mục | Đạt |
+| M | Trình duyệt thử | Lọc Part 4, tải lại, sửa đúng 1 câu và nộp | Sổ giảm 1 câu, giữ lịch sử | Còn 0 câu, tuần này 1/1, tuần trước 0/4 | Đạt |
+| N | Hai phiên mô phỏng trên SQLite | Một bên ghi chú, bên kia trả lời câu mới | Không mất ghi chú hoặc nhân đôi câu | Khớp dữ liệu sau khi tải lại | Đạt |
 | J | Android thật | Mở bàn phím khi ghi chú | Dòng xác nhận lưu và điều hướng không bị che | Chưa chạy | Chờ kiểm tra |
 | N | Hai thiết bị | Sửa cùng một câu khi mất mạng | Phát hiện xung đột, bảo toàn dữ liệu | Chưa chạy | Chờ kiểm tra |
